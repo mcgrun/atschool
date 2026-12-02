@@ -12,14 +12,16 @@
         h1 { color: #2c3e50; margin-top: 0; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
         .input-group { margin: 20px 0; display: flex; gap: 10px; }
         input { flex-grow: 1; padding: 12px; border: 1px solid #ccd1d9; border-radius: 6px; font-size: 16px; min-width: 0; }
-        button { padding: 12px 24px; background: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; transition: background 0.3s; }
+        button { padding: 12px 18px; background: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; transition: background 0.3s; white-space: nowrap; }
         button:hover { background: #2980b9; }
         button:disabled { background: #95a5a6; cursor: wait; }
+        .gps-btn { background: #10b981; }
+        .gps-btn:hover { background: #059669; }
         #status { font-size: 0.9em; color: #7f8c8d; margin-bottom: 15px; min-height: 1.2em; font-weight: bold; }
         
         .weather-card { background: #ecf0f1; padding: 20px; border-radius: 8px; display: none; margin-bottom: 20px; border-left: 5px solid #e67e22; }
         .weather-card h2 { margin-top: 0; color: #2c3e50; font-size: 1.4em; margin-bottom: 5px; }
-        #w-ort-details { font-size: 0.8em; color: #7f8c8d; margin-bottom: 15px; font-style: italic; }
+        #w-ort-details { font-size: 0.85em; color: #64748b; margin-bottom: 15px; font-style: italic; }
         
         .weather-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .data-label { color: #7f8c8d; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -34,11 +36,12 @@
 
 <div class="container">
     <h1>Wetter & Radar Dashboard</h1>
-    <p style="font-size: 0.9em; color: #7f8c8d; margin-top: -10px;">Lass das Feld leer und klicke auf "OK", um deinen aktuellen Standort zu nutzen.</p>
+    <p style="font-size: 0.9em; color: #7f8c8d; margin-top: -10px;">Gib einen Ort ein oder nutze den GPS-Button für deinen aktuellen Standort.</p>
     
     <form class="input-group" id="weather-form">
-        <input type="text" id="ort-input" placeholder="Ort eingeben oder leer lassen für GPS">
-        <button type="submit" id="run-btn">OK</button>
+        <input type="text" id="ort-input" placeholder="Ort eingeben...">
+        <button type="submit" id="run-btn">Suchen</button>
+        <button type="button" id="gps-btn" class="gps-btn" title="Aktuellen GPS-Standort verwenden">📍 GPS</button>
     </form>
     
     <div id="status">Bereit für Abfrage.</div>
@@ -85,32 +88,54 @@
         null: "Unbekannt"
     };
 
+    // 1. Präzise GPS-Ortung ohne veraltete Cache-Werte
     function getGpsPosition() {
         return new Promise((resolve, reject) => {
             if (!navigator.geolocation) {
                 reject(new Error("Dein Browser unterstützt keine Standortermittlung."));
-            } else {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-                    () => reject(new Error("Standortzugriff verweigert oder fehlgeschlagen.")),
-                    { timeout: 10000 }
-                );
+                return;
             }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => resolve({
+                    lat: pos.coords.latitude,
+                    lon: pos.coords.longitude,
+                    accuracy: Math.round(pos.coords.accuracy)
+                }),
+                (err) => {
+                    if (err.code === 1) reject(new Error("Standortzugriff im Browser blockiert."));
+                    else if (err.code === 2) reject(new Error("GPS-Signal aktuell nicht verfügbar."));
+                    else reject(new Error("Zeitüberschreitung bei der Standortabfrage."));
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 12000,
+                    maximumAge: 0
+                }
+            );
         });
     }
 
+    // 2. Ortssuche über Komoot Photon API (CORS-frei, priorisiert DACH-Raum)
     async function getCoordinates(ort) {
-        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(ort)}&format=json&limit=1&accept-language=de`;
+        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(ort)}&lang=de&limit=5&lat=51.5&lon=7.2`;
         try {
             const res = await fetch(url);
             if (res.ok) {
                 const data = await res.json();
-                if (data && data.length > 0) {
-                    return {
-                        lat: parseFloat(data[0].lat),
-                        lon: parseFloat(data[0].lon),
-                        displayName: data[0].display_name
-                    };
+                if (data && data.features && data.features.length > 0) {
+                    // Bevorzuge Treffer in Deutschland, Österreich oder der Schweiz
+                    const dachFeature = data.features.find(f =>
+                        ["DE", "AT", "CH"].includes(f.properties?.countrycode)
+                    ) || data.features[0];
+
+                    const [lon, lat] = dachFeature.geometry.coordinates;
+                    const p = dachFeature.properties;
+                    const name = p.name || p.city || ort;
+                    const details = [p.city, p.district, p.state, p.country]
+                        .filter((v, i, arr) => v && v !== name && arr.indexOf(v) === i)
+                        .join(", ");
+
+                    return { lat, lon, name, details: details || p.country || "" };
                 }
             }
         } catch (e) {
@@ -119,83 +144,40 @@
         return null;
     }
 
-    async function getCityName(lat, lon) {
-        const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=de`;
+    // 3. Ortsname aus GPS-Koordinaten über BigDataCloud (CORS-frei, kein Rate-Limit)
+    async function getCityName(lat, lon, accuracy) {
+        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=de`;
         try {
             const res = await fetch(url);
             if (res.ok) {
                 const data = await res.json();
-                if (data && data.address) {
-                    const addr = data.address;
-                    const city = addr.city || addr.town || addr.village || addr.municipality || "Mein Standort";
-                    return {
-                        city,
-                        details: data.display_name || "Keine Details verfügbar"
-                    };
-                }
+                const city = data.city || data.locality || "Mein Standort";
+                const sub = data.locality && data.locality !== city ? `${data.locality}, ` : "";
+                const region = data.principalSubdivision || "";
+                return {
+                    city,
+                    details: `${sub}${region} (GPS: ${lat.toFixed(4)}, ${lon.toFixed(4)} | ±${accuracy} m)`
+                };
             }
         } catch (e) {
             console.error("Reverse-Geocoding-Fehler:", e);
         }
         return {
             city: "Aktueller Standort",
-            details: `GPS: ${lat.toFixed(4)}, ${lon.toFixed(4)}`
+            details: `GPS: ${lat.toFixed(4)}, ${lon.toFixed(4)} (±${accuracy} m)`
         };
     }
 
-    async function runWeatherCheck(event) {
-        event.preventDefault();
-
+    async function fetchWeatherAndRadar(lat, lon, anzeigeOrt, anzeigeDetails) {
         const statusDiv = document.getElementById("status");
         const weatherCard = document.getElementById("weather-output");
         const radarCard = document.getElementById("radar-output");
         const radarText = document.getElementById("r-text");
-        const inputField = document.getElementById("ort-input");
-        const runBtn = document.getElementById("run-btn");
-
-        const suchOrt = inputField.value.trim();
-
-        weatherCard.style.display = "none";
-        radarCard.style.display = "none";
-        runBtn.disabled = true;
-
-        let lat, lon, anzeigeOrt, anzeigeDetails;
-
-        if (!suchOrt) {
-            statusDiv.textContent = "Frage Browser nach GPS-Standort...";
-            try {
-                const coords = await getGpsPosition();
-                lat = coords.lat;
-                lon = coords.lon;
-                const info = await getCityName(lat, lon);
-                anzeigeOrt = info.city;
-                anzeigeDetails = info.details;
-                inputField.value = info.city;
-            } catch (e) {
-                lat = 51.5219;
-                lon = 7.2190;
-                anzeigeOrt = "Bochum (Standard)";
-                anzeigeDetails = "Rhein-Ruhr, Nordrhein-Westfalen, Deutschland";
-                statusDiv.textContent = "GPS nicht möglich. Nutze Standard.";
-            }
-        } else {
-            statusDiv.textContent = `Suche Koordinaten für: ${suchOrt}...`;
-            const geo = await getCoordinates(suchOrt);
-            if (!geo) {
-                statusDiv.textContent = `Ort '${suchOrt}' wurde nicht gefunden.`;
-                runBtn.disabled = false;
-                return;
-            }
-            lat = geo.lat;
-            lon = geo.lon;
-            anzeigeOrt = geo.displayName.split(",")[0];
-            anzeigeDetails = geo.displayName;
-        }
 
         statusDiv.textContent = `Lade Wetterdaten für ${anzeigeOrt}...`;
         const jetzt = new Date();
 
-        // 1. AKTUELLES WETTER ABRUFEN (Bright Sky / DWD)
+        // Aktuelles Wetter (Bright Sky / DWD)
         const isoHour = new Date(Date.UTC(
             jetzt.getUTCFullYear(),
             jetzt.getUTCMonth(),
@@ -240,7 +222,7 @@
             console.error("Fehler bei aktuellem Wetter:", e);
         }
 
-        // 2. RADAR-DATEN ABRUFEN
+        // Radar-Daten (15-Min-Raster)
         statusDiv.textContent = "Lade Regenvorschau...";
         const radarUrl = `https://api.brightsky.dev/radar?lat=${lat}&lon=${lon}&distance=0&format=plain`;
 
@@ -283,12 +265,76 @@
             radarText.textContent = `Fehler: ${e.message}`;
             radarCard.style.display = "block";
             statusDiv.textContent = "Es gab ein Problem beim Laden der Daten.";
-        } finally {
-            runBtn.disabled = false;
         }
     }
 
-    document.getElementById("weather-form").addEventListener("submit", runWeatherCheck);
+    async function handleSearch(event) {
+        event.preventDefault();
+        const inputField = document.getElementById("ort-input");
+        const suchOrt = inputField.value.trim();
+
+        if (!suchOrt) {
+            return handleGps();
+        }
+
+        const statusDiv = document.getElementById("status");
+        const runBtn = document.getElementById("run-btn");
+        const gpsBtn = document.getElementById("gps-btn");
+
+        document.getElementById("weather-output").style.display = "none";
+        document.getElementById("radar-output").style.display = "none";
+        runBtn.disabled = true;
+        gpsBtn.disabled = true;
+
+        statusDiv.textContent = `Suche Koordinaten für: ${suchOrt}...`;
+        const geo = await getCoordinates(suchOrt);
+
+        if (!geo) {
+            statusDiv.textContent = `Ort '${suchOrt}' wurde nicht gefunden.`;
+            runBtn.disabled = false;
+            gpsBtn.disabled = false;
+            return;
+        }
+
+        await fetchWeatherAndRadar(
+            geo.lat,
+            geo.lon,
+            geo.name,
+            `${geo.details} (${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)})`
+        );
+
+        runBtn.disabled = false;
+        gpsBtn.disabled = false;
+    }
+
+    async function handleGps() {
+        const statusDiv = document.getElementById("status");
+        const inputField = document.getElementById("ort-input");
+        const runBtn = document.getElementById("run-btn");
+        const gpsBtn = document.getElementById("gps-btn");
+
+        document.getElementById("weather-output").style.display = "none";
+        document.getElementById("radar-output").style.display = "none";
+        runBtn.disabled = true;
+        gpsBtn.disabled = true;
+
+        statusDiv.textContent = "Ermittle genauen GPS-Standort...";
+
+        try {
+            const coords = await getGpsPosition();
+            const info = await getCityName(coords.lat, coords.lon, coords.accuracy);
+            inputField.value = info.city;
+            await fetchWeatherAndRadar(coords.lat, coords.lon, info.city, info.details);
+        } catch (e) {
+            statusDiv.textContent = `⚠️ ${e.message} Bitte Ort manuell eingeben.`;
+        } finally {
+            runBtn.disabled = false;
+            gpsBtn.disabled = false;
+        }
+    }
+
+    document.getElementById("weather-form").addEventListener("submit", handleSearch);
+    document.getElementById("gps-btn").addEventListener("click", handleGps);
 </script>
 
 </body>
