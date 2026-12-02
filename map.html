@@ -73,22 +73,22 @@
       cursor: wait;
     }
 
-    /* Ausklappbare Legende unten links */
+    /* Ausklappbare Legende oben links unter dem POI-Button */
     .legend-control {
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 4px;
       box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
       font-size: 12.5px;
       color: #1e293b;
-      max-width: 260px;
+      max-width: 245px;
     }
     .legend-toggle {
       width: 100%;
       background: none;
       border: none;
-      padding: 7px 11px;
+      padding: 6px 10px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 13.5px;
       color: #1e293b;
       cursor: pointer;
       display: flex;
@@ -98,9 +98,11 @@
     }
     .legend-body {
       display: none;
-      padding: 0 11px 10px 11px;
+      padding: 0 10px 10px 10px;
       border-top: 1px solid #e2e8f0;
       line-height: 1.45;
+      max-height: 55vh;
+      overflow-y: auto;
     }
     .legend-body.open {
       display: block;
@@ -108,7 +110,7 @@
     .legend-section {
       margin-top: 7px;
       font-weight: 700;
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
       color: #64748b;
     }
@@ -241,82 +243,7 @@
       // Maßstab unten links (metrisch)
       L.control.scale({ imperial: false }).addTo(map);
 
-      // --- Ausklappbare Legende unten links ---
-      const legendControl = L.control({ position: "bottomleft" });
-      legendControl.onAdd = function () {
-        const div = L.DomUtil.create("div", "legend-control");
-        div.innerHTML = `
-          <button type="button" class="legend-toggle" id="legend-toggle-btn">
-            <span>ℹ️ Legende (CyclOSM & POIs)</span>
-            <span id="legend-arrow">▲</span>
-          </button>
-          <div class="legend-body" id="legend-body">
-            <div class="legend-section">Wege & Routen (CyclOSM)</div>
-            <div class="legend-item"><span class="line-sample" style="background:#0000ce;"></span>Baulich getrennter Radweg</div>
-            <div class="legend-item"><span class="line-sample" style="background:#00a800;"></span>Fahrradstraße / Radroute</div>
-            <div class="legend-item"><span class="line-sample" style="background:#0000ce; border-top: 2px dashed #fff;"></span>Radfahrstreifen auf Fahrbahn</div>
-            <div class="legend-item"><span class="line-sample" style="background:#a855f7;"></span>Überregionales Radnetz</div>
-            <div class="legend-section">Live-POIs (klickbar)</div>
-            <div class="legend-item"><span>💧</span>Trinkwasserbrunnen</div>
-            <div class="legend-item"><span>🔧</span>Reparaturstation / Luftpumpe</div>
-            <div class="legend-item"><span>🛞</span>Schlauchautomat</div>
-            <div class="legend-item"><span>🚲</span>Fahrradladen / Werkstatt</div>
-            <div class="legend-item"><span>🛖</span>Schutzhütte / Rastplatz</div>
-          </div>
-        `;
-
-        L.DomEvent.disableClickPropagation(div);
-        L.DomEvent.disableScrollPropagation(div);
-
-        const btn = div.querySelector("#legend-toggle-btn");
-        const body = div.querySelector("#legend-body");
-        const arrow = div.querySelector("#legend-arrow");
-
-        btn.addEventListener("click", () => {
-          const isOpen = body.classList.toggle("open");
-          arrow.textContent = isOpen ? "▼" : "▲";
-        });
-
-        return div;
-      };
-      legendControl.addTo(map);
-
-      // --- Schieberegler für Transparenz unten rechts ---
-      const opacityControl = L.control({ position: "bottomright" });
-      opacityControl.onAdd = function () {
-        const div = L.DomUtil.create("div", "opacity-control");
-        div.innerHTML = `
-          <label for="osm-opacity-slider">
-            <span>Standard-OSM</span>
-            <span id="osm-opacity-value">${Math.round(initialOpacity * 100)} %</span>
-          </label>
-          <input
-            id="osm-opacity-slider"
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value="${initialOpacity}"
-          />
-        `;
-
-        L.DomEvent.disableClickPropagation(div);
-        L.DomEvent.disableScrollPropagation(div);
-
-        const slider = div.querySelector("#osm-opacity-slider");
-        const valueDisplay = div.querySelector("#osm-opacity-value");
-
-        slider.addEventListener("input", (e) => {
-          const val = parseFloat(e.target.value);
-          osmOverlay.setOpacity(val);
-          valueDisplay.textContent = `${Math.round(val * 100)} %`;
-        });
-
-        return div;
-      };
-      opacityControl.addTo(map);
-
-      // --- Button für GPS-Standortbestimmung oben links ---
+      // --- 1. Button für GPS-Standortbestimmung oben links ---
       const locateControl = L.control({ position: "topleft" });
       locateControl.onAdd = function () {
         const btn = L.DomUtil.create("button", "custom-btn");
@@ -331,7 +258,7 @@
       };
       locateControl.addTo(map);
 
-      // --- Button für Live-POIs (Overpass API) oben links ---
+      // --- 2. Button für Live-POIs (Overpass API) oben links ---
       const poiControl = L.control({ position: "topleft" });
       poiControl.onAdd = function () {
         const btn = L.DomUtil.create("button", "custom-btn");
@@ -435,6 +362,81 @@
         return btn;
       };
       poiControl.addTo(map);
+
+      // --- 3. Ausklappbare Legende oben links (direkt unter dem POI-Button) ---
+      const legendControl = L.control({ position: "topleft" });
+      legendControl.onAdd = function () {
+        const div = L.DomUtil.create("div", "legend-control");
+        div.innerHTML = `
+          <button type="button" class="legend-toggle" id="legend-toggle-btn">
+            <span>ℹ️ Legende</span>
+            <span id="legend-arrow">▼</span>
+          </button>
+          <div class="legend-body" id="legend-body">
+            <div class="legend-section">Wege & Routen (CyclOSM)</div>
+            <div class="legend-item"><span class="line-sample" style="background:#0000ce;"></span>Baulich getrennter Radweg</div>
+            <div class="legend-item"><span class="line-sample" style="background:#00a800;"></span>Fahrradstraße / Radroute</div>
+            <div class="legend-item"><span class="line-sample" style="background:#0000ce; border-top: 2px dashed #fff;"></span>Radfahrstreifen auf Fahrbahn</div>
+            <div class="legend-item"><span class="line-sample" style="background:#a855f7;"></span>Überregionales Radnetz</div>
+            <div class="legend-section">Live-POIs (klickbar)</div>
+            <div class="legend-item"><span>💧</span>Trinkwasserbrunnen</div>
+            <div class="legend-item"><span>🔧</span>Reparaturstation / Luftpumpe</div>
+            <div class="legend-item"><span>🛞</span>Schlauchautomat</div>
+            <div class="legend-item"><span>🚲</span>Fahrradladen / Werkstatt</div>
+            <div class="legend-item"><span>🛖</span>Schutzhütte / Rastplatz</div>
+          </div>
+        `;
+
+        L.DomEvent.disableClickPropagation(div);
+        L.DomEvent.disableScrollPropagation(div);
+
+        const btn = div.querySelector("#legend-toggle-btn");
+        const body = div.querySelector("#legend-body");
+        const arrow = div.querySelector("#legend-arrow");
+
+        btn.addEventListener("click", () => {
+          const isOpen = body.classList.toggle("open");
+          arrow.textContent = isOpen ? "▲" : "▼";
+        });
+
+        return div;
+      };
+      legendControl.addTo(map);
+
+      // --- Schieberegler für Transparenz unten rechts ---
+      const opacityControl = L.control({ position: "bottomright" });
+      opacityControl.onAdd = function () {
+        const div = L.DomUtil.create("div", "opacity-control");
+        div.innerHTML = `
+          <label for="osm-opacity-slider">
+            <span>Standard-OSM</span>
+            <span id="osm-opacity-value">${Math.round(initialOpacity * 100)} %</span>
+          </label>
+          <input
+            id="osm-opacity-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="${initialOpacity}"
+          />
+        `;
+
+        L.DomEvent.disableClickPropagation(div);
+        L.DomEvent.disableScrollPropagation(div);
+
+        const slider = div.querySelector("#osm-opacity-slider");
+        const valueDisplay = div.querySelector("#osm-opacity-value");
+
+        slider.addEventListener("input", (e) => {
+          const val = parseFloat(e.target.value);
+          osmOverlay.setOpacity(val);
+          valueDisplay.textContent = `${Math.round(val * 100)} %`;
+        });
+
+        return div;
+      };
+      opacityControl.addTo(map);
 
       // Standort-Marker
       let locationMarker = null;
