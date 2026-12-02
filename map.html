@@ -190,6 +190,15 @@
         }
       ).addTo(map);
 
+      const hikingPoiOverlay = L.tileLayer(
+        "https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",
+        {
+          maxZoom: 18,
+          attribution:
+            'Wanderwege/POIs: <a href="https://hiking.waymarkedtrails.org/">Waymarked Trails</a>',
+        }
+      );
+
       const publicTransportOverlay = L.tileLayer(
         "https://tileserver.memomaps.de/tilegen/{z}/{x}/{y}.png",
         {
@@ -222,6 +231,7 @@
         "Standard-OSM (Regler)": osmOverlay,
         "Live-POIs (Overpass)": livePoiLayer,
         "Radrouten-Netz": cyclingRoutesOverlay,
+        "Wanderwege & Hütten": hikingPoiOverlay,
         "ÖPNV & Bahnhöfe": publicTransportOverlay,
         "Topografie & Höhenlinien": topoOverlay,
       };
@@ -331,7 +341,6 @@
         L.DomEvent.disableClickPropagation(btn);
 
         btn.onclick = async function () {
-          // Schutz gegen zu große Abfragen
           if (map.getZoom() < 12) {
             alert("Bitte zoome etwas näher heran (mindestens Zoomstufe 12), damit nicht zu viele Daten auf einmal geladen werden.");
             return;
@@ -343,7 +352,6 @@
           const b = map.getBounds();
           const bbox = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
 
-          // Overpass-Abfrage für fahrradrelevante POIs
           const query = `
             [out:json][timeout:15];
             (
@@ -404,7 +412,6 @@
                 popupAnchor: [0, -14],
               });
 
-              // Popup-Inhalt zusammenbauen
               let popupHtml = `<strong>${emoji} ${tags.name || category}</strong>`;
               if (tags.name) popupHtml += `<br><small>${category}</small>`;
               if (tags.opening_hours) popupHtml += `<br>🕒 ${tags.opening_hours}`;
