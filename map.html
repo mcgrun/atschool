@@ -63,11 +63,11 @@
     document.addEventListener("DOMContentLoaded", () => {
       // Startkoordinaten: Raum Bochum / Herne (Ruhrgebiet)
       const defaultCoords = [51.515, 7.215];
-      const defaultZoom = 13;
+      const defaultZoom = 14;
 
       const map = L.map("map").setView(defaultCoords, defaultZoom);
 
-      // 1. Basiskarte (unten): CyclOSM Fahrradkarte
+      // 1. Basiskarte (unten): CyclOSM Fahrradkarte (zeigt POIs ab Zoom 15/16)
       const cyclOsmStandard = L.tileLayer(
         "https://{s}.tile.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
         {
@@ -89,7 +89,7 @@
         }
       ).addTo(map);
 
-      // 3. Overlay-Ebene: Waymarked Trails (markierte Radrouten-Netze)
+      // 3. Raster-Overlay: Markierte Radrouten-Netze (Waymarked Trails)
       const cyclingRoutesOverlay = L.tileLayer(
         "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",
         {
@@ -99,14 +99,49 @@
         }
       ).addTo(map);
 
+      // 4. Raster-Overlay: Wanderwege & Schutzhütten/Aussichtspunkte (Waymarked Trails Hiking)
+      const hikingPoiOverlay = L.tileLayer(
+        "https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",
+        {
+          maxZoom: 18,
+          attribution:
+            'Wanderwege/POIs: <a href="https://hiking.waymarkedtrails.org/">Waymarked Trails</a>',
+        }
+      );
+
+      // 5. Raster-Overlay: ÖPNV-Linien & Bahnhöfe für Bike & Ride (Memomaps)
+      const publicTransportOverlay = L.tileLayer(
+        "https://tileserver.memomaps.de/tilegen/{z}/{x}/{y}.png",
+        {
+          maxZoom: 18,
+          opacity: 0.75,
+          attribution:
+            'ÖPNV: <a href="https://öpnvkarte.de">ÖPNVKarte / Memomaps</a>',
+        }
+      );
+
+      // 6. Raster-Overlay: Topografie & Höhenlinien (OpenTopoMap)
+      const topoOverlay = L.tileLayer(
+        "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        {
+          maxZoom: 17,
+          opacity: 0.65,
+          attribution:
+            'Topografie: <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
+        }
+      );
+
       // Ebenen-Umschalter oben rechts
       const baseMaps = {
         "Fahrradkarte (CyclOSM)": cyclOsmStandard,
       };
 
       const overlayMaps = {
-        "Standard-OSM (überlagert)": osmOverlay,
+        "Standard-OSM (Regler)": osmOverlay,
         "Radrouten-Netz": cyclingRoutesOverlay,
+        "ÖPNV & Bahnhöfe": publicTransportOverlay,
+        "Topografie & Höhenlinien": topoOverlay,
+        "Wanderwege & Hütten": hikingPoiOverlay,
       };
 
       L.control.layers(baseMaps, overlayMaps).addTo(map);
@@ -114,7 +149,7 @@
       // Maßstab unten links (metrisch)
       L.control.scale({ imperial: false }).addTo(map);
 
-      // Schieberegler für Transparenz unten rechts hinzufügen
+      // Schieberegler für Transparenz unten rechts
       const opacityControl = L.control({ position: "bottomright" });
       opacityControl.onAdd = function () {
         const div = L.DomUtil.create("div", "opacity-control");
@@ -133,7 +168,6 @@
           />
         `;
 
-        // Verhindert, dass Ziehen am Regler die Karte bewegt
         L.DomEvent.disableClickPropagation(div);
         L.DomEvent.disableScrollPropagation(div);
 
