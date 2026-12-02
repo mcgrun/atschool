@@ -36,17 +36,15 @@
     crossorigin=""
   ></script>
 
-  <!-- Direkt eingebettetes Kartenskript -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // Startkoordinaten: Raum Bochum / Herne (Ruhrgebiet)
       const defaultCoords = [51.515, 7.215];
       const defaultZoom = 13;
 
-      // Karte im HTML-Element mit der ID "map" initialisieren
       const map = L.map("map").setView(defaultCoords, defaultZoom);
 
-      // 1. Hauptebene: CyclOSM (speziell für Radfahrer optimierte OSM-Karte)
+      // 1. Basiskarte (unten): CyclOSM Fahrradkarte
       const cyclOsmStandard = L.tileLayer(
         "https://{s}.tile.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
         {
@@ -56,15 +54,17 @@
         }
       ).addTo(map);
 
-      // 2. Optionale Ebene: Klassische OpenStreetMap-Ansicht zum Umschalten
-      const osmStandard = L.tileLayer(
+      // 2. Zweite Karte (darüber, halbtransparent): Standard OSM
+      // Beide haben .addTo(map), sind also direkt beim Start aktiv!
+      const osmOverlay = L.tileLayer(
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
         {
           maxZoom: 19,
+          opacity: 0.45, // 45 % Deckkraft, damit CyclOSM darunter sichtbar bleibt
           attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }
-      );
+      ).addTo(map);
 
       // 3. Overlay-Ebene: Waymarked Trails (markierte Radrouten-Netze)
       const cyclingRoutesOverlay = L.tileLayer(
@@ -76,22 +76,22 @@
         }
       ).addTo(map);
 
-      // Ebenen-Umschalter oben rechts hinzufügen
+      // Ebenen-Umschalter oben rechts
       const baseMaps = {
         "Fahrradkarte (CyclOSM)": cyclOsmStandard,
-        "Standard (OSM)": osmStandard,
       };
 
       const overlayMaps = {
+        "Standard-OSM (überlagert)": osmOverlay,
         "Radrouten-Netz": cyclingRoutesOverlay,
       };
 
       L.control.layers(baseMaps, overlayMaps).addTo(map);
 
-      // Maßstab unten links einblenden (metrisch)
+      // Maßstab unten links (metrisch)
       L.control.scale({ imperial: false }).addTo(map);
 
-      // Button für GPS-Standortbestimmung hinzufügen
+      // Button für GPS-Standortbestimmung
       const locateControl = L.control({ position: "topleft" });
       locateControl.onAdd = function () {
         const btn = L.DomUtil.create("button", "leaflet-bar leaflet-control");
@@ -112,7 +112,7 @@
       };
       locateControl.addTo(map);
 
-      // Marker setzen, sobald der Standort gefunden wurde
+      // Standort-Marker
       let locationMarker = null;
       let locationCircle = null;
 
