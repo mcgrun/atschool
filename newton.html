@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton Web – CAS & Funktionsplotter</title>
+
+  <!-- Plotly.js für interaktive Graphen -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <!-- MathJax für saubere LaTeX-Formeldarstellung -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <!-- Pyodide (Python + SymPy + NumPy in WebAssembly) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .back-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1000px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Eingabezeile */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .field.grow { flex: 1 1 260px; }
+    .field.small { width: 95px; }
+    label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    input[type="text"], input[type="number"] {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: "Consolas", "Fira Code", monospace;
+    }
+    input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover:not(:disabled) { background: #7dd3fc; }
+    button:disabled {
+      background: #475569;
+      color: #94a3b8;
+      cursor: wait;
+    }
+
+    .presets {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .preset-chip {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .preset-chip:hover { background: rgba(56, 189, 248, 0.25); }
+
+    #status {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: #fbbf24;
+      font-weight: 500;
+    }
+    #status.ready { color: #34d399; }
+    #status.error { color: #f87171; }
+
+    /* Symbolische Ergebnisse */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .result-box {
+      background: #0f172a;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border-left: 4px solid #38bdf8;
+      overflow-x: auto;
+    }
+    .result-box.d1 { border-left-color: #fbbf24; }
+    .result-box.d2 { border-left-color: #f43f5e; }
+    .result-box.int { border-left-color: #10b981; }
+    .result-title {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .math-output {
+      font-size: 1.05rem;
+      min-height: 1.8rem;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Plot-Bereich */
+    #plot {
+      width: 100%;
+      height: 440px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧮 Newton Web <span style="font-size: 0.85rem; font-weight: 400; color: #94a3b8;">(SymPy + Plotly)</span></h1>
+  <a href="index.html" class="back-link">← Startseite</a>
+</header>
+
+<div class="container">
+  <div class="card">
+    <form class="controls" id="calc-form">
+      <div class="field grow">
+        <label for="expr-input">Funktion $f(x)$</label>
+        <input type="text" id="expr-input" value="x**3 - 3*x" placeholder="z. B. sin(x) * exp(-0.2*x)" />
+      </div>
+      <div class="field small">
+        <label for="xmin-input">x min</label>
+        <input type="number" id="xmin-input" value="-4" step="any" />
+      </div>
+      <div class="field small">
+        <label for="xmax-input">x max</label>
+        <input type="number" id="xmax-input" value="4" step="any" />
+      </div>
+      <button type="submit" id="run-btn" disabled>Lade SymPy...</button>
+    </form>
+
+    <div class="presets">
+      <span>Beispiele:</span>
+      <button type="button" class="preset-chip" data-expr="x**3 - 3*x" data-min="-3" data-max="3">x³ - 3x</button>
+      <button type="button" class="preset-chip" data-expr="sin(x) * exp(-0.2*x)" data-min="0" data-max="15">Gedämpfte Schwingung</button>
+      <button type="button" class="preset-chip" data-expr="exp(-x**2)" data-min="-3" data-max="3">Gauß-Glocke</button>
+      <button type="button" class="preset-chip" data-expr="(x**2 - 1)/(x**2 + 1)" data-min="-5" data-max="5">Gebrochenrational</button>
+    </div>
+
+    <div id="status">⏳ Initialisiere Python & SymPy im Browser (dauert beim ersten Start ca. 5–10 Sek.)...</div>
+  </div>
+
+  <div class="card">
+    <div class="results-grid">
+      <div class="result-box">
+        <div class="result-title">Funktion $f(x)$</div>
+        <div class="math-output" id="out-f">$-$</div>
+      </div>
+      <div class="result-box d1">
+        <div class="result-title">1. Ableitung $f'(x)$</div>
+        <div class="math-output" id="out-d1">$-$</div>
+      </div>
+      <div class="result-box d2">
+        <div class="result-title">2. Ableitung $f''(x)$</div>
+        <div class="math-output" id="out-d2">$-$</div>
+      </div>
+      <div class="result-box int">
+        <div class="result-title">Stammfunktion $\int f(x)\,dx$</div>
+        <div class="math-output" id="out-int">$-$</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 0.75rem;">
+    <div id="plot"></div>
+  </div>
+</div>
+
+<script>
+  let pyodide = null;
+
+  const pythonSetupCode = `
+import json
+import numpy as np
+import sympy as sp
+from sympy.parsing.sympy_parser import (
+    parse_expr,
+    standard_transformations,
+    implicit_multiplication_application,
+    convert_xor
+)
+
+x = sp.Symbol('x')
+transformations = standard_transformations + (
+    implicit_multiplication_application,
+    convert_xor
+)
+
+def analyze_function(expr_str, xmin, xmax):
+    # ^ zu ** und implizite Multiplikation (z. B. 2x -> 2*x) erlauben
+    f = parse_expr(expr_str, local_dict={'x': x}, transformations=transformations)
+    f1 = sp.simplify(sp.diff(f, x))
+    f2 = sp.simplify(sp.diff(f1, x))
+    F = sp.integrate(f, x)
+
+    # Numerische Auswertung für den Plot
+    xs = np.linspace(float(xmin), float(xmax), 500)
+
+    def eval_curve(sym_expr):
+        fn = sp.lambdify(x, sym_expr, modules=['numpy'])
+        try:
+            ys = fn(xs)
+            if np.isscalar(ys):
+                ys = np.full_like(xs, float(ys))
+            ys = np.array(ys, dtype=float)
+            # Polstellen / NaN / Inf für sauberen Plot filtern
+            ys[~np.isfinite(ys)] = np.nan
+            ys[np.abs(ys) > 1e4] = np.nan
+            return [None if np.isnan(v) else round(float(v), 6) for v in ys]
+        except Exception:
+            return [None] * len(xs)
+
+    return json.dumps({
+        "latex_f": sp.latex(f),
+        "latex_f1": sp.latex(f1),
+        "latex_f2": sp.latex(f2),
+        "latex_F": sp.latex(F) + " + C",
+        "x": [round(float(v), 5) for v in xs],
+        "y_f": eval_curve(f),
+        "y_f1": eval_curve(f1),
+        "y_f2": eval_curve(f2)
+    })
+`;
+
+  async function initPyodideEngine() {
+    const statusEl = document.getElementById("status");
+    const runBtn = document.getElementById("run-btn");
+
+    try {
+      pyodide = await loadPyodide();
+      statusEl.textContent = "⏳ Lade SymPy und NumPy...";
+      await pyodide.loadPackage(["sympy", "numpy"]);
+      await pyodide.runPythonAsync(pythonSetupCode);
+
+      statusEl.textContent = "✅ SymPy bereit. Gib eine Funktion ein (z. B. 2x^3 - 4x oder sin(x)).";
+      statusEl.className = "ready";
+      runBtn.disabled = false;
+      runBtn.textContent = "Berechnen & Plotten";
+
+      // Erste Beispielberechnung direkt ausführen
+      calculateAndPlot();
+    } catch (err) {
+      statusEl.textContent = "❌ Fehler beim Laden von Pyodide: " + err.message;
+      statusEl.className = "error";
+    }
+  }
+
+  async function calculateAndPlot(event) {
+    if (event) event.preventDefault();
+    if (!pyodide) return;
+
+    const statusEl = document.getElementById("status");
+    const exprStr = document.getElementById("expr-input").value.trim();
+    const xmin = parseFloat(document.getElementById("xmin-input").value);
+    const xmax = parseFloat(document.getElementById("xmax-input").value);
+
+    if (!exprStr || isNaN(xmin) || isNaN(xmax) || xmin >= xmax) {
+      statusEl.textContent = "⚠️ Bitte einen gültigen Term und einen Bereich mit x min < x max eingeben.";
+      statusEl.className = "error";
+      return;
+    }
+
+    try {
+      pyodide.globals.set("user_expr", exprStr);
+      pyodide.globals.set("user_xmin", xmin);
+      pyodide.globals.set("user_xmax", xmax);
+
+      const rawJson = await pyodide.runPythonAsync(
+        "analyze_function(user_expr, user_xmin, user_xmax)"
+      );
+      const res = JSON.parse(rawJson);
+
+      document.getElementById("out-f").innerHTML = `$$f(x) = ${res.latex_f}$$`;
+      document.getElementById("out-d1").innerHTML = `$$f'(x) = ${res.latex_f1}$$`;
+      document.getElementById("out-d2").innerHTML = `$$f''(x) = ${res.latex_f2}$$`;
+      document.getElementById("out-int").innerHTML = `$$F(x) = ${res.latex_F}$$`;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        await MathJax.typesetPromise();
+      }
+
+      const traces = [
+        {
+          x: res.x,
+          y: res.y_f,
+          name: "f(x)",
+          type: "scatter",
+          mode: "lines",
+          line: { color: "#38bdf8", width: 3 }
+        },
+        {
+          x: res.x,
+          y: res.y_f1,
+          name: "f'(x)",
+          type: "scatter",
+          mode: "lines",
+          line: { color: "#fbbf24", width: 2, dash: "dash" }
+        },
+        {
+          x: res.x,
+          y: res.y_f2,
+          name: "f''(x)",
+          type: "scatter",
+          mode: "lines",
+          line: { color: "#f43f5e", width: 1.8, dash: "dot" }
+        }
+      ];
+
+      const layout = {
+        paper_bgcolor: "#1e293b",
+        plot_bgcolor: "#0f172a",
+        font: { color: "#f8fafc" },
+        margin: { t: 25, r: 20, b: 40, l: 45 },
+        xaxis: {
+          title: "x",
+          gridcolor: "#334155",
+          zerolinecolor: "#94a3b8",
+          zerolinewidth: 1.5
+        },
+        yaxis: {
+          title: "y",
+          gridcolor: "#334155",
+          zerolinecolor: "#94a3b8",
+          zerolinewidth: 1.5
+        },
+        legend: { orientation: "h", y: 1.12 }
+      };
+
+      Plotly.newPlot("plot", traces, layout, { responsive: true });
+
+      statusEl.textContent = "✅ Berechnung abgeschlossen.";
+      statusEl.className = "ready";
+    } catch (err) {
+      statusEl.textContent = "⚠️ Syntaxfehler im Funktionsterm: " + err.message.split("\n").pop();
+      statusEl.className = "error";
+    }
+  }
+
+  document.getElementById("calc-form").addEventListener("submit", calculateAndPlot);
+
+  document.querySelectorAll(".preset-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("expr-input").value = btn.dataset.expr;
+      document.getElementById("xmin-input").value = btn.dataset.min;
+      document.getElementById("xmax-input").value = btn.dataset.max;
+      calculateAndPlot();
+    });
+  });
+
+  initPyodideEngine();
+</script>
+
+</body>
+</html>
