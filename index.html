@@ -37,26 +37,47 @@
       align-items: center;
       padding: 2rem;
     }
-    .map-btn {
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 720px;
+    }
+    .nav-btn {
+      flex: 1 1 260px;
       display: inline-flex;
+      justify-content: center;
       align-items: center;
       gap: 0.75rem;
-      padding: 1.25rem 2.5rem;
-      font-size: clamp(1.2rem, 3vw, 1.5rem);
+      padding: 1.35rem 2rem;
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
       font-weight: 700;
       color: #0f172a;
-      background: #38bdf8;
       text-decoration: none;
       border-radius: 14px;
-      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
       transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .map-btn:hover {
+    .nav-btn.map {
+      background: #38bdf8;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+    }
+    .nav-btn.map:hover {
       background: #7dd3fc;
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45);
     }
-    .map-btn:active {
+    .nav-btn.weather {
+      background: #fbbf24;
+      box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
+    }
+    .nav-btn.weather:hover {
+      background: #fcd34d;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(251, 191, 36, 0.42);
+    }
+    .nav-btn:active {
       transform: translateY(0);
     }
   </style>
@@ -67,7 +88,10 @@
   </header>
 
   <main>
-    <a href="map.html" class="map-btn">🗺️ Zur Fahrradkarte</a>
+    <div class="button-grid">
+      <a href="map.html" class="nav-btn map">🗺️ Fahrradkarte</a>
+      <a href="wetter.html" class="nav-btn weather">🌦️ Wetter & Radar</a>
+    </div>
   </main>
 </body>
 </html>
