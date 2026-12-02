@@ -11,7 +11,10 @@
   <!-- MathJax für saubere LaTeX-Formeldarstellung -->
   <script>
     window.MathJax = {
-      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
       svg: { fontCache: 'global' }
     };
   </script>
@@ -191,6 +194,7 @@
       padding: 0.9rem 1rem;
       border-radius: 8px;
       border-top: 3px solid #10b981;
+      overflow-x: auto;
     }
     .point-box.ext { border-top-color: #f97316; }
     .point-box.infl { border-top-color: #a855f7; }
@@ -200,7 +204,7 @@
       font-size: 0.92rem;
     }
     .point-list li {
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.45rem;
     }
     .approx-note {
       color: #94a3b8;
@@ -252,7 +256,7 @@
   </div>
 
   <!-- Ableitungen & Stammfunktion -->
-  <div class="card">
+  <div class="card" id="results-card">
     <div class="results-grid">
       <div class="result-box">
         <div class="result-title">Funktion $f(x)$</div>
@@ -274,7 +278,7 @@
   </div>
 
   <!-- Nullstellen, Extrempunkte, Wendepunkte -->
-  <div class="card">
+  <div class="card" id="points-card">
     <div class="points-grid">
       <div class="point-box">
         <div class="result-title">🟢 Nullstellen ($f(x) = 0$)</div>
@@ -324,8 +328,7 @@ def find_real_roots_in_interval(expr, xmin, xmax):
         sol = sp.solveset(expr, x, domain=domain)
         if isinstance(sol, sp.FiniteSet):
             roots = list(sol)
-        elif hasattr(sol, 'atoms'):
-            # Fallback über solve für transzendente Gleichungen
+        else:
             raw = sp.solve(expr, x)
             for r in raw:
                 if r.is_real:
@@ -343,14 +346,16 @@ def find_real_roots_in_interval(expr, xmin, xmax):
         except Exception:
             pass
 
-    # Duplikate entfernen und sortieren
     unique_roots = []
     seen_vals = []
     for r in roots:
-        rv = float(r.evalf())
-        if not any(abs(rv - sv) < 1e-7 for sv in seen_vals):
-            seen_vals.append(rv)
-            unique_roots.append(r)
+        try:
+            rv = float(r.evalf())
+            if np.isfinite(rv) and not any(abs(rv - sv) < 1e-7 for sv in seen_vals):
+                seen_vals.append(rv)
+                unique_roots.append(r)
+        except Exception:
+            pass
 
     unique_roots.sort(key=lambda r: float(r.evalf()))
     return unique_roots
@@ -359,7 +364,6 @@ def analyze_function(expr_str, xmin, xmax):
     f = parse_expr(expr_str, local_dict={'x': x}, transformations=transformations)
     f1 = sp.simplify(sp.diff(f, x))
     f2 = sp.simplify(sp.diff(f1, x))
-    f3 = sp.simplify(sp.diff(f2, x))
     F = sp.integrate(f, x)
 
     # 1. Nullstellen
@@ -370,7 +374,8 @@ def analyze_function(expr_str, xmin, xmax):
             "label": f"N_{idx}",
             "x": round(rx, 5),
             "y": 0.0,
-            "latex": f"N_{idx}\\left({sp.latex(r)} \\mid 0\\right)"
+            "x_latex": sp.latex(r),
+            "y_latex": "0"
         })
 
     # 2. Extrempunkte (inkl. Sattelpunkt-Prüfung)
@@ -393,7 +398,6 @@ def analyze_function(expr_str, xmin, xmax):
             lbl = f"T_{t_idx}"
             t_idx += 1
         else:
-            # Vorzeichenwechsel von f' prüfen
             eps = 1e-4
             left_v = float(f1.subs(x, rx - eps).evalf())
             right_v = float(f1.subs(x, rx + eps).evalf())
@@ -415,7 +419,8 @@ def analyze_function(expr_str, xmin, xmax):
             "label": lbl,
             "x": round(rx, 5),
             "y": round(ry, 5),
-            "latex": f"{lbl}\\left({sp.latex(r)} \\mid {sp.latex(y_sym)}\\right)"
+            "x_latex": sp.latex(r),
+            "y_latex": sp.latex(y_sym)
         })
 
     # 3. Wendepunkte (f''(x) = 0 und VZW von f'')
@@ -437,10 +442,10 @@ def analyze_function(expr_str, xmin, xmax):
                 "label": lbl,
                 "x": round(rx, 5),
                 "y": round(ry, 5),
-                "latex": f"{lbl}\\left({sp.latex(r)} \\mid {sp.latex(y_sym)}\\right)"
+                "x_latex": sp.latex(r),
+                "y_latex": sp.latex(y_sym)
             })
 
-    # Numerische Auswertung für den Plot
     xs = np.linspace(float(xmin), float(xmax), 500)
 
     def eval_curve(sym_expr):
@@ -501,8 +506,22 @@ def analyze_function(expr_str, xmin, xmax):
     }
     ul.innerHTML = items.map(pt => {
       const kindPrefix = includeKind ? `<strong>${pt.kind}:</strong> ` : "";
-      return `<li>${kindPrefix}$${pt.latex}$ <span class="approx-note">(≈ ${pt.x} | ${pt.y})</span></li>`;
+      const tex = `$${pt.label}\\!\\left(${pt.x_latex} \\,\\middle|\\, ${pt.y_latex}\\right)$`;
+      return `<li>${kindPrefix}${tex} <span class="approx-note">(≈ ${pt.x} | ${pt.y})</span></li>`;
     }).join("");
+  }
+
+  async function typesetMath(elements) {
+    if (!window.MathJax) return;
+    if (MathJax.startup && MathJax.startup.promise) {
+      await MathJax.startup.promise;
+    }
+    if (MathJax.typesetClear) {
+      MathJax.typesetClear(elements);
+    }
+    if (MathJax.typesetPromise) {
+      await MathJax.typesetPromise(elements);
+    }
   }
 
   async function calculateAndPlot(event) {
@@ -530,18 +549,19 @@ def analyze_function(expr_str, xmin, xmax):
       );
       const res = JSON.parse(rawJson);
 
-      document.getElementById("out-f").innerHTML = `$$f(x) = ${res.latex_f}$$`;
-      document.getElementById("out-d1").innerHTML = `$$f'(x) = ${res.latex_f1}$$`;
-      document.getElementById("out-d2").innerHTML = `$$f''(x) = ${res.latex_f2}$$`;
-      document.getElementById("out-int").innerHTML = `$$F(x) = ${res.latex_F}$$`;
+      document.getElementById("out-f").textContent = `$$f(x) = ${res.latex_f}$$`;
+      document.getElementById("out-d1").textContent = `$$f'(x) = ${res.latex_f1}$$`;
+      document.getElementById("out-d2").textContent = `$$f''(x) = ${res.latex_f2}$$`;
+      document.getElementById("out-int").textContent = `$$F(x) = ${res.latex_F}$$`;
 
       renderPointList("list-zeros", res.zeros, false);
       renderPointList("list-extrema", res.extrema, true);
       renderPointList("list-inflections", res.inflections, false);
 
-      if (window.MathJax && window.MathJax.typesetPromise) {
-        await MathJax.typesetPromise();
-      }
+      await typesetMath([
+        document.getElementById("results-card"),
+        document.getElementById("points-card")
+      ]);
 
       const traces = [
         {
@@ -570,7 +590,6 @@ def analyze_function(expr_str, xmin, xmax):
         }
       ];
 
-      // Nullstellen-Marker
       if (res.zeros.length > 0) {
         traces.push({
           x: res.zeros.map(p => p.x),
@@ -585,7 +604,6 @@ def analyze_function(expr_str, xmin, xmax):
         });
       }
 
-      // Extrempunkte-Marker
       if (res.extrema.length > 0) {
         traces.push({
           x: res.extrema.map(p => p.x),
@@ -600,7 +618,6 @@ def analyze_function(expr_str, xmin, xmax):
         });
       }
 
-      // Wendepunkte-Marker
       if (res.inflections.length > 0) {
         traces.push({
           x: res.inflections.map(p => p.x),
@@ -640,7 +657,7 @@ def analyze_function(expr_str, xmin, xmax):
       statusEl.textContent = "✅ Kurvendiskussion abgeschlossen.";
       statusEl.className = "ready";
     } catch (err) {
-      statusEl.textContent = "⚠️ Syntaxfehler im Funktionsterm: " + err.message.split("\n").pop();
+      statusEl.textContent = "⚠️ Fehler: " + err.message.split("\n").pop();
       statusEl.className = "error";
     }
   }
