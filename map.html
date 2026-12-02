@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fahrradkarte Umgebung</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+    }
+    #map {
+      height: 100vh;
+      width: 100vw;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JavaScript -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Direkt eingebettetes Kartenskript -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Startkoordinaten: Raum Bochum / Herne (Ruhrgebiet)
+      const defaultCoords = [51.515, 7.215];
+      const defaultZoom = 13;
+
+      // Karte im HTML-Element mit der ID "map" initialisieren
+      const map = L.map("map").setView(defaultCoords, defaultZoom);
+
+      // 1. Hauptebene: CyclOSM (speziell für Radfahrer optimierte OSM-Karte)
+      const cyclOsmStandard = L.tileLayer(
+        "https://{s}.tile.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
+        {
+          maxZoom: 20,
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Style: <a href="https://www.cyclosm.org/">CyclOSM</a>',
+        }
+      ).addTo(map);
+
+      // 2. Optionale Ebene: Klassische OpenStreetMap-Ansicht zum Umschalten
+      const osmStandard = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          maxZoom: 19,
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }
+      );
+
+      // 3. Overlay-Ebene: Waymarked Trails (markierte Radrouten-Netze)
+      const cyclingRoutesOverlay = L.tileLayer(
+        "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",
+        {
+          maxZoom: 18,
+          attribution:
+            'Radrouten: <a href="https://cycling.waymarkedtrails.org/">Waymarked Trails</a>',
+        }
+      ).addTo(map);
+
+      // Ebenen-Umschalter oben rechts hinzufügen
+      const baseMaps = {
+        "Fahrradkarte (CyclOSM)": cyclOsmStandard,
+        "Standard (OSM)": osmStandard,
+      };
+
+      const overlayMaps = {
+        "Radrouten-Netz": cyclingRoutesOverlay,
+      };
+
+      L.control.layers(baseMaps, overlayMaps).addTo(map);
+
+      // Maßstab unten links einblenden (metrisch)
+      L.control.scale({ imperial: false }).addTo(map);
+
+      // Button für GPS-Standortbestimmung hinzufügen
+      const locateControl = L.control({ position: "topleft" });
+      locateControl.onAdd = function () {
+        const btn = L.DomUtil.create("button", "leaflet-bar leaflet-control");
+        btn.innerHTML = "📍";
+        btn.title = "Meinen Standort anzeigen";
+        btn.style.width = "34px";
+        btn.style.height = "34px";
+        btn.style.fontSize = "18px";
+        btn.style.cursor = "pointer";
+        btn.style.backgroundColor = "#fff";
+        btn.style.border = "none";
+
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          map.locate({ setView: true, maxZoom: 15 });
+        };
+        return btn;
+      };
+      locateControl.addTo(map);
+
+      // Marker setzen, sobald der Standort gefunden wurde
+      let locationMarker = null;
+      let locationCircle = null;
+
+      map.on("locationfound", (e) => {
+        if (locationMarker) {
+          map.removeLayer(locationMarker);
+          map.removeLayer(locationCircle);
+        }
+        locationMarker = L.marker(e.latlng)
+          .addTo(map)
+          .bindPopup("Dein aktueller Standort")
+          .openPopup();
+        locationCircle = L.circle(e.latlng, { radius: e.accuracy / 2 }).addTo(map);
+      });
+
+      map.on("locationerror", () => {
+        alert("Standort konnte nicht ermittelt werden. Bitte GPS/Standortfreigabe prüfen.");
+      });
+    });
+  </script>
+</body>
+</html>
