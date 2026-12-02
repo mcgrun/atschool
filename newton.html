@@ -123,6 +123,14 @@
       color: #94a3b8;
       cursor: wait;
     }
+    button.secondary {
+      background: #334155;
+      color: #e2e8f0;
+      padding: 0.7rem 1rem;
+    }
+    button.secondary:hover:not(:disabled) {
+      background: #475569;
+    }
 
     .presets {
       margin-top: 0.75rem;
@@ -215,18 +223,68 @@
     /* Plot-Bereich */
     #plot {
       width: 100%;
-      height: 470px;
+      height: 450px;
+    }
+
+    /* Interaktive CAS-Konsole */
+    .cas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .cas-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #f8fafc;
+    }
+    .cas-hint {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .cas-history {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .cas-entry {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+    }
+    .cas-in {
+      font-family: "Consolas", "Fira Code", monospace;
+      font-size: 0.9rem;
+      color: #38bdf8;
+      margin-bottom: 0.35rem;
+    }
+    .cas-out {
+      font-size: 1.05rem;
+      color: #f8fafc;
+    }
+    .cas-err {
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: #f87171;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>🧮 Newton Web <span style="font-size: 0.85rem; font-weight: 400; color: #94a3b8;">(Kurvendiskussion & Plotter)</span></h1>
+  <h1>🧮 Newton Web <span style="font-size: 0.85rem; font-weight: 400; color: #94a3b8;">(CAS, Kurvendiskussion & Plotter)</span></h1>
   <a href="index.html" class="back-link">← Startseite</a>
 </header>
 
 <div class="container">
+  <!-- Funktionsplotter & Kurvendiskussion -->
   <div class="card">
     <form class="controls" id="calc-form">
       <div class="field grow">
@@ -246,10 +304,10 @@
 
     <div class="presets">
       <span>Beispiele:</span>
-      <button type="button" class="preset-chip" data-expr="x**3 - 3*x" data-min="-3" data-max="3">x³ - 3x</button>
-      <button type="button" class="preset-chip" data-expr="x**4 - 4*x**2 + 2" data-min="-2.5" data-max="2.5">x⁴ - 4x² + 2</button>
-      <button type="button" class="preset-chip" data-expr="sin(x) * exp(-0.2*x)" data-min="0" data-max="12">Gedämpfte Schwingung</button>
-      <button type="button" class="preset-chip" data-expr="x * exp(-x)" data-min="-1" data-max="6">x · e⁻ˣ</button>
+      <button type="button" class="preset-chip plot-preset" data-expr="x**3 - 3*x" data-min="-3" data-max="3">x³ - 3x</button>
+      <button type="button" class="preset-chip plot-preset" data-expr="x**4 - 4*x**2 + 2" data-min="-2.5" data-max="2.5">x⁴ - 4x² + 2</button>
+      <button type="button" class="preset-chip plot-preset" data-expr="sin(x) * exp(-0.2*x)" data-min="0" data-max="12">Gedämpfte Schwingung</button>
+      <button type="button" class="preset-chip plot-preset" data-expr="x * exp(-x)" data-min="-1" data-max="6">x · e⁻ˣ</button>
     </div>
 
     <div id="status">⏳ Initialisiere Python & SymPy im Browser (dauert beim ersten Start ca. 5–10 Sek.)...</div>
@@ -299,6 +357,35 @@
   <div class="card" style="padding: 0.75rem;">
     <div id="plot"></div>
   </div>
+
+  <!-- Interaktive CAS-Konsole -->
+  <div class="card" id="cas-card">
+    <div class="cas-header">
+      <h2>💻 Interaktive CAS-Konsole (SymPy)</h2>
+      <span class="cas-hint">Variablen <code>f</code>, <code>f1</code>, <code>f2</code>, <code>F</code> sowie <code>x, y, z, t, a, b, c</code> sind direkt nutzbar.</span>
+    </div>
+
+    <form class="controls" id="cas-form">
+      <div class="field grow">
+        <label for="cas-input">Ausdruck oder Zuweisung</label>
+        <input type="text" id="cas-input" placeholder="z. B. solve(x**2 - 5*x + 6, x) oder integrate(f, (x, 0, 2))" />
+      </div>
+      <button type="submit" id="cas-btn" disabled>Ausführen</button>
+      <button type="button" id="cas-clear-btn" class="secondary">Verlauf leeren</button>
+    </form>
+
+    <div class="presets">
+      <span>Schnellbefehle:</span>
+      <button type="button" class="preset-chip cas-preset" data-cmd="f.subs(x, 2)">f(2) berechnen</button>
+      <button type="button" class="preset-chip cas-preset" data-cmd="integrate(f, (x, 0, 2))">∫₀² f(x) dx</button>
+      <button type="button" class="preset-chip cas-preset" data-cmd="solve(x**2 - 5*x + 6, x)">Gleichung lösen</button>
+      <button type="button" class="preset-chip cas-preset" data-cmd="limit(sin(x)/x, x, 0)">Grenzwert lim</button>
+      <button type="button" class="preset-chip cas-preset" data-cmd="series(cos(x), x, 0, 6)">Taylor-Reihe</button>
+      <button type="button" class="preset-chip cas-preset" data-cmd="Matrix([[1, 2], [3, 4]]).inv()">Matrix-Inverse</button>
+    </div>
+
+    <div class="cas-history" id="cas-history"></div>
+  </div>
 </div>
 
 <script>
@@ -308,6 +395,7 @@
 import json
 import numpy as np
 import sympy as sp
+from sympy import *
 from sympy.parsing.sympy_parser import (
     parse_expr,
     standard_transformations,
@@ -315,11 +403,19 @@ from sympy.parsing.sympy_parser import (
     convert_xor
 )
 
-x = sp.Symbol('x', real=True)
+x, y, z, t, a, b, c = sp.symbols('x y z t a b c', real=True)
+f = sp.Integer(0)
+f1 = sp.Integer(0)
+f2 = sp.Integer(0)
+F = sp.Integer(0)
+
 transformations = standard_transformations + (
     implicit_multiplication_application,
     convert_xor
 )
+
+# Persistenter Namespace für die interaktive CAS-Konsole
+cas_namespace = dict(globals())
 
 def find_real_roots_in_interval(expr, xmin, xmax):
     domain = sp.Interval(float(xmin), float(xmax))
@@ -361,10 +457,17 @@ def find_real_roots_in_interval(expr, xmin, xmax):
     return unique_roots
 
 def analyze_function(expr_str, xmin, xmax):
+    global f, f1, f2, F
     f = parse_expr(expr_str, local_dict={'x': x}, transformations=transformations)
     f1 = sp.simplify(sp.diff(f, x))
     f2 = sp.simplify(sp.diff(f1, x))
     F = sp.integrate(f, x)
+
+    # Aktuelle Funktionen auch in der interaktiven Konsole bereitstellen
+    cas_namespace['f'] = f
+    cas_namespace['f1'] = f1
+    cas_namespace['f2'] = f2
+    cas_namespace['F'] = F
 
     # 1. Nullstellen
     zeros = []
@@ -378,7 +481,7 @@ def analyze_function(expr_str, xmin, xmax):
             "y_latex": "0"
         })
 
-    # 2. Extrempunkte (inkl. Sattelpunkt-Prüfung)
+    # 2. Extrempunkte
     extrema = []
     h_idx, t_idx, s_idx = 1, 1, 1
     for r in find_real_roots_in_interval(f1, xmin, xmax):
@@ -423,7 +526,7 @@ def analyze_function(expr_str, xmin, xmax):
             "y_latex": sp.latex(y_sym)
         })
 
-    # 3. Wendepunkte (f''(x) = 0 und VZW von f'')
+    # 3. Wendepunkte
     inflections = []
     w_idx = 1
     for r in find_real_roots_in_interval(f2, xmin, xmax):
@@ -474,11 +577,52 @@ def analyze_function(expr_str, xmin, xmax):
         "y_f1": eval_curve(f1),
         "y_f2": eval_curve(f2)
     })
+
+def eval_cas_command(cmd_str):
+    try:
+        # Prüfen, ob es eine Zuweisung (z. B. a = 5) ist (aber kein ==, <=, >=, !=)
+        is_assignment = False
+        if "=" in cmd_str and not any(op in cmd_str for op in ["==", "!=", "<=", ">="]):
+            lhs = cmd_str.split("=", 1)[0].strip()
+            if lhs.isidentifier():
+                is_assignment = True
+
+        if is_assignment:
+            var_name, rhs = cmd_str.split("=", 1)
+            var_name = var_name.strip()
+            val = eval(rhs.strip(), cas_namespace)
+            cas_namespace[var_name] = val
+            res_latex = f"{sp.latex(sp.Symbol(var_name))} = {sp.latex(val)}"
+            approx = None
+        else:
+            val = eval(cmd_str, cas_namespace)
+            cas_namespace['_'] = val
+            res_latex = sp.latex(val)
+            approx = None
+            if hasattr(val, 'evalf') and not isinstance(val, (sp.MatrixBase, bool)):
+                try:
+                    num = complex(val.evalf())
+                    if abs(num.imag) < 1e-12:
+                        approx = f"{num.real:.6g}"
+                except Exception:
+                    pass
+
+        return json.dumps({
+            "ok": True,
+            "latex": res_latex,
+            "approx": approx
+        })
+    except Exception as e:
+        return json.dumps({
+            "ok": False,
+            "error": str(e)
+        })
 `;
 
   async function initPyodideEngine() {
     const statusEl = document.getElementById("status");
     const runBtn = document.getElementById("run-btn");
+    const casBtn = document.getElementById("cas-btn");
 
     try {
       pyodide = await loadPyodide();
@@ -486,10 +630,11 @@ def analyze_function(expr_str, xmin, xmax):
       await pyodide.loadPackage(["sympy", "numpy"]);
       await pyodide.runPythonAsync(pythonSetupCode);
 
-      statusEl.textContent = "✅ SymPy bereit. Gib eine Funktion ein (z. B. x^3 - 3x oder sin(x)).";
+      statusEl.textContent = "✅ SymPy bereit. Oben plotten & analysieren, unten frei rechnen.";
       statusEl.className = "ready";
       runBtn.disabled = false;
       runBtn.textContent = "Berechnen & Plotten";
+      casBtn.disabled = false;
 
       calculateAndPlot();
     } catch (err) {
@@ -662,14 +807,75 @@ def analyze_function(expr_str, xmin, xmax):
     }
   }
 
-  document.getElementById("calc-form").addEventListener("submit", calculateAndPlot);
+  async function runCasCommand(event) {
+    if (event) event.preventDefault();
+    if (!pyodide) return;
 
-  document.querySelectorAll(".preset-chip").forEach((btn) => {
+    const inputEl = document.getElementById("cas-input");
+    const historyEl = document.getElementById("cas-history");
+    const cmd = inputEl.value.trim();
+    if (!cmd) return;
+
+    pyodide.globals.set("user_cas_cmd", cmd);
+    const rawJson = await pyodide.runPythonAsync("eval_cas_command(user_cas_cmd)");
+    const res = JSON.parse(rawJson);
+
+    const entry = document.createElement("div");
+    entry.className = "cas-entry";
+
+    const inLine = document.createElement("div");
+    inLine.className = "cas-in";
+    inLine.textContent = `>>> ${cmd}`;
+    entry.appendChild(inLine);
+
+    if (res.ok) {
+      const outLine = document.createElement("div");
+      outLine.className = "cas-out";
+      outLine.textContent = `$$${res.latex}$$`;
+      entry.appendChild(outLine);
+
+      if (res.approx && res.approx !== res.latex) {
+        const approxLine = document.createElement("div");
+        approxLine.className = "approx-note";
+        approxLine.textContent = `≈ ${res.approx}`;
+        entry.appendChild(approxLine);
+      }
+    } else {
+      const errLine = document.createElement("div");
+      errLine.className = "cas-err";
+      errLine.textContent = `Fehler: ${res.error}`;
+      entry.appendChild(errLine);
+    }
+
+    // Neuesten Eintrag oben einfügen
+    historyEl.prepend(entry);
+    inputEl.value = "";
+
+    if (res.ok) {
+      await typesetMath([entry]);
+    }
+  }
+
+  document.getElementById("calc-form").addEventListener("submit", calculateAndPlot);
+  document.getElementById("cas-form").addEventListener("submit", runCasCommand);
+
+  document.getElementById("cas-clear-btn").addEventListener("click", () => {
+    document.getElementById("cas-history").innerHTML = "";
+  });
+
+  document.querySelectorAll(".plot-preset").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.getElementById("expr-input").value = btn.dataset.expr;
       document.getElementById("xmin-input").value = btn.dataset.min;
       document.getElementById("xmax-input").value = btn.dataset.max;
       calculateAndPlot();
+    });
+  });
+
+  document.querySelectorAll(".cas-preset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("cas-input").value = btn.dataset.cmd;
+      runCasCommand();
     });
   });
 
