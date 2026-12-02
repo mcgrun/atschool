@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Newton Web – CAS & Funktionsplotter</title>
+  <title>Newton Web – CAS, Kurvendiskussion & Plotter</title>
 
   <!-- Plotly.js für interaktive Graphen -->
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -55,7 +55,7 @@
     .back-link:hover { text-decoration: underline; }
 
     .container {
-      max-width: 1000px;
+      max-width: 1050px;
       margin: 1.5rem auto;
       padding: 0 1rem;
       display: grid;
@@ -180,17 +180,45 @@
       align-items: center;
     }
 
+    /* Kurvendiskussion (Punkte) */
+    .points-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .point-box {
+      background: #0f172a;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border-top: 3px solid #10b981;
+    }
+    .point-box.ext { border-top-color: #f97316; }
+    .point-box.infl { border-top-color: #a855f7; }
+    .point-list {
+      margin: 0.4rem 0 0 0;
+      padding-left: 1.1rem;
+      font-size: 0.92rem;
+    }
+    .point-list li {
+      margin-bottom: 0.35rem;
+    }
+    .approx-note {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-family: monospace;
+    }
+
     /* Plot-Bereich */
     #plot {
       width: 100%;
-      height: 440px;
+      height: 470px;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>🧮 Newton Web <span style="font-size: 0.85rem; font-weight: 400; color: #94a3b8;">(SymPy + Plotly)</span></h1>
+  <h1>🧮 Newton Web <span style="font-size: 0.85rem; font-weight: 400; color: #94a3b8;">(Kurvendiskussion & Plotter)</span></h1>
   <a href="index.html" class="back-link">← Startseite</a>
 </header>
 
@@ -199,15 +227,15 @@
     <form class="controls" id="calc-form">
       <div class="field grow">
         <label for="expr-input">Funktion $f(x)$</label>
-        <input type="text" id="expr-input" value="x**3 - 3*x" placeholder="z. B. sin(x) * exp(-0.2*x)" />
+        <input type="text" id="expr-input" value="x**3 - 3*x" placeholder="z. B. x^3 - 3x" />
       </div>
       <div class="field small">
         <label for="xmin-input">x min</label>
-        <input type="number" id="xmin-input" value="-4" step="any" />
+        <input type="number" id="xmin-input" value="-3" step="any" />
       </div>
       <div class="field small">
         <label for="xmax-input">x max</label>
-        <input type="number" id="xmax-input" value="4" step="any" />
+        <input type="number" id="xmax-input" value="3" step="any" />
       </div>
       <button type="submit" id="run-btn" disabled>Lade SymPy...</button>
     </form>
@@ -215,14 +243,15 @@
     <div class="presets">
       <span>Beispiele:</span>
       <button type="button" class="preset-chip" data-expr="x**3 - 3*x" data-min="-3" data-max="3">x³ - 3x</button>
-      <button type="button" class="preset-chip" data-expr="sin(x) * exp(-0.2*x)" data-min="0" data-max="15">Gedämpfte Schwingung</button>
-      <button type="button" class="preset-chip" data-expr="exp(-x**2)" data-min="-3" data-max="3">Gauß-Glocke</button>
-      <button type="button" class="preset-chip" data-expr="(x**2 - 1)/(x**2 + 1)" data-min="-5" data-max="5">Gebrochenrational</button>
+      <button type="button" class="preset-chip" data-expr="x**4 - 4*x**2 + 2" data-min="-2.5" data-max="2.5">x⁴ - 4x² + 2</button>
+      <button type="button" class="preset-chip" data-expr="sin(x) * exp(-0.2*x)" data-min="0" data-max="12">Gedämpfte Schwingung</button>
+      <button type="button" class="preset-chip" data-expr="x * exp(-x)" data-min="-1" data-max="6">x · e⁻ˣ</button>
     </div>
 
     <div id="status">⏳ Initialisiere Python & SymPy im Browser (dauert beim ersten Start ca. 5–10 Sek.)...</div>
   </div>
 
+  <!-- Ableitungen & Stammfunktion -->
   <div class="card">
     <div class="results-grid">
       <div class="result-box">
@@ -244,6 +273,25 @@
     </div>
   </div>
 
+  <!-- Nullstellen, Extrempunkte, Wendepunkte -->
+  <div class="card">
+    <div class="points-grid">
+      <div class="point-box">
+        <div class="result-title">🟢 Nullstellen ($f(x) = 0$)</div>
+        <ul class="point-list" id="list-zeros"><li>-</li></ul>
+      </div>
+      <div class="point-box ext">
+        <div class="result-title">🟠 Extrempunkte ($f'(x) = 0$)</div>
+        <ul class="point-list" id="list-extrema"><li>-</li></ul>
+      </div>
+      <div class="point-box infl">
+        <div class="result-title">🟣 Wendepunkte ($f''(x) = 0$)</div>
+        <ul class="point-list" id="list-inflections"><li>-</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plot -->
   <div class="card" style="padding: 0.75rem;">
     <div id="plot"></div>
   </div>
@@ -263,18 +311,134 @@ from sympy.parsing.sympy_parser import (
     convert_xor
 )
 
-x = sp.Symbol('x')
+x = sp.Symbol('x', real=True)
 transformations = standard_transformations + (
     implicit_multiplication_application,
     convert_xor
 )
 
+def find_real_roots_in_interval(expr, xmin, xmax):
+    domain = sp.Interval(float(xmin), float(xmax))
+    roots = []
+    try:
+        sol = sp.solveset(expr, x, domain=domain)
+        if isinstance(sol, sp.FiniteSet):
+            roots = list(sol)
+        elif hasattr(sol, 'atoms'):
+            # Fallback über solve für transzendente Gleichungen
+            raw = sp.solve(expr, x)
+            for r in raw:
+                if r.is_real:
+                    rv = float(r.evalf())
+                    if float(xmin) <= rv <= float(xmax):
+                        roots.append(r)
+    except Exception:
+        try:
+            raw = sp.solve(expr, x)
+            for r in raw:
+                if r.is_real:
+                    rv = float(r.evalf())
+                    if float(xmin) <= rv <= float(xmax):
+                        roots.append(r)
+        except Exception:
+            pass
+
+    # Duplikate entfernen und sortieren
+    unique_roots = []
+    seen_vals = []
+    for r in roots:
+        rv = float(r.evalf())
+        if not any(abs(rv - sv) < 1e-7 for sv in seen_vals):
+            seen_vals.append(rv)
+            unique_roots.append(r)
+
+    unique_roots.sort(key=lambda r: float(r.evalf()))
+    return unique_roots
+
 def analyze_function(expr_str, xmin, xmax):
-    # ^ zu ** und implizite Multiplikation (z. B. 2x -> 2*x) erlauben
     f = parse_expr(expr_str, local_dict={'x': x}, transformations=transformations)
     f1 = sp.simplify(sp.diff(f, x))
     f2 = sp.simplify(sp.diff(f1, x))
+    f3 = sp.simplify(sp.diff(f2, x))
     F = sp.integrate(f, x)
+
+    # 1. Nullstellen
+    zeros = []
+    for idx, r in enumerate(find_real_roots_in_interval(f, xmin, xmax), start=1):
+        rx = float(r.evalf())
+        zeros.append({
+            "label": f"N_{idx}",
+            "x": round(rx, 5),
+            "y": 0.0,
+            "latex": f"N_{idx}\\left({sp.latex(r)} \\mid 0\\right)"
+        })
+
+    # 2. Extrempunkte (inkl. Sattelpunkt-Prüfung)
+    extrema = []
+    h_idx, t_idx, s_idx = 1, 1, 1
+    for r in find_real_roots_in_interval(f1, xmin, xmax):
+        y_sym = sp.simplify(f.subs(x, r))
+        if not y_sym.is_real:
+            continue
+        rx = float(r.evalf())
+        ry = float(y_sym.evalf())
+        d2_val = float(f2.subs(x, r).evalf())
+
+        if d2_val < -1e-7:
+            kind = "Hochpunkt"
+            lbl = f"H_{h_idx}"
+            h_idx += 1
+        elif d2_val > 1e-7:
+            kind = "Tiefpunkt"
+            lbl = f"T_{t_idx}"
+            t_idx += 1
+        else:
+            # Vorzeichenwechsel von f' prüfen
+            eps = 1e-4
+            left_v = float(f1.subs(x, rx - eps).evalf())
+            right_v = float(f1.subs(x, rx + eps).evalf())
+            if left_v > 0 and right_v < 0:
+                kind = "Hochpunkt"
+                lbl = f"H_{h_idx}"
+                h_idx += 1
+            elif left_v < 0 and right_v > 0:
+                kind = "Tiefpunkt"
+                lbl = f"T_{t_idx}"
+                t_idx += 1
+            else:
+                kind = "Sattelpunkt"
+                lbl = f"S_{s_idx}"
+                s_idx += 1
+
+        extrema.append({
+            "kind": kind,
+            "label": lbl,
+            "x": round(rx, 5),
+            "y": round(ry, 5),
+            "latex": f"{lbl}\\left({sp.latex(r)} \\mid {sp.latex(y_sym)}\\right)"
+        })
+
+    # 3. Wendepunkte (f''(x) = 0 und VZW von f'')
+    inflections = []
+    w_idx = 1
+    for r in find_real_roots_in_interval(f2, xmin, xmax):
+        y_sym = sp.simplify(f.subs(x, r))
+        if not y_sym.is_real:
+            continue
+        rx = float(r.evalf())
+        ry = float(y_sym.evalf())
+        eps = 1e-4
+        left_v = float(f2.subs(x, rx - eps).evalf())
+        right_v = float(f2.subs(x, rx + eps).evalf())
+        if left_v * right_v < 0:
+            lbl = f"W_{w_idx}"
+            w_idx += 1
+            inflections.append({
+                "label": lbl,
+                "x": round(rx, 5),
+                "y": round(ry, 5),
+                "latex": f"{lbl}\\left({sp.latex(r)} \\mid {sp.latex(y_sym)}\\right)"
+            })
 
     # Numerische Auswertung für den Plot
     xs = np.linspace(float(xmin), float(xmax), 500)
@@ -286,7 +450,6 @@ def analyze_function(expr_str, xmin, xmax):
             if np.isscalar(ys):
                 ys = np.full_like(xs, float(ys))
             ys = np.array(ys, dtype=float)
-            # Polstellen / NaN / Inf für sauberen Plot filtern
             ys[~np.isfinite(ys)] = np.nan
             ys[np.abs(ys) > 1e4] = np.nan
             return [None if np.isnan(v) else round(float(v), 6) for v in ys]
@@ -298,6 +461,9 @@ def analyze_function(expr_str, xmin, xmax):
         "latex_f1": sp.latex(f1),
         "latex_f2": sp.latex(f2),
         "latex_F": sp.latex(F) + " + C",
+        "zeros": zeros,
+        "extrema": extrema,
+        "inflections": inflections,
         "x": [round(float(v), 5) for v in xs],
         "y_f": eval_curve(f),
         "y_f1": eval_curve(f1),
@@ -315,17 +481,28 @@ def analyze_function(expr_str, xmin, xmax):
       await pyodide.loadPackage(["sympy", "numpy"]);
       await pyodide.runPythonAsync(pythonSetupCode);
 
-      statusEl.textContent = "✅ SymPy bereit. Gib eine Funktion ein (z. B. 2x^3 - 4x oder sin(x)).";
+      statusEl.textContent = "✅ SymPy bereit. Gib eine Funktion ein (z. B. x^3 - 3x oder sin(x)).";
       statusEl.className = "ready";
       runBtn.disabled = false;
       runBtn.textContent = "Berechnen & Plotten";
 
-      // Erste Beispielberechnung direkt ausführen
       calculateAndPlot();
     } catch (err) {
       statusEl.textContent = "❌ Fehler beim Laden von Pyodide: " + err.message;
       statusEl.className = "error";
     }
+  }
+
+  function renderPointList(elementId, items, includeKind = false) {
+    const ul = document.getElementById(elementId);
+    if (!items || items.length === 0) {
+      ul.innerHTML = `<li style="color:#64748b;">Keine im Intervall $[x_{\\min}, x_{\\max}]$</li>`;
+      return;
+    }
+    ul.innerHTML = items.map(pt => {
+      const kindPrefix = includeKind ? `<strong>${pt.kind}:</strong> ` : "";
+      return `<li>${kindPrefix}$${pt.latex}$ <span class="approx-note">(≈ ${pt.x} | ${pt.y})</span></li>`;
+    }).join("");
   }
 
   async function calculateAndPlot(event) {
@@ -358,6 +535,10 @@ def analyze_function(expr_str, xmin, xmax):
       document.getElementById("out-d2").innerHTML = `$$f''(x) = ${res.latex_f2}$$`;
       document.getElementById("out-int").innerHTML = `$$F(x) = ${res.latex_F}$$`;
 
+      renderPointList("list-zeros", res.zeros, false);
+      renderPointList("list-extrema", res.extrema, true);
+      renderPointList("list-inflections", res.inflections, false);
+
       if (window.MathJax && window.MathJax.typesetPromise) {
         await MathJax.typesetPromise();
       }
@@ -389,11 +570,56 @@ def analyze_function(expr_str, xmin, xmax):
         }
       ];
 
+      // Nullstellen-Marker
+      if (res.zeros.length > 0) {
+        traces.push({
+          x: res.zeros.map(p => p.x),
+          y: res.zeros.map(p => p.y),
+          text: res.zeros.map(p => `${p.label} (${p.x} | 0)`),
+          name: "Nullstellen",
+          type: "scatter",
+          mode: "markers+text",
+          textposition: "bottom center",
+          textfont: { color: "#10b981", size: 12 },
+          marker: { color: "#10b981", size: 10, symbol: "circle", line: { color: "#0f172a", width: 1.5 } }
+        });
+      }
+
+      // Extrempunkte-Marker
+      if (res.extrema.length > 0) {
+        traces.push({
+          x: res.extrema.map(p => p.x),
+          y: res.extrema.map(p => p.y),
+          text: res.extrema.map(p => `${p.label} (${p.x} | ${p.y})`),
+          name: "Extrempunkte",
+          type: "scatter",
+          mode: "markers+text",
+          textposition: "top center",
+          textfont: { color: "#f97316", size: 12 },
+          marker: { color: "#f97316", size: 11, symbol: "diamond", line: { color: "#0f172a", width: 1.5 } }
+        });
+      }
+
+      // Wendepunkte-Marker
+      if (res.inflections.length > 0) {
+        traces.push({
+          x: res.inflections.map(p => p.x),
+          y: res.inflections.map(p => p.y),
+          text: res.inflections.map(p => `${p.label} (${p.x} | ${p.y})`),
+          name: "Wendepunkte",
+          type: "scatter",
+          mode: "markers+text",
+          textposition: "top right",
+          textfont: { color: "#c084fc", size: 12 },
+          marker: { color: "#a855f7", size: 10, symbol: "square", line: { color: "#0f172a", width: 1.5 } }
+        });
+      }
+
       const layout = {
         paper_bgcolor: "#1e293b",
         plot_bgcolor: "#0f172a",
         font: { color: "#f8fafc" },
-        margin: { t: 25, r: 20, b: 40, l: 45 },
+        margin: { t: 30, r: 20, b: 40, l: 45 },
         xaxis: {
           title: "x",
           gridcolor: "#334155",
@@ -406,12 +632,12 @@ def analyze_function(expr_str, xmin, xmax):
           zerolinecolor: "#94a3b8",
           zerolinewidth: 1.5
         },
-        legend: { orientation: "h", y: 1.12 }
+        legend: { orientation: "h", y: 1.15 }
       };
 
       Plotly.newPlot("plot", traces, layout, { responsive: true });
 
-      statusEl.textContent = "✅ Berechnung abgeschlossen.";
+      statusEl.textContent = "✅ Kurvendiskussion abgeschlossen.";
       statusEl.className = "ready";
     } catch (err) {
       statusEl.textContent = "⚠️ Syntaxfehler im Funktionsterm: " + err.message.split("\n").pop();
