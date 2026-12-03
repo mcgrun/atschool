@@ -20,6 +20,8 @@
 
   <!-- lz-string für URL-Komprimierung -->
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <!-- QRCode.js für die QR-Code-Generierung -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -32,6 +34,7 @@
       --btn-hover: #e5e7eb;
       --accent: #2563eb;
       --code-bg: #f1f5f9;
+      --modal-bg: #ffffff;
     }
 
     body.dark-mode {
@@ -44,6 +47,7 @@
       --btn-hover: #374151;
       --accent: #3b82f6;
       --code-bg: #1e293b;
+      --modal-bg: #1f2937;
     }
 
     * {
@@ -97,11 +101,21 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
 
     button:hover {
       background-color: var(--btn-hover);
+    }
+
+    button.active-view {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.active-view:hover {
+      background-color: var(--accent);
+      opacity: 0.92;
     }
 
     button.copied {
@@ -147,6 +161,24 @@
       padding: 24px 32px;
       background-color: var(--preview-bg);
       line-height: 1.7;
+    }
+
+    /* Ansichts-Modi */
+    .workspace.mode-editor #editor {
+      border-right: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .workspace.mode-editor #preview {
+      display: none;
+    }
+
+    .workspace.mode-preview #editor {
+      display: none;
+    }
+    .workspace.mode-preview #preview {
+      max-width: 900px;
+      margin: 0 auto;
     }
 
     /* Markdown Vorschau Styling */
@@ -229,13 +261,173 @@
       opacity: 0.85;
     }
 
+    /* QR-Code Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--modal-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-box h3 {
+      margin-bottom: 8px;
+      font-size: 1.15em;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 16px;
+    }
+
+    #qrcode-container {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      border: 1px solid #e5e7eb;
+    }
+
+    #qr-warning {
+      color: #dc2626;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .modal-actions button {
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+    }
+
+    .modal-actions button.primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     @media (max-width: 768px) {
-      .workspace {
+      .workspace.mode-split {
         flex-direction: column;
       }
-      #editor {
+      .workspace.mode-split #editor {
         border-right: none;
         border-bottom: 1px solid var(--border-color);
+      }
+    }
+
+    /* Optimierte Druck- & PDF-Ansicht */
+    @media print {
+      @page {
+        margin: 1.8cm;
+      }
+
+      body, body.dark-mode {
+        background: #ffffff !important;
+        color: #000000 !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .toolbar,
+      .statusbar,
+      .modal-overlay,
+      #editor {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+
+      #preview {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      #preview h1, #preview h2, #preview h3, #preview h4 {
+        color: #000000 !important;
+        border-color: #cccccc !important;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      #preview pre,
+      #preview blockquote,
+      #preview table,
+      #preview .katex-display {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #preview pre {
+        background-color: #f4f6f8 !important;
+        border: 1px solid #d1d5db !important;
+        white-space: pre-wrap !important;
+        word-wrap: break-word !important;
+      }
+
+      #preview pre code,
+      #preview pre code * {
+        color: #111827 !important;
+        background: transparent !important;
+      }
+
+      #preview code {
+        background-color: #f1f5f9 !important;
+        color: #111827 !important;
+      }
+
+      #preview th {
+        background-color: #f3f4f6 !important;
+        color: #000000 !important;
+      }
+
+      #preview th, #preview td {
+        border-color: #9ca3af !important;
+      }
+
+      #preview a {
+        color: #000000 !important;
+        text-decoration: underline !important;
       }
     }
   </style>
@@ -268,21 +460,28 @@
     </div>
 
     <div class="toolbar-group">
+      <!-- Ansichts-Umschalter -->
+      <button onclick="setViewMode('editor')" id="view-editor" title="Nur Editor anzeigen">✏️ Editor</button>
+      <button onclick="setViewMode('split')" id="view-split" class="active-view" title="Editor & Vorschau nebeneinander">◫ Split</button>
+      <button onclick="setViewMode('preview')" id="view-preview" title="Nur Vorschau anzeigen">👁️ Vorschau</button>
+      <div class="separator"></div>
+
       <input type="file" id="fileInput" accept=".md,.txt,.markdown" style="display:none" onchange="openFile(event)">
       <button onclick="clearDocument()" class="danger" title="Alles löschen und neu beginnen">🗑️ Neu</button>
       <div class="separator"></div>
       <button onclick="document.getElementById('fileInput').click()">📂 Öffnen</button>
       <button onclick="downloadMarkdown()">💾 .md speichern</button>
       <button onclick="downloadHTML()">🌐 .html exportieren</button>
+      <button onclick="printDocument()" title="Dokument drucken oder als PDF speichern (Strg+P)">🖨️ PDF</button>
       <button onclick="copyToClipboard()" id="copyBtn" title="Gesamten Text in die Zwischenablage kopieren">📋 Kopieren</button>
-      <button onclick="shareAsLink()" id="shareBtn" title="Dokument komprimiert als URL-Link kopieren">🔗 Link teilen</button>
+      <button onclick="shareAsLink()" id="shareBtn" title="Share-Link kopieren & QR-Code anzeigen">🔗 Teilen</button>
       <div class="separator"></div>
       <button onclick="toggleTheme()" id="themeBtn" title="Hell/Dunkel umschalten">🌙</button>
     </div>
   </div>
 
   <!-- Arbeitsbereich -->
-  <div class="workspace">
+  <div class="workspace mode-split" id="workspace">
     <textarea id="editor" class="pane" placeholder="Schreibe hier dein Markdown & LaTeX..."></textarea>
     <div id="preview" class="pane"></div>
   </div>
@@ -293,11 +492,27 @@
     <span id="stats">0 Wörter | 0 Zeichen</span>
   </div>
 
+  <!-- QR-Code Modal -->
+  <div class="modal-overlay" id="qrModal" onclick="closeQrModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3>Dokument teilen</h3>
+      <p id="qrInfoText">Der Link wurde in die Zwischenablage kopiert. Scanne den QR-Code, um das Dokument direkt auf dem Smartphone zu öffnen:</p>
+      <div id="qrcode-container"></div>
+      <div id="qr-warning">Hinweis: Das Dokument ist für einen QR-Code zu lang. Nutze bitte den kopierten Link direkt.</div>
+      <div class="modal-actions">
+        <button class="primary" onclick="copyShareUrlAgain()" id="modalCopyBtn">📋 Link erneut kopieren</button>
+        <button onclick="closeQrModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const editor = document.getElementById('editor');
     const preview = document.getElementById('preview');
+    const workspace = document.getElementById('workspace');
     const stats = document.getElementById('stats');
     const saveStatus = document.getElementById('saveStatus');
+    let currentShareUrl = '';
 
     const defaultText = `# Markdown & LaTeX Editor
 
@@ -313,8 +528,9 @@ $$
 \\int_{-\\infty}^{\\infty} e^{-x^2} \\, dx = \\sqrt{\\pi}
 $$
 
-## Zero-Server Link-Sharing
-Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert in die URL zu schreiben und als Link zu kopieren!
+## Ansichten & Teilen
+- Wechsle oben rechts zwischen **✏️ Editor**, **◫ Split** und **👁️ Vorschau**.
+- Klicke auf **🔗 Teilen**, um einen komprimierten Link samt **QR-Code** zu erzeugen.
 `;
 
     // Marked konfigurieren
@@ -376,9 +592,34 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
       saveStatus.textContent = 'Gespeichert';
     }
 
-    // Dokument komprimiert in den URL-Hash schreiben und als Link kopieren
+    // Ansichts-Modus umschalten ('editor', 'split', 'preview')
+    function setViewMode(mode) {
+      workspace.classList.remove('mode-editor', 'mode-split', 'mode-preview');
+      workspace.classList.add('mode-' + mode);
+
+      document.getElementById('view-editor').classList.toggle('active-view', mode === 'editor');
+      document.getElementById('view-split').classList.toggle('active-view', mode === 'split');
+      document.getElementById('view-preview').classList.toggle('active-view', mode === 'preview');
+
+      localStorage.setItem('md_editor_view', mode);
+      if (mode !== 'preview') {
+        editor.focus();
+      }
+    }
+
+    // Drucken / Als PDF speichern
+    function printDocument() {
+      const firstHeading = preview.querySelector('h1, h2');
+      const originalTitle = document.title;
+      if (firstHeading && firstHeading.textContent.trim()) {
+        document.title = firstHeading.textContent.trim();
+      }
+      window.print();
+      document.title = originalTitle;
+    }
+
+    // Dokument komprimiert in den URL-Hash schreiben, kopieren & QR-Code öffnen
     async function shareAsLink() {
-      const shareBtn = document.getElementById('shareBtn');
       const rawText = editor.value;
 
       if (!rawText.trim()) {
@@ -389,23 +630,68 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
       const compressed = LZString.compressToEncodedURIComponent(rawText);
       const newHash = '#md=' + compressed;
       
-      // URL-Hash aktualisieren, ohne die Seite neu zu laden
       history.replaceState(null, '', newHash);
-      const shareUrl = window.location.href;
+      currentShareUrl = window.location.href;
 
-      await writeTextToClipboard(shareUrl);
+      await writeTextToClipboard(currentShareUrl);
 
-      // Komprimierungs-Info in der Statusleiste anzeigen
-      const urlSizeKB = (shareUrl.length / 1024).toFixed(1);
-      saveStatus.textContent = `Share-Link erstellt (${shareUrl.length} Zeichen / ${urlSizeKB} KB)`;
+      const urlSizeKB = (currentShareUrl.length / 1024).toFixed(1);
+      saveStatus.textContent = `Share-Link erstellt (${currentShareUrl.length} Zeichen / ${urlSizeKB} KB)`;
 
-      shareBtn.textContent = '✅ Link kopiert!';
-      shareBtn.classList.add('copied');
-      setTimeout(() => {
-        shareBtn.textContent = '🔗 Link teilen';
-        shareBtn.classList.remove('copied');
-      }, 2500);
+      openQrModal(currentShareUrl);
     }
+
+    function openQrModal(url) {
+      const modal = document.getElementById('qrModal');
+      const container = document.getElementById('qrcode-container');
+      const warning = document.getElementById('qr-warning');
+
+      container.innerHTML = '';
+      warning.style.display = 'none';
+      container.style.display = 'inline-flex';
+
+      // QR-Codes fassen maximal ca. 2.950 Zeichen bei niedriger Fehlerkorrektur
+      if (url.length > 2600) {
+        container.style.display = 'none';
+        warning.style.display = 'block';
+      } else {
+        try {
+          new QRCode(container, {
+            text: url,
+            width: 220,
+            height: 220,
+            colorDark: '#111827',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        } catch (e) {
+          container.style.display = 'none';
+          warning.style.display = 'block';
+        }
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.remove('open');
+    }
+
+    async function copyShareUrlAgain() {
+      const btn = document.getElementById('modalCopyBtn');
+      await writeTextToClipboard(currentShareUrl);
+      btn.textContent = '✅ Kopiert!';
+      setTimeout(() => {
+        btn.textContent = '📋 Link erneut kopieren';
+      }, 2000);
+    }
+
+    // Escape-Taste schließt das QR-Modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeQrModal();
+      }
+    });
 
     // Prüft beim Laden der Seite, ob ein komprimierter Text im URL-Hash steckt
     function loadFromUrlHash() {
@@ -420,7 +706,7 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
       return null;
     }
 
-    // Hilfsfunktion für die Zwischenablage (inkl. Fallback)
+    // Hilfsfunktion für die Zwischenablage
     async function writeTextToClipboard(text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -436,7 +722,7 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
       }
     }
 
-    // Dokument komplett leeren (inkl. URL-Hash)
+    // Dokument komplett leeren
     function clearDocument() {
       if (editor.value.trim() !== '') {
         const confirmed = confirm('Möchtest du wirklich alles löschen und ein neues Dokument beginnen?');
@@ -449,7 +735,9 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
       }
       updatePreview();
       saveStatus.textContent = 'Neues Dokument';
-      editor.focus();
+      if (!workspace.classList.contains('mode-preview')) {
+        editor.focus();
+      }
     }
 
     // Gesamten Text in die Zwischenablage kopieren
@@ -467,6 +755,9 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
 
     // Textformatierung um Auswahl einfügen
     function insertFormat(prefix, suffix) {
+      if (workspace.classList.contains('mode-preview')) {
+        setViewMode('split');
+      }
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
       const selected = editor.value.substring(start, end);
@@ -483,6 +774,9 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
 
     // Zeilen-Präfix einfügen
     function insertLinePrefix(prefix) {
+      if (workspace.classList.contains('mode-preview')) {
+        setViewMode('split');
+      }
       const start = editor.selectionStart;
       const lineStart = editor.value.lastIndexOf('\n', start - 1) + 1;
       editor.setRangeText(prefix, lineStart, lineStart, 'end');
@@ -492,6 +786,9 @@ Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert
 
     // Beispiel-Tabelle einfügen
     function insertTable() {
+      if (workspace.classList.contains('mode-preview')) {
+        setViewMode('split');
+      }
       const table = `\n| Größe | Formel | Einheit |\n| :--- | :---: | ---: |\n| Kraft | $F = m \\cdot a$ | $\\text{N}$ |\n| Energie | $E = \\frac{1}{2} m v^2$ | $\\text{J}$ |\n`;
       const start = editor.selectionStart;
       editor.setRangeText(table, start, start, 'end');
@@ -619,10 +916,9 @@ ${preview.innerHTML}
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Priorität 1: Inhalt aus URL-Hash (#md=...)
       const urlContent = loadFromUrlHash();
-      // Priorität 2: Gespeicherter Inhalt aus localStorage
       const savedContent = localStorage.getItem('md_editor_content');
+      const savedView = localStorage.getItem('md_editor_view') || 'split';
 
       if (urlContent !== null) {
         editor.value = urlContent;
@@ -637,6 +933,7 @@ ${preview.innerHTML}
         document.getElementById('themeBtn').textContent = '☀️';
       }
 
+      setViewMode(savedView);
       updatePreview();
 
       if (urlContent !== null) {
