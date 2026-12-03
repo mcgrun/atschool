@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Editor</title>
+  <!-- Marked.js für das Parsing von Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- DOMPurify für sicheres HTML-Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+  <!-- Highlight.js für Syntax-Highlighting in Codeblöcken -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --toolbar-bg: #f3f4f6;
+      --border-color: #d1d5db;
+      --text-color: #1f2937;
+      --editor-bg: #fafafa;
+      --preview-bg: #ffffff;
+      --btn-hover: #e5e7eb;
+      --accent: #2563eb;
+      --code-bg: #f1f5f9;
+    }
+
+    body.dark-mode {
+      --bg-color: #111827;
+      --toolbar-bg: #1f2937;
+      --border-color: #374151;
+      --text-color: #f3f4f6;
+      --editor-bg: #18202c;
+      --preview-bg: #111827;
+      --btn-hover: #374151;
+      --accent: #3b82f6;
+      --code-bg: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background-color: var(--toolbar-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .separator {
+      width: 1px;
+      height: 20px;
+      background-color: var(--border-color);
+      margin: 0 4px;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-color);
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background-color: var(--btn-hover);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: white;
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+    }
+
+    /* Hauptbereich (Editor + Vorschau) */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .pane {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    #editor {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-right: 1px solid var(--border-color);
+      background-color: var(--editor-bg);
+      color: var(--text-color);
+      padding: 20px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      tab-size: 4;
+    }
+
+    #preview {
+      padding: 24px 32px;
+      background-color: var(--preview-bg);
+      line-height: 1.7;
+    }
+
+    /* Markdown Vorschau Styling */
+    #preview h1, #preview h2, #preview h3, #preview h4 {
+      margin-top: 1.2em;
+      margin-bottom: 0.5em;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    #preview h1 { font-size: 1.9em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
+    #preview h2 { font-size: 1.45em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.2em; }
+    #preview h3 { font-size: 1.2em; }
+    #preview p { margin-bottom: 1em; }
+    #preview ul, #preview ol { margin-bottom: 1em; padding-left: 1.8em; }
+    #preview li { margin-bottom: 0.25em; }
+    #preview blockquote {
+      border-left: 4px solid var(--accent);
+      padding-left: 1em;
+      margin: 1em 0;
+      opacity: 0.85;
+    }
+    #preview code {
+      background-color: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    #preview pre {
+      background-color: #0d1117;
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 1em;
+    }
+    #preview pre code {
+      background: transparent;
+      padding: 0;
+      color: #e6edf3;
+    }
+    #preview table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 1em;
+    }
+    #preview th, #preview td {
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    #preview th {
+      background-color: var(--toolbar-bg);
+    }
+    #preview a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    #preview a:hover {
+      text-decoration: underline;
+    }
+    #preview hr {
+      border: 0;
+      border-top: 1px solid var(--border-color);
+      margin: 1.5em 0;
+    }
+
+    /* Statusleiste */
+    .statusbar {
+      background-color: var(--toolbar-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 4px 16px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.85;
+    }
+
+    /* Responsive für schmale Fenster */
+    @media (max-width: 768px) {
+      .workspace {
+        flex-direction: column;
+      }
+      #editor {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button onclick="insertFormat('**', '**')" title="Fett (Strg+B)"><strong>B</strong></button>
+      <button onclick="insertFormat('*', '*')" title="Kursiv (Strg+I)"><em>I</em></button>
+      <button onclick="insertFormat('~~', '~~')" title="Durchgestrichen"><s>S</s></button>
+      <div class="separator"></div>
+      <button onclick="insertLinePrefix('# ')" title="Überschrift 1">H1</button>
+      <button onclick="insertLinePrefix('## ')" title="Überschrift 2">H2</button>
+      <button onclick="insertLinePrefix('### ')" title="Überschrift 3">H3</button>
+      <div class="separator"></div>
+      <button onclick="insertLinePrefix('- ')" title="Aufzählung">• Liste</button>
+      <button onclick="insertLinePrefix('1. ')" title="Nummerierte Liste">1. Liste</button>
+      <button onclick="insertLinePrefix('- [ ] ')" title="Checkliste">☑ Task</button>
+      <button onclick="insertLinePrefix('> ')" title="Zitat">❝ Zitat</button>
+      <div class="separator"></div>
+      <button onclick="insertFormat('`', '`')" title="Inline-Code">&lt;/&gt;</button>
+      <button onclick="insertFormat('\n```\n', '\n```\n')" title="Codeblock">Codeblock</button>
+      <button onclick="insertFormat('[', '](https://)')" title="Link">🔗 Link</button>
+      <button onclick="insertTable()" title="Tabelle einfügen">田 Tabelle</button>
+    </div>
+
+    <div class="toolbar-group">
+      <input type="file" id="fileInput" accept=".md,.txt,.markdown" style="display:none" onchange="openFile(event)">
+      <button onclick="document.getElementById('fileInput').click()">📂 Öffnen</button>
+      <button onclick="downloadMarkdown()">💾 .md speichern</button>
+      <button onclick="downloadHTML()">🌐 .html exportieren</button>
+      <div class="separator"></div>
+      <button onclick="toggleTheme()" id="themeBtn" title="Hell/Dunkel umschalten">🌙</button>
+    </div>
+  </div>
+
+  <!-- Arbeitsbereich -->
+  <div class="workspace">
+    <textarea id="editor" class="pane" placeholder="Schreibe hier dein Markdown..."></textarea>
+    <div id="preview" class="pane"></div>
+  </div>
+
+  <!-- Statusleiste -->
+  <div class="statusbar">
+    <span id="saveStatus">Automatisch gespeichert</span>
+    <span id="stats">0 Wörter | 0 Zeichen</span>
+  </div>
+
+  <script>
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('preview');
+    const stats = document.getElementById('stats');
+    const saveStatus = document.getElementById('saveStatus');
+
+    const defaultText = `# Willkommen im Markdown-Editor
+
+Dies ist ein **einfacher, schneller Markdown-Editor** in einer einzigen HTML-Datei.
+
+## Funktionen
+- **Live-Vorschau** mit Syntax-Highlighting für Code
+- **Auto-Save** im Browser (\`localStorage\`)
+- **Import & Export** als \`.md\` oder fertige \`.html\`-Datei
+- **Tastenkürzel**: \`Strg+B\` (Fett), \`Strg+I\` (Kursiv), \`Tab\` (Einrücken)
+
+### Beispiel-Code
+\`\`\`python
+def begruessung(name):
+    return f"Hallo {name}, viel Spaß beim Schreiben!"
+
+print(begruessung("Chris"))
+\`\`\`
+
+> Tipp: Du kannst jederzeit oben rechts zwischen **Hell- und Dunkelmodus** wechseln.
+`;
+
+    // Marked konfigurieren
+    marked.setOptions({
+      breaks: true,
+      gfm: true,
+      highlight: function(code, lang) {
+        if (lang && hljs.getLanguage(lang)) {
+          return hljs.highlight(code, { language: lang }).value;
+        }
+        return hljs.highlightAuto(code).value;
+      }
+    });
+
+    // Vorschau aktualisieren & speichern
+    function updatePreview() {
+      const rawMarkdown = editor.value;
+      const dirtyHTML = marked.parse(rawMarkdown);
+      preview.innerHTML = DOMPurify.sanitize(dirtyHTML);
+
+      // Codeblöcke nachfärben
+      preview.querySelectorAll('pre code').forEach((block) => {
+        hljs.highlightElement(block);
+      });
+
+      // Wörter & Zeichen zählen
+      const text = rawMarkdown.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const chars = rawMarkdown.length;
+      stats.textContent = `${words} Wörter | ${chars} Zeichen`;
+
+      // Im LocalStorage sichern
+      localStorage.setItem('md_editor_content', rawMarkdown);
+      saveStatus.textContent = 'Gespeichert';
+    }
+
+    // Textformatierung um Auswahl einfügen
+    function insertFormat(prefix, suffix) {
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const selected = editor.value.substring(start, end);
+      const replacement = prefix + (selected || 'Text') + suffix;
+
+      editor.setRangeText(replacement, start, end, 'select');
+      if (!selected) {
+        editor.setSelectionRange(start + prefix.length, start + prefix.length + 4);
+      }
+      editor.focus();
+      updatePreview();
+    }
+
+    // Zeilen-Präfix einfügen (Überschriften, Listen)
+    function insertLinePrefix(prefix) {
+      const start = editor.selectionStart;
+      const lineStart = editor.value.lastIndexOf('\n', start - 1) + 1;
+      editor.setRangeText(prefix, lineStart, lineStart, 'end');
+      editor.focus();
+      updatePreview();
+    }
+
+    // Beispiel-Tabelle einfügen
+    function insertTable() {
+      const table = `\n| Spalte 1 | Spalte 2 | Spalte 3 |\n| :--- | :---: | ---: |\n| Wert A | Wert B | Wert C |\n| Wert D | Wert E | Wert F |\n`;
+      const start = editor.selectionStart;
+      editor.setRangeText(table, start, start, 'end');
+      editor.focus();
+      updatePreview();
+    }
+
+    // Tastenkürzel (Tab, Strg+B, Strg+I)
+    editor.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.setRangeText('    ', start, end, 'end');
+        updatePreview();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        insertFormat('**', '**');
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        insertFormat('*', '*');
+      }
+    });
+
+    // Synchrones Scrollen
+    let isSyncingLeft = false;
+    let isSyncingRight = false;
+
+    editor.addEventListener('scroll', function() {
+      if (!isSyncingLeft) {
+        isSyncingRight = true;
+        const ratio = editor.scrollTop / (editor.scrollHeight - editor.clientHeight);
+        preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight);
+      }
+      isSyncingLeft = false;
+    });
+
+    preview.addEventListener('scroll', function() {
+      if (!isSyncingRight) {
+        isSyncingLeft = true;
+        const ratio = preview.scrollTop / (preview.scrollHeight - preview.clientHeight);
+        editor.scrollTop = ratio * (editor.scrollHeight - editor.clientHeight);
+      }
+      isSyncingRight = false;
+    });
+
+    // Datei öffnen
+    function openFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        editor.value = e.target.result;
+        updatePreview();
+      };
+      reader.readAsText(file);
+    }
+
+    // Als .md speichern
+    function downloadMarkdown() {
+      const blob = new Blob([editor.value], { type: 'text/markdown;charset=utf-8' });
+      triggerDownload(blob, 'dokument.md');
+    }
+
+    // Als eigenständige .html exportieren
+    function downloadHTML() {
+      const htmlContent = `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Exportiertes Dokument</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1f2937; }
+    pre { background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 6px; overflow-x: auto; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+    pre code { background: transparent; padding: 0; }
+    blockquote { border-left: 4px solid #2563eb; padding-left: 1em; color: #4b5563; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #d1d5db; padding: 8px; }
+  </style>
+</head>
+<body>
+${preview.innerHTML}
+</body>
+</html>`;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      triggerDownload(blob, 'dokument.html');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Dark Mode umschalten
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('md_editor_dark', isDark);
+    }
+
+    // Initialisierung beim Laden
+    editor.addEventListener('input', () => {
+      saveStatus.textContent = 'Tippt...';
+      updatePreview();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedContent = localStorage.getItem('md_editor_content');
+      editor.value = savedContent !== null ? savedContent : defaultText;
+
+      if (localStorage.getItem('md_editor_dark') === 'true') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+
+      updatePreview();
+    });
+  </script>
+</body>
+</html>
