@@ -47,10 +47,10 @@
       justify-content: center;
       gap: 1.5rem;
       width: 100%;
-      max-width: 960px;
+      max-width: 720px;
     }
     .nav-btn {
-      flex: 1 1 260px;
+      flex: 1 1 280px;
       display: inline-flex;
       justify-content: center;
       align-items: center;
@@ -90,6 +90,15 @@
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(52, 211, 153, 0.42);
     }
+    .nav-btn.markdown {
+      background: #c084fc;
+      box-shadow: 0 10px 25px rgba(192, 132, 252, 0.3);
+    }
+    .nav-btn.markdown:hover {
+      background: #d8b4fe;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(192, 132, 252, 0.42);
+    }
     .nav-btn:active {
       transform: translateY(0);
     }
@@ -124,6 +133,7 @@
       <a href="map.html" class="nav-btn map">🗺️ Fahrradkarte</a>
       <a href="wetter.html" class="nav-btn weather">🌦️ Wetter & Radar</a>
       <a href="newton.html" class="nav-btn newton">🧮 Newton Web</a>
+      <a href="markdown.html" class="nav-btn markdown">📝 Markdown-Editor</a>
     </div>
   </main>
 
