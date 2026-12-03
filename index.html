@@ -93,6 +93,25 @@
     .nav-btn:active {
       transform: translateY(0);
     }
+    footer.site-footer {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    footer.site-footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(203, 213, 225, 0.4);
+    }
+    footer.site-footer a:hover {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+    }
   </style>
 </head>
 <body>
@@ -107,5 +126,13 @@
       <a href="newton.html" class="nav-btn newton">🧮 Newton Web</a>
     </div>
   </main>
+
+  <footer class="site-footer">
+    Privates Projekt · Gehostet auf <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> ·
+    Daten &amp; Engines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+    <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky (DWD)</a> &amp;
+    <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a> ·
+    © 2026 Christian Grunwald (<a href="LICENSE">MIT-Lizenz</a>)
+  </footer>
 </body>
 </html>
