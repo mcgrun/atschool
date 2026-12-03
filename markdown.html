@@ -18,6 +18,9 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
+  <!-- lz-string für URL-Komprimierung -->
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+
   <style>
     :root {
       --bg-color: #ffffff;
@@ -209,7 +212,6 @@
       border-top: 1px solid var(--border-color);
       margin: 1.5em 0;
     }
-    /* KaTeX Display-Scroll bei langen Formeln */
     .katex-display {
       overflow-x: auto;
       overflow-y: hidden;
@@ -273,6 +275,7 @@
       <button onclick="downloadMarkdown()">💾 .md speichern</button>
       <button onclick="downloadHTML()">🌐 .html exportieren</button>
       <button onclick="copyToClipboard()" id="copyBtn" title="Gesamten Text in die Zwischenablage kopieren">📋 Kopieren</button>
+      <button onclick="shareAsLink()" id="shareBtn" title="Dokument komprimiert als URL-Link kopieren">🔗 Link teilen</button>
       <div class="separator"></div>
       <button onclick="toggleTheme()" id="themeBtn" title="Hell/Dunkel umschalten">🌙</button>
     </div>
@@ -310,11 +313,8 @@ $$
 \\int_{-\\infty}^{\\infty} e^{-x^2} \\, dx = \\sqrt{\\pi}
 $$
 
-Oder für Gleichungssysteme und Brüche:
-
-$$
-f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{1}{2}\\left(\\frac{x-\\mu}{\\sigma}\\right)^2}
-$$
+## Zero-Server Link-Sharing
+Klicke oben rechts auf **🔗 Link teilen**, um deinen gesamten Text komprimiert in die URL zu schreiben und als Link zu kopieren!
 `;
 
     // Marked konfigurieren
@@ -376,7 +376,67 @@ $$
       saveStatus.textContent = 'Gespeichert';
     }
 
-    // Dokument komplett leeren
+    // Dokument komprimiert in den URL-Hash schreiben und als Link kopieren
+    async function shareAsLink() {
+      const shareBtn = document.getElementById('shareBtn');
+      const rawText = editor.value;
+
+      if (!rawText.trim()) {
+        alert('Das Dokument ist leer – es gibt nichts zu teilen.');
+        return;
+      }
+
+      const compressed = LZString.compressToEncodedURIComponent(rawText);
+      const newHash = '#md=' + compressed;
+      
+      // URL-Hash aktualisieren, ohne die Seite neu zu laden
+      history.replaceState(null, '', newHash);
+      const shareUrl = window.location.href;
+
+      await writeTextToClipboard(shareUrl);
+
+      // Komprimierungs-Info in der Statusleiste anzeigen
+      const urlSizeKB = (shareUrl.length / 1024).toFixed(1);
+      saveStatus.textContent = `Share-Link erstellt (${shareUrl.length} Zeichen / ${urlSizeKB} KB)`;
+
+      shareBtn.textContent = '✅ Link kopiert!';
+      shareBtn.classList.add('copied');
+      setTimeout(() => {
+        shareBtn.textContent = '🔗 Link teilen';
+        shareBtn.classList.remove('copied');
+      }, 2500);
+    }
+
+    // Prüft beim Laden der Seite, ob ein komprimierter Text im URL-Hash steckt
+    function loadFromUrlHash() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#md=')) {
+        const compressed = hash.slice(4);
+        const decompressed = LZString.decompressFromEncodedURIComponent(compressed);
+        if (decompressed !== null) {
+          return decompressed;
+        }
+      }
+      return null;
+    }
+
+    // Hilfsfunktion für die Zwischenablage (inkl. Fallback)
+    async function writeTextToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
+      }
+    }
+
+    // Dokument komplett leeren (inkl. URL-Hash)
     function clearDocument() {
       if (editor.value.trim() !== '') {
         const confirmed = confirm('Möchtest du wirklich alles löschen und ein neues Dokument beginnen?');
@@ -384,6 +444,9 @@ $$
       }
       editor.value = '';
       localStorage.removeItem('md_editor_content');
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
       updatePreview();
       saveStatus.textContent = 'Neues Dokument';
       editor.focus();
@@ -392,17 +455,7 @@ $$
     // Gesamten Text in die Zwischenablage kopieren
     async function copyToClipboard() {
       const copyBtn = document.getElementById('copyBtn');
-      const text = editor.value;
-
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch (err) {
-        const selectionStart = editor.selectionStart;
-        const selectionEnd = editor.selectionEnd;
-        editor.select();
-        document.execCommand('copy');
-        editor.setSelectionRange(selectionStart, selectionEnd);
-      }
+      await writeTextToClipboard(editor.value);
 
       copyBtn.textContent = '✅ Kopiert!';
       copyBtn.classList.add('copied');
@@ -492,10 +545,13 @@ $$
       const reader = new FileReader();
       reader.onload = function(e) {
         editor.value = e.target.result;
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
         updatePreview();
       };
       reader.readAsText(file);
-      event.target.value = ''; // Ermöglicht erneutes Öffnen derselben Datei
+      event.target.value = '';
     }
 
     // Als .md speichern
@@ -553,9 +609,28 @@ ${preview.innerHTML}
       updatePreview();
     });
 
+    window.addEventListener('hashchange', () => {
+      const urlContent = loadFromUrlHash();
+      if (urlContent !== null) {
+        editor.value = urlContent;
+        updatePreview();
+        saveStatus.textContent = 'Aus Share-Link geladen';
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
+      // Priorität 1: Inhalt aus URL-Hash (#md=...)
+      const urlContent = loadFromUrlHash();
+      // Priorität 2: Gespeicherter Inhalt aus localStorage
       const savedContent = localStorage.getItem('md_editor_content');
-      editor.value = savedContent !== null ? savedContent : defaultText;
+
+      if (urlContent !== null) {
+        editor.value = urlContent;
+      } else if (savedContent !== null) {
+        editor.value = savedContent;
+      } else {
+        editor.value = defaultText;
+      }
 
       if (localStorage.getItem('md_editor_dark') === 'true') {
         document.body.classList.add('dark-mode');
@@ -563,6 +638,10 @@ ${preview.innerHTML}
       }
 
       updatePreview();
+
+      if (urlContent !== null) {
+        saveStatus.textContent = 'Aus Share-Link geladen';
+      }
     });
   </script>
 </body>
