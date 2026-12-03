@@ -94,11 +94,16 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
-      transition: background 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
 
     button:hover {
       background-color: var(--btn-hover);
+    }
+
+    button.copied {
+      color: #16a34a;
+      font-weight: 600;
     }
 
     /* Hauptbereich (Editor + Vorschau) */
@@ -260,6 +265,7 @@
       <button onclick="document.getElementById('fileInput').click()">📂 Öffnen</button>
       <button onclick="downloadMarkdown()">💾 .md speichern</button>
       <button onclick="downloadHTML()">🌐 .html exportieren</button>
+      <button onclick="copyToClipboard()" id="copyBtn" title="Gesamten Text in die Zwischenablage kopieren">📋 Kopieren</button>
       <div class="separator"></div>
       <button onclick="toggleTheme()" id="themeBtn" title="Hell/Dunkel umschalten">🌙</button>
     </div>
@@ -310,26 +316,22 @@ $$
       gfm: true
     });
 
-    // Mathe-Blöcke vor Marked schützen, damit Unterstriche (_) oder Backslashes (\) nicht als Markdown geparst werden
+    // Mathe-Blöcke vor Marked schützen
     function parseMarkdownWithMath(text) {
       const mathBlocks = [];
       
-      // 1. Block-Mathe ($$ ... $$) schützen
       let protectedText = text.replace(/\$\$([\s\S]+?)\$\$/g, (match) => {
         mathBlocks.push(match);
         return `%%%MATHBLOCK_${mathBlocks.length - 1}%%%`;
       });
 
-      // 2. Inline-Mathe ($ ... $) schützen (keine Zeilenumbrüche innerhalb von Inline-Formeln)
       protectedText = protectedText.replace(/\$([^\n$]+?)\$/g, (match) => {
         mathBlocks.push(match);
         return `%%%MATHBLOCK_${mathBlocks.length - 1}%%%`;
       });
 
-      // 3. Markdown parsen und bereinigen
       let html = DOMPurify.sanitize(marked.parse(protectedText));
 
-      // 4. Mathe-Blöcke wieder einsetzen
       html = html.replace(/%%%MATHBLOCK_(\d+)%%%/g, (_, index) => {
         return mathBlocks[Number(index)];
       });
@@ -342,12 +344,10 @@ $$
       const rawMarkdown = editor.value;
       preview.innerHTML = parseMarkdownWithMath(rawMarkdown);
 
-      // Codeblöcke mit Highlight.js einfärben
       preview.querySelectorAll('pre code').forEach((block) => {
         hljs.highlightElement(block);
       });
 
-      // LaTeX-Formeln mit KaTeX rendern
       if (window.renderMathInElement) {
         renderMathInElement(preview, {
           delimiters: [
@@ -360,15 +360,37 @@ $$
         });
       }
 
-      // Wörter & Zeichen zählen
       const text = rawMarkdown.trim();
       const words = text ? text.split(/\s+/).length : 0;
       const chars = rawMarkdown.length;
       stats.textContent = `${words} Wörter | ${chars} Zeichen`;
 
-      // Im LocalStorage sichern
       localStorage.setItem('md_editor_content', rawMarkdown);
       saveStatus.textContent = 'Gespeichert';
+    }
+
+    // Gesamten Text in die Zwischenablage kopieren
+    async function copyToClipboard() {
+      const copyBtn = document.getElementById('copyBtn');
+      const text = editor.value;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        // Fallback für lokale file:// Umgebungen ohne Clipboard-API-Berechtigung
+        const selectionStart = editor.selectionStart;
+        const selectionEnd = editor.selectionEnd;
+        editor.select();
+        document.execCommand('copy');
+        editor.setSelectionRange(selectionStart, selectionEnd);
+      }
+
+      copyBtn.textContent = '✅ Kopiert!';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = '📋 Kopieren';
+        copyBtn.classList.remove('copied');
+      }, 2000);
     }
 
     // Textformatierung um Auswahl einfügen
@@ -462,7 +484,7 @@ $$
       triggerDownload(blob, 'dokument.md');
     }
 
-    // Als eigenständige .html exportieren (inkl. KaTeX-CSS)
+    // Als eigenständige .html exportieren
     function downloadHTML() {
       const htmlContent = `<!DOCTYPE html>
 <html lang="de">
