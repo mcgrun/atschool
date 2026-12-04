@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calc 0.11 – Browser Konsole</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      max-width: 900px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    h1 {
+      font-size: 1.3rem;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+    #console-output {
+      background-color: #0d0d0d;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 1rem;
+      height: 520px;
+      overflow-y: auto;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      margin-bottom: 0.75rem;
+      line-height: 1.45;
+    }
+    #console-output img {
+      display: block;
+      max-width: 100%;
+      margin: 0.6rem 0;
+      border-radius: 4px;
+      background: white;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    #code-input {
+      flex: 1;
+      background-color: #252526;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 0.65rem 0.8rem;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+    }
+    #code-input:focus {
+      outline: none;
+      border-color: #007acc;
+    }
+    button {
+      background-color: #007acc;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0 1.2rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #444;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
+      background-color: #005f9e;
+    }
+    .error { color: #f48771; }
+    .prompt { color: #4ec9b0; }
+    .info { color: #9cdcfe; }
+  </style>
+</head>
+<body>
+
+  <h1>Calc 0.11 – SymPy &amp; NumPy Browser-Konsole</h1>
+  <div id="console-output"></div>
+
+  <div class="input-row">
+    <input type="text" id="code-input" placeholder="Lade Pakete..." disabled />
+    <button id="run-btn" disabled>Ausführen</button>
+  </div>
+
+  <!-- Dein vollständiges calc.py als eingebetteter Textblock -->
+  <script type="text/plain" id="calc-source">
+from sympy import *
+import numpy as np
+import matplotlib.pyplot as plt
+import subprocess
+import types
+from sympy import Expr, Symbol
+
+def _expr_call(self, *args):
+    """Macht SymPy-Ausdrücke wie f = x**2 direkt mit f(5) aufrufbar."""
+    syms = sorted(list(self.free_symbols), key=lambda s: s.name)
+    if not syms:
+        return self
+    subs_dict = {}
+    for i, wert in enumerate(args):
+        if i < len(syms):
+            subs_dict[syms[i]] = wert
+    return self.subs(subs_dict)
+
+Expr.__call__ = _expr_call
+
+linux = False
+
+x, y, z, t = symbols('x y z t')
+k, m, n = symbols('k m n', integer=True)
+f, g, h = map(Function, 'fgh')
+
+_T0    = -273.15
+_amu   = 1.660538782e-27
+_NA    = 6.02214179e23
+_a0    = 5.2917720859e-11
+_k     = 1.3806505e-23
+_e     = 1.602176487e-19
+_g     = 9.810
+_F     = 96485.3399
+_eps0  = 8.85418781762e-12
+_mu0   = 12.566370614e-7
+_G     = 6.67428e-11
+_c     = 2.99792458e8
+_h     = 6.62606896e-34
+
+print('Calc Version 0.11')
+print('Variablen:  x, y, z, t')
+print('Indizes:    k, m, n')
+print('Funktionen: f, g, h')
+print('type help() for help!')
+print()
+
+init_printing()
+
+hin = []
+out = []
+histnum = 0
+
+colX=[]
+colA=[]
+colB=[]
+colC=[]
+colD=[]
+colE=[]
+colF=[]
+
+run = True
+ausgabe = 0
+
+def help():
+    """Eine kurze Hilfe zu den wichtigsten Befehlen"""
+    print('Ein Schrei nach Hilfe!')
+    print('#           letzte Ausgabe weiter benutzen')
+    print('pi          3.1415...')
+    print('Definierte Variablen und so:')
+    print('Variablen:  x, y, z, t')
+    print('Indizes:    k, m, n sind Integer')
+    print('Funktionen: f, g, h')
+    print('-----------------------------------------------------------')
+    print('Spezielle Funktionen:')
+    print('graph(f,xvon,xbis):   zeichnet die Funktion f(x)')
+    print('extrem(f):            berechnet die Extremstellen von f(x)')
+    print('kurvendiskussion(f):  Pommes Spezial mit alles')
+    print('history():            zeigt alle Ein- und Ausgaben an')
+    print('null(f):              berechnet die Nullstellen von f(x)')
+    print('tab(f,a,b,c):         erzeugt eine Tabelle von f(x) im Intervall [a,b] Schrittweite c')
+    print('tabmd(f,a,b,c):       erzeugt eine Markdown-Tabelle von f(x)')
+    print('val(f,x):             berechnet f(x)')
+    print('linGs2(eq1,eq2):      lin GS mit zwei Unbekannten lösen')
+    print('linGs3(eq1,eq2,eq3):  lin GS mit drei Unbekannten lösen')
+    print('status():             zeigt alle definierten Variablen an')
+    print('-----------------------------------------------------------')
+    print('Natürlich gehen auch alle Funktionen von Python und Sympy! z.B.')
+    print('N(sqrt(2)):           berechnet die Wurzel von 2 nummerisch')
+    print('diff(f,x):            Ableitung von f(x) nach x')
+    print('-----------------------------------------------------------')
+    print('tabelle():            zeigt die Tabelle an + Statistik')
+    print('add(x,a,b,c,d,e,f)    fügt Wert am Ende der Tabelle an')
+    print('deltabelle()          löscht die Tabelle')
+    print('plotdata(colX, colY)  stellt Daten aus der Tabelle da')
+    print('plottabelle()         stellt die ganze Tabelle da')
+    print('fit(colX, colY, grad) Polynomfit an Daten')
+    print('polyfit(name,X,Y,deg) Polynomfit als SymPy-Funktion speichern')
+    print('compdata(colX,colY,f) vergleiche Datenpunkte mit Funktion f(x)')
+    print('deltabline(zeile))    Zeile in Tabelle löschen')
+
+def polyfit(name, x_vals, y_vals, deg):
+    if not isinstance(name, str):
+        print("Fehler: Bitte gib den Zielnamen in Anführungszeichen an, z.B. 'f'.")
+        return
+    try:
+        x_arr = np.array(x_vals, dtype=float)
+        y_arr = np.array(y_vals, dtype=float)
+        coeffs = np.polyfit(x_arr, y_arr, deg)
+        x_sym = Symbol('x')
+        poly_expr = 0
+        for i, c in enumerate(coeffs):
+            c_rounded = round(c, 4)
+            power = deg - i
+            poly_expr += c_rounded * (x_sym**power)
+        globals()[name] = poly_expr
+        print(f"✅ Polynom {deg}. Grades berechnet und unter '{name}' gespeichert.")
+        return poly_expr
+    except Exception as e:
+        print(f"Fehler bei der Berechnung: {str(e)}")
+
+def status():
+    print("--- Aktueller Variablen-Status ---")
+    gefunden = False
+    for name, wert in globals().items():
+        if name.startswith("__"):
+            continue
+        if isinstance(wert, (types.ModuleType, types.FunctionType, types.BuiltinFunctionType, type)):
+            continue
+        ausgabe_str = str(wert)
+        if len(ausgabe_str) > 70:
+            ausgabe_str = ausgabe_str[:67] + "..."
+        print(f"{name} = {ausgabe_str}")
+        gefunden = True
+    if not gefunden:
+        print("Keine Variablen definiert.")
+    print("----------------------------------")
+
+def deltabline(zeile):
+    del colX[zeile]; del colA[zeile]; del colB[zeile]; del colC[zeile]
+    del colD[zeile]; del colE[zeile]; del colF[zeile]
+
+def tabexp(filename):
+    with open(filename, "w") as file:
+        for i in range(len(colX)):
+            buf = f"{colX[i]}, {colA[i]}, {colB[i]}, {colC[i]}, {colD[i]}, {colE[i]}, {colF[i]}\n"
+            file.write(buf)
+
+def tabsave(filename):
+    np.savetxt(filename, [colX, colA, colB, colC, colD, colE, colF])
+
+def compdata(xwerte, ywerte, fx):
+    xvon = min(xwerte)
+    xbis = max(xwerte)
+    lam_f = lambdify(x, fx, modules=['numpy'])
+    x_vals = np.linspace(xvon, xbis, 100)
+    y_vals = lam_f(x_vals)
+    plt.plot(x_vals, y_vals, '-', xwerte, ywerte, 'x')
+    plt.grid()
+    plt.show()
+
+def fit(xwerte, ywerte, deg):
+    polynom = np.polyfit(xwerte, ywerte, deg)
+    print(polynom)
+
+def plotdata(xwerte, ywerte):
+    plt.plot(xwerte, ywerte, 'x')
+    plt.grid()
+    plt.show()
+
+def plottabelle():
+    plt.plot(colX, colA, 'bx', label="A")
+    plt.plot(colX, colB, 'cx', label="B")
+    plt.plot(colX, colC, 'gx', label="C")
+    plt.plot(colX, colD, 'mx', label="D")
+    plt.plot(colX, colE, 'yx', label="E")
+    plt.plot(colX, colF, 'kx', label="F")
+    plt.legend(loc='upper left', frameon=True)
+    plt.grid()
+    plt.show()
+
+def add(X=0, A=0, B=0, C=0, D=0, E=0, F=0):
+    colX.append(X); colA.append(A); colB.append(B); colC.append(C)
+    colD.append(D); colE.append(E); colF.append(F)
+
+def tabload(filename):
+    indat = np.loadtxt(filename)
+    for i in range(len(indat[0])):
+        add(indat[0][i], indat[1][i], indat[2][i], indat[3][i], indat[4][i], indat[5][i], indat[6][i])
+
+def deltabelle():
+    del colX[:]; del colA[:]; del colB[:]; del colC[:]
+    del colD[:]; del colE[:]; del colF[:]
+
+def tabelle():
+    l = len(colX)
+    if l == 0:
+        print("Tabelle ist leer.")
+        return
+    print("Format: colX[i], colA[i], ...")
+    print("   N   |   X   |   A   |   B   |   C   |   D   |   E   |   F   ")
+    print("-------+-------+-------+-------+-------+-------+-------+-------")
+    for i in range(l):
+        print("{0:7d}|{1:7.2f}|{2:7.2f}|{3:7.2f}|{4:7.2f}|{5:7.2f}|{6:7.2f}|{7:7.2f}".format(i,colX[i],colA[i],colB[i],colC[i],colD[i],colE[i],colF[i]))
+    print("-------+-------+-------+-------+-------+-------+-------+-------")
+    print("Max:   |{1:7.2f}|{2:7.2f}|{3:7.2f}|{4:7.2f}|{5:7.2f}|{6:7.2f}|{7:7.2f}".format(i,max(colX),max(colA),max(colB),max(colC),max(colD),max(colE),max(colF)))
+    print("Min:   |{1:7.2f}|{2:7.2f}|{3:7.2f}|{4:7.2f}|{5:7.2f}|{6:7.2f}|{7:7.2f}".format(i,min(colX),min(colA),min(colB),min(colC),min(colD),min(colE),min(colF)))
+    print("Ave:   |{1:7.2f}|{2:7.2f}|{3:7.2f}|{4:7.2f}|{5:7.2f}|{6:7.2f}|{7:7.2f}".format(i,sum(colX)/l,sum(colA)/l,sum(colB)/l,sum(colC)/l,sum(colD)/l,sum(colE)/l,sum(colF)/l))
+    print("-------+-------+-------+-------+-------+-------+-------+-------")
+    print("Anzahl der Datensätze: ", l)
+
+def v_print(vector1):
+    for i in vector1:
+        print('(', vector1[i-1], ')')
+
+def linGs2(eq1, eq2):
+    L = linsolve([eq1, eq2], x, y)
+    print(L)
+    for i in range(10):
+        try:
+            print(i, ': ', N(L[i]))
+        except BaseException:
+            pass
+
+def linGs3(eq1, eq2, eq3):
+    L = linsolve([eq1, eq2, eq3], x, y, z)
+    print(L)
+    for i in range(10):
+        try:
+            print(i, ': ', N(L[i]))
+        except BaseException:
+            pass
+
+def graph(fx, xvon=-3, xbis=3, xlabel="x", ylabel="y", title="Graph"):
+    x_vals = np.linspace(xvon, xbis, 100)
+    if not isinstance(fx, (list, tuple)):
+        fx = [fx]
+    for f_item in fx:
+        lam_f = lambdify(x, f_item, modules=['numpy'])
+        y_vals = lam_f(x_vals)
+        if np.isscalar(y_vals):
+            y_vals = np.full_like(x_vals, y_vals)
+        formel_latex = latex(f_item)
+        plt.plot(x_vals, y_vals, label=f"$f(x) = {formel_latex}$")
+    plt.xlabel(f"${xlabel}$" if xlabel == "x" else xlabel)
+    plt.ylabel(f"${ylabel}$" if ylabel == "f(x)" else ylabel)
+    plt.title(title)
+    plt.grid()
+    plt.legend()
+    plt.show()
+
+def val(fx, wert):
+    print('f(', wert, ') = ', N(fx.subs(x, wert)))
+    return N(fx.subs(x, wert))
+
+def null(fx):
+    print('---Nullstellen:---')
+    L = solve(fx, x)
+    print(L)
+    for i in range(10):
+        try:
+            print(i, ': ', N(L[i]))
+        except BaseException:
+            pass
+
+def tab(fx, von, bis, schritt):
+    print('---', fx, ':---')
+    if (von > bis) or (schritt <= 0):
+        print('Error')
+        return
+    while (von < bis):
+        ywert = eval(str(N(fx.subs(x, von))))
+        print(von, '\t', ywert)
+        add(von, ywert)
+        von = von + schritt
+
+def tabmd(fx, von, bis, schritt):
+    try:
+        print("| $x$ | $f(x)$ |")
+        print("| :--- | :--- |")
+        x_vals = np.arange(von, bis + (schritt / 2), schritt)
+        for x_val in x_vals:
+            y_val = fx(x_val)
+            y_val = float(y_val.evalf()) if hasattr(y_val, 'evalf') else float(y_val)
+            x_str = f"{round(x_val, 4):g}"
+            y_str = f"{round(y_val, 4):g}"
+            print(f"| {x_str} | {y_str} |")
+    except Exception as e:
+        print(f"Fehler bei der Tabellenerstellung: {str(e)}")
+
+def history():
+    global hin, out, histnum
+    print('---History:---')
+    print('use hin[n] or out[n]')
+    for i in range(histnum):
+        print(i, ': ', hin[i])
+        print(i, ': ', out[i])
+        print()
+    print('--------------')
+
+def extrem(fx):
+    print('---Extrema---')
+    print('f(x)     = ', fx)
+    fs = diff(fx, x)
+    print('df(x)/dx = ', fs)
+    print(fs, ' = 0')
+    L = solve(fs, x)
+    print('L = ', L)
+    for i in range(10):
+        try:
+            wert = N(diff(fx, x, 2).subs(x, N(L[i])))
+            typ = 'Max' if wert < 0 else ('Min' if wert > 0 else '???')
+            print(i, ': ', N(L[i]), ' / ', fx.subs(x, N(L[i])), ' : ', typ)
+        except BaseException:
+            pass
+
+def kurvendiskussion(fx):
+    print('---Funktion und Ableitungen:-----------------------------------')
+    fs = diff(fx, x)
+    fss = diff(fs, x)
+    print("f(x)   = ", fx)
+    print("f'(x)  = ", fs)
+    print("f''(x) = ", fss)
+    print('---Nullstellen:------------------------------------------------')
+    L = solve(fx, x)
+    print(L)
+    for i in range(10):
+        try:
+            print('N', i, ': ', N(L[i]))
+        except BaseException:
+            pass
+    print('---Extrema:----------------------------------------------------')
+    print(fs, ' = 0')
+    L = solve(fs, x)
+    print('L = ', L)
+    for i in range(10):
+        try:
+            wert = N(diff(fx, x, 2).subs(x, N(L[i])))
+            typ = 'Max' if wert < 0 else ('Min' if wert > 0 else '???')
+            print('E', i, ': ', N(L[i]), ' / ', fx.subs(x, N(L[i])), ' : ', typ)
+        except BaseException:
+            pass
+    print('---Wendepunkte:------------------------------------------------')
+    print(fss, ' = 0')
+    L = solve(fss, x)
+    print('L = ', L)
+    for i in range(10):
+        try:
+            wert = N(diff(fx, x, 3).subs(x, N(L[i])))
+            typ = 'Wendepunkt' if wert != 0 else '???'
+            print('W', i, ': ', N(L[i]), ' / ', fx.subs(x, N(L[i])), ' : ', typ)
+        except BaseException:
+            pass
+  </script>
+
+  <script>
+    const outputEl = document.getElementById("console-output");
+    const inputEl = document.getElementById("code-input");
+    const runBtn = document.getElementById("run-btn");
+    let pyodide = null;
+
+    // Befehlshistorie für Pfeiltasten (hoch/runter)
+    const cmdHistory = [];
+    let historyIndex = -1;
+
+    function appendOutput(text, className = "") {
+      const span = document.createElement("span");
+      if (className) span.className = className;
+      span.textContent = text;
+      outputEl.appendChild(span);
+      outputEl.scrollTop = outputEl.scrollHeight;
+    }
+
+    // Wird von Python aufgerufen, um Matplotlib-Plots als Bild anzuzeigen
+    window.renderPlot = function(base64Data) {
+      const img = document.createElement("img");
+      img.src = "data:image/png;base64," + base64Data;
+      outputEl.appendChild(img);
+      outputEl.scrollTop = outputEl.scrollHeight;
+    };
+
+    async function initPython() {
+      try {
+        appendOutput("1/3 Lade Python WebAssembly...\n", "info");
+        pyodide = await loadPyodide({
+          stdout: (text) => appendOutput(text + "\n"),
+          stderr: (text) => appendOutput(text + "\n", "error")
+        });
+
+        appendOutput("2/3 Installiere SymPy, NumPy & Matplotlib (dauert beim ersten Start ca. 5-10 Sek.)...\n", "info");
+        await pyodide.loadPackage(["sympy", "numpy", "matplotlib"]);
+
+        // Matplotlib für den Browser konfigurieren (plt.show() -> Base64 PNG)
+        await pyodide.runPythonAsync(`
+          import io, base64, js
+          import matplotlib
+          matplotlib.use("Agg")
+          import matplotlib.pyplot as plt
+
+          def _browser_show(*args, **kwargs):
+              buf = io.BytesIO()
+              plt.savefig(buf, format="png", bbox_inches="tight", dpi=110)
+              buf.seek(0)
+              img_b64 = base64.b64encode(buf.read()).decode("utf-8")
+              js.renderPlot(img_b64)
+              plt.close()
+
+          plt.show = _browser_show
+        `);
+
+        appendOutput("3/3 Importiere calc.py...\n", "info");
+        const calcCode = document.getElementById("calc-source").textContent;
+        
+        // calc.py in das virtuelle Dateisystem von Pyodide schreiben
+        pyodide.FS.writeFile("calc.py", calcCode);
+
+        outputEl.textContent = ""; // Ladehinweise aufräumen
+        
+        // Importieren (führt alle Prints aus calc.py aus und lädt alle Funktionen global)
+        await pyodide.runPythonAsync("from calc import *");
+
+        inputEl.disabled = false;
+        runBtn.disabled = false;
+        inputEl.placeholder = "Befehl eingeben (z. B. kurvendiskussion(x**3 - 3*x) oder graph(sin(x)))...";
+        inputEl.focus();
+      } catch (err) {
+        appendOutput(`Fehler beim Initialisieren: ${err}\n`, "error");
+      }
+    }
+
+    async function executeCode() {
+      const code = inputEl.value.trim();
+      if (!code || !pyodide) return;
+
+      cmdHistory.push(code);
+      historyIndex = cmdHistory.length;
+
+      appendOutput(`> ${code}\n`, "prompt");
+      inputEl.value = "";
+
+      try {
+        // Übergibt den Code an die eigene Calc-Logik (inklusive '#' für letztes Ergebnis)
+        pyodide.globals.set("_user_input", code);
+        await pyodide.runPythonAsync(`
+          import calc
+          _text = _user_input.replace("#", str(calc.ausgabe))
+          calc.hin.append(_text)
+          try:
+              calc.ausgabe = eval(_text, globals())
+              if calc.ausgabe is not None:
+                  print(f"{calc.histnum}: {calc.ausgabe}")
+              calc.out.append(calc.ausgabe)
+          except SyntaxError:
+              exec(_text, globals())
+              print(f"{calc.histnum}: OK")
+              calc.out.append("OK")
+          calc.histnum += 1
+        `);
+      } catch (err) {
+        appendOutput(`${err}\n`, "error");
+      }
+    }
+
+    runBtn.addEventListener("click", executeCode);
+
+    inputEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        executeCode();
+      } else if (event.key === "ArrowUp") {
+        if (historyIndex > 0) {
+          historyIndex--;
+          inputEl.value = cmdHistory[historyIndex];
+        }
+        event.preventDefault();
+      } else if (event.key === "ArrowDown") {
+        if (historyIndex < cmdHistory.length - 1) {
+          historyIndex++;
+          inputEl.value = cmdHistory[historyIndex];
+        } else {
+          historyIndex = cmdHistory.length;
+          inputEl.value = "";
+        }
+        event.preventDefault();
+      }
+    });
+
+    initPython();
+  </script>
+
+</body>
+</html>
