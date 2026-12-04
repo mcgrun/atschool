@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python-Konsole im Browser</title>
+  <!-- Lädt Pyodide vom offiziellen CDN -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    h1 {
+      font-size: 1.4rem;
+      color: #ffffff;
+    }
+    #console-output {
+      background-color: #0d0d0d;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 1rem;
+      height: 350px;
+      overflow-y: auto;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    #code-input {
+      flex: 1;
+      background-color: #252526;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+    }
+    #code-input:focus {
+      outline: none;
+      border-color: #007acc;
+    }
+    button {
+      background-color: #007acc;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0 1.2rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #444;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
+      background-color: #005f9e;
+    }
+    .error { color: #f48771; }
+    .prompt { color: #4ec9b0; }
+  </style>
+</head>
+<body>
+
+  <h1>Interaktive Python-Konsole (Pyodide)</h1>
+  <div id="console-output">Lade Python-Laufzeitumgebung (WebAssembly)... Bitte kurz warten.\n</div>
+
+  <div class="input-row">
+    <input type="text" id="code-input" placeholder="Python-Code eingeben (z. B. 2**10 oder import math; math.pi)..." disabled />
+    <button id="run-btn" disabled>Ausführen</button>
+  </div>
+
+  <script>
+    const outputEl = document.getElementById("console-output");
+    const inputEl = document.getElementById("code-input");
+    const runBtn = document.getElementById("run-btn");
+    let pyodide = null;
+
+    // Hilfsfunktion zum Schreiben in das Ausgabefenster
+    function appendOutput(text, className = "") {
+      const span = document.createElement("span");
+      if (className) span.className = className;
+      span.textContent = text;
+      outputEl.appendChild(span);
+      outputEl.scrollTop = outputEl.scrollHeight;
+    }
+
+    // Pyodide initialisieren und Standardausgabe (print) umleiten
+    async function initPython() {
+      try {
+        pyodide = await loadPyodide({
+          stdout: (text) => appendOutput(text + "\n"),
+          stderr: (text) => appendOutput(text + "\n", "error")
+        });
+
+        outputEl.textContent = ""; // Ladehinweis entfernen
+        appendOutput(`Python ${pyodide.runPython("import sys; sys.version.split()[0]")} bereit.\n\n`, "prompt");
+
+        // Eingabefeld aktivieren
+        inputEl.disabled = false;
+        runBtn.disabled = false;
+        inputEl.focus();
+      } catch (err) {
+        appendOutput(`Fehler beim Laden von Pyodide: ${err}\n`, "error");
+      }
+    }
+
+    // Eingegebenen Python-Code ausführen
+    async function executeCode() {
+      const code = inputEl.value.trim();
+      if (!code || !pyodide) return;
+
+      appendOutput(`>>> ${code}\n`, "prompt");
+      inputEl.value = "";
+
+      try {
+        // Führt den Code asynchron aus und fängt Rückgabewerte ab
+        const result = await pyodide.runPythonAsync(code);
+        
+        // Wenn ein Ausdruck direkt einen Wert liefert (wie z.B. "5 + 5" ohne print)
+        if (result !== undefined) {
+          appendOutput(`${result}\n`);
+        }
+      } catch (err) {
+        appendOutput(`${err}\n`, "error");
+      }
+    }
+
+    // Event-Listener für Button und Enter-Taste
+    runBtn.addEventListener("click", executeCode);
+    inputEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        executeCode();
+      }
+    });
+
+    // Starten
+    initPython();
+  </script>
+
+</body>
+</html>
