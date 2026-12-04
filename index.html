@@ -47,10 +47,10 @@
       justify-content: center;
       gap: 1.5rem;
       width: 100%;
-      max-width: 720px;
+      max-width: 960px;
     }
     .nav-btn {
-      flex: 1 1 280px;
+      flex: 1 1 260px;
       display: inline-flex;
       justify-content: center;
       align-items: center;
@@ -99,6 +99,24 @@
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(192, 132, 252, 0.42);
     }
+    .nav-btn.python {
+      background: #60a5fa;
+      box-shadow: 0 10px 25px rgba(96, 165, 250, 0.3);
+    }
+    .nav-btn.python:hover {
+      background: #93c5fd;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(96, 165, 250, 0.42);
+    }
+    .nav-btn.calc {
+      background: #fb7185;
+      box-shadow: 0 10px 25px rgba(251, 113, 133, 0.3);
+    }
+    .nav-btn.calc:hover {
+      background: #fda4af;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(251, 113, 133, 0.42);
+    }
     .nav-btn:active {
       transform: translateY(0);
     }
@@ -131,9 +149,11 @@
   <main>
     <div class="button-grid">
       <a href="map.html" class="nav-btn map">🗺️ Fahrradkarte</a>
-      <a href="wetter.html" class="nav-btn weather">🌦️ Wetter & Radar</a>
+      <a href="wetter.html" class="nav-btn weather">🌦️ Wetter &amp; Radar</a>
       <a href="newton.html" class="nav-btn newton">🧮 Newton Web</a>
       <a href="markdown.html" class="nav-btn markdown">📝 Markdown-Editor</a>
+      <a href="python.html" class="nav-btn python">🐍 Python</a>
+      <a href="web-calc.html" class="nav-btn calc">📊 Calc</a>
     </div>
   </main>
 
