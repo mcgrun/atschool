@@ -2,39 +2,53 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Calc 0.11 – Browser Konsole</title>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #1e1e1e;
-      color: #d4d4d4;
-      max-width: 900px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
+    * {
+      box-sizing: border-box;
     }
-    h1 {
-      font-size: 1.3rem;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh; /* Nutzt den gesamten sichtbaren Bildschirm (inkl. iOS Safari) */
+      background-color: #0d0d0d;
+      color: #d4d4d4;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background-color: #1e1e1e;
+      border-bottom: 1px solid #333;
+      padding: 0.6rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    header h1 {
+      font-size: 1rem;
+      margin: 0;
       color: #ffffff;
-      margin-bottom: 0.75rem;
+      font-weight: 600;
     }
     #console-output {
-      background-color: #0d0d0d;
-      border: 1px solid #333;
-      border-radius: 6px;
+      flex: 1; /* Nimmt den gesamten verfügbaren Platz zwischen Header und Eingabe ein */
+      width: 100%;
       padding: 1rem;
-      height: 520px;
       overflow-y: auto;
       font-family: "Fira Code", Consolas, monospace;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       white-space: pre-wrap;
-      margin-bottom: 0.75rem;
       line-height: 1.45;
     }
     #console-output img {
       display: block;
-      max-width: 100%;
+      max-width: min(100%, 750px);
       margin: 0.6rem 0;
       border-radius: 4px;
       background: white;
@@ -42,6 +56,10 @@
     .input-row {
       display: flex;
       gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      background-color: #1e1e1e;
+      border-top: 1px solid #333;
+      flex-shrink: 0;
     }
     #code-input {
       flex: 1;
@@ -51,7 +69,7 @@
       border-radius: 6px;
       padding: 0.65rem 0.8rem;
       font-family: "Fira Code", Consolas, monospace;
-      font-size: 0.95rem;
+      font-size: 16px; /* Verhindert automatisches Heranzoomen in iOS Safari */
     }
     #code-input:focus {
       outline: none;
@@ -65,6 +83,7 @@
       padding: 0 1.2rem;
       font-size: 0.95rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     button:disabled {
       background-color: #444;
@@ -80,11 +99,14 @@
 </head>
 <body>
 
-  <h1>Calc 0.11 – SymPy &amp; NumPy Browser-Konsole</h1>
+  <header>
+    <h1>Calc 0.11 – SymPy &amp; NumPy Konsole</h1>
+  </header>
+
   <div id="console-output"></div>
 
   <div class="input-row">
-    <input type="text" id="code-input" placeholder="Lade Pakete..." disabled />
+    <input type="text" id="code-input" placeholder="Lade Pakete..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled />
     <button id="run-btn" disabled>Ausführen</button>
   </div>
 
@@ -451,7 +473,6 @@ def kurvendiskussion(fx):
     const runBtn = document.getElementById("run-btn");
     let pyodide = null;
 
-    // Befehlshistorie für Pfeiltasten (hoch/runter)
     const cmdHistory = [];
     let historyIndex = -1;
 
@@ -463,7 +484,6 @@ def kurvendiskussion(fx):
       outputEl.scrollTop = outputEl.scrollHeight;
     }
 
-    // Wird von Python aufgerufen, um Matplotlib-Plots als Bild anzuzeigen
     window.renderPlot = function(base64Data) {
       const img = document.createElement("img");
       img.src = "data:image/png;base64," + base64Data;
@@ -482,7 +502,6 @@ def kurvendiskussion(fx):
         appendOutput("2/3 Installiere SymPy, NumPy & Matplotlib (dauert beim ersten Start ca. 5-10 Sek.)...\n", "info");
         await pyodide.loadPackage(["sympy", "numpy", "matplotlib"]);
 
-        // Matplotlib für den Browser konfigurieren (plt.show() -> Base64 PNG)
         await pyodide.runPythonAsync(`
           import io, base64, js
           import matplotlib
@@ -502,13 +521,9 @@ def kurvendiskussion(fx):
 
         appendOutput("3/3 Importiere calc.py...\n", "info");
         const calcCode = document.getElementById("calc-source").textContent;
-        
-        // calc.py in das virtuelle Dateisystem von Pyodide schreiben
         pyodide.FS.writeFile("calc.py", calcCode);
 
-        outputEl.textContent = ""; // Ladehinweise aufräumen
-        
-        // Importieren (führt alle Prints aus calc.py aus und lädt alle Funktionen global)
+        outputEl.textContent = "";
         await pyodide.runPythonAsync("from calc import *");
 
         inputEl.disabled = false;
@@ -531,7 +546,6 @@ def kurvendiskussion(fx):
       inputEl.value = "";
 
       try {
-        // Übergibt den Code an die eigene Calc-Logik (inklusive '#' für letztes Ergebnis)
         pyodide.globals.set("_user_input", code);
         await pyodide.runPythonAsync(`
           import calc
