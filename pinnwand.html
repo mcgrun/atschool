@@ -417,6 +417,7 @@
            onchange="updateBoardTitle(this.value)" />
   </div>
   <div class="toolbar-actions">
+    <button onclick="newBoard()" title="Neue leere Pinnwand anlegen">✨ Neu</button>
     <button class="primary" onclick="addColumn()">+ Spalte</button>
     <button onclick="shareBoard()">🔗 Teilen</button>
     <button onclick="exportJSON()">💾 JSON speichern</button>
@@ -514,15 +515,19 @@
   const MAX_IMAGE_WIDTH = 800;
   const JPEG_QUALITY = 0.8;
 
-  let boardState = {
-    title: "Meine Pinnwand",
-    columns: [
-      { id: "col-1", title: "Ideen & Sammlung", color: "#e3fcef", cards: [] },
-      { id: "col-2", title: "Geplant", color: "#deebff", cards: [] },
-      { id: "col-3", title: "In Arbeit", color: "#fff0b3", cards: [] },
-      { id: "col-4", title: "Erledigt", color: "#eae6ff", cards: [] }
-    ]
-  };
+  function createDefaultBoard() {
+    return {
+      title: "Meine Pinnwand",
+      columns: [
+        { id: "col-1", title: "Ideen & Sammlung", color: "#e3fcef", cards: [] },
+        { id: "col-2", title: "Geplant", color: "#deebff", cards: [] },
+        { id: "col-3", title: "In Arbeit", color: "#fff0b3", cards: [] },
+        { id: "col-4", title: "Erledigt", color: "#eae6ff", cards: [] }
+      ]
+    };
+  }
+
+  let boardState = createDefaultBoard();
 
   let editingContext = { colId: null, cardId: null, tempImage: null, selectedIcon: "" };
   let draggedCard = null;
@@ -600,6 +605,26 @@
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(boardState));
+  }
+
+  // Neue leere Pinnwand anlegen
+  function newBoard() {
+    const hasContent = boardState.columns.some(col => col.cards.length > 0) ||
+      boardState.title !== "Meine Pinnwand" ||
+      boardState.columns.length !== 4;
+
+    if (hasContent && !confirm("Aktuelle Pinnwand verwerfen und eine neue leere Pinnwand anlegen?")) {
+      return;
+    }
+
+    boardState = createDefaultBoard();
+    if (window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    syncBoardTitleUI();
+    saveState();
+    renderBoard();
+    showToast("Neue Pinnwand angelegt!");
   }
 
   // Pinnwand-Überschrift
