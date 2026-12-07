@@ -35,6 +35,7 @@
       --accent: #2563eb;
       --code-bg: #f1f5f9;
       --modal-bg: #ffffff;
+      --input-bg: #ffffff;
     }
 
     body.dark-mode {
@@ -48,6 +49,7 @@
       --accent: #3b82f6;
       --code-bg: #1e293b;
       --modal-bg: #1f2937;
+      --input-bg: #111827;
     }
 
     * {
@@ -261,7 +263,7 @@
       opacity: 0.85;
     }
 
-    /* QR-Code Modal */
+    /* Modals (QR & GitHub) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -283,21 +285,37 @@
       border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 24px;
-      max-width: 380px;
+      max-width: 480px;
       width: 100%;
-      text-align: center;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
-    .modal-box h3 {
-      margin-bottom: 8px;
+    .modal-box.center {
+      text-align: center;
+      max-width: 380px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h3 {
       font-size: 1.15em;
+      margin: 0;
     }
 
     .modal-box p {
       font-size: 13px;
       opacity: 0.85;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      line-height: 1.5;
     }
 
     #qrcode-container {
@@ -321,18 +339,149 @@
     .modal-actions {
       display: flex;
       gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .modal-box.center .modal-actions {
       justify-content: center;
     }
 
-    .modal-actions button {
+    .modal-actions button,
+    .gh-btn {
       border: 1px solid var(--border-color);
       padding: 6px 14px;
     }
 
-    .modal-actions button.primary {
+    button.primary {
       background-color: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background-color: var(--accent);
+      opacity: 0.9;
+    }
+
+    /* GitHub Form & Dateiliste */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .form-group input {
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .gh-section {
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+
+    .gh-save-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .gh-save-row input {
+      flex: 1;
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .gh-file-list {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 8px;
+      background-color: var(--editor-bg);
+    }
+
+    .gh-file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .gh-file-item:last-child {
+      border-bottom: none;
+    }
+
+    .gh-file-item:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .gh-status {
+      font-size: 12px;
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .gh-status.info {
+      display: block;
+      background-color: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+    }
+
+    .gh-status.success {
+      display: block;
+      background-color: rgba(22, 163, 74, 0.14);
+      color: #16a34a;
+    }
+
+    .gh-status.error {
+      display: block;
+      background-color: rgba(220, 38, 38, 0.14);
+      color: #dc2626;
+    }
+
+    details.gh-settings summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      user-select: none;
+      margin-bottom: 10px;
     }
 
     @media (max-width: 768px) {
@@ -342,6 +491,9 @@
       .workspace.mode-split #editor {
         border-right: none;
         border-bottom: 1px solid var(--border-color);
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -469,9 +621,10 @@
       <input type="file" id="fileInput" accept=".md,.txt,.markdown" style="display:none" onchange="openFile(event)">
       <button onclick="clearDocument()" class="danger" title="Alles löschen und neu beginnen">🗑️ Neu</button>
       <div class="separator"></div>
+      <button onclick="openGithubModal()" title="Mit GitHub-Repository synchronisieren">🐙 GitHub</button>
       <button onclick="document.getElementById('fileInput').click()">📂 Öffnen</button>
-      <button onclick="downloadMarkdown()">💾 .md speichern</button>
-      <button onclick="downloadHTML()">🌐 .html exportieren</button>
+      <button onclick="downloadMarkdown()">💾 .md</button>
+      <button onclick="downloadHTML()">🌐 .html</button>
       <button onclick="printDocument()" title="Dokument drucken oder als PDF speichern (Strg+P)">🖨️ PDF</button>
       <button onclick="copyToClipboard()" id="copyBtn" title="Gesamten Text in die Zwischenablage kopieren">📋 Kopieren</button>
       <button onclick="shareAsLink()" id="shareBtn" title="Share-Link kopieren & QR-Code anzeigen">🔗 Teilen</button>
@@ -493,8 +646,8 @@
   </div>
 
   <!-- QR-Code Modal -->
-  <div class="modal-overlay" id="qrModal" onclick="closeQrModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
+  <div class="modal-overlay" id="qrModal" onclick="closeQrModal()">
+    <div class="modal-box center" onclick="event.stopPropagation()">
       <h3>Dokument teilen</h3>
       <p id="qrInfoText">Der Link wurde in die Zwischenablage kopiert. Scanne den QR-Code, um das Dokument direkt auf dem Smartphone zu öffnen:</p>
       <div id="qrcode-container"></div>
@@ -506,6 +659,72 @@
     </div>
   </div>
 
+  <!-- GitHub Sync Modal -->
+  <div class="modal-overlay" id="githubModal" onclick="closeGithubModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>🐙 GitHub Repository Sync</h3>
+        <button onclick="closeGithubModal()" title="Schließen">✕</button>
+      </div>
+
+      <!-- Zugangsdaten -->
+      <details class="gh-settings" id="ghSettingsDetails">
+        <summary>⚙️ Repository & Token konfigurieren</summary>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ghOwner">Benutzername / Owner</label>
+            <input type="text" id="ghOwner" placeholder="z. B. mcgrun">
+          </div>
+          <div class="form-group">
+            <label for="ghRepo">Repository</label>
+            <input type="text" id="ghRepo" placeholder="z. B. notizen">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ghFolder">Ordner (optional)</label>
+            <input type="text" id="ghFolder" placeholder="z. B. markdown">
+          </div>
+          <div class="form-group">
+            <label for="ghBranch">Branch</label>
+            <input type="text" id="ghBranch" value="main" placeholder="main">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ghToken">Personal Access Token (PAT)</label>
+          <input type="password" id="ghToken" placeholder="github_pat_... oder ghp_...">
+        </div>
+        <button class="gh-btn" onclick="saveGithubConfig()">💾 Zugangsdaten lokal speichern</button>
+      </details>
+
+      <!-- Datei speichern -->
+      <div class="gh-section">
+        <div class="form-group">
+          <label for="ghFilename">Aktuelles Dokument auf GitHub speichern als:</label>
+          <div class="gh-save-row">
+            <input type="text" id="ghFilename" placeholder="dokument.md">
+            <button class="primary" onclick="saveToGithub()">☁️ Speichern</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dateien auflisten & laden -->
+      <div class="gh-section">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-size: 12px; font-weight: 600;">Dateien im Repository:</label>
+          <button class="gh-btn" onclick="fetchGithubFiles()">🔄 Liste aktualisieren</button>
+        </div>
+        <div class="gh-file-list" id="ghFileList">
+          <div style="padding: 12px; font-size: 12px; opacity: 0.7; text-align: center;">
+            Klicke auf „Liste aktualisieren“, um Dateien zu laden.
+          </div>
+        </div>
+      </div>
+
+      <div class="gh-status" id="ghStatus"></div>
+    </div>
+  </div>
+
   <script>
     const editor = document.getElementById('editor');
     const preview = document.getElementById('preview');
@@ -513,6 +732,7 @@
     const stats = document.getElementById('stats');
     const saveStatus = document.getElementById('saveStatus');
     let currentShareUrl = '';
+    let currentGithubFileSha = null;
 
     const defaultText = `# Markdown & LaTeX Editor
 
@@ -528,9 +748,9 @@ $$
 \\int_{-\\infty}^{\\infty} e^{-x^2} \\, dx = \\sqrt{\\pi}
 $$
 
-## Ansichten & Teilen
-- Wechsle oben rechts zwischen **✏️ Editor**, **◫ Split** und **👁️ Vorschau**.
-- Klicke auf **🔗 Teilen**, um einen komprimierten Link samt **QR-Code** zu erzeugen.
+## GitHub-Sync & Teilen
+- Über **🐙 GitHub** kannst du Markdown-Dateien direkt aus einem privaten oder öffentlichen Repository laden und wieder dort speichern.
+- Über **🔗 Teilen** erzeugst du einen komprimierten Link samt **QR-Code**.
 `;
 
     // Marked konfigurieren
@@ -592,7 +812,266 @@ $$
       saveStatus.textContent = 'Gespeichert';
     }
 
-    // Ansichts-Modus umschalten ('editor', 'split', 'preview')
+    // ==========================================
+    // GITHUB REST API INTEGRATION
+    // ==========================================
+
+    function getGithubConfig() {
+      return {
+        owner: localStorage.getItem('md_gh_owner') || '',
+        repo: localStorage.getItem('md_gh_repo') || '',
+        folder: (localStorage.getItem('md_gh_folder') || '').replace(/^\/+|\/+$/g, ''),
+        branch: localStorage.getItem('md_gh_branch') || 'main',
+        token: localStorage.getItem('md_gh_token') || ''
+      };
+    }
+
+    function saveGithubConfig() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const folder = document.getElementById('ghFolder').value.trim().replace(/^\/+|\/+$/g, '');
+      const branch = document.getElementById('ghBranch').value.trim() || 'main';
+      const token = document.getElementById('ghToken').value.trim();
+
+      localStorage.setItem('md_gh_owner', owner);
+      localStorage.setItem('md_gh_repo', repo);
+      localStorage.setItem('md_gh_folder', folder);
+      localStorage.setItem('md_gh_branch', branch);
+      localStorage.setItem('md_gh_token', token);
+
+      setGithubStatus('Zugangsdaten lokal gespeichert.', 'success');
+      if (owner && repo && token) {
+        fetchGithubFiles();
+      }
+    }
+
+    function setGithubStatus(message, type) {
+      const el = document.getElementById('ghStatus');
+      el.textContent = message;
+      el.className = 'gh-status ' + type;
+    }
+
+    function openGithubModal() {
+      const cfg = getGithubConfig();
+      document.getElementById('ghOwner').value = cfg.owner;
+      document.getElementById('ghRepo').value = cfg.repo;
+      document.getElementById('ghFolder').value = cfg.folder;
+      document.getElementById('ghBranch').value = cfg.branch;
+      document.getElementById('ghToken').value = cfg.token;
+
+      // Wenn noch keine Zugangsdaten hinterlegt sind, Einstellungsbereich aufklappen
+      const details = document.getElementById('ghSettingsDetails');
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        details.open = true;
+      } else {
+        details.open = false;
+        fetchGithubFiles();
+      }
+
+      // Falls noch kein Dateiname gesetzt ist, aus der ersten Überschrift ableiten
+      const filenameInput = document.getElementById('ghFilename');
+      if (!filenameInput.value.trim()) {
+        const firstHeading = preview.querySelector('h1, h2');
+        if (firstHeading && firstHeading.textContent.trim()) {
+          const slug = firstHeading.textContent.trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9äöüß]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+          filenameInput.value = (slug || 'dokument') + '.md';
+        } else {
+          filenameInput.value = 'dokument.md';
+        }
+      }
+
+      document.getElementById('githubModal').classList.add('open');
+    }
+
+    function closeGithubModal() {
+      document.getElementById('githubModal').classList.remove('open');
+    }
+
+    // UTF-8 sicher nach Base64 kodieren / dekodieren
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = '';
+      bytes.forEach((b) => { binString += String.fromCharCode(b); });
+      return btoa(binString);
+    }
+
+    function base64ToUtf8(base64) {
+      const binString = atob(base64.replace(/\s/g, ''));
+      const bytes = Uint8Array.from(binString, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchGithubFiles() {
+      const cfg = getGithubConfig();
+      const listEl = document.getElementById('ghFileList');
+
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        setGithubStatus('Bitte zuerst Owner, Repository und Token eintragen.', 'error');
+        return;
+      }
+
+      setGithubStatus('Lade Dateiliste von GitHub...', 'info');
+      const apiPath = cfg.folder ? `/${cfg.folder}` : '';
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents${apiPath}?ref=${encodeURIComponent(cfg.branch)}`;
+
+      try {
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`GitHub API Fehler (${response.status}): Prüfe Repo-Pfad, Branch oder Token.`);
+        }
+
+        const items = await response.json();
+        const files = Array.isArray(items)
+          ? items.filter(item => item.type === 'file' && /\.(md|markdown|txt)$/i.test(item.name))
+          : [];
+
+        if (files.length === 0) {
+          listEl.innerHTML = '<div style="padding: 12px; font-size: 12px; opacity: 0.7; text-align: center;">Keine Markdown-Dateien in diesem Ordner gefunden.</div>';
+          setGithubStatus('Verbindung erfolgreich (Ordner leer).', 'success');
+          return;
+        }
+
+        listEl.innerHTML = '';
+        files.forEach(file => {
+          const row = document.createElement('div');
+          row.className = 'gh-file-item';
+          row.innerHTML = `<span>📄 ${file.name}</span><span style="font-size: 11px; opacity: 0.7;">Laden ➔</span>`;
+          row.onclick = () => loadFileFromGithub(file.path, file.name);
+          listEl.appendChild(row);
+        });
+
+        setGithubStatus(`${files.length} Datei(en) gefunden.`, 'success');
+      } catch (err) {
+        setGithubStatus(err.message, 'error');
+      }
+    }
+
+    async function loadFileFromGithub(filePath, fileName) {
+      const cfg = getGithubConfig();
+      setGithubStatus(`Lade "${fileName}"...`, 'info');
+
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${filePath}?ref=${encodeURIComponent(cfg.branch)}`;
+
+      try {
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Fehler beim Laden (${response.status})`);
+        }
+
+        const data = await response.json();
+        const content = base64ToUtf8(data.content);
+
+        editor.value = content;
+        currentGithubFileSha = data.sha;
+        document.getElementById('ghFilename').value = fileName;
+
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+
+        updatePreview();
+        saveStatus.textContent = `GitHub: ${fileName} geladen`;
+        closeGithubModal();
+      } catch (err) {
+        setGithubStatus(err.message, 'error');
+      }
+    }
+
+    async function saveToGithub() {
+      const cfg = getGithubConfig();
+      let fileName = document.getElementById('ghFilename').value.trim();
+
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        setGithubStatus('Bitte zuerst Owner, Repository und Token konfigurieren.', 'error');
+        document.getElementById('ghSettingsDetails').open = true;
+        return;
+      }
+
+      if (!fileName) {
+        setGithubStatus('Bitte einen Dateinamen angeben (z. B. notiz.md).', 'error');
+        return;
+      }
+
+      if (!/\.(md|markdown|txt)$/i.test(fileName)) {
+        fileName += '.md';
+        document.getElementById('ghFilename').value = fileName;
+      }
+
+      const fullPath = cfg.folder ? `${cfg.folder}/${fileName}` : fileName;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${fullPath}`;
+
+      setGithubStatus(`Speichere "${fileName}" auf GitHub...`, 'info');
+
+      try {
+        // Prüfen, ob Datei schon existiert, um aktuellen SHA für Update zu erhalten
+        let existingSha = null;
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, {
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (checkRes.ok) {
+          const existingData = await checkRes.json();
+          existingSha = existingData.sha;
+        }
+
+        const payload = {
+          message: `Update ${fileName} via Markdown-Editor`,
+          content: utf8ToBase64(editor.value),
+          branch: cfg.branch
+        };
+
+        if (existingSha) {
+          payload.sha = existingSha;
+        }
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `Speichern fehlgeschlagen (${putRes.status})`);
+        }
+
+        const result = await putRes.json();
+        currentGithubFileSha = result.content.sha;
+
+        setGithubStatus(`✅ "${fileName}" erfolgreich gespeichert!`, 'success');
+        saveStatus.textContent = `GitHub: ${fileName} gespeichert`;
+        fetchGithubFiles();
+      } catch (err) {
+        setGithubStatus(err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // ANSICHT, DRUCK & LINK-SHARING
+    // ==========================================
+
     function setViewMode(mode) {
       workspace.classList.remove('mode-editor', 'mode-split', 'mode-preview');
       workspace.classList.add('mode-' + mode);
@@ -607,7 +1086,6 @@ $$
       }
     }
 
-    // Drucken / Als PDF speichern
     function printDocument() {
       const firstHeading = preview.querySelector('h1, h2');
       const originalTitle = document.title;
@@ -618,7 +1096,6 @@ $$
       document.title = originalTitle;
     }
 
-    // Dokument komprimiert in den URL-Hash schreiben, kopieren & QR-Code öffnen
     async function shareAsLink() {
       const rawText = editor.value;
 
@@ -650,7 +1127,6 @@ $$
       warning.style.display = 'none';
       container.style.display = 'inline-flex';
 
-      // QR-Codes fassen maximal ca. 2.950 Zeichen bei niedriger Fehlerkorrektur
       if (url.length > 2600) {
         container.style.display = 'none';
         warning.style.display = 'block';
@@ -686,14 +1162,13 @@ $$
       }, 2000);
     }
 
-    // Escape-Taste schließt das QR-Modal
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeQrModal();
+        closeGithubModal();
       }
     });
 
-    // Prüft beim Laden der Seite, ob ein komprimierter Text im URL-Hash steckt
     function loadFromUrlHash() {
       const hash = window.location.hash;
       if (hash && hash.startsWith('#md=')) {
@@ -706,7 +1181,6 @@ $$
       return null;
     }
 
-    // Hilfsfunktion für die Zwischenablage
     async function writeTextToClipboard(text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -722,13 +1196,14 @@ $$
       }
     }
 
-    // Dokument komplett leeren
     function clearDocument() {
       if (editor.value.trim() !== '') {
         const confirmed = confirm('Möchtest du wirklich alles löschen und ein neues Dokument beginnen?');
         if (!confirmed) return;
       }
       editor.value = '';
+      currentGithubFileSha = null;
+      document.getElementById('ghFilename').value = '';
       localStorage.removeItem('md_editor_content');
       if (window.location.hash) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -740,7 +1215,6 @@ $$
       }
     }
 
-    // Gesamten Text in die Zwischenablage kopieren
     async function copyToClipboard() {
       const copyBtn = document.getElementById('copyBtn');
       await writeTextToClipboard(editor.value);
@@ -753,7 +1227,6 @@ $$
       }, 2000);
     }
 
-    // Textformatierung um Auswahl einfügen
     function insertFormat(prefix, suffix) {
       if (workspace.classList.contains('mode-preview')) {
         setViewMode('split');
@@ -772,7 +1245,6 @@ $$
       updatePreview();
     }
 
-    // Zeilen-Präfix einfügen
     function insertLinePrefix(prefix) {
       if (workspace.classList.contains('mode-preview')) {
         setViewMode('split');
@@ -784,7 +1256,6 @@ $$
       updatePreview();
     }
 
-    // Beispiel-Tabelle einfügen
     function insertTable() {
       if (workspace.classList.contains('mode-preview')) {
         setViewMode('split');
@@ -796,7 +1267,6 @@ $$
       updatePreview();
     }
 
-    // Tastenkürzel (Tab, Strg+B, Strg+I)
     editor.addEventListener('keydown', function(e) {
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -813,7 +1283,6 @@ $$
       }
     });
 
-    // Synchrones Scrollen
     let isSyncingLeft = false;
     let isSyncingRight = false;
 
@@ -835,13 +1304,13 @@ $$
       isSyncingRight = false;
     });
 
-    // Datei öffnen
     function openFile(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         editor.value = e.target.result;
+        document.getElementById('ghFilename').value = file.name;
         if (window.location.hash) {
           history.replaceState(null, '', window.location.pathname + window.location.search);
         }
@@ -851,13 +1320,12 @@ $$
       event.target.value = '';
     }
 
-    // Als .md speichern
     function downloadMarkdown() {
+      const filename = document.getElementById('ghFilename').value.trim() || 'dokument.md';
       const blob = new Blob([editor.value], { type: 'text/markdown;charset=utf-8' });
-      triggerDownload(blob, 'dokument.md');
+      triggerDownload(blob, filename);
     }
 
-    // Als eigenständige .html exportieren
     function downloadHTML() {
       const htmlContent = `<!DOCTYPE html>
 <html lang="de">
@@ -892,7 +1360,6 @@ ${preview.innerHTML}
       URL.revokeObjectURL(url);
     }
 
-    // Dark Mode umschalten
     function toggleTheme() {
       document.body.classList.toggle('dark-mode');
       const isDark = document.body.classList.contains('dark-mode');
@@ -900,7 +1367,6 @@ ${preview.innerHTML}
       localStorage.setItem('md_editor_dark', isDark);
     }
 
-    // Initialisierung beim Laden
     editor.addEventListener('input', () => {
       saveStatus.textContent = 'Tippt...';
       updatePreview();
