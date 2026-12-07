@@ -121,7 +121,21 @@
       flex-direction: column;
       max-height: 100%;
       box-shadow: var(--shadow);
-      transition: background-color 0.2s;
+      transition: background-color 0.2s, opacity 0.15s, transform 0.15s;
+      position: relative;
+    }
+
+    .column.col-dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    .column.col-drop-left {
+      box-shadow: -4px 0 0 0 var(--primary), var(--shadow);
+    }
+
+    .column.col-drop-right {
+      box-shadow: 4px 0 0 0 var(--primary), var(--shadow);
     }
 
     .column-header {
@@ -130,6 +144,24 @@
       justify-content: space-between;
       gap: 6px;
       margin-bottom: 12px;
+      cursor: grab;
+    }
+
+    .column-header:active {
+      cursor: grabbing;
+    }
+
+    .col-drag-handle {
+      color: rgba(23, 43, 77, 0.45);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 3px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .column-header:hover .col-drag-handle {
+      color: var(--text-main);
     }
 
     .column-title {
@@ -676,6 +708,7 @@
 
   let editingContext = { colId: null, cardId: null, tempImage: null, selectedIcon: "" };
   let draggedCard = null;
+  let draggedColumnId = null;
 
   // Hilfsfunktion: Validiert Icon-Keys gegen ICON_LIST
   function normalizeIconKey(rawKey) {
@@ -1332,6 +1365,12 @@
     }
   }
 
+  function clearColumnDropMarkers() {
+    document.querySelectorAll(".column").forEach(el => {
+      el.classList.remove("col-drop-left", "col-drop-right");
+    });
+  }
+
   // Board Rendering
   function renderBoard() {
     const boardEl = document.getElementById("board");
@@ -1341,16 +1380,85 @@
       const colEl = document.createElement("section");
       colEl.className = "column";
       colEl.style.backgroundColor = col.color;
+      colEl.dataset.colId = col.id;
+
+      // Spalten Drag & Drop (als Ziel für verschobene Spalten)
+      colEl.addEventListener("dragover", (e) => {
+        if (!draggedColumnId || draggedColumnId === col.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        clearColumnDropMarkers();
+
+        const rect = colEl.getBoundingClientRect();
+        const isRightHalf = (e.clientX - rect.left) > rect.width / 2;
+        colEl.classList.add(isRightHalf ? "col-drop-right" : "col-drop-left");
+      });
+
+      colEl.addEventListener("dragleave", (e) => {
+        if (!draggedColumnId) return;
+        if (!colEl.contains(e.relatedTarget)) {
+          colEl.classList.remove("col-drop-left", "col-drop-right");
+        }
+      });
+
+      colEl.addEventListener("drop", (e) => {
+        if (!draggedColumnId || draggedColumnId === col.id) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const rect = colEl.getBoundingClientRect();
+        const insertAfter = (e.clientX - rect.left) > rect.width / 2;
+        clearColumnDropMarkers();
+
+        const fromIdx = boardState.columns.findIndex(c => c.id === draggedColumnId);
+        if (fromIdx > -1) {
+          const [movedCol] = boardState.columns.splice(fromIdx, 1);
+          let toIdx = boardState.columns.findIndex(c => c.id === col.id);
+          if (insertAfter) toIdx += 1;
+          boardState.columns.splice(toIdx, 0, movedCol);
+          saveState();
+          renderBoard();
+        }
+        draggedColumnId = null;
+      });
 
       const header = document.createElement("div");
       header.className = "column-header";
+      header.draggable = true;
+      header.title = "Spalte ziehen, um die Reihenfolge zu ändern";
+
+      header.addEventListener("dragstart", (e) => {
+        // Verhindern, dass Drag startet, wenn gerade im Textfeld editiert wird
+        if (document.activeElement === header.querySelector(".column-title")) {
+          e.preventDefault();
+          return;
+        }
+        draggedColumnId = col.id;
+        draggedCard = null;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", col.id);
+        setTimeout(() => colEl.classList.add("col-dragging"), 0);
+      });
+
+      header.addEventListener("dragend", () => {
+        draggedColumnId = null;
+        colEl.classList.remove("col-dragging");
+        clearColumnDropMarkers();
+      });
+
       header.innerHTML = `
+        <span class="col-drag-handle" aria-hidden="true">⋮⋮</span>
         <input type="text" class="column-title" value="${escapeHtml(col.title)}"
                onchange="updateColumnTitle('${col.id}', this.value)" />
         <input type="color" class="color-picker" value="${col.color}" title="Spaltenfarbe ändern"
                onchange="updateColumnColor('${col.id}', this.value)" />
         <button class="danger" title="Spalte löschen" onclick="deleteColumn('${col.id}')">✕</button>
       `;
+
+      // Fokus auf Titel-Input erlaubt normale Textmarkierung statt Spalten-Drag
+      const titleInputEl = header.querySelector(".column-title");
+      titleInputEl.addEventListener("mousedown", (e) => e.stopPropagation());
+
       colEl.appendChild(header);
 
       const listEl = document.createElement("div");
@@ -1358,6 +1466,7 @@
       listEl.dataset.colId = col.id;
 
       listEl.addEventListener("dragover", (e) => {
+        if (!draggedCard) return;
         e.preventDefault();
         listEl.classList.add("drag-over");
       });
@@ -1367,9 +1476,10 @@
       });
 
       listEl.addEventListener("drop", (e) => {
-        e.preventDefault();
-        listEl.classList.remove("drag-over");
         if (!draggedCard) return;
+        e.preventDefault();
+        e.stopPropagation();
+        listEl.classList.remove("drag-over");
 
         const sourceCol = boardState.columns.find(c => c.id === draggedCard.colId);
         const targetCol = boardState.columns.find(c => c.id === col.id);
@@ -1389,8 +1499,15 @@
         cardEl.className = "card";
         cardEl.draggable = true;
 
-        cardEl.addEventListener("dragstart", () => {
+        cardEl.addEventListener("dragstart", (e) => {
+          e.stopPropagation();
           draggedCard = { colId: col.id, cardId: card.id };
+          draggedColumnId = null;
+          e.dataTransfer.effectAllowed = "move";
+        });
+
+        cardEl.addEventListener("dragend", () => {
+          draggedCard = null;
         });
 
         const parsedHtml = window.marked ? marked.parse(card.text || "") : escapeHtml(card.text || "");
