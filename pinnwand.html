@@ -315,18 +315,22 @@
       border: none;
       border-radius: var(--radius);
       padding: 20px;
-      width: 100%;
-      max-width: 500px;
+      width: 95%;
+      max-width: 520px;
       box-shadow: 0 8px 24px rgba(9, 30, 66, 0.25);
+    }
+
+    dialog#cardModal {
+      max-width: 760px;
     }
 
     dialog::backdrop { background: rgba(9, 30, 66, 0.5); }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .form-group label {
@@ -340,6 +344,21 @@
       gap: 10px;
     }
 
+    .inline-input-btn {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .inline-input-btn select {
+      flex: 1;
+    }
+
+    .inline-input-btn button {
+      flex-shrink: 0;
+      padding: 8px 10px;
+    }
+
     textarea, select, input[type="file"], input[type="date"], input[type="text"], input[type="password"] {
       width: 100%;
       padding: 8px;
@@ -347,6 +366,15 @@
       border-radius: 5px;
       font-family: inherit;
       font-size: 0.9rem;
+    }
+
+    textarea#cardText {
+      min-height: 240px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      padding: 10px;
     }
 
     .hint-text {
@@ -359,12 +387,18 @@
       margin-bottom: 12px;
     }
 
+    .github-section-box {
+      background: #f9fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
     .github-sync-bar {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-color);
+      margin-top: 12px;
     }
 
     .github-sync-bar button {
@@ -379,8 +413,14 @@
 
     .symbol-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .symbol-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .symbol-btn {
@@ -480,20 +520,23 @@
     </div>
 
     <div class="form-group">
-      <label for="cardDate">Datum (optional)</label>
-      <input type="date" id="cardDate" />
-    </div>
-
-    <div class="form-group">
       <label for="cardText">Text (Markdown, # Überschriften & Links unterstützt)</label>
-      <textarea id="cardText" rows="5" placeholder="z.B. ### Unterthema&#10;**Wichtig:** [Projektlink](https://example.com)"></textarea>
+      <textarea id="cardText" rows="12" placeholder="z.B. ### Unterthema&#10;**Wichtig:** [Projektlink](https://example.com)&#10;&#10;- Punkt 1&#10;- Punkt 2"></textarea>
     </div>
 
-    <div class="form-group">
-      <label for="cardImageInput">Bild hinzufügen (PNG, JPG – wird auf max. 800px skaliert)</label>
-      <input type="file" id="cardImageInput" accept="image/png, image/jpeg" onchange="handleImageUpload(event)" />
-      <div id="imagePreviewContainer"></div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label for="cardDate">Datum (optional)</label>
+        <input type="date" id="cardDate" />
+      </div>
+
+      <div class="form-group">
+        <label for="cardImageInput">Bild hinzufügen (PNG, JPG – max. 800px)</label>
+        <input type="file" id="cardImageInput" accept="image/png, image/jpeg" onchange="handleImageUpload(event)" />
+      </div>
     </div>
+
+    <div id="imagePreviewContainer" style="margin-bottom: 10px;"></div>
 
     <div class="form-group checkbox-row">
       <input type="checkbox" id="cardIsTodo" onchange="toggleModalTodoSlider()" />
@@ -517,9 +560,8 @@
 <dialog id="githubModal">
   <h3 style="margin-top:0">☁️ GitHub Cloud-Speicher</h3>
   <div class="hint-text">
-    Speichere die Pinnwand direkt als JSON in einem (auch privaten) GitHub-Repository.
-    Erstelle auf GitHub unter <em>Settings → Developer settings → Fine-grained tokens</em> ein Token mit
-    <strong>Contents: Read and write</strong> für das gewünschte Repo. Alle Zugangsdaten bleiben lokal im Browser.
+    Speichere oder lade Pinnwand-JSON-Dateien direkt aus einem GitHub-Repository.
+    Das Fine-grained Token benötigt <strong>Contents: Read and write</strong> für das gewählte Repo und bleibt lokal im Browser.
   </div>
 
   <div class="form-row-2">
@@ -535,8 +577,8 @@
 
   <div class="form-row-2">
     <div class="form-group">
-      <label for="ghPath">Dateipfad im Repo</label>
-      <input type="text" id="ghPath" placeholder="z.B. boards/pinnwand.json" />
+      <label for="ghFolder">Ordner (optional)</label>
+      <input type="text" id="ghFolder" placeholder="leer = Hauptverzeichnis, z.B. boards" />
     </div>
     <div class="form-group">
       <label for="ghBranch">Branch</label>
@@ -547,6 +589,23 @@
   <div class="form-group">
     <label for="ghToken">Personal Access Token (PAT)</label>
     <input type="password" id="ghToken" placeholder="github_pat_..." />
+  </div>
+
+  <div class="github-section-box">
+    <div class="form-group">
+      <label for="ghFileSelect">Vorhandene JSON-Datei auswählen (für Download)</label>
+      <div class="inline-input-btn">
+        <select id="ghFileSelect" onchange="onGithubFileSelectChange()">
+          <option value="">— Bitte erst Dateien auflisten —</option>
+        </select>
+        <button type="button" id="ghRefreshBtn" onclick="githubListFiles()" title="JSON-Dateien im Repo/Ordner auflisten">🔄 Dateien auflisten</button>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0">
+      <label for="ghPath">Dateipfad im Repo (für Speichern / Laden)</label>
+      <input type="text" id="ghPath" placeholder="z.B. pinnwand.json oder boards/projekt.json" />
+    </div>
   </div>
 
   <div class="github-sync-bar">
@@ -727,17 +786,22 @@
   }
 
   // =========================================================================
-  // GitHub REST API (Contents API) Integration
+  // GitHub REST API (Contents API) Integration inkl. Datei-Auswahlbox
   // =========================================================================
   function openGithubModal() {
     const cfg = loadGithubConfig();
     document.getElementById("ghOwner").value = cfg.owner || "";
     document.getElementById("ghRepo").value = cfg.repo || "";
+    document.getElementById("ghFolder").value = cfg.folder || "";
     document.getElementById("ghPath").value = cfg.path || "pinnwand.json";
     document.getElementById("ghBranch").value = cfg.branch || "main";
     document.getElementById("ghToken").value = cfg.token || "";
     setGithubStatus("", false);
     document.getElementById("githubModal").showModal();
+
+    if (cfg.owner && cfg.repo && cfg.token) {
+      githubListFiles(true);
+    }
   }
 
   function closeGithubModal() {
@@ -753,10 +817,17 @@
   }
 
   function saveGithubConfig() {
+    const folderClean = document.getElementById("ghFolder").value.trim().replace(/^\/+|\/+$/g, "");
+    let pathClean = document.getElementById("ghPath").value.trim().replace(/^\/+/, "");
+    if (!pathClean) {
+      pathClean = folderClean ? `${folderClean}/pinnwand.json` : "pinnwand.json";
+    }
+
     const cfg = {
       owner: document.getElementById("ghOwner").value.trim(),
       repo: document.getElementById("ghRepo").value.trim(),
-      path: document.getElementById("ghPath").value.trim().replace(/^\/+/, "") || "pinnwand.json",
+      folder: folderClean,
+      path: pathClean,
       branch: document.getElementById("ghBranch").value.trim() || "main",
       token: document.getElementById("ghToken").value.trim()
     };
@@ -768,9 +839,11 @@
     localStorage.removeItem(GITHUB_CFG_KEY);
     document.getElementById("ghOwner").value = "";
     document.getElementById("ghRepo").value = "";
+    document.getElementById("ghFolder").value = "";
     document.getElementById("ghPath").value = "pinnwand.json";
     document.getElementById("ghBranch").value = "main";
     document.getElementById("ghToken").value = "";
+    document.getElementById("ghFileSelect").innerHTML = `<option value="">— Bitte erst Dateien auflisten —</option>`;
     setGithubStatus("Lokale GitHub-Zugangsdaten entfernt.", false);
   }
 
@@ -783,6 +856,95 @@
   function setGithubButtonsDisabled(disabled) {
     document.getElementById("ghUploadBtn").disabled = disabled;
     document.getElementById("ghDownloadBtn").disabled = disabled;
+    document.getElementById("ghRefreshBtn").disabled = disabled;
+  }
+
+  function onGithubFileSelectChange() {
+    const select = document.getElementById("ghFileSelect");
+    if (select.value) {
+      document.getElementById("ghPath").value = select.value;
+      saveGithubConfig();
+    }
+  }
+
+  async function githubListFiles(silent = false) {
+    const cfg = saveGithubConfig();
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+      if (!silent) {
+        setGithubStatus("Bitte Benutzername, Repository und Token ausfüllen.", true);
+      }
+      return;
+    }
+
+    const select = document.getElementById("ghFileSelect");
+    const encodedFolder = cfg.folder
+      ? "/" + cfg.folder.split("/").map(encodeURIComponent).join("/")
+      : "";
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents${encodedFolder}?ref=${encodeURIComponent(cfg.branch)}`;
+
+    setGithubButtonsDisabled(true);
+    if (!silent) setGithubStatus("Suche JSON-Dateien auf GitHub...", false);
+
+    try {
+      const res = await fetch(apiUrl, {
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json"
+        },
+        cache: "no-store"
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${res.status}`);
+      }
+
+      const items = await res.json();
+      if (!Array.isArray(items)) {
+        throw new Error("Der angegebene Ordnerpfad verweist auf eine Datei statt auf ein Verzeichnis.");
+      }
+
+      const jsonFiles = items
+        .filter(item => item.type === "file" && item.name.toLowerCase().endsWith(".json"))
+        .sort((a, b) => a.name.localeCompare(b.name, "de"));
+
+      select.innerHTML = "";
+      if (jsonFiles.length === 0) {
+        select.innerHTML = `<option value="">— Keine .json Dateien gefunden —</option>`;
+        if (!silent) setGithubStatus("Keine JSON-Dateien in diesem Verzeichnis gefunden.", false);
+      } else {
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = `— Datei wählen (${jsonFiles.length} gefunden) —`;
+        select.appendChild(placeholder);
+
+        jsonFiles.forEach(file => {
+          const opt = document.createElement("option");
+          opt.value = file.path;
+          const sizeKb = Math.max(1, Math.round((file.size || 0) / 1024));
+          opt.textContent = `${file.name} (${sizeKb} KB)`;
+          if (file.path === cfg.path) {
+            opt.selected = true;
+          }
+          select.appendChild(opt);
+        });
+
+        if (!select.value && jsonFiles.length > 0) {
+          select.value = jsonFiles[0].path;
+          document.getElementById("ghPath").value = jsonFiles[0].path;
+          saveGithubConfig();
+        }
+
+        if (!silent) {
+          setGithubStatus(`${jsonFiles.length} JSON-Datei(en) geladen.`, false);
+        }
+      }
+    } catch (err) {
+      select.innerHTML = `<option value="">— Fehler beim Laden der Liste —</option>`;
+      if (!silent) setGithubStatus(`Fehler beim Auflisten: ${err.message}`, true);
+    } finally {
+      setGithubButtonsDisabled(false);
+    }
   }
 
   // UTF-8 sichere Base64-Kodierung für JSON mit Umlauten & Emojis
@@ -824,9 +986,8 @@
     setGithubStatus("Prüfe vorhandene Datei auf GitHub...", false);
 
     try {
-      // 1. Prüfen, ob Datei existiert, um den aktuellen SHA-Hash für ein Update zu holen
       let existingSha = null;
-      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers, cache: "no-store" });
       if (checkRes.ok) {
         const fileInfo = await checkRes.json();
         existingSha = fileInfo.sha;
@@ -835,7 +996,6 @@
         throw new Error(errData.message || `HTTP ${checkRes.status}`);
       }
 
-      // 2. JSON-Inhalt hochladen (PUT)
       setGithubStatus("Lade Pinnwand hoch...", false);
       const jsonString = JSON.stringify(boardState, null, 2);
       const payload = {
@@ -858,6 +1018,7 @@
 
       setGithubStatus(`Erfolgreich gespeichert unter ${cfg.owner}/${cfg.repo}/${cfg.path}`, false);
       showToast("Pinnwand auf GitHub gespeichert!");
+      await githubListFiles(true);
     } catch (err) {
       setGithubStatus(`Fehler: ${err.message}`, true);
     } finally {
@@ -866,9 +1027,14 @@
   }
 
   async function githubDownloadBoard() {
+    const selectVal = document.getElementById("ghFileSelect").value;
+    if (selectVal) {
+      document.getElementById("ghPath").value = selectVal;
+    }
+
     const cfg = saveGithubConfig();
     if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
-      setGithubStatus("Bitte Benutzername, Repository, Dateipfad und Token ausfüllen.", true);
+      setGithubStatus("Bitte Benutzername, Repository und eine Datei auswählen.", true);
       return;
     }
 
@@ -880,7 +1046,7 @@
     };
 
     setGithubButtonsDisabled(true);
-    setGithubStatus("Lade Pinnwand von GitHub...", false);
+    setGithubStatus(`Lade ${cfg.path} von GitHub...`, false);
 
     try {
       const res = await fetch(apiUrl, { headers, cache: "no-store" });
@@ -902,18 +1068,25 @@
       }
 
       const parsed = JSON.parse(rawJson);
+
       if (parsed && Array.isArray(parsed.columns)) {
         boardState = parsed;
         if (!boardState.title) boardState.title = "Meine Pinnwand";
-        syncBoardTitleUI();
-        saveState();
-        renderBoard();
-        setGithubStatus("Pinnwand erfolgreich von GitHub geladen!", false);
-        showToast("Pinnwand von GitHub geladen!");
-        setTimeout(() => closeGithubModal(), 800);
       } else {
-        throw new Error("Die geladene JSON-Datei hat kein gültiges Pinnwand-Format.");
+        const converted = convertMindmapToBoard(parsed);
+        if (converted && converted.columns.length > 0) {
+          boardState = converted;
+        } else {
+          throw new Error("Die Datei hat weder ein gültiges Pinnwand- noch ein Mindmap-Format.");
+        }
       }
+
+      syncBoardTitleUI();
+      saveState();
+      renderBoard();
+      setGithubStatus(`"${cfg.path}" erfolgreich geladen!`, false);
+      showToast("Pinnwand von GitHub geladen!");
+      setTimeout(() => closeGithubModal(), 700);
     } catch (err) {
       setGithubStatus(`Fehler: ${err.message}`, true);
     } finally {
@@ -1343,7 +1516,6 @@
         const label = getLabel(node);
         const children = getChildren(node);
 
-        // Unterknoten-Pfad als Markdown-Überschrift (#) formatieren
         const heading = parentPath.length > 0 ? `# ${parentPath.join(" › ")}\n` : "";
         const note = node.note || node.description ? `\n\n${node.note || node.description}` : "";
         const link = node.link || node.url ? `\n[Link öffnen](${node.link || node.url})` : "";
