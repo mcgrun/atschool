@@ -314,6 +314,21 @@
       background-color: var(--bg-app);
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    .canvas-stage.panning {
+      cursor: grabbing;
+    }
+
+    #mindmap-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: geometricPrecision;
+      touch-action: none;
     }
 
     .canvas-stage.panning {
@@ -852,12 +867,114 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Touch-Aktionsleiste am unteren Rand (für Tablet & Smartphone) */
+    .touch-bar {
+      display: none;
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 20px);
+      padding: 6px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      z-index: 45;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .touch-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .touch-bar .btn {
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .mobile-only-btn {
+      display: none;
+    }
+
+    @media (max-width: 960px), (pointer: coarse) {
+      .touch-bar.visible {
+        display: flex;
+        align-items: center;
+      }
+
+      .toast {
+        bottom: 72px;
+      }
+    }
+
     @media (max-width: 960px) {
       .btn-label-hide {
         display: none;
       }
+
+      .toolbar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 10px;
+      }
+
+      .toolbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .toolbar-group {
+        flex-shrink: 0;
+      }
+
+      .btn,
+      .filename-pill {
+        height: 38px;
+        flex-shrink: 0;
+      }
+
+      .btn-icon {
+        width: 38px;
+      }
+
       .outliner-panel {
-        width: 260px;
+        width: 280px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .outliner-panel {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        border-right: none;
+        z-index: 50;
+      }
+
+      .outliner-panel.collapsed {
+        display: none;
+      }
+
+      .mobile-only-btn {
+        display: inline-flex;
+      }
+
+      .statusbar {
+        display: none;
+      }
+
+      .icon-grid {
+        grid-template-columns: repeat(4, 1fr);
       }
     }
   </style>
@@ -997,7 +1114,10 @@
       <aside id="outliner-panel" class="outliner-panel">
         <div class="outliner-header">
           <span class="outliner-title">Text-Outliner</span>
-          <span class="outliner-hint">2 Leerzeichen / Tab</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="outliner-hint">2 Leerzeichen / Tab</span>
+            <button id="btn-close-outliner" class="btn btn-icon mobile-only-btn" aria-label="Outliner schließen" style="height: 30px; width: 30px;">✕</button>
+          </div>
         </div>
         <textarea id="outliner-textarea" spellcheck="false" aria-label="Text-Outliner"></textarea>
       </aside>
@@ -1034,6 +1154,16 @@
       </div>
       <div id="status-info">Bereit</div>
     </footer>
+
+    <!-- Touch-Kontextleiste für Tablet & Smartphone -->
+    <nav id="touch-bar" class="touch-bar" aria-label="Knoten-Aktionen">
+      <button type="button" id="tb-add-child" class="btn btn-primary">+ Kind</button>
+      <button type="button" id="tb-add-sibling" class="btn">+ Geschw.</button>
+      <button type="button" id="tb-edit" class="btn">Text</button>
+      <button type="button" id="tb-details" class="btn">Details</button>
+      <button type="button" id="tb-collapse" class="btn">Klappen</button>
+      <button type="button" id="tb-delete" class="btn btn-danger">Löschen</button>
+    </nav>
   </div>
 
   <!-- ========================================================================
@@ -2162,6 +2292,16 @@
               else if (att.type === 'image') titleEl.textContent = 'Bild anzeigen';
               attG.appendChild(titleEl);
 
+              // Unsichtbare vergrößerte Trefferfläche für Touch-Bedienung
+              attG.appendChild(createSvgEl('rect', {
+                x: ix - 5,
+                y: iconY - 6,
+                width: iconSize + 10,
+                height: iconSize + 12,
+                fill: 'transparent',
+                stroke: 'none'
+              }));
+
               attG.appendChild(createSvgEl('rect', {
                 class: 'att-bg',
                 x: ix,
@@ -2234,6 +2374,14 @@
             var toggleY = info.y + info.height / 2;
 
             var toggleG = createSvgEl('g', { class: 'mm-toggle-btn' });
+            // Unsichtbare vergrößerte Trefferfläche für Touch-Bedienung
+            toggleG.appendChild(createSvgEl('circle', {
+              cx: toggleX,
+              cy: toggleY,
+              r: Math.max(toggleR + 10, 20),
+              fill: 'transparent',
+              stroke: 'none'
+            }));
             toggleG.appendChild(createSvgEl('circle', {
               class: 'toggle-bg',
               cx: toggleX,
@@ -2841,6 +2989,17 @@
         document.getElementById('layout-mode-label').textContent =
           (state.layoutMode === 'both') ? 'Beidseitig' : 'Baum (Rechts)';
         updateFileNameUI();
+
+        // Touch-Aktionsleiste aktualisieren
+        var touchBar = document.getElementById('touch-bar');
+        if (touchBar) {
+          touchBar.classList.toggle('visible', Boolean(selected));
+          document.getElementById('tb-delete').disabled = isRoot;
+          var tbCollapse = document.getElementById('tb-collapse');
+          var canCollapse = Boolean(selected && !isRoot && selected.children.length > 0);
+          tbCollapse.disabled = !canCollapse;
+          tbCollapse.textContent = (selected && selected.collapsed) ? 'Ausklappen' : 'Einklappen';
+        }
       }
 
       function updateStatusBar() {
@@ -3316,6 +3475,178 @@
         zoomAt(state.zoom * factor, ev.clientX, ev.clientY);
       }, { passive: false });
 
+      // Touch-Gesten: 1-Finger-Panning, 2-Finger-Pinch-to-Zoom, Doppeltipp & Long-Press
+      var touchState = {
+        mode: 'none',
+        startX: 0,
+        startY: 0,
+        origPanX: 0,
+        origPanY: 0,
+        pinchStartDist: 1,
+        pinchStartZoom: 1,
+        pinchWorldX: 0,
+        pinchWorldY: 0,
+        moved: false,
+        longPressTimer: null,
+        longPressTriggered: false,
+        targetNodeId: null,
+        lastTapTime: 0,
+        lastTapNodeId: null
+      };
+
+      function clearTouchLongPress() {
+        if (touchState.longPressTimer) {
+          clearTimeout(touchState.longPressTimer);
+          touchState.longPressTimer = null;
+        }
+      }
+
+      function getTouchDistance(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      canvasStage.addEventListener('touchstart', function (ev) {
+        if (ev.target === inlineEditor) return;
+
+        if (ev.touches.length === 2) {
+          ev.preventDefault();
+          clearTouchLongPress();
+          commitInlineEdit(true);
+          colorPopover.classList.remove('open');
+
+          var rect = canvasStage.getBoundingClientRect();
+          var t0 = ev.touches[0];
+          var t1 = ev.touches[1];
+          var midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+          var midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+
+          touchState.mode = 'pinch';
+          touchState.moved = true;
+          touchState.targetNodeId = null;
+          touchState.pinchStartDist = Math.max(10, getTouchDistance(t0, t1));
+          touchState.pinchStartZoom = state.zoom;
+          touchState.pinchWorldX = (midX - state.panX) / state.zoom;
+          touchState.pinchWorldY = (midY - state.panY) / state.zoom;
+          return;
+        }
+
+        if (ev.touches.length === 1) {
+          // Direkte Klicks auf Anhang- oder Einklapp-Symbole nativ durchlassen
+          if (ev.target && ev.target.closest && (ev.target.closest('.mm-att-btn') || ev.target.closest('.mm-toggle-btn'))) {
+            touchState.mode = 'none';
+            return;
+          }
+
+          var t = ev.touches[0];
+          touchState.mode = 'pan';
+          touchState.startX = t.clientX;
+          touchState.startY = t.clientY;
+          touchState.origPanX = state.panX;
+          touchState.origPanY = state.panY;
+          touchState.moved = false;
+          touchState.longPressTriggered = false;
+
+          var nodeEl = (ev.target && ev.target.closest) ? ev.target.closest('.mm-node') : null;
+          touchState.targetNodeId = nodeEl ? nodeEl.getAttribute('data-id') : null;
+
+          clearTouchLongPress();
+          if (touchState.targetNodeId) {
+            var pressedId = touchState.targetNodeId;
+            touchState.longPressTimer = setTimeout(function () {
+              if (!touchState.moved && touchState.mode === 'pan') {
+                touchState.longPressTriggered = true;
+                if (navigator.vibrate) {
+                  try { navigator.vibrate(25); } catch (e) {}
+                }
+                state.selectedId = pressedId;
+                renderMindmap();
+                openAttachmentsModal(pressedId);
+              }
+            }, 520);
+          }
+        }
+      }, { passive: false });
+
+      canvasStage.addEventListener('touchmove', function (ev) {
+        if (touchState.mode === 'pinch' && ev.touches.length === 2) {
+          ev.preventDefault();
+          var rect = canvasStage.getBoundingClientRect();
+          var t0 = ev.touches[0];
+          var t1 = ev.touches[1];
+          var midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+          var midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+          var dist = Math.max(10, getTouchDistance(t0, t1));
+
+          var newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, touchState.pinchStartZoom * (dist / touchState.pinchStartDist)));
+          state.zoom = newZoom;
+          state.panX = midX - touchState.pinchWorldX * newZoom;
+          state.panY = midY - touchState.pinchWorldY * newZoom;
+          applyTransform();
+          return;
+        }
+
+        if (touchState.mode === 'pan' && ev.touches.length === 1) {
+          var t = ev.touches[0];
+          var dx = t.clientX - touchState.startX;
+          var dy = t.clientY - touchState.startY;
+          if (!touchState.moved && Math.hypot(dx, dy) > 8) {
+            touchState.moved = true;
+            clearTouchLongPress();
+            commitInlineEdit(true);
+            colorPopover.classList.remove('open');
+          }
+          if (touchState.moved) {
+            ev.preventDefault();
+            state.panX = touchState.origPanX + dx;
+            state.panY = touchState.origPanY + dy;
+            applyTransform();
+          }
+        }
+      }, { passive: false });
+
+      canvasStage.addEventListener('touchend', function (ev) {
+        clearTouchLongPress();
+
+        // Nach 2-Finger-Pinch nahtlos mit dem verbliebenen Finger weiter-pannen
+        if (touchState.mode === 'pinch' && ev.touches.length === 1) {
+          var rem = ev.touches[0];
+          touchState.mode = 'pan';
+          touchState.startX = rem.clientX;
+          touchState.startY = rem.clientY;
+          touchState.origPanX = state.panX;
+          touchState.origPanY = state.panY;
+          touchState.moved = true;
+          touchState.targetNodeId = null;
+          return;
+        }
+
+        if (ev.touches.length === 0) {
+          if (touchState.mode === 'pan' && !touchState.moved && !touchState.longPressTriggered && touchState.targetNodeId) {
+            var now = Date.now();
+            if (now - touchState.lastTapTime < 350 && touchState.lastTapNodeId === touchState.targetNodeId) {
+              ev.preventDefault();
+              var editId = touchState.targetNodeId;
+              touchState.lastTapTime = 0;
+              touchState.lastTapNodeId = null;
+              state.selectedId = editId;
+              renderMindmap();
+              startInlineEdit(editId);
+            } else {
+              touchState.lastTapTime = now;
+              touchState.lastTapNodeId = touchState.targetNodeId;
+            }
+          }
+          touchState.mode = 'none';
+          touchState.targetNodeId = null;
+        }
+      }, { passive: false });
+
+      canvasStage.addEventListener('touchcancel', function () {
+        clearTouchLongPress();
+        touchState.mode = 'none';
+        touchState.targetNodeId = null;
+      });
+
       // Inline-Editor Events
       inlineEditor.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') {
@@ -3424,6 +3755,23 @@
         outlinerPanel.classList.toggle('collapsed');
         this.classList.toggle('active', !outlinerPanel.classList.contains('collapsed'));
       });
+
+      document.getElementById('btn-close-outliner').addEventListener('click', function () {
+        outlinerPanel.classList.add('collapsed');
+        document.getElementById('btn-toggle-outliner').classList.remove('active');
+      });
+
+      // Touch-Aktionsleiste Buttons
+      document.getElementById('tb-add-child').addEventListener('click', addChildNode);
+      document.getElementById('tb-add-sibling').addEventListener('click', addSiblingNode);
+      document.getElementById('tb-edit').addEventListener('click', function () {
+        if (state.selectedId) startInlineEdit(state.selectedId);
+      });
+      document.getElementById('tb-details').addEventListener('click', function () {
+        openAttachmentsModal(state.selectedId);
+      });
+      document.getElementById('tb-collapse').addEventListener('click', toggleCollapseSelected);
+      document.getElementById('tb-delete').addEventListener('click', deleteSelectedNode);
 
       document.getElementById('btn-add-child').addEventListener('click', addChildNode);
       document.getElementById('btn-add-sibling').addEventListener('click', addSiblingNode);
@@ -3579,15 +3927,6 @@
         centerView();
         closeModal('reset-modal');
       });
-      document.getElementById('btn-reset-example').addEventListener('click', function () {
-        state.root = createExampleTree();
-        state.selectedId = state.root.id;
-        pushHistory();
-        syncOutlinerFromTree();
-        renderMindmap();
-        centerView();
-        closeModal('reset-modal');
-      });
 
       // Details- & Anhänge-Modal Events
       document.getElementById('btn-att-x').addEventListener('click', function () { closeModal('attachments-modal'); });
@@ -3701,6 +4040,12 @@
          ====================================================================== */
       buildColorPopover();
       buildIconGrid();
+
+      // Auf schmalen Mobilgeräten startet der Text-Outliner eingeklappt
+      if (window.innerWidth <= 768) {
+        outlinerPanel.classList.add('collapsed');
+        document.getElementById('btn-toggle-outliner').classList.remove('active');
+      }
 
       if (!loadFromLocalStorage()) {
         state.root = createExampleTree();
