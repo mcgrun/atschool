@@ -1011,6 +1011,20 @@
         </button>
         <button id="btn-load-json" class="btn" title="Lokale JSON-Datei laden">Laden</button>
         <input type="file" id="json-file-input" accept=".json,application/json" style="display: none;">
+        <button id="btn-copy-json" class="btn" title="JSON-Daten in die Zwischenablage kopieren">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="btn-label-hide">JSON kopieren</span>
+        </button>
+        <button id="btn-paste-json" class="btn" title="JSON aus der Zwischenablage einfügen und laden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+          <span class="btn-label-hide">JSON einfügen</span>
+        </button>
         <button id="btn-export-md" class="btn" title="Als Markdown (.md) mit allen Notizen, Symbolen &amp; Informationen exportieren">MD</button>
         <button id="btn-export-svg" class="btn" title="Als SVG exportieren">SVG</button>
         <button id="btn-export-png" class="btn" title="Als HD-PNG exportieren">PNG</button>
@@ -1101,6 +1115,35 @@
       <div class="modal-footer">
         <button class="btn" id="btn-save-modal-cancel">Abbrechen</button>
         <button class="btn btn-primary" id="btn-save-modal-confirm">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: JSON aus Zwischenablage einfügen
+       ======================================================================== -->
+  <div id="paste-json-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paste-json-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="paste-json-title">JSON einfügen</h2>
+        <button class="btn btn-icon" id="btn-paste-modal-x" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="att-label" style="margin-bottom: 8px;">
+          <span>JSON-Daten hier einfügen</span>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn" id="btn-paste-from-clipboard" style="height: 26px; font-size: 12px;">Aus Zwischenablage</button>
+            <button type="button" class="btn btn-danger" id="btn-paste-clear" style="height: 26px; font-size: 12px;">Leeren</button>
+          </div>
+        </div>
+        <textarea id="paste-json-input" class="att-textarea" style="min-height: 220px; font-family: var(--font-mono); font-size: 12px;" placeholder='{"version": 2, "root": { ... }}' spellcheck="false"></textarea>
+        <p style="margin: 10px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+          Füge den kopierten JSON-Text per <strong>Strg+V</strong> (bzw. Einfügen) in das Feld ein und klicke auf <strong>JSON laden</strong>.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-paste-modal-cancel">Abbrechen</button>
+        <button class="btn btn-primary" id="btn-paste-modal-confirm">JSON laden</button>
       </div>
     </div>
   </div>
@@ -2925,6 +2968,85 @@
         performLocalSave();
       }
 
+      function copyJsonToClipboard() {
+        commitInlineEdit(true);
+        var payload = buildMindmapJsonPayload();
+        var copied = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = payload;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, payload.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (err) {
+          copied = false;
+        }
+
+        if (copied) {
+          showToast('JSON in die Zwischenablage kopiert.');
+        } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(payload).then(function () {
+            showToast('JSON in die Zwischenablage kopiert.');
+          }).catch(function () {
+            showToast('Kopieren fehlgeschlagen.');
+          });
+        } else {
+          showToast('Kopieren in die Zwischenablage nicht möglich.');
+        }
+      }
+
+      function openPasteJsonModal() {
+        commitInlineEdit(true);
+        var input = document.getElementById('paste-json-input');
+        input.value = '';
+        openModal('paste-json-modal');
+        setTimeout(function () {
+          input.focus();
+        }, 30);
+      }
+
+      function loadMindmapFromJsonString(jsonText) {
+        try {
+          var trimmed = String(jsonText || '').trim();
+          if (!trimmed) {
+            showToast('Bitte zuerst JSON-Daten einfügen.');
+            return false;
+          }
+          var parsed = JSON.parse(trimmed);
+          if (!parsed || typeof parsed !== 'object') {
+            throw new Error('Invalid JSON structure');
+          }
+          var rawRoot = parsed.root ? parsed.root : parsed;
+          if (!rawRoot || typeof rawRoot !== 'object' || (typeof rawRoot.text !== 'string' && !Array.isArray(rawRoot.children))) {
+            throw new Error('Invalid mindmap root');
+          }
+          state.root = normalizeNode(rawRoot, true);
+          if (parsed.layoutMode === 'right' || parsed.layoutMode === 'both') {
+            state.layoutMode = parsed.layoutMode;
+          }
+          if (typeof parsed.fileName === 'string' && parsed.fileName.trim()) {
+            state.fileName = sanitizeFileName(parsed.fileName);
+          }
+          state.fileHandle = null;
+          state.selectedId = state.root.id;
+          pushHistory();
+          syncOutlinerFromTree();
+          renderMindmap();
+          centerView();
+          return true;
+        } catch (err) {
+          showToast('Ungültiges JSON-Format. Bitte Eingabe prüfen.');
+          return false;
+        }
+      }
+
       function getIconMarkdownBadge(iconKey) {
         switch (iconKey) {
           case '1':       return '1️⃣';
@@ -3552,6 +3674,43 @@
           }
         };
         reader.readAsText(file);
+      });
+
+      // JSON kopieren & aus Zwischenablage einfügen
+      document.getElementById('btn-copy-json').addEventListener('click', copyJsonToClipboard);
+      document.getElementById('btn-paste-json').addEventListener('click', openPasteJsonModal);
+      document.getElementById('btn-paste-modal-x').addEventListener('click', function () { closeModal('paste-json-modal'); });
+      document.getElementById('btn-paste-modal-cancel').addEventListener('click', function () { closeModal('paste-json-modal'); });
+      document.getElementById('btn-paste-clear').addEventListener('click', function () {
+        var input = document.getElementById('paste-json-input');
+        input.value = '';
+        input.focus();
+      });
+      document.getElementById('btn-paste-from-clipboard').addEventListener('click', function () {
+        var input = document.getElementById('paste-json-input');
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          navigator.clipboard.readText().then(function (text) {
+            if (text) {
+              input.value = text;
+              showToast('Text aus der Zwischenablage eingefügt.');
+            } else {
+              showToast('Die Zwischenablage ist leer.');
+            }
+          }).catch(function () {
+            input.focus();
+            showToast('Bitte mit Strg+V (oder Einfügen) direkt ins Feld einfügen.');
+          });
+        } else {
+          input.focus();
+          showToast('Bitte mit Strg+V (oder Einfügen) direkt ins Feld einfügen.');
+        }
+      });
+      document.getElementById('btn-paste-modal-confirm').addEventListener('click', function () {
+        var rawJson = document.getElementById('paste-json-input').value;
+        if (loadMindmapFromJsonString(rawJson)) {
+          closeModal('paste-json-modal');
+          showToast('Mindmap aus JSON geladen.');
+        }
       });
 
       document.getElementById('btn-export-md').addEventListener('click', exportMarkdown);
