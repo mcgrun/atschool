@@ -100,6 +100,7 @@
     button.primary:hover { background: var(--primary-hover); }
     button.danger { color: var(--danger); background: transparent; padding: 4px 6px; }
     button.danger:hover { background: #ffebe6; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* Board & Spalten */
     #board {
@@ -333,13 +334,47 @@
       font-weight: 600;
     }
 
-    textarea, select, input[type="file"], input[type="date"] {
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    textarea, select, input[type="file"], input[type="date"], input[type="text"], input[type="password"] {
       width: 100%;
       padding: 8px;
       border: 1px solid var(--border-color);
       border-radius: 5px;
       font-family: inherit;
       font-size: 0.9rem;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      background: #f4f5f7;
+      padding: 8px 10px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+    }
+
+    .github-sync-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .github-sync-bar button {
+      flex: 1;
+    }
+
+    #ghStatusMsg {
+      font-size: 0.82rem;
+      margin-top: 8px;
+      min-height: 18px;
     }
 
     .symbol-grid {
@@ -419,6 +454,7 @@
   <div class="toolbar-actions">
     <button onclick="newBoard()" title="Neue leere Pinnwand anlegen">✨ Neu</button>
     <button class="primary" onclick="addColumn()">+ Spalte</button>
+    <button onclick="openGithubModal()" title="Mit GitHub Repository synchronisieren">☁️ GitHub</button>
     <button onclick="shareBoard()">🔗 Teilen</button>
     <button onclick="exportJSON()">💾 JSON speichern</button>
     <button onclick="document.getElementById('jsonFileInput').click()">📂 JSON laden</button>
@@ -477,6 +513,55 @@
   </form>
 </dialog>
 
+<!-- Modal für GitHub Cloud-Speicher -->
+<dialog id="githubModal">
+  <h3 style="margin-top:0">☁️ GitHub Cloud-Speicher</h3>
+  <div class="hint-text">
+    Speichere die Pinnwand direkt als JSON in einem (auch privaten) GitHub-Repository.
+    Erstelle auf GitHub unter <em>Settings → Developer settings → Fine-grained tokens</em> ein Token mit
+    <strong>Contents: Read and write</strong> für das gewünschte Repo. Alle Zugangsdaten bleiben lokal im Browser.
+  </div>
+
+  <div class="form-row-2">
+    <div class="form-group">
+      <label for="ghOwner">GitHub Benutzername</label>
+      <input type="text" id="ghOwner" placeholder="z.B. mcgrun" />
+    </div>
+    <div class="form-group">
+      <label for="ghRepo">Repository-Name</label>
+      <input type="text" id="ghRepo" placeholder="z.B. pinnwand-daten" />
+    </div>
+  </div>
+
+  <div class="form-row-2">
+    <div class="form-group">
+      <label for="ghPath">Dateipfad im Repo</label>
+      <input type="text" id="ghPath" placeholder="z.B. boards/pinnwand.json" />
+    </div>
+    <div class="form-group">
+      <label for="ghBranch">Branch</label>
+      <input type="text" id="ghBranch" placeholder="main" value="main" />
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="ghToken">Personal Access Token (PAT)</label>
+    <input type="password" id="ghToken" placeholder="github_pat_..." />
+  </div>
+
+  <div class="github-sync-bar">
+    <button type="button" class="primary" id="ghUploadBtn" onclick="githubUploadBoard()">⬆️ Auf GitHub speichern</button>
+    <button type="button" id="ghDownloadBtn" onclick="githubDownloadBoard()">⬇️ Von GitHub laden</button>
+  </div>
+
+  <div id="ghStatusMsg"></div>
+
+  <div class="modal-footer">
+    <button type="button" class="danger" onclick="clearGithubConfig()" style="margin-right:auto">Zugangsdaten löschen</button>
+    <button type="button" onclick="saveGithubConfig(); closeGithubModal()">Schließen</button>
+  </div>
+</dialog>
+
 <script>
   // Exakte Symbol-Liste der Mindmap-App
   var ICON_LIST = [
@@ -512,6 +597,7 @@
 
   const DEFAULT_COL_COLORS = ["#e3fcef", "#deebff", "#fff0b3", "#eae6ff", "#ffebe6", "#e6fcff"];
   const STORAGE_KEY = "pinnwand_board_data_v1";
+  const GITHUB_CFG_KEY = "pinnwand_github_cfg_v1";
   const MAX_IMAGE_WIDTH = 800;
   const JPEG_QUALITY = 0.8;
 
@@ -640,7 +726,204 @@
     document.title = boardState.title;
   }
 
+  // =========================================================================
+  // GitHub REST API (Contents API) Integration
+  // =========================================================================
+  function openGithubModal() {
+    const cfg = loadGithubConfig();
+    document.getElementById("ghOwner").value = cfg.owner || "";
+    document.getElementById("ghRepo").value = cfg.repo || "";
+    document.getElementById("ghPath").value = cfg.path || "pinnwand.json";
+    document.getElementById("ghBranch").value = cfg.branch || "main";
+    document.getElementById("ghToken").value = cfg.token || "";
+    setGithubStatus("", false);
+    document.getElementById("githubModal").showModal();
+  }
+
+  function closeGithubModal() {
+    document.getElementById("githubModal").close();
+  }
+
+  function loadGithubConfig() {
+    try {
+      return JSON.parse(localStorage.getItem(GITHUB_CFG_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function saveGithubConfig() {
+    const cfg = {
+      owner: document.getElementById("ghOwner").value.trim(),
+      repo: document.getElementById("ghRepo").value.trim(),
+      path: document.getElementById("ghPath").value.trim().replace(/^\/+/, "") || "pinnwand.json",
+      branch: document.getElementById("ghBranch").value.trim() || "main",
+      token: document.getElementById("ghToken").value.trim()
+    };
+    localStorage.setItem(GITHUB_CFG_KEY, JSON.stringify(cfg));
+    return cfg;
+  }
+
+  function clearGithubConfig() {
+    localStorage.removeItem(GITHUB_CFG_KEY);
+    document.getElementById("ghOwner").value = "";
+    document.getElementById("ghRepo").value = "";
+    document.getElementById("ghPath").value = "pinnwand.json";
+    document.getElementById("ghBranch").value = "main";
+    document.getElementById("ghToken").value = "";
+    setGithubStatus("Lokale GitHub-Zugangsdaten entfernt.", false);
+  }
+
+  function setGithubStatus(msg, isError = false) {
+    const el = document.getElementById("ghStatusMsg");
+    el.textContent = msg;
+    el.style.color = isError ? "var(--danger)" : "#006644";
+  }
+
+  function setGithubButtonsDisabled(disabled) {
+    document.getElementById("ghUploadBtn").disabled = disabled;
+    document.getElementById("ghDownloadBtn").disabled = disabled;
+  }
+
+  // UTF-8 sichere Base64-Kodierung für JSON mit Umlauten & Emojis
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binString = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binString += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binString);
+  }
+
+  function base64ToUtf8(base64) {
+    const clean = base64.replace(/\s/g, "");
+    const binString = atob(clean);
+    const bytes = new Uint8Array(binString.length);
+    for (let i = 0; i < binString.length; i++) {
+      bytes[i] = binString.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function githubUploadBoard() {
+    const cfg = saveGithubConfig();
+    if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
+      setGithubStatus("Bitte Benutzername, Repository, Dateipfad und Token ausfüllen.", true);
+      return;
+    }
+
+    const encodedPath = cfg.path.split("/").map(encodeURIComponent).join("/");
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+    const headers = {
+      "Authorization": `Bearer ${cfg.token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    setGithubButtonsDisabled(true);
+    setGithubStatus("Prüfe vorhandene Datei auf GitHub...", false);
+
+    try {
+      // 1. Prüfen, ob Datei existiert, um den aktuellen SHA-Hash für ein Update zu holen
+      let existingSha = null;
+      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+      if (checkRes.ok) {
+        const fileInfo = await checkRes.json();
+        existingSha = fileInfo.sha;
+      } else if (checkRes.status !== 404) {
+        const errData = await checkRes.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${checkRes.status}`);
+      }
+
+      // 2. JSON-Inhalt hochladen (PUT)
+      setGithubStatus("Lade Pinnwand hoch...", false);
+      const jsonString = JSON.stringify(boardState, null, 2);
+      const payload = {
+        message: `Update Pinnwand: ${boardState.title} (${new Date().toLocaleString("de-DE")})`,
+        content: utf8ToBase64(jsonString),
+        branch: cfg.branch,
+        ...(existingSha ? { sha: existingSha } : {})
+      };
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(payload)
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `Upload fehlgeschlagen (HTTP ${putRes.status})`);
+      }
+
+      setGithubStatus(`Erfolgreich gespeichert unter ${cfg.owner}/${cfg.repo}/${cfg.path}`, false);
+      showToast("Pinnwand auf GitHub gespeichert!");
+    } catch (err) {
+      setGithubStatus(`Fehler: ${err.message}`, true);
+    } finally {
+      setGithubButtonsDisabled(false);
+    }
+  }
+
+  async function githubDownloadBoard() {
+    const cfg = saveGithubConfig();
+    if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
+      setGithubStatus("Bitte Benutzername, Repository, Dateipfad und Token ausfüllen.", true);
+      return;
+    }
+
+    const encodedPath = cfg.path.split("/").map(encodeURIComponent).join("/");
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(cfg.branch)}`;
+    const headers = {
+      "Authorization": `Bearer ${cfg.token}`,
+      "Accept": "application/vnd.github+json"
+    };
+
+    setGithubButtonsDisabled(true);
+    setGithubStatus("Lade Pinnwand von GitHub...", false);
+
+    try {
+      const res = await fetch(apiUrl, { headers, cache: "no-store" });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Download fehlgeschlagen (HTTP ${res.status})`);
+      }
+
+      const fileInfo = await res.json();
+      let rawJson = "";
+
+      if (fileInfo.content) {
+        rawJson = base64ToUtf8(fileInfo.content);
+      } else if (fileInfo.download_url) {
+        const rawRes = await fetch(fileInfo.download_url, { headers });
+        rawJson = await rawRes.text();
+      } else {
+        throw new Error("Keine Dateidaten in der GitHub-Antwort gefunden.");
+      }
+
+      const parsed = JSON.parse(rawJson);
+      if (parsed && Array.isArray(parsed.columns)) {
+        boardState = parsed;
+        if (!boardState.title) boardState.title = "Meine Pinnwand";
+        syncBoardTitleUI();
+        saveState();
+        renderBoard();
+        setGithubStatus("Pinnwand erfolgreich von GitHub geladen!", false);
+        showToast("Pinnwand von GitHub geladen!");
+        setTimeout(() => closeGithubModal(), 800);
+      } else {
+        throw new Error("Die geladene JSON-Datei hat kein gültiges Pinnwand-Format.");
+      }
+    } catch (err) {
+      setGithubStatus(`Fehler: ${err.message}`, true);
+    } finally {
+      setGithubButtonsDisabled(false);
+    }
+  }
+
+  // =========================================================================
   // Teilen per LZ-String URL-Hash
+  // =========================================================================
   function shareBoard() {
     if (!window.LZString) {
       alert("LZ-String Bibliothek konnte nicht geladen werden.");
@@ -1151,7 +1434,6 @@
         let rawText = card.text || "";
         let pathParts = [];
 
-        // Unterstützt sowohl neue Markdown-Überschriften (# Pfad) als auch ältere (**Pfad:**)
         const headingMatch = rawText.match(/^#{1,6}\s+(.+?)\r?\n([\s\S]*)$/);
         const legacyPathMatch = rawText.match(/^\*\*(.+?):\*\*\s*([\s\S]*)$/);
 
