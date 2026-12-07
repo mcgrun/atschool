@@ -715,99 +715,6 @@
       white-space: nowrap;
     }
 
-    .drive-status {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 12.5px;
-      margin-bottom: 14px;
-    }
-
-    .drive-status-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #94a3b8;
-      margin-right: 6px;
-    }
-
-    .drive-status-dot.connected {
-      background: #16a34a;
-    }
-
-    .drive-files-list {
-      max-height: 180px;
-      overflow-y: auto;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      margin-top: 8px;
-    }
-
-    .drive-file-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 12.5px;
-    }
-
-    .drive-file-item:last-child {
-      border-bottom: none;
-    }
-
-    .drive-file-meta {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .drive-file-name {
-      font-weight: 600;
-      color: var(--text-primary);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .drive-file-date {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .drive-help {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-    }
-
-    .drive-help summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .drive-help code {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      background: #ffffff;
-      padding: 1px 4px;
-      border-radius: 3px;
-      border: 1px solid var(--border-color);
-    }
-
     .input-with-suffix {
       display: flex;
       align-items: center;
@@ -1077,6 +984,15 @@
           </svg>
           <span class="btn-label-hide">Zentrieren</span>
         </button>
+        <button id="btn-expand-all" class="btn" title="Alle eingeklappten Knoten aufklappen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span class="btn-label-hide">Alle aufklappen</span>
+        </button>
       </div>
 
       <div class="toolbar-spacer"></div>
@@ -1093,14 +1009,9 @@
           </svg>
           <span class="btn-label-hide">Speichern</span>
         </button>
-        <button id="btn-google-drive" class="btn" title="In Google Drive speichern oder von dort laden">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
-          </svg>
-          <span class="btn-label-hide">Google Drive</span>
-        </button>
         <button id="btn-load-json" class="btn" title="Lokale JSON-Datei laden">Laden</button>
         <input type="file" id="json-file-input" accept=".json,application/json" style="display: none;">
+        <button id="btn-export-md" class="btn" title="Als Markdown (.md) mit allen Notizen, Symbolen &amp; Informationen exportieren">MD</button>
         <button id="btn-export-svg" class="btn" title="Als SVG exportieren">SVG</button>
         <button id="btn-export-png" class="btn" title="Als HD-PNG exportieren">PNG</button>
         <button id="btn-reset" class="btn" title="Neu / Beispiel laden">Neu</button>
@@ -1184,83 +1095,12 @@
           <span class="input-suffix">.json</span>
         </div>
         <p style="margin: 10px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
-          Dieser Name wird gespeichert und bei jedem weiteren Klick auf <strong>Speichern</strong> (oder <strong>Strg+S</strong>) sowie für SVG-, PNG- und Google-Drive-Exporte automatisch verwendet.
+          Dieser Name wird gespeichert und bei jedem weiteren Klick auf <strong>Speichern</strong> (oder <strong>Strg+S</strong>) sowie für Markdown-, SVG- und PNG-Exporte automatisch verwendet.
         </p>
       </div>
       <div class="modal-footer">
         <button class="btn" id="btn-save-modal-cancel">Abbrechen</button>
         <button class="btn btn-primary" id="btn-save-modal-confirm">Speichern</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       Modal: Google Drive Speichern & Laden
-       ======================================================================== -->
-  <div id="drive-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drive-modal-title">
-    <div class="modal" style="max-width: 560px;">
-      <div class="modal-header">
-        <h2 id="drive-modal-title">Google Drive</h2>
-        <button class="btn btn-icon" id="btn-drive-x" aria-label="Schließen">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="drive-status">
-          <div>
-            <span id="drive-status-dot" class="drive-status-dot"></span>
-            <span id="drive-status-text">Nicht mit Google Drive verbunden</span>
-          </div>
-          <button type="button" class="btn" id="btn-drive-auth">Verbinden</button>
-        </div>
-
-        <div class="att-section">
-          <div class="att-label">
-            <span>Dateiname in Google Drive</span>
-          </div>
-          <div class="input-with-suffix">
-            <input type="text" id="drive-filename-input" placeholder="z. B. Projektplanung" autocomplete="off">
-            <span class="input-suffix">.json</span>
-          </div>
-          <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-primary" id="btn-drive-save">In Google Drive speichern</button>
-            <button type="button" class="btn" id="btn-drive-save-new" style="display: none;">Als neue Kopie speichern</button>
-          </div>
-          <div id="drive-linked-info" style="margin-top: 6px; font-size: 11.5px; color: var(--text-muted); display: none;"></div>
-        </div>
-
-        <div class="att-section">
-          <div class="att-label">
-            <span>Mindmaps aus Google Drive laden</span>
-            <button type="button" class="btn" id="btn-drive-refresh" style="height: 26px; font-size: 12px;">Liste laden</button>
-          </div>
-          <div id="drive-files-list" class="drive-files-list">
-            <div style="padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);">
-              Verbinde dich zuerst mit Google Drive und klicke auf „Liste laden“.
-            </div>
-          </div>
-        </div>
-
-        <div class="att-section">
-          <div class="att-label">
-            <span>Google OAuth 2.0 Client-ID (einmalig)</span>
-          </div>
-          <input type="text" id="drive-client-id-input" class="att-input" placeholder="1234567890-abcdefg.apps.googleusercontent.com" autocomplete="off">
-          <details class="drive-help">
-            <summary>Einrichtung in 60 Sekunden (Google Cloud Console)</summary>
-            <ol style="margin: 8px 0 0; padding-left: 18px;">
-              <li>Öffne die <strong>Google Cloud Console</strong> → Projekt wählen/erstellen.</li>
-              <li>Aktiviere unter <em>APIs &amp; Dienste</em> die <strong>Google Drive API</strong>.</li>
-              <li>Erstelle unter <em>Anmeldedaten</em> eine <strong>OAuth 2.0-Client-ID</strong> (Typ: Webanwendung).</li>
-              <li>Trage als <em>Autorisierten JavaScript-Ursprung</em> deine aktuelle Adresse ein: <code id="drive-origin-hint"></code></li>
-              <li>Kopiere die Client-ID oben hinein (sie wird lokal im Browser gemerkt).</li>
-            </ol>
-            <p style="margin: 6px 0 0; font-size: 11.5px;">
-              Hinweis: Google erlaubt OAuth nur über <code>https://</code> oder <code>http://localhost</code> (nicht direkt über <code>file://</code>).
-            </p>
-          </details>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn" id="btn-drive-close">Schließen</button>
       </div>
     </div>
   </div>
@@ -1426,8 +1266,6 @@
          ====================================================================== */
       var SVG_NS = 'http://www.w3.org/2000/svg';
       var STORAGE_KEY = 'hybrid_mindmap_state_v2';
-      var DRIVE_CLIENT_ID_KEY = 'hybrid_mindmap_gdrive_client_id';
-      var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
       var FONT_FAMILY = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
       var MIN_ZOOM = 0.15;
       var MAX_ZOOM = 3.0;
@@ -1522,7 +1360,6 @@
         editingId: null,
         layoutMode: 'both', // 'both' | 'right'
         fileName: '',
-        driveFileId: null,
         fileHandle: null,
         panX: 0,
         panY: 0,
@@ -1531,12 +1368,6 @@
         history: [],
         historyIndex: -1,
         syncingOutliner: false
-      };
-
-      var driveState = {
-        accessToken: null,
-        tokenExpiresAt: 0,
-        gisLoaded: false
       };
 
       var attEditingNodeId = null;
@@ -1837,8 +1668,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             root: state.root,
             layoutMode: state.layoutMode,
-            fileName: state.fileName,
-            driveFileId: state.driveFileId
+            fileName: state.fileName
           }));
         } catch (err) {
           if (err && (err.name === 'QuotaExceededError' || err.code === 22)) {
@@ -1856,7 +1686,6 @@
             state.root = normalizeNode(parsed.root, true);
             state.layoutMode = (parsed.layoutMode === 'right') ? 'right' : 'both';
             state.fileName = (typeof parsed.fileName === 'string') ? sanitizeFileName(parsed.fileName) : '';
-            state.driveFileId = (typeof parsed.driveFileId === 'string' && parsed.driveFileId) ? parsed.driveFileId : null;
             return true;
           }
         } catch (err) {
@@ -2636,6 +2465,29 @@
         renderMindmap();
       }
 
+      function expandAllNodes() {
+        commitInlineEdit(true);
+        var changed = false;
+        function expandRec(node) {
+          if (node.collapsed) {
+            node.collapsed = false;
+            changed = true;
+          }
+          for (var i = 0; i < node.children.length; i++) {
+            expandRec(node.children[i]);
+          }
+        }
+        expandRec(state.root);
+        if (changed) {
+          pushHistory();
+          renderMindmap();
+          centerView();
+          showToast('Alle Knoten aufgeklappt.');
+        } else {
+          showToast('Alle Knoten sind bereits aufgeklappt.');
+        }
+      }
+
       function navigateByArrow(key) {
         var current = state.layoutNodes.get(state.selectedId);
         if (!current) return;
@@ -3006,12 +2858,11 @@
         var total = countAllNodes(state.root);
         var sel = findNodeById(state.root, state.selectedId);
         var selText = sel ? (' • Ausgewählt: ' + sel.text.slice(0, 32)) : '';
-        var driveTag = state.driveFileId ? ' • Google Drive verknüpft' : '';
-        statusInfo.textContent = total + ' Knoten' + selText + driveTag;
+        statusInfo.textContent = total + ' Knoten' + selText;
       }
 
       /* ======================================================================
-         14. Export (JSON, SVG, HD-PNG), Dateinamen-Speicherung & Google Drive
+         14. Export (JSON, Markdown, SVG, HD-PNG) & Dateinamen-Speicherung
          ====================================================================== */
       function triggerDownload(blob, filename) {
         var url = URL.createObjectURL(blob);
@@ -3074,274 +2925,104 @@
         performLocalSave();
       }
 
-      /* ----------------------------------------------------------------------
-         14b. Google Drive Integration (OAuth 2.0 via GIS + Drive REST API v3)
-         ---------------------------------------------------------------------- */
-      function updateDriveModalUI() {
-        var dot = document.getElementById('drive-status-dot');
-        var text = document.getElementById('drive-status-text');
-        var authBtn = document.getElementById('btn-drive-auth');
-        var linkedInfo = document.getElementById('drive-linked-info');
-        var saveNewBtn = document.getElementById('btn-drive-save-new');
-        var isConnected = Boolean(driveState.accessToken && Date.now() < driveState.tokenExpiresAt);
-
-        dot.classList.toggle('connected', isConnected);
-        text.textContent = isConnected ? 'Mit Google Drive verbunden' : 'Nicht mit Google Drive verbunden';
-        authBtn.textContent = isConnected ? 'Neu verbinden' : 'Verbinden';
-
-        if (state.driveFileId) {
-          linkedInfo.style.display = 'block';
-          linkedInfo.textContent = 'Verknüpfte Drive-Datei aktiv – „In Google Drive speichern“ aktualisiert diese Datei direkt.';
-          saveNewBtn.style.display = 'inline-flex';
-        } else {
-          linkedInfo.style.display = 'none';
-          saveNewBtn.style.display = 'none';
+      function getIconMarkdownBadge(iconKey) {
+        switch (iconKey) {
+          case '1':       return '1️⃣';
+          case '2':       return '2️⃣';
+          case '3':       return '3️⃣';
+          case '4':       return '4️⃣';
+          case '5':       return '5️⃣';
+          case 'warning': return '⚠️';
+          case 'cross':   return '❌';
+          case 'check':   return '✅';
+          case 'smile':   return '😊';
+          case 'neutral': return '😐';
+          case 'sad':     return '😢';
+          default:        return '';
         }
       }
 
-      function openDriveModal() {
+      function exportMarkdown() {
         commitInlineEdit(true);
-        var savedClientId = '';
-        try {
-          savedClientId = localStorage.getItem(DRIVE_CLIENT_ID_KEY) || '';
-        } catch (err) {}
-        document.getElementById('drive-client-id-input').value = savedClientId;
-        document.getElementById('drive-filename-input').value = getSuggestedFileName();
-        document.getElementById('drive-origin-hint').textContent =
-          (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'http://localhost';
-        updateDriveModalUI();
-        openModal('drive-modal');
-      }
+        var lines = [];
+        var imageRefs = [];
 
-      function loadGisScript() {
-        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-          driveState.gisLoaded = true;
-          return Promise.resolve();
-        }
-        return new Promise(function (resolve, reject) {
-          var existing = document.querySelector('script[data-gis-client="1"]');
-          if (existing) {
-            existing.addEventListener('load', function () {
-              driveState.gisLoaded = true;
-              resolve();
-            });
-            existing.addEventListener('error', function () {
-              reject(new Error('Google Identity Services konnten nicht geladen werden.'));
-            });
-            return;
+        function appendNodeMeta(node, indent) {
+          var metaParts = [];
+          if (node.date && node.date.trim()) {
+            metaParts.push('📅 **Datum:** ' + formatGermanDateLong(node.date.trim()));
           }
-          var script = document.createElement('script');
-          script.src = 'https://accounts.google.com/gsi/client';
-          script.async = true;
-          script.defer = true;
-          script.setAttribute('data-gis-client', '1');
-          script.onload = function () {
-            driveState.gisLoaded = true;
-            resolve();
-          };
-          script.onerror = function () {
-            reject(new Error('Google Identity Services konnten nicht geladen werden (Internetverbindung prüfen).'));
-          };
-          document.head.appendChild(script);
-        });
-      }
-
-      async function ensureDriveToken(forceConsent) {
-        if (!forceConsent && driveState.accessToken && Date.now() < driveState.tokenExpiresAt) {
-          return driveState.accessToken;
-        }
-        if (window.location.protocol === 'file:') {
-          throw new Error('Google Drive OAuth funktioniert nicht über file://. Bitte über http://localhost oder https:// öffnen.');
-        }
-        var clientId = document.getElementById('drive-client-id-input').value.trim();
-        if (!clientId) {
-          throw new Error('Bitte zuerst deine Google OAuth 2.0 Client-ID eintragen.');
-        }
-        try {
-          localStorage.setItem(DRIVE_CLIENT_ID_KEY, clientId);
-        } catch (err) {}
-
-        await loadGisScript();
-        return new Promise(function (resolve, reject) {
-          try {
-            var tokenClient = window.google.accounts.oauth2.initTokenClient({
-              client_id: clientId,
-              scope: DRIVE_SCOPE,
-              callback: function (resp) {
-                if (resp && resp.access_token) {
-                  driveState.accessToken = resp.access_token;
-                  driveState.tokenExpiresAt = Date.now() + Math.max(60, (Number(resp.expires_in) || 3500) - 60) * 1000;
-                  updateDriveModalUI();
-                  resolve(resp.access_token);
-                } else {
-                  reject(new Error((resp && resp.error_description) || 'Google-Anmeldung abgebrochen.'));
-                }
-              },
-              error_callback: function (err) {
-                reject(new Error((err && err.message) || 'Popup-Anmeldung fehlgeschlagen.'));
-              }
-            });
-            tokenClient.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
-          } catch (err) {
-            reject(err);
+          if (node.link && node.link.trim()) {
+            var rawUrl = node.link.trim();
+            var fullUrl = normalizeExternalUrl(rawUrl);
+            metaParts.push('🔗 **Link:** [' + rawUrl + '](' + fullUrl + ')');
           }
-        });
-      }
+          if (metaParts.length > 0) {
+            lines.push(indent + metaParts.join(' · '));
+          }
+          if (node.note && node.note.trim()) {
+            var noteLines = node.note.replace(/\r\n/g, '\n').split('\n');
+            noteLines.forEach(function (nl) {
+              lines.push(indent + '> ' + nl);
+            });
+          }
+          if (node.image && node.image.trim()) {
+            var refId = 'img-' + (imageRefs.length + 1);
+            var altText = node.text.replace(/[\[\]]/g, '');
+            imageRefs.push({ id: refId, dataUrl: node.image.trim() });
+            lines.push(indent + '🖼️ ![' + altText + '][' + refId + ']');
+          }
+        }
 
-      async function saveToGoogleDrive(asNewFile) {
-        try {
-          var rawName = document.getElementById('drive-filename-input').value;
-          var cleanName = sanitizeFileName(rawName) || getSuggestedFileName();
-          state.fileName = cleanName;
-          updateFileNameUI();
-          saveToLocalStorage();
+        function walkNode(node, depth) {
+          var iconBadge = getIconMarkdownBadge(node.icon);
+          var prefixIcon = iconBadge ? (iconBadge + ' ') : '';
 
-          var token = await ensureDriveToken(false);
-          var fullFileName = cleanName + '.json';
-          var jsonContent = buildMindmapJsonPayload();
-          var isUpdate = Boolean(state.driveFileId && !asNewFile);
-
-          var metadata = {
-            name: fullFileName,
-            mimeType: 'application/json'
-          };
-
-          var boundary = '-------mindmap_drive_boundary_' + Date.now().toString(36);
-          var body =
-            '--' + boundary + '\r\n' +
-            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-            JSON.stringify(metadata) + '\r\n' +
-            '--' + boundary + '\r\n' +
-            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-            jsonContent + '\r\n' +
-            '--' + boundary + '--';
-
-          var url = isUpdate
-            ? ('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(state.driveFileId) + '?uploadType=multipart')
-            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-
-          var res = await fetch(url, {
-            method: isUpdate ? 'PATCH' : 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + token,
-              'Content-Type': 'multipart/related; boundary=' + boundary
-            },
-            body: body
-          });
-
-          if (!res.ok) {
-            if (res.status === 401) {
-              driveState.accessToken = null;
-              updateDriveModalUI();
+          if (depth === 0) {
+            lines.push('# ' + prefixIcon + node.text);
+            lines.push('');
+            appendNodeMeta(node, '');
+            if ((node.date && node.date.trim()) || (node.link && node.link.trim()) || (node.note && node.note.trim()) || (node.image && node.image.trim())) {
+              lines.push('');
             }
-            var errText = await res.text();
-            throw new Error('Drive-Fehler (' + res.status + '): ' + errText.slice(0, 120));
+          } else if (depth === 1) {
+            lines.push('## ' + prefixIcon + node.text);
+            lines.push('');
+            appendNodeMeta(node, '');
+            if ((node.date && node.date.trim()) || (node.link && node.link.trim()) || (node.note && node.note.trim()) || (node.image && node.image.trim())) {
+              lines.push('');
+            }
+          } else {
+            var listIndent = '';
+            for (var s = 0; s < depth - 2; s++) listIndent += '  ';
+            lines.push(listIndent + '- ' + prefixIcon + node.text);
+            appendNodeMeta(node, listIndent + '  ');
           }
 
-          var saved = await res.json();
-          if (saved && saved.id) {
-            state.driveFileId = saved.id;
-            saveToLocalStorage();
-            updateDriveModalUI();
-            updateStatusBar();
+          for (var i = 0; i < node.children.length; i++) {
+            walkNode(node.children[i], depth + 1);
           }
-          showToast((isUpdate ? 'In Google Drive aktualisiert: ' : 'In Google Drive gespeichert: ') + fullFileName);
-        } catch (err) {
-          showToast(err && err.message ? err.message : 'Speichern in Google Drive fehlgeschlagen.');
+
+          if (depth === 1) {
+            lines.push('');
+          }
         }
-      }
 
-      async function listDriveFiles() {
-        var listEl = document.getElementById('drive-files-list');
-        try {
-          var token = await ensureDriveToken(false);
-          listEl.innerHTML = '<div style="padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);">Lade Dateien...</div>';
+        walkNode(state.root, 0);
 
-          var query = encodeURIComponent("mimeType='application/json' and trashed=false");
-          var fields = encodeURIComponent('files(id,name,modifiedTime)');
-          var url = 'https://www.googleapis.com/drive/v3/files?q=' + query + '&orderBy=modifiedTime%20desc&pageSize=25&fields=' + fields;
-
-          var res = await fetch(url, {
-            headers: { 'Authorization': 'Bearer ' + token }
+        if (imageRefs.length > 0) {
+          lines.push('---');
+          lines.push('');
+          lines.push('<!-- Eingebettete Bilder -->');
+          imageRefs.forEach(function (ref) {
+            lines.push('[' + ref.id + ']: ' + ref.dataUrl);
           });
-          if (!res.ok) {
-            throw new Error('Dateiliste konnte nicht geladen werden (' + res.status + ').');
-          }
-          var data = await res.json();
-          var files = (data && Array.isArray(data.files)) ? data.files : [];
-
-          if (files.length === 0) {
-            listEl.innerHTML = '<div style="padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);">Noch keine Mindmaps in Google Drive gefunden.</div>';
-            return;
-          }
-
-          listEl.innerHTML = '';
-          files.forEach(function (f) {
-            var row = document.createElement('div');
-            row.className = 'drive-file-item';
-
-            var meta = document.createElement('div');
-            meta.className = 'drive-file-meta';
-
-            var nameEl = document.createElement('div');
-            nameEl.className = 'drive-file-name';
-            nameEl.textContent = f.name;
-
-            var dateEl = document.createElement('div');
-            dateEl.className = 'drive-file-date';
-            dateEl.textContent = f.modifiedTime ? ('Geändert: ' + new Date(f.modifiedTime).toLocaleString('de-DE')) : '';
-
-            meta.appendChild(nameEl);
-            meta.appendChild(dateEl);
-
-            var openBtn = document.createElement('button');
-            openBtn.type = 'button';
-            openBtn.className = 'btn';
-            openBtn.style.height = '28px';
-            openBtn.textContent = 'Öffnen';
-            openBtn.addEventListener('click', function () {
-              loadFromGoogleDrive(f.id, f.name);
-            });
-
-            row.appendChild(meta);
-            row.appendChild(openBtn);
-            listEl.appendChild(row);
-          });
-        } catch (err) {
-          listEl.innerHTML = '<div style="padding: 12px; text-align: center; font-size: 12px; color: var(--danger);">' +
-            (err && err.message ? err.message : 'Fehler beim Laden der Dateiliste.') + '</div>';
+          lines.push('');
         }
-      }
 
-      async function loadFromGoogleDrive(fileId, fileName) {
-        try {
-          var token = await ensureDriveToken(false);
-          var url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media';
-          var res = await fetch(url, {
-            headers: { 'Authorization': 'Bearer ' + token }
-          });
-          if (!res.ok) {
-            throw new Error('Datei konnte nicht aus Google Drive geladen werden.');
-          }
-          var parsed = await res.json();
-          var rawRoot = parsed.root ? parsed.root : parsed;
-          state.root = normalizeNode(rawRoot, true);
-          if (parsed.layoutMode === 'right' || parsed.layoutMode === 'both') {
-            state.layoutMode = parsed.layoutMode;
-          }
-          state.fileName = sanitizeFileName(fileName) || getSuggestedFileName();
-          state.driveFileId = fileId;
-          state.fileHandle = null;
-          state.selectedId = state.root.id;
-          pushHistory();
-          syncOutlinerFromTree();
-          renderMindmap();
-          centerView();
-          closeModal('drive-modal');
-          showToast('Aus Google Drive geladen: ' + state.fileName + '.json');
-        } catch (err) {
-          showToast(err && err.message ? err.message : 'Laden aus Google Drive fehlgeschlagen.');
-        }
+        var mdContent = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+        triggerDownload(new Blob([mdContent], { type: 'text/markdown;charset=utf-8' }), getBaseFileName() + '.md');
+        showToast('Markdown exportiert: ' + getBaseFileName() + '.md');
       }
 
       function buildStandaloneSvgString() {
@@ -3807,6 +3488,7 @@
         zoomAt(state.zoom / 1.2);
       });
       document.getElementById('btn-center').addEventListener('click', centerView);
+      document.getElementById('btn-expand-all').addEventListener('click', expandAllNodes);
 
       document.getElementById('btn-rename-file').addEventListener('click', function () {
         saveMindmap(true);
@@ -3814,7 +3496,6 @@
       document.getElementById('btn-save-json').addEventListener('click', function () {
         saveMindmap(false);
       });
-      document.getElementById('btn-google-drive').addEventListener('click', openDriveModal);
 
       // Speichern-Modal Events
       document.getElementById('btn-save-modal-x').addEventListener('click', function () { closeModal('save-modal'); });
@@ -3842,26 +3523,6 @@
         }
       });
 
-      // Google-Drive-Modal Events
-      document.getElementById('btn-drive-x').addEventListener('click', function () { closeModal('drive-modal'); });
-      document.getElementById('btn-drive-close').addEventListener('click', function () { closeModal('drive-modal'); });
-      document.getElementById('btn-drive-auth').addEventListener('click', async function () {
-        try {
-          await ensureDriveToken(true);
-          showToast('Erfolgreich mit Google Drive verbunden.');
-          listDriveFiles();
-        } catch (err) {
-          showToast(err && err.message ? err.message : 'Verbindung zu Google Drive fehlgeschlagen.');
-        }
-      });
-      document.getElementById('btn-drive-save').addEventListener('click', function () {
-        saveToGoogleDrive(false);
-      });
-      document.getElementById('btn-drive-save-new').addEventListener('click', function () {
-        saveToGoogleDrive(true);
-      });
-      document.getElementById('btn-drive-refresh').addEventListener('click', listDriveFiles);
-
       document.getElementById('btn-load-json').addEventListener('click', function () {
         document.getElementById('json-file-input').click();
       });
@@ -3879,7 +3540,6 @@
               state.layoutMode = parsed.layoutMode;
             }
             state.fileName = sanitizeFileName(file.name) || sanitizeFileName(parsed.fileName) || '';
-            state.driveFileId = null;
             state.fileHandle = null;
             state.selectedId = state.root.id;
             pushHistory();
@@ -3894,6 +3554,7 @@
         reader.readAsText(file);
       });
 
+      document.getElementById('btn-export-md').addEventListener('click', exportMarkdown);
       document.getElementById('btn-export-svg').addEventListener('click', exportSvg);
       document.getElementById('btn-export-png').addEventListener('click', exportPng);
 
@@ -3906,7 +3567,17 @@
       document.getElementById('btn-reset-empty').addEventListener('click', function () {
         state.root = createEmptyTree();
         state.fileName = '';
-        state.driveFileId = null;
+        state.fileHandle = null;
+        state.selectedId = state.root.id;
+        pushHistory();
+        syncOutlinerFromTree();
+        renderMindmap();
+        centerView();
+        closeModal('reset-modal');
+      });
+      document.getElementById('btn-reset-example').addEventListener('click', function () {
+        state.root = createExampleTree();
+        state.fileName = '';
         state.fileHandle = null;
         state.selectedId = state.root.id;
         pushHistory();
