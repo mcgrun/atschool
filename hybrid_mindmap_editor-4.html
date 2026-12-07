@@ -520,6 +520,77 @@
       line-height: 1.55;
     }
 
+    /* Symbol-Auswahl-Grid */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .icon-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 44px;
+      padding: 4px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+    }
+
+    .icon-choice:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-choice.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .icon-choice svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* Datums-Viewer */
+    .date-viewer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 18px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .date-viewer-main {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .date-viewer-rel {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
     .dropzone {
       border: 2px dashed var(--border-strong);
       border-radius: var(--radius-md);
@@ -599,6 +670,165 @@
       display: block;
     }
 
+    /* Dateiname-Anzeige & Google Drive Modal */
+    .filename-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 170px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .filename-pill:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .filename-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drive-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .drive-status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      margin-right: 6px;
+    }
+
+    .drive-status-dot.connected {
+      background: #16a34a;
+    }
+
+    .drive-files-list {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      margin-top: 8px;
+    }
+
+    .drive-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12.5px;
+    }
+
+    .drive-file-item:last-child {
+      border-bottom: none;
+    }
+
+    .drive-file-meta {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .drive-file-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drive-file-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .drive-help {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .drive-help summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .drive-help code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: #ffffff;
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--border-color);
+    }
+
+    .input-with-suffix {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .input-with-suffix:focus-within {
+      border-color: var(--accent);
+    }
+
+    .input-with-suffix input {
+      flex: 1 1 auto;
+      border: none;
+      outline: none;
+      padding: 8px 11px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      background: transparent;
+    }
+
+    .input-suffix {
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-left: 1px solid var(--border-color);
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+
     .toast {
       position: fixed;
       bottom: 44px;
@@ -670,11 +900,11 @@
           </svg>
           <span class="btn-label-hide">Bearbeiten</span>
         </button>
-        <button id="btn-attachments" class="btn" title="Anhänge verwalten: Link, Notiz, Bild (Strg+I / Rechtsklick)">
+        <button id="btn-attachments" class="btn" title="Details &amp; Anhänge: Symbol, Datum, Link, Notiz, Bild (Strg+I / Rechtsklick)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
           </svg>
-          <span class="btn-label-hide">Anhänge</span>
+          <span class="btn-label-hide">Details</span>
           <span id="att-badge" class="btn-badge hidden">0</span>
         </button>
         <div class="color-popover-wrap">
@@ -735,8 +965,24 @@
       <div class="toolbar-spacer"></div>
 
       <div class="toolbar-group">
-        <button id="btn-save-json" class="btn" title="Als JSON-Datei speichern">JSON</button>
-        <button id="btn-load-json" class="btn" title="JSON-Datei laden">Laden</button>
+        <button id="btn-rename-file" class="filename-pill" title="Dateiname ändern / Speichern unter">
+          <span id="filename-display">Unbenannt.json</span>
+        </button>
+        <button id="btn-save-json" class="btn btn-primary" title="Speichern unter aktuellem Dateinamen (Strg+S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span class="btn-label-hide">Speichern</span>
+        </button>
+        <button id="btn-google-drive" class="btn" title="In Google Drive speichern oder von dort laden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+          </svg>
+          <span class="btn-label-hide">Google Drive</span>
+        </button>
+        <button id="btn-load-json" class="btn" title="Lokale JSON-Datei laden">Laden</button>
         <input type="file" id="json-file-input" accept=".json,application/json" style="display: none;">
         <button id="btn-export-svg" class="btn" title="Als SVG exportieren">SVG</button>
         <button id="btn-export-png" class="btn" title="Als HD-PNG exportieren">PNG</button>
@@ -782,11 +1028,111 @@
         <span><span class="kbd">Enter</span> Geschwister</span>
         <span><span class="kbd">F2</span> / Doppelklick Bearbeiten</span>
         <span><span class="kbd">Leertaste</span> Ein-/Ausklappen</span>
-        <span><span class="kbd">Strg+I</span> / Rechtsklick Anhänge</span>
+        <span><span class="kbd">Strg+I</span> Details</span>
+        <span><span class="kbd">Strg+S</span> Speichern</span>
         <span><span class="kbd">Entf</span> Löschen</span>
       </div>
       <div id="status-info">Bereit</div>
     </footer>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Dateiname festlegen & Speichern
+       ======================================================================== -->
+  <div id="save-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="save-modal-title">Mindmap speichern</h2>
+        <button class="btn btn-icon" id="btn-save-modal-x" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="att-label" style="margin-bottom: 6px;">
+          <span>Dateiname</span>
+        </div>
+        <div class="input-with-suffix">
+          <input type="text" id="save-filename-input" placeholder="z. B. Projektplanung" autocomplete="off">
+          <span class="input-suffix">.json</span>
+        </div>
+        <p style="margin: 10px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+          Dieser Name wird gespeichert und bei jedem weiteren Klick auf <strong>Speichern</strong> (oder <strong>Strg+S</strong>) sowie für SVG-, PNG- und Google-Drive-Exporte automatisch verwendet.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-save-modal-cancel">Abbrechen</button>
+        <button class="btn btn-primary" id="btn-save-modal-confirm">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Google Drive Speichern & Laden
+       ======================================================================== -->
+  <div id="drive-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drive-modal-title">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 id="drive-modal-title">Google Drive</h2>
+        <button class="btn btn-icon" id="btn-drive-x" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="drive-status">
+          <div>
+            <span id="drive-status-dot" class="drive-status-dot"></span>
+            <span id="drive-status-text">Nicht mit Google Drive verbunden</span>
+          </div>
+          <button type="button" class="btn" id="btn-drive-auth">Verbinden</button>
+        </div>
+
+        <div class="att-section">
+          <div class="att-label">
+            <span>Dateiname in Google Drive</span>
+          </div>
+          <div class="input-with-suffix">
+            <input type="text" id="drive-filename-input" placeholder="z. B. Projektplanung" autocomplete="off">
+            <span class="input-suffix">.json</span>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="btn-drive-save">In Google Drive speichern</button>
+            <button type="button" class="btn" id="btn-drive-save-new" style="display: none;">Als neue Kopie speichern</button>
+          </div>
+          <div id="drive-linked-info" style="margin-top: 6px; font-size: 11.5px; color: var(--text-muted); display: none;"></div>
+        </div>
+
+        <div class="att-section">
+          <div class="att-label">
+            <span>Mindmaps aus Google Drive laden</span>
+            <button type="button" class="btn" id="btn-drive-refresh" style="height: 26px; font-size: 12px;">Liste laden</button>
+          </div>
+          <div id="drive-files-list" class="drive-files-list">
+            <div style="padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);">
+              Verbinde dich zuerst mit Google Drive und klicke auf „Liste laden“.
+            </div>
+          </div>
+        </div>
+
+        <div class="att-section">
+          <div class="att-label">
+            <span>Google OAuth 2.0 Client-ID (einmalig)</span>
+          </div>
+          <input type="text" id="drive-client-id-input" class="att-input" placeholder="1234567890-abcdefg.apps.googleusercontent.com" autocomplete="off">
+          <details class="drive-help">
+            <summary>Einrichtung in 60 Sekunden (Google Cloud Console)</summary>
+            <ol style="margin: 8px 0 0; padding-left: 18px;">
+              <li>Öffne die <strong>Google Cloud Console</strong> → Projekt wählen/erstellen.</li>
+              <li>Aktiviere unter <em>APIs &amp; Dienste</em> die <strong>Google Drive API</strong>.</li>
+              <li>Erstelle unter <em>Anmeldedaten</em> eine <strong>OAuth 2.0-Client-ID</strong> (Typ: Webanwendung).</li>
+              <li>Trage als <em>Autorisierten JavaScript-Ursprung</em> deine aktuelle Adresse ein: <code id="drive-origin-hint"></code></li>
+              <li>Kopiere die Client-ID oben hinein (sie wird lokal im Browser gemerkt).</li>
+            </ol>
+            <p style="margin: 6px 0 0; font-size: 11.5px;">
+              Hinweis: Google erlaubt OAuth nur über <code>https://</code> oder <code>http://localhost</code> (nicht direkt über <code>file://</code>).
+            </p>
+          </details>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-drive-close">Schließen</button>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================================
@@ -810,22 +1156,40 @@
   </div>
 
   <!-- ========================================================================
-       Modal: Anhänge bearbeiten (Weblink, Notiz, Bild)
+       Modal: Details & Anhänge bearbeiten (Symbol, Datum, Weblink, Notiz, Bild)
        ======================================================================== -->
   <div id="attachments-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="att-modal-title">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="att-modal-title">Anhänge bearbeiten</h2>
+        <h2 id="att-modal-title">Details &amp; Anhänge</h2>
         <button class="btn btn-icon" id="btn-att-x" aria-label="Schließen">✕</button>
       </div>
       <div class="modal-body">
+        <div class="att-section">
+          <div class="att-label">
+            <span>Symbol (Icon)</span>
+          </div>
+          <div id="att-icon-grid" class="icon-grid"></div>
+        </div>
+
+        <div class="att-section">
+          <div class="att-label">
+            <span>Datum</span>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn" id="btn-date-today" style="height: 26px; font-size: 12px;">Heute</button>
+              <button type="button" class="btn btn-danger" id="btn-clear-date" style="height: 26px; font-size: 12px;">Löschen</button>
+            </div>
+          </div>
+          <input type="date" id="att-date-input" class="att-input">
+        </div>
+
         <div class="att-section">
           <div class="att-label">
             <span>Weblink (URL)</span>
             <button type="button" class="btn btn-danger" id="btn-clear-link" style="height: 26px; font-size: 12px;">Entfernen</button>
           </div>
           <div class="att-row">
-            <input type="text" id="att-link-input" class="att-input" placeholder="https://beispiel.de" autocomplete="off">
+            <input type="url" id="att-link-input" class="att-input" placeholder="https://beispiel.de" autocomplete="off">
             <button type="button" class="btn" id="btn-test-link">Testen</button>
           </div>
         </div>
@@ -855,6 +1219,28 @@
       <div class="modal-footer">
         <button class="btn" id="btn-att-cancel">Abbrechen</button>
         <button class="btn btn-primary" id="btn-att-save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Datums-Viewer
+       ======================================================================== -->
+  <div id="date-viewer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="date-viewer-title">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="date-viewer-title">Datum</h2>
+        <button class="btn btn-icon" id="btn-date-viewer-x" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="date-viewer-box">
+          <div id="date-viewer-main" class="date-viewer-main"></div>
+          <div id="date-viewer-rel" class="date-viewer-rel"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-date-viewer-edit">Bearbeiten</button>
+        <button class="btn btn-primary" id="btn-date-viewer-close">Schließen</button>
       </div>
     </div>
   </div>
@@ -910,6 +1296,8 @@
          ====================================================================== */
       var SVG_NS = 'http://www.w3.org/2000/svg';
       var STORAGE_KEY = 'hybrid_mindmap_state_v2';
+      var DRIVE_CLIENT_ID_KEY = 'hybrid_mindmap_gdrive_client_id';
+      var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
       var FONT_FAMILY = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
       var MIN_ZOOM = 0.15;
       var MAX_ZOOM = 3.0;
@@ -928,6 +1316,74 @@
       ];
 
       /* ======================================================================
+         1b. Vektor-Symbole (Icons) für Knoten
+         ====================================================================== */
+      var ICON_LIST = [
+        { key: '',        label: 'Keins' },
+        { key: '1',       label: 'Priorität 1' },
+        { key: '2',       label: 'Priorität 2' },
+        { key: '3',       label: 'Priorität 3' },
+        { key: '4',       label: 'Priorität 4' },
+        { key: '5',       label: 'Priorität 5' },
+        { key: 'warning', label: 'Achtung!' },
+        { key: 'cross',   label: 'Rotes X' },
+        { key: 'check',   label: 'Grünes Häkchen' },
+        { key: 'smile',   label: 'Lachendes Smiley' },
+        { key: 'neutral', label: 'Neutrales Smiley' },
+        { key: 'sad',     label: 'Trauriges Smiley' }
+      ];
+
+      var VALID_ICON_KEYS = new Set(ICON_LIST.map(function (i) { return i.key; }));
+
+      function getIconSvgInnerMarkup(iconKey) {
+        switch (iconKey) {
+          case '1':
+            return '<circle cx="11" cy="11" r="10" fill="#dc2626"/>' +
+                   '<text x="11" y="11.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="' + FONT_FAMILY + '" font-size="12" font-weight="700">1</text>';
+          case '2':
+            return '<circle cx="11" cy="11" r="10" fill="#ea580c"/>' +
+                   '<text x="11" y="11.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="' + FONT_FAMILY + '" font-size="12" font-weight="700">2</text>';
+          case '3':
+            return '<circle cx="11" cy="11" r="10" fill="#d97706"/>' +
+                   '<text x="11" y="11.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="' + FONT_FAMILY + '" font-size="12" font-weight="700">3</text>';
+          case '4':
+            return '<circle cx="11" cy="11" r="10" fill="#2563eb"/>' +
+                   '<text x="11" y="11.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="' + FONT_FAMILY + '" font-size="12" font-weight="700">4</text>';
+          case '5':
+            return '<circle cx="11" cy="11" r="10" fill="#64748b"/>' +
+                   '<text x="11" y="11.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="' + FONT_FAMILY + '" font-size="12" font-weight="700">5</text>';
+          case 'warning':
+            return '<path d="M11 2L20.5 19H1.5L11 2Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>' +
+                   '<line x1="11" y1="8" x2="11" y2="13.2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>' +
+                   '<circle cx="11" cy="16.2" r="1.15" fill="#ffffff"/>';
+          case 'cross':
+            return '<circle cx="11" cy="11" r="10" fill="#dc2626"/>' +
+                   '<line x1="7" y1="7" x2="15" y2="15" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>' +
+                   '<line x1="15" y1="7" x2="7" y2="15" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>';
+          case 'check':
+            return '<circle cx="11" cy="11" r="10" fill="#16a34a"/>' +
+                   '<polyline points="6.2 11.4 9.5 14.7 16 7.6" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>';
+          case 'smile':
+            return '<circle cx="11" cy="11" r="10" fill="#22c55e"/>' +
+                   '<circle cx="7.8" cy="8.8" r="1.2" fill="#ffffff"/>' +
+                   '<circle cx="14.2" cy="8.8" r="1.2" fill="#ffffff"/>' +
+                   '<path d="M7 13.2C8.1 15.4 13.9 15.4 15 13.2" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>';
+          case 'neutral':
+            return '<circle cx="11" cy="11" r="10" fill="#eab308"/>' +
+                   '<circle cx="7.8" cy="8.8" r="1.2" fill="#ffffff"/>' +
+                   '<circle cx="14.2" cy="8.8" r="1.2" fill="#ffffff"/>' +
+                   '<line x1="7.4" y1="14.2" x2="14.6" y2="14.2" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>';
+          case 'sad':
+            return '<circle cx="11" cy="11" r="10" fill="#ef4444"/>' +
+                   '<circle cx="7.8" cy="8.8" r="1.2" fill="#ffffff"/>' +
+                   '<circle cx="14.2" cy="8.8" r="1.2" fill="#ffffff"/>' +
+                   '<path d="M7.2 15.4C8.4 13.2 13.6 13.2 14.8 15.4" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>';
+          default:
+            return '';
+        }
+      }
+
+      /* ======================================================================
          2. Anwendungszustand
          ====================================================================== */
       var state = {
@@ -935,6 +1391,9 @@
         selectedId: null,
         editingId: null,
         layoutMode: 'both', // 'both' | 'right'
+        fileName: '',
+        driveFileId: null,
+        fileHandle: null,
         panX: 0,
         panY: 0,
         zoom: 1,
@@ -944,7 +1403,14 @@
         syncingOutliner: false
       };
 
+      var driveState = {
+        accessToken: null,
+        tokenExpiresAt: 0,
+        gisLoaded: false
+      };
+
       var attEditingNodeId = null;
+      var attDraftIcon = '';
       var attDraftImage = '';
       var viewerNodeId = null;
       var toastTimer = null;
@@ -967,6 +1433,7 @@
       var colorPopover = document.getElementById('color-popover');
       var currentColorSwatch = document.getElementById('current-color-swatch');
       var attBadge = document.getElementById('att-badge');
+      var filenameDisplay = document.getElementById('filename-display');
       var toastEl = document.getElementById('toast');
 
       /* ======================================================================
@@ -1001,16 +1468,22 @@
             id: isRoot ? 'root' : generateId(),
             text: isRoot ? 'Zentrales Thema' : 'Neuer Knoten',
             collapsed: false,
+            icon: '',
+            date: '',
             link: '',
             note: '',
             image: '',
             children: []
           };
         }
+        var rawIcon = (typeof raw.icon === 'string' && VALID_ICON_KEYS.has(raw.icon)) ? raw.icon : '';
+        var rawDate = (typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date.trim())) ? raw.date.trim() : '';
         var node = {
           id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id : (isRoot ? 'root' : generateId()),
           text: (typeof raw.text === 'string' && raw.text.trim()) ? raw.text : (isRoot ? 'Zentrales Thema' : 'Unbenannt'),
           collapsed: Boolean(raw.collapsed),
+          icon: rawIcon,
+          date: rawDate,
           link: (typeof raw.link === 'string') ? raw.link : '',
           note: (typeof raw.note === 'string') ? raw.note : '',
           image: (typeof raw.image === 'string') ? raw.image : '',
@@ -1037,7 +1510,9 @@
               id: generateId(),
               text: 'Bedienung & Kürzel',
               colorIndex: 0,
-              note: 'Tipp: Klicke auf die kleinen Symbole direkt am Knoten, um Links, Notizen oder Bilder sofort zu öffnen.\n\nMit Rechtsklick oder Strg+I kannst du jederzeit Anhänge bearbeiten.',
+              icon: '1',
+              date: '2026-12-07',
+              note: 'Tipp: Klicke auf die kleinen Symbole direkt am Knoten, um Datum, Links, Notizen oder Bilder sofort zu öffnen.\n\nMit Rechtsklick oder Strg+I kannst du jederzeit Details & Anhänge bearbeiten.',
               children: [
                 { text: 'Tab: Unterknoten anlegen' },
                 { text: 'Enter: Geschwisterknoten' },
@@ -1049,6 +1524,7 @@
               id: generateId(),
               text: 'Text-Outliner',
               colorIndex: 1,
+              icon: 'check',
               children: [
                 { text: 'Echtzeit-Synchronisation' },
                 { text: '2 Leerzeichen pro Ebene' },
@@ -1059,8 +1535,10 @@
               id: generateId(),
               text: 'Anhänge & Medien',
               colorIndex: 2,
+              icon: 'smile',
               link: 'https://de.wikipedia.org/wiki/Mindmap',
               children: [
+                { text: 'Symbole & Datum zuordnen', icon: 'warning', date: '2026-12-10' },
                 { text: 'Weblinks direkt öffnen' },
                 { text: 'Ausführliche Notizen speichern' },
                 { text: 'Bilder (JPG/PNG) als Lightbox' }
@@ -1136,10 +1614,89 @@
 
       function getNodeAttachments(node) {
         var list = [];
+        if (node.date && node.date.trim()) list.push({ type: 'date', value: node.date.trim() });
         if (node.link && node.link.trim()) list.push({ type: 'link', value: node.link.trim() });
         if (node.note && node.note.trim()) list.push({ type: 'note', value: node.note });
         if (node.image && node.image.trim()) list.push({ type: 'image', value: node.image });
         return list;
+      }
+
+      function parseIsoDateLocal(isoStr) {
+        var parts = (isoStr || '').split('-');
+        if (parts.length !== 3) return null;
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function formatGermanDateShort(isoStr) {
+        var d = parseIsoDateLocal(isoStr);
+        if (!d) return isoStr;
+        var dd = String(d.getDate()).padStart(2, '0');
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        return dd + '.' + mm + '.' + d.getFullYear();
+      }
+
+      function formatGermanDateLong(isoStr) {
+        var d = parseIsoDateLocal(isoStr);
+        if (!d) return isoStr;
+        var days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+        return days[d.getDay()] + ', ' + formatGermanDateShort(isoStr);
+      }
+
+      function getRelativeDateText(isoStr) {
+        var target = parseIsoDateLocal(isoStr);
+        if (!target) return '';
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+        if (diffDays === 0) return 'Heute';
+        if (diffDays === 1) return 'Morgen';
+        if (diffDays === -1) return 'Gestern';
+        if (diffDays > 1) return 'in ' + diffDays + ' Tagen';
+        return 'vor ' + Math.abs(diffDays) + ' Tagen';
+      }
+
+      function getTodayIsoDate() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function normalizeExternalUrl(url) {
+        var trimmed = (url || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function openExternalLink(url) {
+        var target = normalizeExternalUrl(url);
+        if (!target) return;
+        window.open(target, '_blank', 'noopener,noreferrer');
+      }
+
+      function sanitizeFileName(rawName) {
+        var cleaned = String(rawName || '').trim().replace(/\.json$/i, '');
+        cleaned = cleaned.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim();
+        return cleaned;
+      }
+
+      function getSuggestedFileName() {
+        if (state.fileName) return state.fileName;
+        var rootTitle = state.root && state.root.text ? sanitizeFileName(state.root.text) : '';
+        return rootTitle || 'mindmap';
+      }
+
+      function getBaseFileName() {
+        return state.fileName || getSuggestedFileName();
+      }
+
+      function updateFileNameUI() {
+        var label = state.fileName ? (state.fileName + '.json') : 'Unbenannt.json';
+        filenameDisplay.textContent = label;
+        document.title = (state.fileName ? (state.fileName + ' – ') : '') + 'Hybrid Mindmap Editor';
       }
 
       /* ======================================================================
@@ -1149,7 +1706,9 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             root: state.root,
-            layoutMode: state.layoutMode
+            layoutMode: state.layoutMode,
+            fileName: state.fileName,
+            driveFileId: state.driveFileId
           }));
         } catch (err) {
           if (err && (err.name === 'QuotaExceededError' || err.code === 22)) {
@@ -1166,6 +1725,8 @@
           if (parsed && parsed.root) {
             state.root = normalizeNode(parsed.root, true);
             state.layoutMode = (parsed.layoutMode === 'right') ? 'right' : 'both';
+            state.fileName = (typeof parsed.fileName === 'string') ? sanitizeFileName(parsed.fileName) : '';
+            state.driveFileId = (typeof parsed.driveFileId === 'string' && parsed.driveFileId) ? parsed.driveFileId : null;
             return true;
           }
         } catch (err) {
@@ -1229,7 +1790,7 @@
       var measureCanvas = document.createElement('canvas');
       var measureCtx = measureCanvas.getContext('2d');
 
-      function measureTextLines(text, depth, attCount) {
+      function measureTextLines(text, depth, attCount, hasIcon) {
         var cleanText = (text || '').trim() || ' ';
         var fontSize = 13.5;
         var fontWeight = '500';
@@ -1284,9 +1845,14 @@
         var iconSize = 20;
         var iconGap = 4;
         var attAreaWidth = attCount > 0 ? (10 + attCount * iconSize + (attCount - 1) * iconGap) : 0;
+        var iconAreaWidth = hasIcon ? 28 : 0;
 
-        var width = Math.max(minWidth + attAreaWidth, Math.ceil(widest * 1.08 + padX * 2 + attAreaWidth));
-        var height = Math.max(attCount > 0 ? 34 : 0, Math.ceil(lines.length * lineHeight + padY * 2));
+        var width = Math.max(
+          minWidth + iconAreaWidth + attAreaWidth,
+          Math.ceil(widest * 1.08 + padX * 2 + iconAreaWidth + attAreaWidth)
+        );
+        var minH = hasIcon ? 38 : (attCount > 0 ? 34 : 0);
+        var height = Math.max(minH, Math.ceil(lines.length * lineHeight + padY * 2));
 
         return {
           lines: lines,
@@ -1295,6 +1861,7 @@
           fontSize: fontSize,
           fontWeight: fontWeight,
           lineHeight: lineHeight,
+          iconAreaWidth: iconAreaWidth,
           attAreaWidth: attAreaWidth
         };
       }
@@ -1307,7 +1874,8 @@
 
         function prepareMetrics(node, depth, palette, side, parentId) {
           var attachments = getNodeAttachments(node);
-          var m = measureTextLines(node.text, depth, attachments.length);
+          var hasIcon = Boolean(node.icon);
+          var m = measureTextLines(node.text, depth, attachments.length, hasIcon);
           var info = {
             node: node,
             depth: depth,
@@ -1321,6 +1889,7 @@
             fontSize: m.fontSize,
             fontWeight: m.fontWeight,
             lineHeight: m.lineHeight,
+            iconAreaWidth: m.iconAreaWidth,
             attAreaWidth: m.attAreaWidth,
             subtreeHeight: m.height,
             x: 0,
@@ -1367,7 +1936,7 @@
         }
 
         var rootAtts = getNodeAttachments(state.root);
-        var rootM = measureTextLines(state.root.text, 0, rootAtts.length);
+        var rootM = measureTextLines(state.root.text, 0, rootAtts.length, Boolean(state.root.icon));
         var rootInfo = {
           node: state.root,
           depth: 0,
@@ -1381,6 +1950,7 @@
           fontSize: rootM.fontSize,
           fontWeight: rootM.fontWeight,
           lineHeight: rootM.lineHeight,
+          iconAreaWidth: rootM.iconAreaWidth,
           attAreaWidth: rootM.attAreaWidth,
           x: -rootM.width / 2,
           y: -rootM.height / 2,
@@ -1428,7 +1998,7 @@
       }
 
       /* ======================================================================
-         8. SVG-Rendering (Flat-Design, Bézier-Kurven, Anhang-Icons)
+         8. SVG-Rendering (Flat-Design, Bézier-Kurven, Symbol- & Anhang-Icons)
          ====================================================================== */
       function renderMindmap() {
         computeLayout();
@@ -1441,16 +2011,10 @@
           var parent = state.layoutNodes.get(info.parentId);
           if (!parent) return;
 
-          var startX, startY, endX, endY;
-          if (parent.depth === 0) {
-            startX = (info.side === 'right') ? (parent.x + parent.width) : parent.x;
-            startY = parent.y + parent.height / 2;
-          } else {
-            startX = (info.side === 'right') ? (parent.x + parent.width) : parent.x;
-            startY = parent.y + parent.height / 2;
-          }
-          endX = (info.side === 'right') ? info.x : (info.x + info.width);
-          endY = info.y + info.height / 2;
+          var startX = (info.side === 'right') ? (parent.x + parent.width) : parent.x;
+          var startY = parent.y + parent.height / 2;
+          var endX = (info.side === 'right') ? info.x : (info.x + info.width);
+          var endY = info.y + info.height / 2;
 
           var dx = (endX - startX) * 0.5;
           var d = 'M ' + startX + ' ' + startY +
@@ -1528,19 +2092,31 @@
 
           // Farbiger Akzentstreifen für tiefere Ebenen
           if (info.depth >= 2) {
-            var barX = (info.side === 'left') ? (info.x + info.width - 4) : info.x;
+            var barX = (info.side === 'right') ? info.x : (info.x + info.width - 4);
             g.appendChild(createSvgEl('rect', {
               x: barX,
-              y: info.y + 4,
+              y: info.y + 5,
               width: 4,
-              height: info.height - 8,
+              height: info.height - 10,
               rx: 2,
               fill: info.palette.main
             }));
           }
 
+          // Prominentes Symbol (Icon) links in der Item-Box
+          if (info.node.icon) {
+            var leftPad = (info.depth >= 2 && info.side === 'right') ? 12 : 10;
+            var symX = info.x + leftPad;
+            var symY = info.y + (info.height - 22) / 2;
+            var symG = createSvgEl('g', {
+              transform: 'translate(' + symX + ', ' + symY + ')'
+            });
+            symG.innerHTML = getIconSvgInnerMarkup(info.node.icon);
+            g.appendChild(symG);
+          }
+
           // Mehrzeiliger Text mit <tspan>
-          var textCenterX = info.x + (info.width - info.attAreaWidth) / 2;
+          var textCenterX = info.x + info.iconAreaWidth + (info.width - info.iconAreaWidth - info.attAreaWidth) / 2;
           var textEl = createSvgEl('text', {
             x: textCenterX,
             'text-anchor': 'middle',
@@ -1580,7 +2156,8 @@
               var attG = createSvgEl('g', { class: 'mm-att-btn' });
 
               var titleEl = createSvgEl('title');
-              if (att.type === 'link') titleEl.textContent = 'Weblink öffnen: ' + att.value;
+              if (att.type === 'date') titleEl.textContent = 'Datum: ' + formatGermanDateShort(att.value);
+              else if (att.type === 'link') titleEl.textContent = 'Weblink öffnen: ' + att.value;
               else if (att.type === 'note') titleEl.textContent = 'Notiz anzeigen';
               else if (att.type === 'image') titleEl.textContent = 'Bild anzeigen';
               attG.appendChild(titleEl);
@@ -1602,215 +2179,227 @@
                 transform: 'translate(' + (ix + 4) + ', ' + (iconY + 4) + ')',
                 fill: 'none',
                 stroke: iconColor,
-                'stroke-width': '1.6',
+                'stroke-width': '1.35',
                 'stroke-linecap': 'round',
                 'stroke-linejoin': 'round'
               });
 
-              if (att.type === 'link') {
-                iconGroup.appendChild(createSvgEl('path', { d: 'M5 7a2.5 2.5 0 0 0 3.54.27l1.5-1.5a2.5 2.5 0 0 0-3.54-3.54l-.86.85' }));
-                iconGroup.appendChild(createSvgEl('path', { d: 'M7 5a2.5 2.5 0 0 0-3.54-.27l-1.5 1.5a2.5 2.5 0 0 0 3.54 3.54l.85-.85' }));
+              if (att.type === 'date') {
+                iconGroup.appendChild(createSvgEl('rect', { x: '1.5', y: '2.5', width: '9', height: '8', rx: '1.2' }));
+                iconGroup.appendChild(createSvgEl('line', { x1: '1.5', y1: '5.2', x2: '10.5', y2: '5.2' }));
+                iconGroup.appendChild(createSvgEl('line', { x1: '4', y1: '1.2', x2: '4', y2: '3.2' }));
+                iconGroup.appendChild(createSvgEl('line', { x1: '8', y1: '1.2', x2: '8', y2: '3.2' }));
+              } else if (att.type === 'link') {
+                iconGroup.appendChild(createSvgEl('path', { d: 'M5 7L7 5' }));
+                iconGroup.appendChild(createSvgEl('path', { d: 'M4.5 9.5a2.1 2.1 0 0 1-3-3l1.5-1.5a2.1 2.1 0 0 1 3 0' }));
+                iconGroup.appendChild(createSvgEl('path', { d: 'M7.5 2.5a2.1 2.1 0 0 1 3 3L9 7a2.1 2.1 0 0 1-3 0' }));
               } else if (att.type === 'note') {
-                iconGroup.appendChild(createSvgEl('path', { d: 'M3 1.5h4.5L10 4v6.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z' }));
-                iconGroup.appendChild(createSvgEl('line', { x1: '4', y1: '6', x2: '8', y2: '6' }));
-                iconGroup.appendChild(createSvgEl('line', { x1: '4', y1: '8.5', x2: '8', y2: '8.5' }));
+                iconGroup.appendChild(createSvgEl('rect', { x: '2', y: '1.5', width: '8', height: '9', rx: '1.2' }));
+                iconGroup.appendChild(createSvgEl('line', { x1: '4', y1: '4.5', x2: '8', y2: '4.5' }));
+                iconGroup.appendChild(createSvgEl('line', { x1: '4', y1: '7', x2: '7.5', y2: '7' }));
               } else if (att.type === 'image') {
                 iconGroup.appendChild(createSvgEl('rect', { x: '1.5', y: '2', width: '9', height: '8', rx: '1.2' }));
-                iconGroup.appendChild(createSvgEl('circle', { cx: '4.2', cy: '4.8', r: '0.9', fill: iconColor, stroke: 'none' }));
-                iconGroup.appendChild(createSvgEl('path', { d: 'M10.5 8L8 5.5 3.5 10' }));
+                iconGroup.appendChild(createSvgEl('circle', { cx: '4.2', cy: '4.6', r: '0.9', fill: iconColor, stroke: 'none' }));
+                iconGroup.appendChild(createSvgEl('path', { d: 'M2 8.5l2.3-2.2 1.8 1.7 1.6-1.5 2.3 2' }));
               }
 
               attG.appendChild(iconGroup);
 
-              attG.addEventListener('click', function (e) {
-                e.stopPropagation();
+              attG.addEventListener('mousedown', function (ev) {
+                ev.stopPropagation();
+              });
+              attG.addEventListener('click', function (ev) {
+                ev.stopPropagation();
                 state.selectedId = info.node.id;
-                renderMindmap();
-                if (att.type === 'link') openNodeLink(att.value);
-                else if (att.type === 'note') openNoteViewer(info.node);
-                else if (att.type === 'image') openImageViewer(info.node);
+                updateToolbarState();
+                if (att.type === 'date') {
+                  openDateViewer(info.node);
+                } else if (att.type === 'link') {
+                  openExternalLink(att.value);
+                } else if (att.type === 'note') {
+                  openNoteViewer(info.node);
+                } else if (att.type === 'image') {
+                  openImageViewer(info.node);
+                }
               });
 
               g.appendChild(attG);
             });
           }
 
-          // Ein-/Ausklapp-Badge (+N / −)
+          // Ein-/Ausklapp-Badge bei Knoten mit Kindern (nicht am Root)
           if (info.depth > 0 && info.node.children.length > 0) {
-            var hiddenCount = countDescendants(info.node);
-            var badgeText = info.node.collapsed ? ('+' + hiddenCount) : '−';
-            var badgeW = info.node.collapsed ? Math.max(24, 14 + String(hiddenCount).length * 7) : 20;
-            var badgeH = 20;
-            var bx = (info.side === 'right') ? (info.x + info.width + 6) : (info.x - 6 - badgeW);
-            var by = info.y + info.height / 2 - badgeH / 2;
+            var toggleR = info.node.collapsed ? 11 : 8;
+            var toggleX = (info.side === 'right') ? (info.x + info.width + toggleR + 3) : (info.x - toggleR - 3);
+            var toggleY = info.y + info.height / 2;
 
             var toggleG = createSvgEl('g', { class: 'mm-toggle-btn' });
-            toggleG.appendChild(createSvgEl('rect', {
+            toggleG.appendChild(createSvgEl('circle', {
               class: 'toggle-bg',
-              x: bx,
-              y: by,
-              width: badgeW,
-              height: badgeH,
-              rx: 10,
+              cx: toggleX,
+              cy: toggleY,
+              r: toggleR,
               fill: info.node.collapsed ? info.palette.main : '#ffffff',
               stroke: info.palette.main,
-              'stroke-width': 1.4
+              'stroke-width': 1.6
             }));
 
-            var tText = createSvgEl('text', {
-              x: bx + badgeW / 2,
-              y: by + badgeH / 2,
+            var toggleText = createSvgEl('text', {
+              x: toggleX,
+              y: toggleY + 0.5,
               'text-anchor': 'middle',
               'dominant-baseline': 'central',
               'text-rendering': 'geometricPrecision',
               fill: info.node.collapsed ? '#ffffff' : info.palette.main,
               'font-family': FONT_FAMILY,
-              'font-size': 11,
-              'font-weight': 700
+              'font-size': info.node.collapsed ? 9.5 : 12,
+              'font-weight': '700'
             });
-            tText.textContent = badgeText;
-            toggleG.appendChild(tText);
+            toggleText.textContent = info.node.collapsed ? ('+' + countDescendants(info.node)) : '−';
+            toggleG.appendChild(toggleText);
 
-            toggleG.addEventListener('click', function (e) {
-              e.stopPropagation();
-              toggleCollapse(info.node.id);
+            toggleG.addEventListener('mousedown', function (ev) {
+              ev.stopPropagation();
+            });
+            toggleG.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              info.node.collapsed = !info.node.collapsed;
+              pushHistory();
+              renderMindmap();
             });
 
             g.appendChild(toggleG);
           }
 
           // Knoten-Interaktionen
-          g.addEventListener('click', function (e) {
-            e.stopPropagation();
-            selectNode(info.node.id);
+          g.addEventListener('mousedown', function (ev) {
+            ev.stopPropagation();
           });
 
-          g.addEventListener('dblclick', function (e) {
-            e.stopPropagation();
+          g.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (state.editingId && state.editingId !== info.node.id) {
+              commitInlineEdit(true);
+            }
+            state.selectedId = info.node.id;
+            renderMindmap();
+          });
+
+          g.addEventListener('dblclick', function (ev) {
+            ev.stopPropagation();
+            state.selectedId = info.node.id;
+            renderMindmap();
             startInlineEdit(info.node.id);
           });
 
-          g.addEventListener('contextmenu', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            selectNode(info.node.id);
+          g.addEventListener('contextmenu', function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            state.selectedId = info.node.id;
+            renderMindmap();
             openAttachmentsModal(info.node.id);
           });
 
           nodesLayer.appendChild(g);
         });
 
-        applyViewportTransform();
-        updateToolbarStates();
-        statusInfo.textContent = countAllNodes(state.root) + ' Knoten';
+        applyTransform();
+        updateToolbarState();
+        updateStatusBar();
       }
 
       /* ======================================================================
-         9. Viewport: Pan, Zoom & Punktraster
+         9. Viewport: Pan, Zoom, Raster-Fading & Zentrieren
          ====================================================================== */
-      function applyViewportTransform() {
-        viewportGroup.setAttribute('transform', 'translate(' + state.panX + ', ' + state.panY + ') scale(' + state.zoom + ')');
-        zoomDisplay.textContent = Math.round(state.zoom * 100) + '%';
+      function applyTransform() {
+        viewportGroup.setAttribute(
+          'transform',
+          'translate(' + state.panX + ', ' + state.panY + ') scale(' + state.zoom + ')'
+        );
 
-        // Punktraster synchronisieren und unter 45% Zoom sanft ausblenden
         var gridStep = 24 * state.zoom;
-        dotPattern.setAttribute('width', gridStep);
-        dotPattern.setAttribute('height', gridStep);
-        dotPattern.setAttribute('patternTransform', 'translate(' + (state.panX % gridStep) + ', ' + (state.panY % gridStep) + ')');
+        dotPattern.setAttribute('width', String(gridStep));
+        dotPattern.setAttribute('height', String(gridStep));
+        dotPattern.setAttribute('patternTransform', 'translate(' + state.panX + ', ' + state.panY + ')');
 
         if (state.zoom < 0.45) {
-          var fade = Math.max(0, (state.zoom - 0.25) / 0.2) * 0.65;
+          var fade = Math.max(0, (state.zoom - 0.2) / 0.25) * 0.65;
           gridBg.setAttribute('opacity', fade.toFixed(2));
         } else {
           gridBg.setAttribute('opacity', '0.65');
         }
+
+        zoomDisplay.textContent = Math.round(state.zoom * 100) + '%';
       }
 
-      function centerView() {
-        var rect = canvasStage.getBoundingClientRect();
-        state.panX = rect.width / 2;
-        state.panY = rect.height / 2;
-        state.zoom = 1;
-        applyViewportTransform();
-      }
-
-      function zoomAt(factor, clientX, clientY) {
+      function zoomAt(newZoom, clientX, clientY) {
         commitInlineEdit(true);
+        var clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom));
         var rect = canvasStage.getBoundingClientRect();
         var mx = (typeof clientX === 'number') ? (clientX - rect.left) : (rect.width / 2);
         var my = (typeof clientY === 'number') ? (clientY - rect.top) : (rect.height / 2);
 
-        var newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.zoom * factor));
-        var scaleRatio = newZoom / state.zoom;
+        var worldX = (mx - state.panX) / state.zoom;
+        var worldY = (my - state.panY) / state.zoom;
 
-        state.panX = mx - (mx - state.panX) * scaleRatio;
-        state.panY = my - (my - state.panY) * scaleRatio;
-        state.zoom = newZoom;
-        applyViewportTransform();
+        state.zoom = clamped;
+        state.panX = mx - worldX * state.zoom;
+        state.panY = my - worldY * state.zoom;
+        applyTransform();
       }
 
-      // Pan per Mausziehen auf dem Hintergrund
-      var isPanning = false;
-      var panStartX = 0;
-      var panStartY = 0;
-
-      canvasStage.addEventListener('mousedown', function (e) {
-        if (e.button !== 0) return;
-        if (e.target.closest && e.target.closest('.mm-node')) return;
+      function centerView() {
         commitInlineEdit(true);
-        closeColorPopover();
-        isPanning = true;
-        panStartX = e.clientX - state.panX;
-        panStartY = e.clientY - state.panY;
-        canvasStage.classList.add('panning');
-      });
+        var rect = canvasStage.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
 
-      window.addEventListener('mousemove', function (e) {
-        if (!isPanning) return;
-        state.panX = e.clientX - panStartX;
-        state.panY = e.clientY - panStartY;
-        applyViewportTransform();
-      });
+        var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        state.layoutNodes.forEach(function (info) {
+          if (info.x < minX) minX = info.x;
+          if (info.x + info.width > maxX) maxX = info.x + info.width;
+          if (info.y < minY) minY = info.y;
+          if (info.y + info.height > maxY) maxY = info.y + info.height;
+        });
 
-      window.addEventListener('mouseup', function () {
-        if (!isPanning) return;
-        isPanning = false;
-        canvasStage.classList.remove('panning');
-      });
+        if (!isFinite(minX)) {
+          state.zoom = 1;
+          state.panX = rect.width / 2;
+          state.panY = rect.height / 2;
+          applyTransform();
+          return;
+        }
 
-      canvasStage.addEventListener('wheel', function (e) {
-        e.preventDefault();
-        var factor = e.deltaY < 0 ? 1.12 : 0.89;
-        zoomAt(factor, e.clientX, e.clientY);
-      }, { passive: false });
+        var contentW = Math.max(100, maxX - minX + 120);
+        var contentH = Math.max(100, maxY - minY + 120);
+        var fitZoom = Math.min(1, rect.width / contentW, rect.height / contentH);
+        state.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, fitZoom));
+
+        var centerX = (minX + maxX) / 2;
+        var centerY = (minY + maxY) / 2;
+        state.panX = rect.width / 2 - centerX * state.zoom;
+        state.panY = rect.height / 2 - centerY * state.zoom;
+        applyTransform();
+      }
 
       /* ======================================================================
-         10. Knoten-Aktionen & Inline-Editor
+         10. Inline-Texteditor & Knoten-Operationen
          ====================================================================== */
-      function selectNode(id) {
-        if (state.editingId && state.editingId !== id) {
-          commitInlineEdit(true);
-        }
-        state.selectedId = id;
-        renderMindmap();
-      }
-
-      function startInlineEdit(id) {
-        var info = state.layoutNodes.get(id);
+      function startInlineEdit(nodeId) {
+        var info = state.layoutNodes.get(nodeId);
         if (!info) return;
-        state.selectedId = id;
-        state.editingId = id;
 
+        state.editingId = nodeId;
         var screenX = state.panX + info.x * state.zoom;
         var screenY = state.panY + info.y * state.zoom;
-        var screenW = Math.max(140, info.width * state.zoom);
+        var screenW = Math.max(150, info.width * state.zoom);
         var screenH = Math.max(34, info.height * state.zoom);
 
         inlineEditor.value = info.node.text;
         inlineEditor.style.left = screenX + 'px';
         inlineEditor.style.top = screenY + 'px';
         inlineEditor.style.width = screenW + 'px';
-        inlineEditor.style.height = screenH + 'px';
+        inlineEditor.style.minHeight = screenH + 'px';
+        inlineEditor.style.fontSize = Math.max(12, Math.min(18, info.fontSize * state.zoom)) + 'px';
         inlineEditor.style.display = 'block';
         inlineEditor.focus();
         inlineEditor.select();
@@ -1818,12 +2407,15 @@
 
       function commitInlineEdit(save) {
         if (!state.editingId) return;
-        var node = findNodeById(state.root, state.editingId);
-        var newText = inlineEditor.value.trim();
+        var nodeId = state.editingId;
         state.editingId = null;
         inlineEditor.style.display = 'none';
 
-        if (save && node && newText && newText !== node.text) {
+        if (!save) return;
+        var node = findNodeById(state.root, nodeId);
+        if (!node) return;
+        var newText = inlineEditor.value.trim();
+        if (newText && newText !== node.text) {
           node.text = newText;
           pushHistory();
           syncOutlinerFromTree();
@@ -1831,23 +2423,9 @@
         }
       }
 
-      inlineEditor.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          commitInlineEdit(true);
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          commitInlineEdit(false);
-        }
-      });
-
-      inlineEditor.addEventListener('blur', function () {
+      function addChildNode() {
         commitInlineEdit(true);
-      });
-
-      function addChildNode(parentId) {
-        var parent = findNodeById(state.root, parentId || state.selectedId);
-        if (!parent) return;
+        var parent = findNodeById(state.root, state.selectedId) || state.root;
         parent.collapsed = false;
         var newNode = normalizeNode({ text: 'Neuer Knoten' }, false);
         if (parent.id === state.root.id) {
@@ -1861,19 +2439,19 @@
         startInlineEdit(newNode.id);
       }
 
-      function addSiblingNode(targetId) {
-        var id = targetId || state.selectedId;
-        if (id === state.root.id) {
-          addChildNode(state.root.id);
+      function addSiblingNode() {
+        commitInlineEdit(true);
+        if (!state.selectedId || state.selectedId === state.root.id) {
+          addChildNode();
           return;
         }
-        var res = findParentById(state.root, id);
-        if (!res) return;
+        var found = findParentById(state.root, state.selectedId);
+        if (!found) return;
         var newNode = normalizeNode({ text: 'Neuer Knoten' }, false);
-        if (res.parent.id === state.root.id) {
-          newNode.colorIndex = res.parent.children.length % BRANCH_PALETTE.length;
+        if (found.parent.id === state.root.id) {
+          newNode.colorIndex = found.parent.children.length % BRANCH_PALETTE.length;
         }
-        res.parent.children.splice(res.index + 1, 0, newNode);
+        found.parent.children.splice(found.index + 1, 0, newNode);
         state.selectedId = newNode.id;
         pushHistory();
         syncOutlinerFromTree();
@@ -1881,59 +2459,111 @@
         startInlineEdit(newNode.id);
       }
 
-      function deleteNode(targetId) {
-        var id = targetId || state.selectedId;
-        if (id === state.root.id) return;
-        var res = findParentById(state.root, id);
-        if (!res) return;
-        res.parent.children.splice(res.index, 1);
-        state.selectedId = res.parent.id;
+      function deleteSelectedNode() {
+        commitInlineEdit(true);
+        if (!state.selectedId || state.selectedId === state.root.id) {
+          showToast('Der zentrale Wurzelknoten kann nicht gelöscht werden.');
+          return;
+        }
+        var found = findParentById(state.root, state.selectedId);
+        if (!found) return;
+        found.parent.children.splice(found.index, 1);
+        if (found.parent.children.length > 0) {
+          var nextIdx = Math.min(found.index, found.parent.children.length - 1);
+          state.selectedId = found.parent.children[nextIdx].id;
+        } else {
+          state.selectedId = found.parent.id;
+        }
         pushHistory();
         syncOutlinerFromTree();
         renderMindmap();
       }
 
-      function toggleCollapse(targetId) {
-        var node = findNodeById(state.root, targetId || state.selectedId);
+      function toggleCollapseSelected() {
+        commitInlineEdit(true);
+        var node = findNodeById(state.root, state.selectedId);
         if (!node || node.id === state.root.id || node.children.length === 0) return;
         node.collapsed = !node.collapsed;
         pushHistory();
         renderMindmap();
       }
 
+      function navigateByArrow(key) {
+        var current = state.layoutNodes.get(state.selectedId);
+        if (!current) return;
+
+        if (key === 'ArrowUp' || key === 'ArrowDown') {
+          var found = findParentById(state.root, current.node.id);
+          if (!found) return;
+          var siblings = found.parent.children;
+          var nextIdx = (key === 'ArrowUp') ? (found.index - 1) : (found.index + 1);
+          if (nextIdx >= 0 && nextIdx < siblings.length) {
+            state.selectedId = siblings[nextIdx].id;
+            renderMindmap();
+          }
+          return;
+        }
+
+        if (current.depth === 0) {
+          var targetSide = (key === 'ArrowRight') ? 'right' : 'left';
+          var sideBranch = current.childrenInfos.find(function (c) { return c.side === targetSide; });
+          if (sideBranch) {
+            state.selectedId = sideBranch.node.id;
+            renderMindmap();
+          }
+          return;
+        }
+
+        var goDeeper = (current.side === 'right' && key === 'ArrowRight') ||
+                       (current.side === 'left' && key === 'ArrowLeft');
+        if (goDeeper) {
+          if (current.node.collapsed && current.node.children.length > 0) {
+            current.node.collapsed = false;
+            pushHistory();
+            renderMindmap();
+          }
+          if (current.node.children.length > 0) {
+            state.selectedId = current.node.children[0].id;
+            renderMindmap();
+          }
+        } else if (current.parentId) {
+          state.selectedId = current.parentId;
+          renderMindmap();
+        }
+      }
+
       /* ======================================================================
-         11. Bidirektionaler Text-Outliner (mit Metadaten-Erhalt)
+         11. Bidirektionale Outliner-Synchronisation (inkl. Metadaten-Erhalt)
          ====================================================================== */
-      function treeToOutlinerText(node, depth) {
+      function serializeTreeToOutliner(node, depth) {
         var indent = '';
         for (var i = 0; i < depth; i++) indent += '  ';
         var lines = [indent + node.text];
         for (var j = 0; j < node.children.length; j++) {
-          lines.push(treeToOutlinerText(node.children[j], depth + 1));
+          lines = lines.concat(serializeTreeToOutliner(node.children[j], depth + 1));
         }
-        return lines.join('\n');
+        return lines;
       }
 
       function syncOutlinerFromTree() {
+        if (state.syncingOutliner) return;
         state.syncingOutliner = true;
-        outlinerTextarea.value = treeToOutlinerText(state.root, 0);
+        outlinerTextarea.value = serializeTreeToOutliner(state.root, 0).join('\n');
         state.syncingOutliner = false;
       }
 
       function parseOutlinerToTree(text) {
-        var rawLines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
-        if (rawLines.length === 0) {
-          return normalizeNode({ id: 'root', text: 'Zentrales Thema' }, true);
-        }
+        var rawLines = text.split(/\r?\n/).filter(function (l) {
+          return l.trim().length > 0;
+        });
+        if (rawLines.length === 0) return;
 
-        // Bestehende Knoten nach Pfad & Text indizieren, um Anhänge/Farben/Collapse zu erhalten
+        // Bestehende Knoten nach Pfad & Text indexieren, um Metadaten zu erhalten
         var oldByPath = new Map();
         var oldByText = new Map();
-
         function indexOld(node, path) {
-          if (!node) return;
           oldByPath.set(path, node);
-          var key = (node.text || '').trim().toLowerCase();
+          var key = node.text.trim().toLowerCase();
           if (!oldByText.has(key)) oldByText.set(key, []);
           oldByText.get(key).push(node);
           node.children.forEach(function (c, idx) {
@@ -1942,56 +2572,38 @@
         }
         if (state.root) indexOld(state.root, '0');
 
-        var usedIds = new Set();
-
-        function findMatch(path, cleanText) {
-          var key = cleanText.toLowerCase();
-          var byPath = oldByPath.get(path);
-          if (byPath && !usedIds.has(byPath.id) && (byPath.text || '').trim().toLowerCase() === key) {
-            usedIds.add(byPath.id);
-            return byPath;
-          }
-          var candidates = oldByText.get(key);
-          if (candidates) {
-            for (var i = 0; i < candidates.length; i++) {
-              if (!usedIds.has(candidates[i].id)) {
-                usedIds.add(candidates[i].id);
-                return candidates[i];
-              }
-            }
-          }
-          if (byPath && !usedIds.has(byPath.id)) {
-            usedIds.add(byPath.id);
-            return byPath;
-          }
-          return null;
-        }
+        var usedOldIds = new Set();
 
         function copyMeta(target, src) {
           if (!src) return;
           target.id = src.id;
           target.collapsed = Boolean(src.collapsed);
           if (typeof src.colorIndex === 'number') target.colorIndex = src.colorIndex;
+          target.icon = src.icon || '';
+          target.date = src.date || '';
           target.link = src.link || '';
           target.note = src.note || '';
           target.image = src.image || '';
+          usedOldIds.add(src.id);
         }
 
         var rootText = rawLines[0].trim().replace(/^[-*]\s+/, '') || 'Zentrales Thema';
         var newRoot = normalizeNode({ id: 'root', text: rootText }, true);
         if (state.root) {
-          usedIds.add(state.root.id);
           copyMeta(newRoot, state.root);
+          newRoot.id = 'root';
+          newRoot.text = rootText;
         }
 
         var stack = [{ level: -1, node: newRoot, path: '0' }];
 
         for (var i = 1; i < rawLines.length; i++) {
-          var line = rawLines[i];
-          var leadingMatch = line.match(/^(\s*)/);
-          var spaces = leadingMatch ? leadingMatch[1].replace(/\t/g, '  ').length : 0;
-          var level = Math.max(0, Math.floor(spaces / 2));
-          var cleanText = line.trim().replace(/^[-*]\s+/, '') || 'Unbenannt';
+          var line = rawLines[i].replace(/\t/g, '  ');
+          var indentMatch = line.match(/^(\s*)/);
+          var spaces = indentMatch ? indentMatch[1].length : 0;
+          var level = Math.floor(spaces / 2);
+          var cleanText = line.trim().replace(/^[-*]\s+/, '');
+          if (!cleanText) continue;
 
           while (stack.length > 1 && stack[stack.length - 1].level >= level) {
             stack.pop();
@@ -1999,59 +2611,49 @@
 
           var parentEntry = stack[stack.length - 1];
           var childIdx = parentEntry.node.children.length;
-          var nodePath = parentEntry.path + '.' + childIdx;
-
+          var childPath = parentEntry.path + '.' + childIdx;
           var newNode = normalizeNode({ text: cleanText }, false);
-          copyMeta(newNode, findMatch(nodePath, cleanText));
 
-          if (parentEntry.node === newRoot && typeof newNode.colorIndex !== 'number') {
+          // Metadaten-Matching: erst exakter Text, dann gleicher Pfad
+          var matched = null;
+          var textKey = cleanText.toLowerCase();
+          var candidates = oldByText.get(textKey);
+          if (candidates) {
+            for (var c = 0; c < candidates.length; c++) {
+              if (!usedOldIds.has(candidates[c].id)) {
+                matched = candidates[c];
+                break;
+              }
+            }
+          }
+          if (!matched) {
+            var pathCandidate = oldByPath.get(childPath);
+            if (pathCandidate && !usedOldIds.has(pathCandidate.id)) {
+              matched = pathCandidate;
+            }
+          }
+
+          if (matched) {
+            copyMeta(newNode, matched);
+            newNode.text = cleanText;
+          } else if (parentEntry.node.id === 'root') {
             newNode.colorIndex = childIdx % BRANCH_PALETTE.length;
           }
 
           parentEntry.node.children.push(newNode);
-          stack.push({ level: level, node: newNode, path: nodePath });
+          stack.push({ level: level, node: newNode, path: childPath });
         }
 
-        return newRoot;
+        state.root = newRoot;
+        if (!findNodeById(state.root, state.selectedId)) {
+          state.selectedId = state.root.id;
+        }
+        pushHistory();
+        renderMindmap();
       }
 
-      var outlinerDebounce = null;
-      outlinerTextarea.addEventListener('input', function () {
-        if (state.syncingOutliner) return;
-        clearTimeout(outlinerDebounce);
-        outlinerDebounce = setTimeout(function () {
-          state.root = parseOutlinerToTree(outlinerTextarea.value);
-          if (!findNodeById(state.root, state.selectedId)) {
-            state.selectedId = state.root.id;
-          }
-          pushHistory();
-          renderMindmap();
-        }, 180);
-      });
-
-      // Tab / Shift+Tab im Text-Outliner
-      outlinerTextarea.addEventListener('keydown', function (e) {
-        if (e.key !== 'Tab') return;
-        e.preventDefault();
-        var start = outlinerTextarea.selectionStart;
-        var end = outlinerTextarea.selectionEnd;
-        var val = outlinerTextarea.value;
-        var lineStart = val.lastIndexOf('\n', start - 1) + 1;
-
-        if (!e.shiftKey) {
-          outlinerTextarea.value = val.slice(0, lineStart) + '  ' + val.slice(lineStart);
-          outlinerTextarea.selectionStart = start + 2;
-          outlinerTextarea.selectionEnd = end + 2;
-        } else if (val.slice(lineStart, lineStart + 2) === '  ') {
-          outlinerTextarea.value = val.slice(0, lineStart) + val.slice(lineStart + 2);
-          outlinerTextarea.selectionStart = Math.max(lineStart, start - 2);
-          outlinerTextarea.selectionEnd = Math.max(lineStart, end - 2);
-        }
-        outlinerTextarea.dispatchEvent(new Event('input'));
-      });
-
       /* ======================================================================
-         12. Anhänge (Weblink, Notiz, Bild-Upload mit Skalierung & Viewer)
+         12. Modals, Details/Anhänge & Viewer
          ====================================================================== */
       function openModal(id) {
         document.getElementById(id).classList.add('open');
@@ -2061,17 +2663,8 @@
         document.getElementById(id).classList.remove('open');
       }
 
-      function normalizeUrl(rawUrl) {
-        var trimmed = (rawUrl || '').trim();
-        if (!trimmed) return '';
-        if (/^https?:\/\//i.test(trimmed)) return trimmed;
-        return 'https://' + trimmed;
-      }
-
-      function openNodeLink(rawUrl) {
-        var url = normalizeUrl(rawUrl);
-        if (!url) return;
-        window.open(url, '_blank', 'noopener,noreferrer');
+      function isAnyModalOpen() {
+        return Boolean(document.querySelector('.modal-backdrop.open'));
       }
 
       function updateImagePreviewUI(dataUrl) {
@@ -2086,79 +2679,112 @@
         }
       }
 
+      function buildIconGrid() {
+        var grid = document.getElementById('att-icon-grid');
+        grid.innerHTML = '';
+        ICON_LIST.forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'icon-choice';
+          btn.dataset.iconKey = item.key;
+          btn.title = item.label;
+          if (item.key === '') {
+            btn.textContent = 'Keins';
+          } else {
+            btn.innerHTML = '<svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">' + getIconSvgInnerMarkup(item.key) + '</svg>';
+          }
+          btn.addEventListener('click', function () {
+            attDraftIcon = item.key;
+            updateIconGridSelection();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function updateIconGridSelection() {
+        document.querySelectorAll('#att-icon-grid .icon-choice').forEach(function (btn) {
+          btn.classList.toggle('selected', btn.dataset.iconKey === attDraftIcon);
+        });
+      }
+
       function openAttachmentsModal(nodeId) {
+        commitInlineEdit(true);
         var node = findNodeById(state.root, nodeId || state.selectedId);
         if (!node) return;
         attEditingNodeId = node.id;
+        attDraftIcon = node.icon || '';
         attDraftImage = node.image || '';
 
-        document.getElementById('att-modal-title').textContent = 'Anhänge: ' + node.text;
+        document.getElementById('att-modal-title').textContent = 'Details: ' + node.text;
+        document.getElementById('att-date-input').value = node.date || '';
         document.getElementById('att-link-input').value = node.link || '';
         document.getElementById('att-note-input').value = node.note || '';
+        updateIconGridSelection();
         updateImagePreviewUI(attDraftImage);
         openModal('attachments-modal');
       }
 
-      function processImageFile(file) {
-        if (!file) return;
-        var isPng = file.type === 'image/png';
-        var isJpeg = file.type === 'image/jpeg' || file.type === 'image/jpg';
-        if (!isPng && !isJpeg) {
-          showToast('Bitte nur JPG- oder PNG-Bilder auswählen.');
-          return;
-        }
-
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var img = new Image();
-          img.onload = function () {
-            var MAX_EDGE = 1200;
-            var w = img.naturalWidth;
-            var h = img.naturalHeight;
-
-            if (w > MAX_EDGE || h > MAX_EDGE) {
-              if (w > h) {
-                h = Math.round(h * (MAX_EDGE / w));
-                w = MAX_EDGE;
-              } else {
-                w = Math.round(w * (MAX_EDGE / h));
-                h = MAX_EDGE;
-              }
-            }
-
-            var canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-
-            attDraftImage = canvas.toDataURL('image/jpeg', 0.82);
-            updateImagePreviewUI(attDraftImage);
-            showToast('Bild optimiert (' + w + '×' + h + 'px).');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+      function openDateViewer(node) {
+        viewerNodeId = node.id;
+        document.getElementById('date-viewer-title').textContent = 'Datum: ' + node.text;
+        document.getElementById('date-viewer-main').textContent = formatGermanDateLong(node.date);
+        document.getElementById('date-viewer-rel').textContent = getRelativeDateText(node.date);
+        openModal('date-viewer-modal');
       }
 
       function openNoteViewer(node) {
         viewerNodeId = node.id;
         document.getElementById('note-viewer-title').textContent = 'Notiz: ' + node.text;
-        document.getElementById('note-viewer-content').textContent = node.note || '';
+        document.getElementById('note-viewer-content').textContent = node.note;
         openModal('note-viewer-modal');
       }
 
       function openImageViewer(node) {
         viewerNodeId = node.id;
         document.getElementById('image-viewer-title').textContent = 'Bild: ' + node.text;
-        document.getElementById('image-viewer-img').src = node.image || '';
+        document.getElementById('image-viewer-img').src = node.image;
         openModal('image-viewer-modal');
       }
 
+      function processImageFile(file) {
+        if (!file) return;
+        if (!/^image\/(jpeg|png)$/i.test(file.type)) {
+          showToast('Bitte nur JPG- oder PNG-Bilder auswählen.');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxDim = 1200;
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              var scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            var isPng = file.type === 'image/png';
+            attDraftImage = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.84);
+            updateImagePreviewUI(attDraftImage);
+            showToast('Bild geladen (' + w + '×' + h + ' px)');
+          };
+          img.onerror = function () {
+            showToast('Bild konnte nicht verarbeitet werden.');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
       /* ======================================================================
-         13. Farbwähler & Toolbar-Status
+         13. Toolbar-Status, Farbwähler & Statusleiste
          ====================================================================== */
       function buildColorPopover() {
         colorPopover.innerHTML = '';
@@ -2168,48 +2794,67 @@
           dot.className = 'color-dot';
           dot.style.background = pal.main;
           dot.title = pal.name;
-          dot.addEventListener('click', function (e) {
-            e.stopPropagation();
+          dot.dataset.idx = String(idx);
+          dot.addEventListener('click', function (ev) {
+            ev.stopPropagation();
             var branch = findTopBranchNode(state.selectedId);
-            if (branch) {
-              branch.colorIndex = idx;
-              pushHistory();
-              renderMindmap();
+            if (!branch) {
+              showToast('Wähle einen Ast aus, um dessen Farbe zu ändern.');
+              colorPopover.classList.remove('open');
+              return;
             }
-            closeColorPopover();
+            branch.colorIndex = idx;
+            colorPopover.classList.remove('open');
+            pushHistory();
+            renderMindmap();
           });
           colorPopover.appendChild(dot);
         });
       }
 
-      function closeColorPopover() {
-        colorPopover.classList.remove('open');
-      }
-
-      function updateToolbarStates() {
-        var isRoot = (state.selectedId === state.root.id);
+      function updateToolbarState() {
+        var selected = findNodeById(state.root, state.selectedId);
+        var isRoot = (!selected || selected.id === state.root.id);
         document.getElementById('btn-delete-node').disabled = isRoot;
-        document.getElementById('btn-branch-color').disabled = isRoot;
 
-        var info = state.layoutNodes.get(state.selectedId);
-        currentColorSwatch.style.background = (info && !isRoot) ? info.palette.main : '#0f172a';
+        var branch = findTopBranchNode(state.selectedId);
+        var branchColorBtn = document.getElementById('btn-branch-color');
+        branchColorBtn.disabled = !branch;
+        if (branch) {
+          var cIdx = (typeof branch.colorIndex === 'number') ? branch.colorIndex : 0;
+          currentColorSwatch.style.background = BRANCH_PALETTE[cIdx % BRANCH_PALETTE.length].main;
+          colorPopover.querySelectorAll('.color-dot').forEach(function (dot) {
+            dot.classList.toggle('selected', Number(dot.dataset.idx) === cIdx);
+          });
+        } else {
+          currentColorSwatch.style.background = '#0f172a';
+        }
 
-        var attCount = info ? info.attachments.length : 0;
-        if (attCount > 0) {
-          attBadge.textContent = String(attCount);
-          attBadge.classList.remove('hidden');
+        if (selected) {
+          var count = getNodeAttachments(selected).length + (selected.icon ? 1 : 0);
+          attBadge.textContent = String(count);
+          attBadge.classList.toggle('hidden', count === 0);
         } else {
           attBadge.classList.add('hidden');
         }
 
         document.getElementById('layout-mode-label').textContent =
           (state.layoutMode === 'both') ? 'Beidseitig' : 'Baum (Rechts)';
+        updateFileNameUI();
+      }
+
+      function updateStatusBar() {
+        var total = countAllNodes(state.root);
+        var sel = findNodeById(state.root, state.selectedId);
+        var selText = sel ? (' • Ausgewählt: ' + sel.text.slice(0, 32)) : '';
+        var driveTag = state.driveFileId ? ' • Google Drive verknüpft' : '';
+        statusInfo.textContent = total + ' Knoten' + selText + driveTag;
       }
 
       /* ======================================================================
-         14. Export (JSON, SVG, HD-PNG)
+         14. Export (JSON, SVG, HD-PNG), Dateinamen-Speicherung & Google Drive
          ====================================================================== */
-      function downloadBlob(blob, filename) {
+      function triggerDownload(blob, filename) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
@@ -2220,136 +2865,713 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
+      function buildMindmapJsonPayload() {
+        return JSON.stringify({
+          version: 2,
+          fileName: state.fileName || getSuggestedFileName(),
+          layoutMode: state.layoutMode,
+          root: state.root
+        }, null, 2);
+      }
+
+      function openSaveModal() {
+        commitInlineEdit(true);
+        var input = document.getElementById('save-filename-input');
+        input.value = getSuggestedFileName();
+        openModal('save-modal');
+        setTimeout(function () {
+          input.focus();
+          input.select();
+        }, 30);
+      }
+
+      async function performLocalSave() {
+        var baseName = getBaseFileName();
+        var fullFileName = baseName + '.json';
+        var payload = buildMindmapJsonPayload();
+
+        // Falls ein bestehendes FileHandle (File System Access API) existiert, direkt überschreiben
+        if (state.fileHandle && typeof state.fileHandle.createWritable === 'function') {
+          try {
+            var writable = await state.fileHandle.createWritable();
+            await writable.write(payload);
+            await writable.close();
+            showToast('Gespeichert: ' + fullFileName);
+            return;
+          } catch (err) {
+            state.fileHandle = null;
+          }
+        }
+
+        triggerDownload(new Blob([payload], { type: 'application/json' }), fullFileName);
+        showToast('Gespeichert unter: ' + fullFileName);
+      }
+
+      function saveMindmap(forcePrompt) {
+        if (forcePrompt || !state.fileName) {
+          openSaveModal();
+          return;
+        }
+        performLocalSave();
+      }
+
+      /* ----------------------------------------------------------------------
+         14b. Google Drive Integration (OAuth 2.0 via GIS + Drive REST API v3)
+         ---------------------------------------------------------------------- */
+      function updateDriveModalUI() {
+        var dot = document.getElementById('drive-status-dot');
+        var text = document.getElementById('drive-status-text');
+        var authBtn = document.getElementById('btn-drive-auth');
+        var linkedInfo = document.getElementById('drive-linked-info');
+        var saveNewBtn = document.getElementById('btn-drive-save-new');
+        var isConnected = Boolean(driveState.accessToken && Date.now() < driveState.tokenExpiresAt);
+
+        dot.classList.toggle('connected', isConnected);
+        text.textContent = isConnected ? 'Mit Google Drive verbunden' : 'Nicht mit Google Drive verbunden';
+        authBtn.textContent = isConnected ? 'Neu verbinden' : 'Verbinden';
+
+        if (state.driveFileId) {
+          linkedInfo.style.display = 'block';
+          linkedInfo.textContent = 'Verknüpfte Drive-Datei aktiv – „In Google Drive speichern“ aktualisiert diese Datei direkt.';
+          saveNewBtn.style.display = 'inline-flex';
+        } else {
+          linkedInfo.style.display = 'none';
+          saveNewBtn.style.display = 'none';
+        }
+      }
+
+      function openDriveModal() {
+        commitInlineEdit(true);
+        var savedClientId = '';
+        try {
+          savedClientId = localStorage.getItem(DRIVE_CLIENT_ID_KEY) || '';
+        } catch (err) {}
+        document.getElementById('drive-client-id-input').value = savedClientId;
+        document.getElementById('drive-filename-input').value = getSuggestedFileName();
+        document.getElementById('drive-origin-hint').textContent =
+          (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'http://localhost';
+        updateDriveModalUI();
+        openModal('drive-modal');
+      }
+
+      function loadGisScript() {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          driveState.gisLoaded = true;
+          return Promise.resolve();
+        }
+        return new Promise(function (resolve, reject) {
+          var existing = document.querySelector('script[data-gis-client="1"]');
+          if (existing) {
+            existing.addEventListener('load', function () {
+              driveState.gisLoaded = true;
+              resolve();
+            });
+            existing.addEventListener('error', function () {
+              reject(new Error('Google Identity Services konnten nicht geladen werden.'));
+            });
+            return;
+          }
+          var script = document.createElement('script');
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.defer = true;
+          script.setAttribute('data-gis-client', '1');
+          script.onload = function () {
+            driveState.gisLoaded = true;
+            resolve();
+          };
+          script.onerror = function () {
+            reject(new Error('Google Identity Services konnten nicht geladen werden (Internetverbindung prüfen).'));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      async function ensureDriveToken(forceConsent) {
+        if (!forceConsent && driveState.accessToken && Date.now() < driveState.tokenExpiresAt) {
+          return driveState.accessToken;
+        }
+        if (window.location.protocol === 'file:') {
+          throw new Error('Google Drive OAuth funktioniert nicht über file://. Bitte über http://localhost oder https:// öffnen.');
+        }
+        var clientId = document.getElementById('drive-client-id-input').value.trim();
+        if (!clientId) {
+          throw new Error('Bitte zuerst deine Google OAuth 2.0 Client-ID eintragen.');
+        }
+        try {
+          localStorage.setItem(DRIVE_CLIENT_ID_KEY, clientId);
+        } catch (err) {}
+
+        await loadGisScript();
+        return new Promise(function (resolve, reject) {
+          try {
+            var tokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: DRIVE_SCOPE,
+              callback: function (resp) {
+                if (resp && resp.access_token) {
+                  driveState.accessToken = resp.access_token;
+                  driveState.tokenExpiresAt = Date.now() + Math.max(60, (Number(resp.expires_in) || 3500) - 60) * 1000;
+                  updateDriveModalUI();
+                  resolve(resp.access_token);
+                } else {
+                  reject(new Error((resp && resp.error_description) || 'Google-Anmeldung abgebrochen.'));
+                }
+              },
+              error_callback: function (err) {
+                reject(new Error((err && err.message) || 'Popup-Anmeldung fehlgeschlagen.'));
+              }
+            });
+            tokenClient.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function saveToGoogleDrive(asNewFile) {
+        try {
+          var rawName = document.getElementById('drive-filename-input').value;
+          var cleanName = sanitizeFileName(rawName) || getSuggestedFileName();
+          state.fileName = cleanName;
+          updateFileNameUI();
+          saveToLocalStorage();
+
+          var token = await ensureDriveToken(false);
+          var fullFileName = cleanName + '.json';
+          var jsonContent = buildMindmapJsonPayload();
+          var isUpdate = Boolean(state.driveFileId && !asNewFile);
+
+          var metadata = {
+            name: fullFileName,
+            mimeType: 'application/json'
+          };
+
+          var boundary = '-------mindmap_drive_boundary_' + Date.now().toString(36);
+          var body =
+            '--' + boundary + '\r\n' +
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+            JSON.stringify(metadata) + '\r\n' +
+            '--' + boundary + '\r\n' +
+            'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+            jsonContent + '\r\n' +
+            '--' + boundary + '--';
+
+          var url = isUpdate
+            ? ('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(state.driveFileId) + '?uploadType=multipart')
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+          var res = await fetch(url, {
+            method: isUpdate ? 'PATCH' : 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + token,
+              'Content-Type': 'multipart/related; boundary=' + boundary
+            },
+            body: body
+          });
+
+          if (!res.ok) {
+            if (res.status === 401) {
+              driveState.accessToken = null;
+              updateDriveModalUI();
+            }
+            var errText = await res.text();
+            throw new Error('Drive-Fehler (' + res.status + '): ' + errText.slice(0, 120));
+          }
+
+          var saved = await res.json();
+          if (saved && saved.id) {
+            state.driveFileId = saved.id;
+            saveToLocalStorage();
+            updateDriveModalUI();
+            updateStatusBar();
+          }
+          showToast((isUpdate ? 'In Google Drive aktualisiert: ' : 'In Google Drive gespeichert: ') + fullFileName);
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Speichern in Google Drive fehlgeschlagen.');
+        }
+      }
+
+      async function listDriveFiles() {
+        var listEl = document.getElementById('drive-files-list');
+        try {
+          var token = await ensureDriveToken(false);
+          listEl.innerHTML = '<div style="padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);">Lade Dateien...</div>';
+
+          var query = encodeURIComponent("mimeType='application/json' and trashed=false");
+          var fields = encodeURIComponent('files(id,name,modifiedTime)');
+          var url = 'https://www.googleapis.com/drive/v3/files?q=' + query + '&orderBy=modifiedTime%20desc&pageSize=25&fields=' + fields;
+
+          var res = await fetch(url, {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          if (!res.ok) {
+            throw new Error('Dateiliste konnte nicht geladen werden (' + res.status + ').');
+          }
+          var data = await res.json();
+          var files = (data && Array.isArray(data.files)) ? data.files : [];
+
+          if (files.length === 0) {
+            listEl.innerHTML = '<div style="padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);">Noch keine Mindmaps in Google Drive gefunden.</div>';
+            return;
+          }
+
+          listEl.innerHTML = '';
+          files.forEach(function (f) {
+            var row = document.createElement('div');
+            row.className = 'drive-file-item';
+
+            var meta = document.createElement('div');
+            meta.className = 'drive-file-meta';
+
+            var nameEl = document.createElement('div');
+            nameEl.className = 'drive-file-name';
+            nameEl.textContent = f.name;
+
+            var dateEl = document.createElement('div');
+            dateEl.className = 'drive-file-date';
+            dateEl.textContent = f.modifiedTime ? ('Geändert: ' + new Date(f.modifiedTime).toLocaleString('de-DE')) : '';
+
+            meta.appendChild(nameEl);
+            meta.appendChild(dateEl);
+
+            var openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'btn';
+            openBtn.style.height = '28px';
+            openBtn.textContent = 'Öffnen';
+            openBtn.addEventListener('click', function () {
+              loadFromGoogleDrive(f.id, f.name);
+            });
+
+            row.appendChild(meta);
+            row.appendChild(openBtn);
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          listEl.innerHTML = '<div style="padding: 12px; text-align: center; font-size: 12px; color: var(--danger);">' +
+            (err && err.message ? err.message : 'Fehler beim Laden der Dateiliste.') + '</div>';
+        }
+      }
+
+      async function loadFromGoogleDrive(fileId, fileName) {
+        try {
+          var token = await ensureDriveToken(false);
+          var url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media';
+          var res = await fetch(url, {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          if (!res.ok) {
+            throw new Error('Datei konnte nicht aus Google Drive geladen werden.');
+          }
+          var parsed = await res.json();
+          var rawRoot = parsed.root ? parsed.root : parsed;
+          state.root = normalizeNode(rawRoot, true);
+          if (parsed.layoutMode === 'right' || parsed.layoutMode === 'both') {
+            state.layoutMode = parsed.layoutMode;
+          }
+          state.fileName = sanitizeFileName(fileName) || getSuggestedFileName();
+          state.driveFileId = fileId;
+          state.fileHandle = null;
+          state.selectedId = state.root.id;
+          pushHistory();
+          syncOutlinerFromTree();
+          renderMindmap();
+          centerView();
+          closeModal('drive-modal');
+          showToast('Aus Google Drive geladen: ' + state.fileName + '.json');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Laden aus Google Drive fehlgeschlagen.');
+        }
+      }
+
       function buildStandaloneSvgString() {
-        var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         state.layoutNodes.forEach(function (info) {
-          if (info.x < minX) minX = info.x;
+          var padLeft = (info.side === 'left' && info.node.children.length > 0) ? 28 : 0;
+          var padRight = (info.side === 'right' && info.node.children.length > 0) ? 28 : 0;
+          if (info.x - padLeft < minX) minX = info.x - padLeft;
+          if (info.x + info.width + padRight > maxX) maxX = info.x + info.width + padRight;
           if (info.y < minY) minY = info.y;
-          if (info.x + info.width > maxX) maxX = info.x + info.width;
           if (info.y + info.height > maxY) maxY = info.y + info.height;
         });
 
-        var pad = 48;
-        var vbX = Math.floor(minX - pad);
-        var vbY = Math.floor(minY - pad);
-        var vbW = Math.ceil((maxX - minX) + pad * 2);
-        var vbH = Math.ceil((maxY - minY) + pad * 2);
+        var margin = 48;
+        var vbX = Math.floor(minX - margin);
+        var vbY = Math.floor(minY - margin);
+        var vbW = Math.ceil(maxX - minX + margin * 2);
+        var vbH = Math.ceil(maxY - minY + margin * 2);
 
-        var clone = viewportGroup.cloneNode(true);
-        clone.removeAttribute('transform');
+        var clone = createSvgEl('svg', {
+          xmlns: SVG_NS,
+          width: vbW,
+          height: vbH,
+          viewBox: vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH
+        });
 
-        var svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-          '<svg xmlns="http://www.w3.org/2000/svg" width="' + vbW + '" height="' + vbH + '" viewBox="' + vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH + '">\n' +
-          '<rect x="' + vbX + '" y="' + vbY + '" width="' + vbW + '" height="' + vbH + '" fill="#f8fafc"/>\n' +
-          clone.innerHTML +
-          '\n</svg>';
-        return { svgStr: svgStr, width: vbW, height: vbH };
+        clone.appendChild(createSvgEl('rect', {
+          x: vbX,
+          y: vbY,
+          width: vbW,
+          height: vbH,
+          fill: '#f8fafc'
+        }));
+
+        clone.appendChild(edgesLayer.cloneNode(true));
+        clone.appendChild(nodesLayer.cloneNode(true));
+
+        return {
+          svgText: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone),
+          width: vbW,
+          height: vbH
+        };
+      }
+
+      function exportSvg() {
+        var prevSel = state.selectedId;
+        state.selectedId = null;
+        renderMindmap();
+        var data = buildStandaloneSvgString();
+        state.selectedId = prevSel;
+        renderMindmap();
+        triggerDownload(new Blob([data.svgText], { type: 'image/svg+xml;charset=utf-8' }), getBaseFileName() + '.svg');
+        showToast('SVG exportiert.');
+      }
+
+      function exportPng() {
+        var prevSel = state.selectedId;
+        state.selectedId = null;
+        renderMindmap();
+        var data = buildStandaloneSvgString();
+        state.selectedId = prevSel;
+        renderMindmap();
+
+        var svgBlob = new Blob([data.svgText], { type: 'image/svg+xml;charset=utf-8' });
+        var url = URL.createObjectURL(svgBlob);
+        var img = new Image();
+        img.onload = function () {
+          var scale = 2;
+          var canvas = document.createElement('canvas');
+          canvas.width = data.width * scale;
+          canvas.height = data.height * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(0, 0, data.width, data.height);
+          ctx.drawImage(img, 0, 0, data.width, data.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function (blob) {
+            if (blob) {
+              triggerDownload(blob, getBaseFileName() + '.png');
+              showToast('HD-PNG exportiert.');
+            }
+          }, 'image/png');
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          showToast('PNG-Export fehlgeschlagen.');
+        };
+        img.src = url;
       }
 
       /* ======================================================================
-         15. Event-Listener (Toolbar, Modals, Tastatur)
+         15. Event-Listener (Maus, Tastatur, Toolbar, Outliner, Modals)
          ====================================================================== */
+      // Panning auf dem Hintergrund
+      var isPanning = false;
+      var panStartX = 0;
+      var panStartY = 0;
+      var panOrigX = 0;
+      var panOrigY = 0;
+
+      canvasStage.addEventListener('mousedown', function (ev) {
+        if (ev.button !== 0) return;
+        commitInlineEdit(true);
+        colorPopover.classList.remove('open');
+        isPanning = true;
+        panStartX = ev.clientX;
+        panStartY = ev.clientY;
+        panOrigX = state.panX;
+        panOrigY = state.panY;
+        canvasStage.classList.add('panning');
+      });
+
+      window.addEventListener('mousemove', function (ev) {
+        if (!isPanning) return;
+        state.panX = panOrigX + (ev.clientX - panStartX);
+        state.panY = panOrigY + (ev.clientY - panStartY);
+        applyTransform();
+      });
+
+      window.addEventListener('mouseup', function () {
+        if (!isPanning) return;
+        isPanning = false;
+        canvasStage.classList.remove('panning');
+      });
+
+      // Mausrad-Zoom
+      canvasStage.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        var factor = ev.deltaY < 0 ? 1.12 : (1 / 1.12);
+        zoomAt(state.zoom * factor, ev.clientX, ev.clientY);
+      }, { passive: false });
+
+      // Inline-Editor Events
+      inlineEditor.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commitInlineEdit(true);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          commitInlineEdit(false);
+        }
+      });
+      inlineEditor.addEventListener('blur', function () {
+        commitInlineEdit(true);
+      });
+
+      // Outliner-Synchronisation & Tab-Einrückung
+      var outlinerTimer = null;
+      outlinerTextarea.addEventListener('input', function () {
+        if (state.syncingOutliner) return;
+        if (outlinerTimer) clearTimeout(outlinerTimer);
+        outlinerTimer = setTimeout(function () {
+          parseOutlinerToTree(outlinerTextarea.value);
+        }, 180);
+      });
+
+      outlinerTextarea.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Tab') return;
+        ev.preventDefault();
+        var start = outlinerTextarea.selectionStart;
+        var end = outlinerTextarea.selectionEnd;
+        var val = outlinerTextarea.value;
+        var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+
+        if (ev.shiftKey) {
+          if (val.slice(lineStart, lineStart + 2) === '  ') {
+            outlinerTextarea.value = val.slice(0, lineStart) + val.slice(lineStart + 2);
+            outlinerTextarea.selectionStart = Math.max(lineStart, start - 2);
+            outlinerTextarea.selectionEnd = Math.max(lineStart, end - 2);
+          }
+        } else {
+          outlinerTextarea.value = val.slice(0, lineStart) + '  ' + val.slice(lineStart);
+          outlinerTextarea.selectionStart = start + 2;
+          outlinerTextarea.selectionEnd = end + 2;
+        }
+        parseOutlinerToTree(outlinerTextarea.value);
+      });
+
+      // Globale Tastaturkürzel
+      window.addEventListener('keydown', function (ev) {
+        if (isAnyModalOpen()) {
+          if (ev.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach(function (m) {
+              m.classList.remove('open');
+            });
+          }
+          return;
+        }
+
+        var activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+        var ctrl = ev.ctrlKey || ev.metaKey;
+        if (ctrl && ev.key.toLowerCase() === 's') {
+          ev.preventDefault();
+          saveMindmap(ev.shiftKey);
+          return;
+        }
+        if (ctrl && ev.key.toLowerCase() === 'z') {
+          ev.preventDefault();
+          if (ev.shiftKey) redo(); else undo();
+          return;
+        }
+        if (ctrl && ev.key.toLowerCase() === 'y') {
+          ev.preventDefault();
+          redo();
+          return;
+        }
+        if (ctrl && (ev.key.toLowerCase() === 'i' || ev.key.toLowerCase() === 'k')) {
+          ev.preventDefault();
+          openAttachmentsModal(state.selectedId);
+          return;
+        }
+
+        if (ev.key === 'Tab') {
+          ev.preventDefault();
+          addChildNode();
+        } else if (ev.key === 'Enter') {
+          ev.preventDefault();
+          addSiblingNode();
+        } else if (ev.key === 'F2') {
+          ev.preventDefault();
+          if (state.selectedId) startInlineEdit(state.selectedId);
+        } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+          ev.preventDefault();
+          deleteSelectedNode();
+        } else if (ev.key === ' ') {
+          ev.preventDefault();
+          toggleCollapseSelected();
+        } else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          navigateByArrow(ev.key);
+        }
+      });
+
+      // Toolbar-Buttons
       document.getElementById('btn-toggle-outliner').addEventListener('click', function () {
         outlinerPanel.classList.toggle('collapsed');
         this.classList.toggle('active', !outlinerPanel.classList.contains('collapsed'));
       });
 
-      document.getElementById('btn-add-child').addEventListener('click', function () { addChildNode(); });
-      document.getElementById('btn-add-sibling').addEventListener('click', function () { addSiblingNode(); });
-      document.getElementById('btn-edit-node').addEventListener('click', function () { startInlineEdit(state.selectedId); });
-      document.getElementById('btn-attachments').addEventListener('click', function () { openAttachmentsModal(state.selectedId); });
-      document.getElementById('btn-delete-node').addEventListener('click', function () { deleteNode(); });
+      document.getElementById('btn-add-child').addEventListener('click', addChildNode);
+      document.getElementById('btn-add-sibling').addEventListener('click', addSiblingNode);
+      document.getElementById('btn-edit-node').addEventListener('click', function () {
+        if (state.selectedId) startInlineEdit(state.selectedId);
+      });
+      document.getElementById('btn-attachments').addEventListener('click', function () {
+        openAttachmentsModal(state.selectedId);
+      });
+      document.getElementById('btn-delete-node').addEventListener('click', deleteSelectedNode);
       document.getElementById('btn-undo').addEventListener('click', undo);
       document.getElementById('btn-redo').addEventListener('click', redo);
 
-      document.getElementById('btn-branch-color').addEventListener('click', function (e) {
-        e.stopPropagation();
+      document.getElementById('btn-branch-color').addEventListener('click', function (ev) {
+        ev.stopPropagation();
         colorPopover.classList.toggle('open');
       });
-      document.addEventListener('click', closeColorPopover);
+      document.addEventListener('click', function () {
+        colorPopover.classList.remove('open');
+      });
 
       document.getElementById('btn-layout-mode').addEventListener('click', function () {
         state.layoutMode = (state.layoutMode === 'both') ? 'right' : 'both';
         saveToLocalStorage();
         renderMindmap();
+        centerView();
       });
 
-      document.getElementById('btn-zoom-in').addEventListener('click', function () { zoomAt(1.2); });
-      document.getElementById('btn-zoom-out').addEventListener('click', function () { zoomAt(0.83); });
+      document.getElementById('btn-zoom-in').addEventListener('click', function () {
+        zoomAt(state.zoom * 1.2);
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', function () {
+        zoomAt(state.zoom / 1.2);
+      });
       document.getElementById('btn-center').addEventListener('click', centerView);
 
-      // JSON speichern & laden
+      document.getElementById('btn-rename-file').addEventListener('click', function () {
+        saveMindmap(true);
+      });
       document.getElementById('btn-save-json').addEventListener('click', function () {
-        var data = JSON.stringify({ root: state.root, layoutMode: state.layoutMode }, null, 2);
-        downloadBlob(new Blob([data], { type: 'application/json' }), 'mindmap.json');
-        showToast('JSON gespeichert.');
+        saveMindmap(false);
+      });
+      document.getElementById('btn-google-drive').addEventListener('click', openDriveModal);
+
+      // Speichern-Modal Events
+      document.getElementById('btn-save-modal-x').addEventListener('click', function () { closeModal('save-modal'); });
+      document.getElementById('btn-save-modal-cancel').addEventListener('click', function () { closeModal('save-modal'); });
+      document.getElementById('btn-save-modal-confirm').addEventListener('click', function () {
+        var raw = document.getElementById('save-filename-input').value;
+        var clean = sanitizeFileName(raw);
+        if (!clean) {
+          showToast('Bitte einen gültigen Dateinamen eingeben.');
+          return;
+        }
+        if (state.fileName && state.fileName !== clean) {
+          state.fileHandle = null;
+        }
+        state.fileName = clean;
+        updateFileNameUI();
+        saveToLocalStorage();
+        closeModal('save-modal');
+        performLocalSave();
+      });
+      document.getElementById('save-filename-input').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          document.getElementById('btn-save-modal-confirm').click();
+        }
       });
 
-      var jsonFileInput = document.getElementById('json-file-input');
-      document.getElementById('btn-load-json').addEventListener('click', function () { jsonFileInput.click(); });
-      jsonFileInput.addEventListener('change', function (e) {
-        var file = e.target.files[0];
+      // Google-Drive-Modal Events
+      document.getElementById('btn-drive-x').addEventListener('click', function () { closeModal('drive-modal'); });
+      document.getElementById('btn-drive-close').addEventListener('click', function () { closeModal('drive-modal'); });
+      document.getElementById('btn-drive-auth').addEventListener('click', async function () {
+        try {
+          await ensureDriveToken(true);
+          showToast('Erfolgreich mit Google Drive verbunden.');
+          listDriveFiles();
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Verbindung zu Google Drive fehlgeschlagen.');
+        }
+      });
+      document.getElementById('btn-drive-save').addEventListener('click', function () {
+        saveToGoogleDrive(false);
+      });
+      document.getElementById('btn-drive-save-new').addEventListener('click', function () {
+        saveToGoogleDrive(true);
+      });
+      document.getElementById('btn-drive-refresh').addEventListener('click', listDriveFiles);
+
+      document.getElementById('btn-load-json').addEventListener('click', function () {
+        document.getElementById('json-file-input').click();
+      });
+      document.getElementById('json-file-input').addEventListener('change', function (ev) {
+        var file = ev.target.files[0];
+        ev.target.value = '';
         if (!file) return;
         var reader = new FileReader();
-        reader.onload = function (ev) {
+        reader.onload = function (e) {
           try {
-            var parsed = JSON.parse(ev.target.result);
-            var rootObj = parsed.root ? parsed.root : parsed;
-            state.root = normalizeNode(rootObj, true);
+            var parsed = JSON.parse(e.target.result);
+            var rawRoot = parsed.root ? parsed.root : parsed;
+            state.root = normalizeNode(rawRoot, true);
             if (parsed.layoutMode === 'right' || parsed.layoutMode === 'both') {
               state.layoutMode = parsed.layoutMode;
             }
+            state.fileName = sanitizeFileName(file.name) || sanitizeFileName(parsed.fileName) || '';
+            state.driveFileId = null;
+            state.fileHandle = null;
             state.selectedId = state.root.id;
             pushHistory();
             syncOutlinerFromTree();
             renderMindmap();
             centerView();
-            showToast('Mindmap erfolgreich geladen.');
+            showToast('Mindmap geladen: ' + (state.fileName ? (state.fileName + '.json') : file.name));
           } catch (err) {
             showToast('Ungültige JSON-Datei.');
           }
         };
         reader.readAsText(file);
-        jsonFileInput.value = '';
       });
 
-      // SVG & HD-PNG Export
-      document.getElementById('btn-export-svg').addEventListener('click', function () {
-        var res = buildStandaloneSvgString();
-        downloadBlob(new Blob([res.svgStr], { type: 'image/svg+xml;charset=utf-8' }), 'mindmap.svg');
-        showToast('SVG exportiert.');
-      });
-
-      document.getElementById('btn-export-png').addEventListener('click', function () {
-        var res = buildStandaloneSvgString();
-        var scale = 2;
-        var img = new Image();
-        var svgBlob = new Blob([res.svgStr], { type: 'image/svg+xml;charset=utf-8' });
-        var url = URL.createObjectURL(svgBlob);
-        img.onload = function () {
-          var canvas = document.createElement('canvas');
-          canvas.width = res.width * scale;
-          canvas.height = res.height * scale;
-          var ctx = canvas.getContext('2d');
-          ctx.scale(scale, scale);
-          ctx.drawImage(img, 0, 0);
-          URL.revokeObjectURL(url);
-          canvas.toBlob(function (blob) {
-            if (blob) {
-              downloadBlob(blob, 'mindmap.png');
-              showToast('HD-PNG exportiert.');
-            }
-          }, 'image/png');
-        };
-        img.src = url;
-      });
+      document.getElementById('btn-export-svg').addEventListener('click', exportSvg);
+      document.getElementById('btn-export-png').addEventListener('click', exportPng);
 
       // Reset-Modal
-      document.getElementById('btn-reset').addEventListener('click', function () { openModal('reset-modal'); });
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        openModal('reset-modal');
+      });
       document.getElementById('btn-reset-x').addEventListener('click', function () { closeModal('reset-modal'); });
       document.getElementById('btn-reset-cancel').addEventListener('click', function () { closeModal('reset-modal'); });
       document.getElementById('btn-reset-empty').addEventListener('click', function () {
         state.root = createEmptyTree();
+        state.fileName = '';
+        state.driveFileId = null;
+        state.fileHandle = null;
+        state.selectedId = state.root.id;
+        pushHistory();
+        syncOutlinerFromTree();
+        renderMindmap();
+        centerView();
+        closeModal('reset-modal');
+      });
+      document.getElementById('btn-reset-example').addEventListener('click', function () {
+        state.root = createExampleTree();
+        state.fileName = '';
+        state.driveFileId = null;
+        state.fileHandle = null;
         state.selectedId = state.root.id;
         pushHistory();
         syncOutlinerFromTree();
@@ -2367,16 +3589,26 @@
         closeModal('reset-modal');
       });
 
-      // Anhänge-Modal Events
+      // Details- & Anhänge-Modal Events
       document.getElementById('btn-att-x').addEventListener('click', function () { closeModal('attachments-modal'); });
       document.getElementById('btn-att-cancel').addEventListener('click', function () { closeModal('attachments-modal'); });
+
+      document.getElementById('btn-date-today').addEventListener('click', function () {
+        document.getElementById('att-date-input').value = getTodayIsoDate();
+      });
+      document.getElementById('btn-clear-date').addEventListener('click', function () {
+        document.getElementById('att-date-input').value = '';
+      });
       document.getElementById('btn-clear-link').addEventListener('click', function () {
         document.getElementById('att-link-input').value = '';
       });
       document.getElementById('btn-test-link').addEventListener('click', function () {
-        var v = document.getElementById('att-link-input').value.trim();
-        if (!v) { showToast('Bitte zuerst eine URL eingeben.'); return; }
-        openNodeLink(v);
+        var val = document.getElementById('att-link-input').value.trim();
+        if (!val) {
+          showToast('Bitte zuerst eine URL eingeben.');
+          return;
+        }
+        openExternalLink(val);
       });
       document.getElementById('btn-clear-note').addEventListener('click', function () {
         document.getElementById('att-note-input').value = '';
@@ -2386,38 +3618,48 @@
         updateImagePreviewUI('');
       });
 
-      var attDropzone = document.getElementById('att-dropzone');
-      var attImageFile = document.getElementById('att-image-file');
-      attDropzone.addEventListener('click', function () { attImageFile.click(); });
-      attImageFile.addEventListener('change', function (e) {
-        if (e.target.files[0]) processImageFile(e.target.files[0]);
-        attImageFile.value = '';
+      var dropzone = document.getElementById('att-dropzone');
+      var imgFileInput = document.getElementById('att-image-file');
+      dropzone.addEventListener('click', function () { imgFileInput.click(); });
+      imgFileInput.addEventListener('change', function (ev) {
+        processImageFile(ev.target.files[0]);
+        ev.target.value = '';
       });
-      attDropzone.addEventListener('dragover', function (e) {
-        e.preventDefault();
-        attDropzone.classList.add('dragover');
+      dropzone.addEventListener('dragover', function (ev) {
+        ev.preventDefault();
+        dropzone.classList.add('dragover');
       });
-      attDropzone.addEventListener('dragleave', function () {
-        attDropzone.classList.remove('dragover');
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('dragover');
       });
-      attDropzone.addEventListener('drop', function (e) {
-        e.preventDefault();
-        attDropzone.classList.remove('dragover');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          processImageFile(e.dataTransfer.files[0]);
+      dropzone.addEventListener('drop', function (ev) {
+        ev.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
+          processImageFile(ev.dataTransfer.files[0]);
         }
       });
 
       document.getElementById('btn-att-save').addEventListener('click', function () {
         var node = findNodeById(state.root, attEditingNodeId);
         if (!node) return;
+        node.icon = attDraftIcon;
+        node.date = document.getElementById('att-date-input').value.trim();
         node.link = document.getElementById('att-link-input').value.trim();
-        node.note = document.getElementById('att-note-input').value.trim();
-        node.image = attDraftImage || '';
+        node.note = document.getElementById('att-note-input').value;
+        node.image = attDraftImage;
+        closeModal('attachments-modal');
         pushHistory();
         renderMindmap();
-        closeModal('attachments-modal');
-        showToast('Anhänge gespeichert.');
+        showToast('Details gespeichert.');
+      });
+
+      // Datums-Viewer Events
+      document.getElementById('btn-date-viewer-x').addEventListener('click', function () { closeModal('date-viewer-modal'); });
+      document.getElementById('btn-date-viewer-close').addEventListener('click', function () { closeModal('date-viewer-modal'); });
+      document.getElementById('btn-date-viewer-edit').addEventListener('click', function () {
+        closeModal('date-viewer-modal');
+        openAttachmentsModal(viewerNodeId);
       });
 
       // Notiz-Viewer Events
@@ -2425,7 +3667,7 @@
       document.getElementById('btn-note-viewer-close').addEventListener('click', function () { closeModal('note-viewer-modal'); });
       document.getElementById('btn-note-viewer-edit').addEventListener('click', function () {
         closeModal('note-viewer-modal');
-        if (viewerNodeId) openAttachmentsModal(viewerNodeId);
+        openAttachmentsModal(viewerNodeId);
       });
 
       // Bild-Lightbox Events
@@ -2433,89 +3675,33 @@
       document.getElementById('btn-image-viewer-close').addEventListener('click', function () { closeModal('image-viewer-modal'); });
       document.getElementById('btn-image-viewer-edit').addEventListener('click', function () {
         closeModal('image-viewer-modal');
-        if (viewerNodeId) openAttachmentsModal(viewerNodeId);
+        openAttachmentsModal(viewerNodeId);
       });
       document.getElementById('btn-image-viewer-download').addEventListener('click', function () {
         var node = findNodeById(state.root, viewerNodeId);
         if (!node || !node.image) return;
         var a = document.createElement('a');
         a.href = node.image;
-        a.download = ((node.text || 'bild').replace(/[^a-z0-9äöüß_-]/gi, '_')) + '.jpg';
+        a.download = (node.text.replace(/[^a-z0-9äöüß_-]/gi, '_') || 'bild') +
+                     (node.image.indexOf('image/png') !== -1 ? '.png' : '.jpg');
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
       });
 
-      // Globale Tastaturkürzel
-      window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-          document.querySelectorAll('.modal-backdrop.open').forEach(function (m) {
-            m.classList.remove('open');
-          });
-          closeColorPopover();
-          return;
-        }
-
-        var tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || state.editingId) return;
-        if (document.querySelector('.modal-backdrop.open')) return;
-
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-          e.preventDefault();
-          if (e.shiftKey) redo(); else undo();
-          return;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-          e.preventDefault();
-          redo();
-          return;
-        }
-        if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'i' || e.key.toLowerCase() === 'k')) {
-          e.preventDefault();
-          openAttachmentsModal(state.selectedId);
-          return;
-        }
-
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          addChildNode();
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          addSiblingNode();
-        } else if (e.key === 'F2') {
-          e.preventDefault();
-          startInlineEdit(state.selectedId);
-        } else if (e.key === 'Delete' || e.key === 'Backspace') {
-          e.preventDefault();
-          deleteNode();
-        } else if (e.key === ' ') {
-          e.preventDefault();
-          toggleCollapse();
-        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          var res = findParentById(state.root, state.selectedId);
-          if (!res) return;
-          var nextIdx = e.key === 'ArrowUp' ? res.index - 1 : res.index + 1;
-          if (nextIdx >= 0 && nextIdx < res.parent.children.length) {
-            selectNode(res.parent.children[nextIdx].id);
-          }
-        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          var curInfo = state.layoutNodes.get(state.selectedId);
-          if (!curInfo) return;
-          var goDeeper = (curInfo.side === 'left') ? (e.key === 'ArrowLeft') : (e.key === 'ArrowRight');
-          if (goDeeper && curInfo.node.children.length > 0 && !curInfo.node.collapsed) {
-            selectNode(curInfo.node.children[0].id);
-          } else if (!goDeeper && curInfo.parentId) {
-            selectNode(curInfo.parentId);
-          }
-        }
+      // Klick auf Modal-Hintergrund schließt Modal
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (ev) {
+          if (ev.target === backdrop) backdrop.classList.remove('open');
+        });
       });
 
       /* ======================================================================
          16. Initialisierung
          ====================================================================== */
       buildColorPopover();
+      buildIconGrid();
+
       if (!loadFromLocalStorage()) {
         state.root = createExampleTree();
       }
