@@ -226,6 +226,27 @@
       min-height: 24px;
     }
 
+    .card-top-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .collapse-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 5px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-radius: 4px;
+      line-height: 1;
+    }
+
+    .collapse-btn:hover {
+      background: #ebecf0;
+      color: var(--text-main);
+    }
+
     .card-top-right {
       display: flex;
       align-items: center;
@@ -310,6 +331,37 @@
     .card-content p:last-child { margin-bottom: 0; }
     .card-content a { color: var(--primary); text-decoration: underline; }
     .card-content ul, .card-content ol { margin: 4px 0; padding-left: 18px; }
+
+    /* Eingeklappter Zustand: nur die ersten 3 Zeilen sichtbar */
+    .card.collapsed {
+      background: #fafbfc;
+    }
+
+    .card.collapsed .card-content {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      max-height: calc(1.45em * 3 + 4px);
+    }
+
+    .card.collapsed .card-image,
+    .card.collapsed .card-todo {
+      display: none;
+    }
+
+    .card-collapsed-hint {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .card-collapsed-hint:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
 
     /* ToDo Bereich in der Karte */
     .card-todo {
@@ -724,7 +776,7 @@
 
   function renderIconBadgeHtml(key) {
     const validKey = normalizeIconKey(key);
-    if (!validKey) return '<span></span>';
+    if (!validKey) return '';
     const meta = getIconMeta(validKey);
     const visual = ICON_VISUALS[validKey] || validKey;
     return `<span class="mm-icon mm-icon-${escapeHtml(validKey)}" title="${escapeHtml(meta.label)}">${visual}</span>`;
@@ -1324,6 +1376,10 @@
     const col = boardState.columns.find(c => c.id === editingContext.colId);
     if (!col) return;
 
+    const existingCard = editingContext.cardId
+      ? col.cards.find(k => k.id === editingContext.cardId)
+      : null;
+
     const cardData = {
       id: editingContext.cardId || "card-" + Date.now(),
       icon: editingContext.selectedIcon,
@@ -1331,7 +1387,8 @@
       text: document.getElementById("cardText").value,
       image: editingContext.tempImage,
       isTodo: document.getElementById("cardIsTodo").checked,
-      progress: Number(document.getElementById("cardProgress").value)
+      progress: Number(document.getElementById("cardProgress").value),
+      collapsed: existingCard ? Boolean(existingCard.collapsed) : false
     };
 
     if (editingContext.cardId) {
@@ -1345,6 +1402,16 @@
     renderBoard();
     closeModal();
   });
+
+  function toggleCardCollapse(colId, cardId) {
+    const col = boardState.columns.find(c => c.id === colId);
+    const card = col?.cards.find(k => k.id === cardId);
+    if (card) {
+      card.collapsed = !card.collapsed;
+      saveState();
+      renderBoard();
+    }
+  }
 
   function deleteCard(colId, cardId) {
     const col = boardState.columns.find(c => c.id === colId);
@@ -1428,7 +1495,6 @@
       header.title = "Spalte ziehen, um die Reihenfolge zu ändern";
 
       header.addEventListener("dragstart", (e) => {
-        // Verhindern, dass Drag startet, wenn gerade im Textfeld editiert wird
         if (document.activeElement === header.querySelector(".column-title")) {
           e.preventDefault();
           return;
@@ -1455,7 +1521,6 @@
         <button class="danger" title="Spalte löschen" onclick="deleteColumn('${col.id}')">✕</button>
       `;
 
-      // Fokus auf Titel-Input erlaubt normale Textmarkierung statt Spalten-Drag
       const titleInputEl = header.querySelector(".column-title");
       titleInputEl.addEventListener("mousedown", (e) => e.stopPropagation());
 
@@ -1495,8 +1560,9 @@
       });
 
       col.cards.forEach(card => {
+        const isCollapsed = Boolean(card.collapsed);
         const cardEl = document.createElement("article");
-        cardEl.className = "card";
+        cardEl.className = isCollapsed ? "card collapsed" : "card";
         cardEl.draggable = true;
 
         cardEl.addEventListener("dragstart", (e) => {
@@ -1517,8 +1583,13 @@
           : "";
 
         cardEl.innerHTML = `
-          <div class="card-top">
-            ${renderIconBadgeHtml(iconKey)}
+          <div class="card-top" ondblclick="toggleCardCollapse('${col.id}', '${card.id}')">
+            <div class="card-top-left">
+              <button type="button" class="collapse-btn"
+                      title="${isCollapsed ? "Karte ausklappen" : "Karte einklappen (nur 3 Zeilen)"}"
+                      onclick="toggleCardCollapse('${col.id}', '${card.id}')">${isCollapsed ? "▸" : "▾"}</button>
+              ${renderIconBadgeHtml(iconKey)}
+            </div>
             <div class="card-top-right">
               ${dateBadge}
               <div class="card-actions">
@@ -1529,6 +1600,7 @@
           </div>
           ${card.image ? `<img src="${card.image}" class="card-image" alt="Kartenbild" />` : ""}
           <div class="card-content">${parsedHtml}</div>
+          ${isCollapsed ? `<span class="card-collapsed-hint" onclick="toggleCardCollapse('${col.id}', '${card.id}')">⋯ Mehr anzeigen</span>` : ""}
           ${card.isTodo ? `
             <div class="card-todo">
               <div class="todo-header">
@@ -1652,7 +1724,8 @@
           text: `${heading}${label}${note}${link}`,
           image: node.image || null,
           isTodo: Boolean(hasProgress),
-          progress: progressVal
+          progress: progressVal,
+          collapsed: false
         });
 
         if (children.length > 0) {
