@@ -176,6 +176,27 @@
       transform: scale(0.97);
     }
 
+    .note-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .note-dot.has-note {
+      display: inline-block;
+    }
+
+    @media (max-width: 460px) {
+      .share-pill, .sync-pill {
+        padding: 6px 8px;
+        font-size: 11px;
+        gap: 4px;
+      }
+    }
+
     /* Mode Switcher Bar (Alle / Planung / Tagebuch) */
     .mode-bar-wrap {
       background: #ffffff;
@@ -1616,6 +1637,11 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="headerNoteBtn" type="button" class="share-pill" aria-label="Roadtrip Notiz">
+          <span>📝</span>
+          <span>Notiz</span>
+          <span id="noteDot" class="note-dot"></span>
+        </button>
         <button id="headerShareBtn" type="button" class="share-pill" aria-label="Roadtrip teilen">
           <span>🔗</span>
           <span>Teilen</span>
@@ -1979,6 +2005,27 @@
         <button id="importShareReplaceBtn" type="button" class="btn-primary">🔄 Aktuelle Daten ersetzen</button>
         <button id="importShareMergeBtn" type="button" class="btn-secondary">➕ Mit meinen Stopps zusammenführen</button>
         <button id="importShareCancelBtn" type="button" class="btn-soft">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Trip Note Modal (Plain Text) -->
+  <div id="noteModal" class="modal-backdrop" style="align-items:center; padding:16px;">
+    <div class="confirm-box" style="max-width:520px; width:94%;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="margin:0; font-size:17px;">📝 Roadtrip-Notiz</h3>
+        <button id="closeNoteModalBtn" type="button" class="icon-btn" style="width:32px; height:32px;" aria-label="Schließen">✕</button>
+      </div>
+      <p style="margin:0; font-size:12px; color:#475569; line-height:1.4;">
+        Allgemeine Notizen, Packliste, Kennzeichen, Versicherungsnummern oder spontane Ideen (Plain Text). Wird automatisch gespeichert.
+      </p>
+      <textarea id="tripNoteTextarea" class="textarea-input" rows="10" placeholder="Hier deine Notiz eingeben..." style="resize:vertical; min-height:180px; line-height:1.5; white-space:pre-wrap;"></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="noteCharCount" style="font-size:11px; color:#64748b;">0 Zeichen</span>
+        <div style="display:flex; gap:8px;">
+          <button id="cancelNoteBtn" type="button" class="btn-soft" style="min-height:40px; padding:8px 14px;">Schließen</button>
+          <button id="saveNoteBtn" type="button" class="btn-primary" style="min-height:40px; padding:8px 16px;">Speichern</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2417,6 +2464,7 @@
       // Application State
       const state = {
         tripTitle: 'Mein Wohnmobil Roadtrip',
+        tripNote: '',
         cards: [],
         activeTab: 'cards',
         viewMode: 'all', // 'all' | 'planning' | 'diary'
@@ -2550,6 +2598,7 @@
         try {
           const payload = {
             tripTitle: state.tripTitle,
+            tripNote: state.tripNote || '',
             updatedAt: new Date().toISOString(),
             cards: state.cards
           };
@@ -2559,6 +2608,26 @@
         } catch (err) {
           showToast('Speicherlimit erreicht! Bitte ältere Fotos entfernen.', 'error');
         }
+      }
+
+      function updateNoteDot() {
+        const dot = document.getElementById('noteDot');
+        if (dot) {
+          dot.classList.toggle('has-note', Boolean(state.tripNote && state.tripNote.trim().length > 0));
+        }
+      }
+
+      function openNoteModal() {
+        const textarea = document.getElementById('tripNoteTextarea');
+        const counter = document.getElementById('noteCharCount');
+        textarea.value = state.tripNote || '';
+        counter.textContent = `${textarea.value.length} Zeichen`;
+        document.getElementById('noteModal').classList.add('open');
+        setTimeout(() => textarea.focus(), 60);
+      }
+
+      function closeNoteModal() {
+        document.getElementById('noteModal').classList.remove('open');
       }
 
       function updateStorageBadge(bytes) {
@@ -2588,12 +2657,14 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             state.tripTitle = parsed.tripTitle || 'Mein Wohnmobil Roadtrip';
+            state.tripNote = typeof parsed.tripNote === 'string' ? parsed.tripNote : '';
             state.cards = Array.isArray(parsed.cards) ? parsed.cards.map(normalizeCard) : [];
             updateStorageBadge(raw.length);
           } else {
             loadDemoTrip(false);
           }
         } catch (e) {
+          state.tripNote = '';
           state.cards = [];
         }
 
@@ -2876,6 +2947,7 @@
 
       function renderAll() {
         renderHeaderAndModeCounts();
+        updateNoteDot();
         renderCategoryStrip();
         renderCardsList();
         if (state.activeTab === 'map') {
@@ -3516,6 +3588,7 @@
             app: 'CamperLog',
             version: 2,
             tripTitle: state.tripTitle,
+            tripNote: state.tripNote || '',
             exportedAt: new Date().toISOString(),
             cards: state.cards
           };
@@ -3553,6 +3626,7 @@
         return {
           v: 1,
           t: state.tripTitle,
+          n: state.tripNote || '',
           m: state.viewMode,
           c: state.cards.map((card) => ({
             id: card.id,
@@ -3672,6 +3746,7 @@
           if (!rawCards) throw new Error('Keine Karten gefunden');
 
           const incomingTitle = parsed.t || parsed.tripTitle || 'Geteilter Roadtrip';
+          const incomingNote = typeof parsed.n === 'string' ? parsed.n : typeof parsed.tripNote === 'string' ? parsed.tripNote : '';
           const incomingMode = parsed.m || parsed.viewMode || 'all';
           const incomingCards = rawCards.map(normalizeCard);
           const photoCount = incomingCards.reduce((acc, c) => acc + c.images.length, 0);
@@ -3691,6 +3766,7 @@
 
           document.getElementById('importShareReplaceBtn').onclick = () => {
             state.tripTitle = incomingTitle;
+            state.tripNote = incomingNote;
             state.cards = incomingCards;
             if (incomingMode === 'all' || incomingMode === 'planning' || incomingMode === 'diary') {
               state.viewMode = incomingMode;
@@ -3703,6 +3779,13 @@
           };
 
           document.getElementById('importShareMergeBtn').onclick = () => {
+            if (incomingNote && incomingNote.trim()) {
+              if (!state.tripNote || !state.tripNote.trim()) {
+                state.tripNote = incomingNote;
+              } else if (state.tripNote.trim() !== incomingNote.trim()) {
+                state.tripNote = `${state.tripNote}\n\n---\n${incomingNote}`;
+              }
+            }
             const existingIds = new Set(state.cards.map((c) => c.id));
             let added = 0;
             incomingCards.forEach((c) => {
@@ -3765,35 +3848,43 @@
           if (!Array.isArray(parsed.cards)) throw new Error('Ungültiges JSON-Format');
 
           state.tripTitle = parsed.tripTitle || state.tripTitle;
+          state.tripNote = typeof parsed.tripNote === 'string' ? parsed.tripNote : '';
           state.cards = parsed.cards.map(normalizeCard);
           document.getElementById('tripTitleInput').value = state.tripTitle;
           saveData();
           renderAll();
-
-          logEl.textContent = `⬇️ ${state.cards.length} Stopps geladen um ${new Date().toLocaleTimeString('de-DE')} Uhr.`;
-          showToast('Daten von GitHub geladen!', 'success');
+          logEl.textContent = `✅ Geladen um ${new Date().toLocaleTimeString('de-DE')} Uhr (${state.cards.length} Stopps).`;
+          showToast('Von GitHub geladen!', 'success');
         } catch (err) {
           logEl.textContent = `❌ Fehler: ${err.message}`;
           showToast('GitHub Fehler: ' + err.message, 'error');
         }
       }
 
-      // -----------------------------------------------------------------------
-      // NAVIGATION & EVENTS
-      // -----------------------------------------------------------------------
       function switchTab(tab) {
         state.activeTab = tab;
-        document.getElementById('viewCards').classList.toggle('active', tab === 'cards');
-        document.getElementById('viewMap').classList.toggle('active', tab === 'map');
-        document.getElementById('viewSync').classList.toggle('active', tab === 'sync');
-
-        // Mode switcher visible on both 'cards' and 'map' views
-        document.getElementById('modeBarWrap').style.display = tab === 'sync' ? 'none' : 'block';
-        document.getElementById('fabAddBtn').classList.toggle('hidden', tab === 'sync');
-
+        document.querySelectorAll('.view-section').forEach((sec) => sec.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === tab);
         });
+
+        const viewMap = {
+          cards: 'viewCards',
+          map: 'viewMap',
+          sync: 'viewSync'
+        };
+        const targetEl = document.getElementById(viewMap[tab]);
+        if (targetEl) targetEl.classList.add('active');
+
+        const modeBar = document.getElementById('modeBarWrap');
+        if (modeBar) {
+          modeBar.style.display = tab === 'sync' ? 'none' : 'block';
+        }
+
+        const fab = document.getElementById('fabAddBtn');
+        if (fab) {
+          fab.classList.toggle('hidden', tab === 'sync');
+        }
 
         if (tab === 'map') {
           setTimeout(() => {
@@ -3804,13 +3895,31 @@
       }
 
       function bindEvents() {
-        // Bottom Nav & Header Sync / Share
+        // Bottom Nav & Header Sync / Share / Note
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
         document.getElementById('headerSyncBtn').addEventListener('click', () => switchTab('sync'));
         document.getElementById('headerShareBtn').addEventListener('click', openShareModal);
         document.getElementById('syncTabShareBtn').addEventListener('click', openShareModal);
+        document.getElementById('headerNoteBtn').addEventListener('click', openNoteModal);
+
+        // Global Trip Note Modal Events
+        document.getElementById('closeNoteModalBtn').addEventListener('click', closeNoteModal);
+        document.getElementById('cancelNoteBtn').addEventListener('click', closeNoteModal);
+        document.getElementById('tripNoteTextarea').addEventListener('input', (e) => {
+          state.tripNote = e.target.value;
+          document.getElementById('noteCharCount').textContent = `${state.tripNote.length} Zeichen`;
+          updateNoteDot();
+          saveData();
+        });
+        document.getElementById('saveNoteBtn').addEventListener('click', () => {
+          state.tripNote = document.getElementById('tripNoteTextarea').value;
+          updateNoteDot();
+          saveData();
+          closeNoteModal();
+          showToast('Notiz gespeichert', 'success');
+        });
 
         // Share Modal Events
         document.getElementById('closeShareModalBtn').addEventListener('click', () => {
@@ -4242,7 +4351,7 @@
         document.getElementById('ghPullBtn').addEventListener('click', pullGitHub);
 
         document.getElementById('exportJsonBtn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify({ tripTitle: state.tripTitle, cards: state.cards }, null, 2)], {
+          const blob = new Blob([JSON.stringify({ tripTitle: state.tripTitle, tripNote: state.tripNote || '', cards: state.cards }, null, 2)], {
             type: 'application/json'
           });
           const url = URL.createObjectURL(blob);
@@ -4263,6 +4372,7 @@
               const parsed = JSON.parse(ev.target.result);
               if (!Array.isArray(parsed.cards)) throw new Error();
               state.tripTitle = parsed.tripTitle || state.tripTitle;
+              state.tripNote = typeof parsed.tripNote === 'string' ? parsed.tripNote : '';
               state.cards = parsed.cards.map(normalizeCard);
               document.getElementById('tripTitleInput').value = state.tripTitle;
               saveData();
@@ -4290,6 +4400,7 @@
           if (ok) {
             state.cards = [];
             state.tripTitle = 'Mein Wohnmobil Roadtrip';
+            state.tripNote = '';
             state.selectedPinId = null;
             document.getElementById('tripTitleInput').value = state.tripTitle;
             localStorage.removeItem(STORAGE_DATA_KEY);
