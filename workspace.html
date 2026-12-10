@@ -2253,7 +2253,7 @@
       CardRegistry.register("markdown", {
         label: "Markdown",
         defaultTitle: "Notiz",
-        defaultData: () => ({ text: "## Neue Notiz\n\nDoppelklick zum Bearbeiten. Formeln wie $E = m c^2$ werden direkt gerendert." }),
+        defaultData: () => ({ text: "" }),
         getBusPayload(card) {
           return { text: card.data.text || "" };
         },
@@ -2303,6 +2303,17 @@
             api.save();
           };
 
+          const insertAtCursor = (snippet) => {
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+            ta.focus();
+            const pos = start + snippet.length;
+            ta.setSelectionRange(pos, pos);
+            card.data.text = ta.value;
+            api.save();
+          };
+
           const tools = [
             { lbl: "B", fn: () => wrapSel("**", "**", "Fett") },
             { lbl: "I", fn: () => wrapSel("*", "*", "Kursiv") },
@@ -2327,6 +2338,75 @@
             b.addEventListener("click", t.fn);
             toolbar.appendChild(b);
           });
+
+          // Button "Log": aktuelles Datum und Uhrzeit einfügen
+          const logBtn = document.createElement("button");
+          logBtn.type = "button";
+          logBtn.className = "btn btn-sm";
+          logBtn.textContent = "Log";
+          logBtn.title = "Aktuelles Datum und Uhrzeit einfügen";
+          logBtn.addEventListener("click", () => {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            const stamp = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            insertAtCursor(`**${stamp}** `);
+          });
+          toolbar.appendChild(logBtn);
+
+          // Button "Location": aktuelle GPS-Koordinaten abrufen und einfügen
+          const locBtn = document.createElement("button");
+          locBtn.type = "button";
+          locBtn.className = "btn btn-sm";
+          locBtn.textContent = "Location";
+          locBtn.title = "Aktuelle GPS-Koordinaten einfügen";
+          locBtn.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+              showToast("Geolocation wird von diesem Browser nicht unterstützt.");
+              return;
+            }
+            locBtn.disabled = true;
+            locBtn.textContent = "Location…";
+
+            const finishSuccess = (pos, approx) => {
+              const lat = pos.coords.latitude.toFixed(6);
+              const lon = pos.coords.longitude.toFixed(6);
+              const link = `[${lat}, ${lon}](https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon})`;
+              insertAtCursor(`GPS: ${link} `);
+              locBtn.disabled = false;
+              locBtn.textContent = "Location";
+              showToast(approx ? "Standort (Standard-Genauigkeit) eingefügt" : "GPS-Koordinaten eingefügt");
+            };
+
+            const finishError = (err) => {
+              locBtn.disabled = false;
+              locBtn.textContent = "Location";
+              const msgs = {
+                1: "Standortzugriff wurde verweigert.",
+                2: "Standort ist aktuell nicht verfügbar.",
+                3: "Zeitüberschreitung bei der Standortabfrage (evtl. Ortungsdienste prüfen)."
+              };
+              showToast(msgs[err.code] || "Standort konnte nicht ermittelt werden.");
+            };
+
+            // Stufe 1: Hohe Genauigkeit (mit Cache bis 60 Sek.), bei Timeout/Fehler automatischer Fallback
+            navigator.geolocation.getCurrentPosition(
+              (pos) => finishSuccess(pos, false),
+              (err) => {
+                if (err.code === 1) {
+                  finishError(err);
+                  return;
+                }
+                // Stufe 2: Netzwerk-/Standard-Ortung (schneller in Innenräumen und am Desktop)
+                navigator.geolocation.getCurrentPosition(
+                  (pos) => finishSuccess(pos, true),
+                  finishError,
+                  { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+                );
+              },
+              { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+            );
+          });
+          toolbar.appendChild(locBtn);
 
           const doneBtn = document.createElement("button");
           doneBtn.type = "button";
