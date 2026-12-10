@@ -47,10 +47,10 @@
       justify-content: center;
       gap: 1.5rem;
       width: 100%;
-      max-width: 960px;
+      max-width: 1120px;
     }
     .nav-btn {
-      flex: 1 1 260px;
+      flex: 1 1 250px;
       display: inline-flex;
       justify-content: center;
       align-items: center;
@@ -144,6 +144,24 @@
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(163, 230, 53, 0.42);
     }
+    .nav-btn.camperlog {
+      background: #f59e0b;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+    }
+    .nav-btn.camperlog:hover {
+      background: #fbbf24;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.42);
+    }
+    .nav-btn.workspace {
+      background: #818cf8;
+      box-shadow: 0 10px 25px rgba(129, 140, 248, 0.3);
+    }
+    .nav-btn.workspace:hover {
+      background: #a5b4fc;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(129, 140, 248, 0.42);
+    }
     .nav-btn:active {
       transform: translateY(0);
     }
@@ -184,6 +202,8 @@
       <a href="datasheet.html" class="nav-btn datasheet">📋 DataSheet</a>
       <a href="hybrid_mindmap_editor-4.html" class="nav-btn mindmap">🧠 MindMap</a>
       <a href="pinnwand.html" class="nav-btn pinnwand">📌 Pinnwand</a>
+      <a href="camperlog.html" class="nav-btn camperlog">🚐 CamperLog</a>
+      <a href="workspace.html" class="nav-btn workspace">🗂️ Workspace</a>
     </div>
   </main>
 
