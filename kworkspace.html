@@ -165,6 +165,75 @@
       justify-content: center;
     }
 
+    /* Dezente Pastellfarben pro Kartentyp (Buttons & Kartenköpfe) */
+    [data-card-type="markdown"], [data-add-card="markdown"] {
+      --type-bg: #eff6ff;
+      --type-bg-hover: #dbeafe;
+      --type-header: #f5f9ff;
+      --type-border: #bfdbfe;
+      --type-text: #1d4ed8;
+    }
+    [data-card-type="table"], [data-add-card="table"] {
+      --type-bg: #ecfdf5;
+      --type-bg-hover: #d1fae5;
+      --type-header: #f3fdf8;
+      --type-border: #a7f3d0;
+      --type-text: #047857;
+    }
+    [data-card-type="chart"], [data-add-card="chart"] {
+      --type-bg: #f5f3ff;
+      --type-bg-hover: #ede9fe;
+      --type-header: #f9f7ff;
+      --type-border: #ddd6fe;
+      --type-text: #6d28d9;
+    }
+    [data-card-type="fitdata"], [data-add-card="fitdata"] {
+      --type-bg: #fff1f2;
+      --type-bg-hover: #ffe4e6;
+      --type-header: #fff6f7;
+      --type-border: #fecdd3;
+      --type-text: #be123c;
+    }
+    [data-card-type="calc"], [data-add-card="calc"] {
+      --type-bg: #fffbeb;
+      --type-bg-hover: #fef3c7;
+      --type-header: #fffdf2;
+      --type-border: #fde68a;
+      --type-text: #b45309;
+    }
+    [data-card-type="python"], [data-add-card="python"] {
+      --type-bg: #ecfeff;
+      --type-bg-hover: #cffafe;
+      --type-header: #f3feff;
+      --type-border: #a5f3fc;
+      --type-text: #0e7490;
+    }
+    [data-card-type="image"], [data-add-card="image"] {
+      --type-bg: #fdf2f8;
+      --type-bg-hover: #fce7f3;
+      --type-header: #fef7fb;
+      --type-border: #fbcfe8;
+      --type-text: #be185d;
+    }
+    [data-card-type="link"], [data-add-card="link"] {
+      --type-bg: #f7fee7;
+      --type-bg-hover: #ecfccb;
+      --type-header: #fafef2;
+      --type-border: #d9f99d;
+      --type-text: #4d7c0f;
+    }
+
+    .btn[data-add-card] {
+      background: var(--type-bg);
+      border-color: var(--type-border);
+      color: var(--type-text);
+    }
+
+    .btn[data-add-card]:hover:not(:disabled) {
+      background: var(--type-bg-hover);
+      border-color: var(--type-border);
+    }
+
     /* Main Workspace */
     .workspace {
       max-width: 1040px;
@@ -227,8 +296,8 @@
       align-items: center;
       gap: 8px;
       padding: 10px 14px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
+      background: var(--type-header, var(--surface-2));
+      border-bottom: 1px solid var(--type-border, var(--border));
       border-radius: var(--radius) var(--radius) 0 0;
       flex-wrap: wrap;
     }
@@ -269,10 +338,11 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--type-bg, var(--accent-soft));
+      color: var(--type-text, var(--accent));
+      border: 1px solid var(--type-border, transparent);
       user-select: none;
     }
 
@@ -1272,7 +1342,7 @@
         <span>Karten-Workspace</span>
       </div>
       <div class="toolbar-group">
-        <button type="button" class="btn btn-primary" data-add-card="markdown">+ Markdown</button>
+        <button type="button" class="btn" data-add-card="markdown">+ Markdown</button>
         <button type="button" class="btn" data-add-card="table">+ Tabelle</button>
         <button type="button" class="btn" data-add-card="chart">+ Diagramm</button>
         <button type="button" class="btn" data-add-card="fitdata">+ FitData</button>
@@ -5356,6 +5426,7 @@ def __calc_eval__(code_str, idx=None):
         const cardEl = document.createElement("section");
         cardEl.className = "card" + (card.collapsed ? " collapsed" : "");
         cardEl.dataset.cardId = card.id;
+        cardEl.dataset.cardType = card.type;
 
         // Header
         const header = document.createElement("div");
