@@ -113,9 +113,8 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.14s, border-color 0.14s, transform 0.08s, box-shadow 0.14s;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
       white-space: nowrap;
-      user-select: none;
     }
 
     .btn:hover:not(:disabled) {
@@ -123,19 +122,26 @@
       border-color: #94a3b8;
     }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .btn-sm {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+    }
+
+    .btn-icon {
+      padding: 4px 7px;
+      min-width: 28px;
+      justify-content: center;
     }
 
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #ffffff;
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -146,95 +152,170 @@
     .btn-danger {
       color: var(--danger);
       border-color: #fecaca;
-      background: var(--danger-soft);
+      background: #fff;
     }
 
     .btn-danger:hover:not(:disabled) {
-      background: #fee2e2;
+      background: var(--danger-soft);
       border-color: #fca5a5;
     }
 
-    .btn-sm {
-      padding: 4px 8px;
-      font-size: 0.76rem;
-    }
-
-    .btn-icon {
-      padding: 5px 7px;
-      min-width: 28px;
-      justify-content: center;
-    }
-
-    /* Dezente Pastellfarben pro Kartentyp (Buttons & Kartenköpfe) */
+    /* Dezente Pastellfarben pro Kartentyp (Kartenkopf, Sidebar & Toolbar-Buttons) */
     [data-card-type="markdown"], [data-add-card="markdown"] {
-      --type-bg: #eff6ff;
-      --type-bg-hover: #dbeafe;
-      --type-header: #f5f9ff;
-      --type-border: #bfdbfe;
-      --type-text: #1d4ed8;
+      --type-bg: #e8f1ff;
+      --type-header: #f4f8ff;
+      --type-border: #c7ddff;
+      --type-text: #1e40af;
     }
     [data-card-type="table"], [data-add-card="table"] {
-      --type-bg: #ecfdf5;
-      --type-bg-hover: #d1fae5;
-      --type-header: #f3fdf8;
-      --type-border: #a7f3d0;
-      --type-text: #047857;
+      --type-bg: #e6f7ef;
+      --type-header: #f3fbf7;
+      --type-border: #bfe8d4;
+      --type-text: #166534;
     }
     [data-card-type="chart"], [data-add-card="chart"] {
-      --type-bg: #f5f3ff;
-      --type-bg-hover: #ede9fe;
-      --type-header: #f9f7ff;
-      --type-border: #ddd6fe;
-      --type-text: #6d28d9;
+      --type-bg: #f1ebff;
+      --type-header: #f8f5ff;
+      --type-border: #d8c8ff;
+      --type-text: #5b21b6;
     }
     [data-card-type="fitdata"], [data-add-card="fitdata"] {
-      --type-bg: #fff1f2;
-      --type-bg-hover: #ffe4e6;
-      --type-header: #fff6f7;
-      --type-border: #fecdd3;
-      --type-text: #be123c;
+      --type-bg: #ffeaf0;
+      --type-header: #fff5f8;
+      --type-border: #fec9d9;
+      --type-text: #9f1239;
     }
     [data-card-type="calc"], [data-add-card="calc"] {
-      --type-bg: #fffbeb;
-      --type-bg-hover: #fef3c7;
-      --type-header: #fffdf2;
-      --type-border: #fde68a;
-      --type-text: #b45309;
+      --type-bg: #fef3db;
+      --type-header: #fffaf0;
+      --type-border: #f8dc9e;
+      --type-text: #92400e;
     }
     [data-card-type="python"], [data-add-card="python"] {
-      --type-bg: #ecfeff;
-      --type-bg-hover: #cffafe;
-      --type-header: #f3feff;
-      --type-border: #a5f3fc;
-      --type-text: #0e7490;
+      --type-bg: #e4f5f8;
+      --type-header: #f2fbfc;
+      --type-border: #bae3eb;
+      --type-text: #155e75;
     }
     [data-card-type="image"], [data-add-card="image"] {
-      --type-bg: #fdf2f8;
-      --type-bg-hover: #fce7f3;
-      --type-header: #fef7fb;
-      --type-border: #fbcfe8;
-      --type-text: #be185d;
+      --type-bg: #fcebf6;
+      --type-header: #fef5fb;
+      --type-border: #f5cbe7;
+      --type-text: #86198f;
     }
     [data-card-type="link"], [data-add-card="link"] {
-      --type-bg: #f7fee7;
-      --type-bg-hover: #ecfccb;
-      --type-header: #fafef2;
-      --type-border: #d9f99d;
-      --type-text: #4d7c0f;
+      --type-bg: #edf7e4;
+      --type-header: #f6fbf1;
+      --type-border: #cfe6b8;
+      --type-text: #3f6212;
     }
 
     .btn[data-add-card] {
       background: var(--type-bg);
       border-color: var(--type-border);
       color: var(--type-text);
+      font-weight: 600;
     }
 
     .btn[data-add-card]:hover:not(:disabled) {
-      background: var(--type-bg-hover);
-      border-color: var(--type-border);
+      filter: brightness(0.96);
+      border-color: var(--type-text);
     }
 
-    /* Main Workspace */
+    /* Main Workspace & Responsive Sidebar */
+    .app-shell {
+      width: 100%;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sidebar-count {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-list {
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text);
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .sidebar-item:hover {
+      background: var(--type-bg, var(--surface-2));
+      border-color: var(--type-border, var(--border));
+    }
+
+    .sidebar-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--type-text, var(--accent));
+      opacity: 0.75;
+    }
+
+    .sidebar-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--type-text, var(--text-muted));
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .sidebar-empty {
+      padding: 14px 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     .workspace {
       max-width: 1040px;
       margin: 22px auto 72px;
@@ -242,6 +323,41 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    /* Übersicht links nur bei ausreichend breitem Bildschirm (nicht auf Handy/Tablet) */
+    @media (min-width: 1280px) {
+      .app-shell {
+        max-width: 1340px;
+        margin: 22px auto 72px;
+        padding: 0 18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 250px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 72px;
+        max-height: calc(100vh - 96px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .workspace {
+        flex: 1;
+        min-width: 0;
+        max-width: 1040px;
+        margin: 0;
+        padding: 0;
+      }
     }
 
     .empty-state {
@@ -268,6 +384,109 @@
       transition: box-shadow 0.16s, border-color 0.16s, opacity 0.16s;
       position: relative;
       overflow: visible;
+      scroll-margin-top: 74px;
+    }
+
+    .card.card-highlight {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), var(--shadow-lg);
+      border-color: var(--accent);
+    }
+
+    /* Vollbildmodus für Karten (Markdown, Tabelle, Calc, Bild) */
+    .card.card-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card.card-fullscreen .card-header {
+      border-radius: 0;
+      flex-shrink: 0;
+    }
+
+    .card.card-fullscreen .drag-handle {
+      display: none;
+    }
+
+    .card.card-fullscreen .card-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 24px;
+    }
+
+    .card.card-fullscreen .md-editor {
+      flex: 1;
+      min-height: 55vh;
+    }
+
+    .card.card-fullscreen .sheet-scroll {
+      flex: 1;
+      overflow: auto;
+    }
+
+    .card.card-fullscreen .calc-notebook {
+      flex: 1;
+      max-height: none;
+    }
+
+    .card.card-fullscreen .img-preview-wrap {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .card.card-fullscreen .img-frame img {
+      max-width: 100% !important;
+      max-height: 75vh;
+      object-fit: contain;
+    }
+
+    .card.card-fullscreen .chart-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card.card-fullscreen .chart-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+    }
+
+    .card.card-fullscreen .py-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.card-fullscreen .py-output {
+      flex: 1;
+      max-height: none;
+      font-size: 0.88rem;
+      padding: 14px 18px;
+    }
+
+    .card.card-fullscreen .py-input-area {
+      padding: 12px 18px;
+    }
+
+    .card.card-fullscreen .py-textarea {
+      min-height: 96px;
+      max-height: 40vh;
+      font-size: 0.9rem;
     }
 
     .card.dragging {
@@ -822,35 +1041,6 @@
       border: 1px solid #1e293b;
     }
 
-    .py-wrap.fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      border-radius: 0;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    .py-wrap.fullscreen .py-output {
-      flex: 1;
-      max-height: none;
-      font-size: 0.88rem;
-      padding: 14px 18px;
-    }
-
-    .py-wrap.fullscreen .py-input-area {
-      padding: 12px 18px;
-    }
-
-    .py-wrap.fullscreen .py-textarea {
-      min-height: 96px;
-      max-height: 40vh;
-      font-size: 0.9rem;
-    }
-
     .py-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -1376,6 +1566,7 @@
       }
 
       .topbar,
+      .sidebar,
       .toast,
       .modal-backdrop,
       .drag-handle,
@@ -1390,10 +1581,15 @@
       .calc-toolbar,
       .calc-input-row,
       .calc-out-actions,
-      .link-input-row,
-      .yt-embed-wrap,
-      .btn {
+      .link-input-row {
         display: none !important;
+      }
+
+      .app-shell {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
 
       .workspace {
@@ -1472,17 +1668,26 @@
         <button type="button" class="btn" data-add-card="link">+ Link</button>
       </div>
       <div class="toolbar-group">
-        <button type="button" class="btn btn-sm" id="btnPdf" title="Alle Karten als PDF speichern">PDF</button>
-        <button type="button" class="btn btn-sm" id="btnExport">Export</button>
-        <button type="button" class="btn btn-sm" id="btnImport">Import</button>
-        <button type="button" class="btn btn-sm btn-danger" id="btnReset">Zurücksetzen</button>
-        <input type="file" id="importFileInput" accept="application/json" hidden />
+        <button type="button" class="btn" id="btnPdf" title="Alle Karten als PDF speichern">PDF</button>
+        <button type="button" class="btn" id="btnExport" title="Workspace als JSON exportieren">Export</button>
+        <button type="button" class="btn" id="btnImport" title="Workspace aus JSON laden">Import</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+        <button type="button" class="btn btn-danger" id="btnReset" title="Alle Karten löschen">Zurücksetzen</button>
       </div>
     </div>
   </header>
 
-  <!-- Karten-Container -->
-  <main class="workspace" id="workspace"></main>
+  <!-- Karten-Container mit responsiver Übersicht links -->
+  <div class="app-shell">
+    <aside class="sidebar" id="cardSidebar" aria-label="Karten-Übersicht">
+      <div class="sidebar-header">
+        <span>Karten-Übersicht</span>
+        <span class="sidebar-count" id="sidebarCount">0</span>
+      </div>
+      <nav class="sidebar-list" id="sidebarList"></nav>
+    </aside>
+    <main class="workspace" id="workspace"></main>
+  </div>
 
   <!-- Einfüge-Modal (Fallback für blockierte Zwischenablage) -->
   <div class="modal-backdrop" id="pasteModal">
@@ -4227,12 +4432,7 @@ def get_fit(card_num):
           resetBtn.type = "button";
           resetBtn.className = "btn btn-sm";
           resetBtn.textContent = "Reset";
-          const fullBtn = document.createElement("button");
-          fullBtn.type = "button";
-          fullBtn.className = "btn btn-sm";
-          fullBtn.textContent = "⛶ Vollbild";
-          fullBtn.title = "Vollbild ein-/ausschalten (Esc zum Beenden)";
-          tbRight.append(clearBtn, resetBtn, fullBtn);
+          tbRight.append(clearBtn, resetBtn);
           tb.append(statusEl, tbRight);
 
           const outBox = document.createElement("div");
@@ -4347,26 +4547,6 @@ def get_fit(card_num):
             d.entries.push({ type: "info", text: "Python-Namespace zurückgesetzt." });
             api.save();
             renderOut();
-          });
-
-          let isFullscreen = false;
-          const setFullscreen = (on) => {
-            isFullscreen = !!on;
-            wrap.classList.toggle("fullscreen", isFullscreen);
-            document.body.style.overflow = isFullscreen ? "hidden" : "";
-            fullBtn.textContent = isFullscreen ? "✕ Beenden" : "⛶ Vollbild";
-            if (isFullscreen) {
-              outBox.scrollTop = outBox.scrollHeight;
-              ta.focus();
-            }
-          };
-
-          fullBtn.addEventListener("click", () => setFullscreen(!isFullscreen));
-          wrap.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && isFullscreen) {
-              e.preventDefault();
-              setFullscreen(false);
-            }
           });
         }
       });
@@ -5503,15 +5683,102 @@ def __calc_exec(code, idx):
       });
 
       /* =========================================================================
-       * 14. RENDERING, DRAG & DROP, TOOLBAR-AKTIONEN
+       * 14. RENDERING, DRAG & DROP, VOLLBILD, ÜBERSICHT, TOOLBAR-AKTIONEN
        * ========================================================================= */
       const workspaceEl = document.getElementById("workspace");
+      const sidebarListEl = document.getElementById("sidebarList");
+      const sidebarCountEl = document.getElementById("sidebarCount");
+      const FULLSCREEN_CARD_TYPES = new Set(["markdown", "table", "chart", "fitdata", "calc", "python", "image"]);
+      let activeFullscreenCardId = null;
       let draggedCardId = null;
+
+      function setCardFullscreen(cardId, on) {
+        const prevId = activeFullscreenCardId;
+        if (prevId && prevId !== cardId) {
+          const prevEl = workspaceEl.querySelector(`[data-card-id="${prevId}"]`);
+          if (prevEl) {
+            prevEl.classList.remove("card-fullscreen");
+            const prevBtn = prevEl.querySelector("[data-card-fs-btn]");
+            if (prevBtn) prevBtn.textContent = "⛶ Vollbild";
+          }
+        }
+
+        const cardEl = workspaceEl.querySelector(`[data-card-id="${cardId}"]`);
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!cardEl || !card) {
+          activeFullscreenCardId = null;
+          document.body.style.overflow = "";
+          return;
+        }
+
+        const enable = !!on;
+        if (enable && card.collapsed) {
+          card.collapsed = false;
+          cardEl.classList.remove("collapsed");
+          const foldBtn = cardEl.querySelector("[data-card-fold-btn]");
+          if (foldBtn) foldBtn.textContent = "▾";
+          saveState();
+        }
+
+        activeFullscreenCardId = enable ? cardId : null;
+        cardEl.classList.toggle("card-fullscreen", enable);
+        document.body.style.overflow = enable ? "hidden" : "";
+        const fsBtn = cardEl.querySelector("[data-card-fs-btn]");
+        if (fsBtn) fsBtn.textContent = enable ? "✕ Beenden" : "⛶ Vollbild";
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && activeFullscreenCardId && !e.defaultPrevented) {
+          setCardFullscreen(activeFullscreenCardId, false);
+        }
+      });
+
+      function renderSidebar() {
+        if (!sidebarListEl || !sidebarCountEl) return;
+        sidebarCountEl.textContent = String(state.cards.length);
+        sidebarListEl.innerHTML = "";
+
+        if (!state.cards.length) {
+          sidebarListEl.innerHTML = '<div class="sidebar-empty">Keine Karten vorhanden</div>';
+          return;
+        }
+
+        state.cards.forEach((card) => {
+          const def = CardRegistry.get(card.type);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sidebar-item";
+          btn.dataset.cardType = card.type;
+          btn.title = `#${card.num} ${card.title || (def ? def.label : card.type)}`;
+
+          const dot = document.createElement("span");
+          dot.className = "sidebar-dot";
+
+          const num = document.createElement("span");
+          num.className = "sidebar-num";
+          num.textContent = "#" + card.num;
+
+          const title = document.createElement("span");
+          title.className = "sidebar-title";
+          title.textContent = (card.title || "").trim() || (def ? def.label : card.type);
+
+          btn.append(dot, num, title);
+          btn.addEventListener("click", () => {
+            const target = workspaceEl.querySelector(`[data-card-id="${card.id}"]`);
+            if (!target) return;
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            target.classList.add("card-highlight");
+            setTimeout(() => target.classList.remove("card-highlight"), 1100);
+          });
+          sidebarListEl.appendChild(btn);
+        });
+      }
 
       function renderCardElement(card, index) {
         const def = CardRegistry.get(card.type);
         const cardEl = document.createElement("section");
-        cardEl.className = "card" + (card.collapsed ? " collapsed" : "");
+        const isFs = activeFullscreenCardId === card.id;
+        cardEl.className = "card" + (card.collapsed && !isFs ? " collapsed" : "") + (isFs ? " card-fullscreen" : "");
         cardEl.dataset.cardId = card.id;
         cardEl.dataset.cardType = card.type;
 
@@ -5584,10 +5851,24 @@ def __calc_exec(code, idx):
           card.title = titleInp.value;
           saveState();
           publishCard(card);
+          renderSidebar();
         });
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
+
+        if (FULLSCREEN_CARD_TYPES.has(card.type)) {
+          const fsBtn = document.createElement("button");
+          fsBtn.type = "button";
+          fsBtn.className = "btn btn-sm";
+          fsBtn.dataset.cardFsBtn = "1";
+          fsBtn.textContent = isFs ? "✕ Beenden" : "⛶ Vollbild";
+          fsBtn.title = "Vollbild ein-/ausschalten (Esc zum Beenden)";
+          fsBtn.addEventListener("click", () => {
+            setCardFullscreen(card.id, activeFullscreenCardId !== card.id);
+          });
+          actions.appendChild(fsBtn);
+        }
 
         const mkBtn = (txt, title, fn, extraClass) => {
           const b = document.createElement("button");
@@ -5604,11 +5885,13 @@ def __calc_exec(code, idx):
         const downBtn = mkBtn("↓", "Nach unten", () => moveCard(index, 1));
         downBtn.disabled = index === state.cards.length - 1;
         const foldBtn = mkBtn(card.collapsed ? "▸" : "▾", "Ein-/Ausklappen", () => {
+          if (activeFullscreenCardId === card.id) setCardFullscreen(card.id, false);
           card.collapsed = !card.collapsed;
           saveState();
           cardEl.classList.toggle("collapsed", card.collapsed);
           foldBtn.textContent = card.collapsed ? "▸" : "▾";
         });
+        foldBtn.dataset.cardFoldBtn = "1";
         const dupBtn = mkBtn("⧉", "Duplizieren", () => duplicateCard(card));
         const delBtn = mkBtn("✕", "Löschen", () => deleteCard(card.id), "btn-danger");
 
@@ -5640,6 +5923,7 @@ def __calc_exec(code, idx):
 
       function renderAllCards() {
         publishAllCards();
+        renderSidebar();
         workspaceEl.innerHTML = "";
         if (!state.cards.length) {
           workspaceEl.innerHTML =
@@ -5691,6 +5975,9 @@ def __calc_exec(code, idx):
       }
 
       function deleteCard(cardId) {
+        if (activeFullscreenCardId === cardId) {
+          setCardFullscreen(cardId, false);
+        }
         const prev = JSON.parse(JSON.stringify(state));
         const idx = state.cards.findIndex((c) => c.id === cardId);
         if (idx < 0) return;
@@ -5717,11 +6004,10 @@ def __calc_exec(code, idx):
           showToast("Keine Karten zum Exportieren vorhanden.");
           return;
         }
-        // Eventuellen Vollbildmodus (z. B. Python-Terminal) vorher beenden
-        document.querySelectorAll(".py-wrap.fullscreen").forEach((el) => {
-          el.classList.remove("fullscreen");
-        });
-        document.body.style.overflow = "";
+        // Eventuellen Vollbildmodus vorher beenden
+        if (activeFullscreenCardId) {
+          setCardFullscreen(activeFullscreenCardId, false);
+        }
 
         // Offene Markdown-Editoren schließen, damit formatierter Text + LaTeX im PDF stehen
         if (mdEditingState.size > 0) {
