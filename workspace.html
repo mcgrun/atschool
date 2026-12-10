@@ -209,6 +209,12 @@
       --type-border: #cfe6b8;
       --type-text: #3f6212;
     }
+    [data-card-type="script"], [data-add-card="script"] {
+      --type-bg: #ffedd5;
+      --type-header: #fff7ed;
+      --type-border: #fed7aa;
+      --type-text: #9a3412;
+    }
 
     .btn[data-add-card] {
       background: var(--type-bg);
@@ -487,6 +493,23 @@
       min-height: 96px;
       max-height: 40vh;
       font-size: 0.9rem;
+    }
+
+    .card.card-fullscreen .script-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.card-fullscreen .script-editor-wrap {
+      flex: 1.4;
+      min-height: 220px;
+    }
+
+    .card.card-fullscreen .script-output {
+      flex: 1;
+      max-height: none;
     }
 
     .card.dragging {
@@ -1120,6 +1143,109 @@
       border-color: #60a5fa;
     }
 
+    /* Script Editor Card */
+    .script-wrap {
+      border: 1px solid #1e293b;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .script-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 0.78rem;
+    }
+
+    .script-filename {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      width: 155px;
+      outline: none;
+    }
+
+    .script-filename:focus {
+      border-color: #60a5fa;
+    }
+
+    .script-editor-wrap {
+      display: flex;
+      background: #0f172a;
+      min-height: 210px;
+      max-height: 460px;
+      position: relative;
+    }
+
+    .script-gutter {
+      width: 44px;
+      padding: 10px 8px 10px 4px;
+      background: #0b1220;
+      color: #64748b;
+      border-right: 1px solid #1e293b;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+      flex-shrink: 0;
+    }
+
+    .script-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 210px;
+      border: none;
+      resize: vertical;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      outline: none;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .script-output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 12px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    .script-output {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      min-height: 64px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      background: #0b1220;
+    }
+
     /* Calc CAS Card */
     .calc-toolbar {
       display: flex;
@@ -1578,6 +1704,7 @@
       .control-grid,
       .py-toolbar,
       .py-input-area,
+      .script-toolbar,
       .calc-toolbar,
       .calc-input-row,
       .calc-out-actions,
@@ -1638,6 +1765,8 @@
       }
 
       .py-output,
+      .script-output,
+      .script-editor-wrap,
       .calc-notebook {
         max-height: none !important;
         overflow: visible !important;
@@ -1664,6 +1793,7 @@
         <button type="button" class="btn" data-add-card="fitdata">+ FitData</button>
         <button type="button" class="btn" data-add-card="calc">+ Calc</button>
         <button type="button" class="btn" data-add-card="python">+ Python</button>
+        <button type="button" class="btn" data-add-card="script">+ Script</button>
         <button type="button" class="btn" data-add-card="image">+ Bild</button>
         <button type="button" class="btn" data-add-card="link">+ Link</button>
       </div>
@@ -4632,6 +4762,295 @@ def get_fit(card_num):
       });
 
       /* =========================================================================
+       * 10b. KARTENTYP "script" (PYTHON-SCRIPT-EDITOR MIT LADEN, SPEICHERN, RUN)
+       * ========================================================================= */
+      CardRegistry.register("script", {
+        label: "Script",
+        defaultTitle: "Python-Script",
+        defaultData: () => ({
+          filename: "script.py",
+          code:
+            "# Python-Script\n" +
+            "# Verfügbare CardBus-Helfer: list_cards(), get_table(nr), get_fit(nr)\n\n" +
+            "print('Hallo aus dem Python-Script!')\n" +
+            "for c in list_cards():\n" +
+            "    print(f\"  #{c['num']} [{c['type']}] {c['title']}\")\n",
+          outputs: [
+            { type: "info", text: "Bereit. Klicke auf „▶ Run“ oder drücke Strg+Enter, um das Script auszuführen." }
+          ]
+        }),
+        getBusPayload(card) {
+          return {
+            filename: card.data.filename || "script.py",
+            code: card.data.code || ""
+          };
+        },
+        render(card, container, api) {
+          const d = card.data;
+          if (typeof d.filename !== "string" || !d.filename.trim()) d.filename = "script.py";
+          if (typeof d.code !== "string") d.code = "";
+          if (!Array.isArray(d.outputs)) d.outputs = [];
+          container.innerHTML = "";
+
+          const wrap = document.createElement("div");
+          wrap.className = "script-wrap";
+
+          // Obere Script-Toolbar
+          const tb = document.createElement("div");
+          tb.className = "script-toolbar";
+
+          const runBtn = document.createElement("button");
+          runBtn.type = "button";
+          runBtn.className = "btn btn-sm btn-primary";
+          runBtn.textContent = "▶ Run";
+          runBtn.title = "Python-Script ausführen (Strg+Enter)";
+
+          const fileNameInp = document.createElement("input");
+          fileNameInp.type = "text";
+          fileNameInp.className = "script-filename";
+          fileNameInp.value = d.filename;
+          fileNameInp.placeholder = "script.py";
+          fileNameInp.title = "Dateiname zum Speichern";
+          fileNameInp.addEventListener("input", () => {
+            d.filename = fileNameInp.value;
+            api.save();
+          });
+
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = ".py,.txt,text/x-python,text/plain";
+          fileInput.hidden = true;
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "btn btn-sm";
+          loadBtn.textContent = "Laden (.py)";
+          loadBtn.title = "Lokale Python-Datei laden";
+          loadBtn.addEventListener("click", () => fileInput.click());
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn btn-sm";
+          saveBtn.textContent = "Speichern (.py)";
+          saveBtn.title = "Python-Script lokal als .py-Datei speichern";
+
+          const statusEl = document.createElement("span");
+          statusEl.className = "py-status";
+          statusEl.style.marginLeft = "auto";
+          const dot = document.createElement("span");
+          dot.className = "status-dot";
+          const statusTxt = document.createElement("span");
+          statusEl.append(dot, statusTxt);
+
+          const updateStatus = (st) => {
+            if (st === "loading" || st === "calc-loading") {
+              dot.className = "status-dot loading";
+              statusTxt.textContent = "Pyodide wird geladen...";
+            } else if (st === "ready" || st === "calc-ready") {
+              dot.className = "status-dot ready";
+              statusTxt.textContent = "Pyodide bereit";
+            } else if (st === "error") {
+              dot.className = "status-dot error";
+              statusTxt.textContent = "Ladefehler";
+            } else {
+              dot.className = "status-dot";
+              statusTxt.textContent = "Bereit (Lazy-Load)";
+            }
+          };
+          updateStatus(PyodideManager.getStatus());
+          PyodideManager.onStatus(updateStatus);
+
+          tb.append(runBtn, fileNameInp, loadBtn, fileInput, saveBtn, statusEl);
+
+          // Code-Editor mit Zeilennummern
+          const edWrap = document.createElement("div");
+          edWrap.className = "script-editor-wrap";
+
+          const gutter = document.createElement("div");
+          gutter.className = "script-gutter";
+
+          const editor = document.createElement("textarea");
+          editor.className = "script-editor";
+          editor.spellcheck = false;
+          editor.value = d.code;
+          editor.placeholder = "# Python-Programm hier schreiben...";
+
+          const updateGutter = () => {
+            const lineCount = Math.max(1, editor.value.split("\n").length);
+            const nums = [];
+            for (let i = 1; i <= lineCount; i++) nums.push(i);
+            gutter.textContent = nums.join("\n");
+            gutter.scrollTop = editor.scrollTop;
+          };
+          updateGutter();
+
+          editor.addEventListener("input", () => {
+            d.code = editor.value;
+            updateGutter();
+            api.save();
+            api.publish();
+          });
+
+          editor.addEventListener("scroll", () => {
+            gutter.scrollTop = editor.scrollTop;
+          });
+
+          editor.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              runScript();
+            } else if (e.key === "Tab") {
+              e.preventDefault();
+              const s = editor.selectionStart;
+              const end = editor.selectionEnd;
+              editor.value = editor.value.slice(0, s) + "    " + editor.value.slice(end);
+              editor.setSelectionRange(s + 4, s + 4);
+              d.code = editor.value;
+              updateGutter();
+              api.save();
+            }
+          });
+
+          edWrap.append(gutter, editor);
+
+          // Ausgabebereich
+          const outHdr = document.createElement("div");
+          outHdr.className = "script-output-header";
+          const outTitle = document.createElement("span");
+          outTitle.textContent = "Ausgabe";
+          const clearOutBtn = document.createElement("button");
+          clearOutBtn.type = "button";
+          clearOutBtn.className = "btn btn-sm";
+          clearOutBtn.textContent = "Leeren";
+          outHdr.append(outTitle, clearOutBtn);
+
+          const outBox = document.createElement("div");
+          outBox.className = "script-output";
+
+          const renderOutputs = () => {
+            outBox.innerHTML = "";
+            if (!d.outputs.length) {
+              const empty = document.createElement("div");
+              empty.className = "py-line-info";
+              empty.textContent = "Keine Ausgabe.";
+              outBox.appendChild(empty);
+              return;
+            }
+            d.outputs.forEach((item) => {
+              const div = document.createElement("div");
+              if (item.type === "err") div.className = "py-line-err";
+              else if (item.type === "info") div.className = "py-line-info";
+              else div.className = "py-line-out";
+              div.textContent = item.text;
+              outBox.appendChild(div);
+            });
+            outBox.scrollTop = outBox.scrollHeight;
+          };
+          renderOutputs();
+
+          // Laden einer lokalen .py-Datei
+          fileInput.addEventListener("change", () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              d.filename = file.name || "script.py";
+              d.code = String(reader.result || "");
+              fileNameInp.value = d.filename;
+              editor.value = d.code;
+              updateGutter();
+              api.save();
+              api.publish();
+              showToast(`Script „${d.filename}“ geladen`);
+            };
+            reader.readAsText(file);
+            fileInput.value = "";
+          });
+
+          // Lokales Speichern als .py-Datei
+          saveBtn.addEventListener("click", () => {
+            let fname = (fileNameInp.value || "script.py").trim();
+            if (!fname) fname = "script.py";
+            if (!fname.toLowerCase().endsWith(".py")) fname += ".py";
+            d.filename = fname;
+            fileNameInp.value = fname;
+            api.save();
+
+            const blob = new Blob([editor.value], { type: "text/x-python;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fname;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Script als „${fname}“ gespeichert`);
+          });
+
+          clearOutBtn.addEventListener("click", () => {
+            d.outputs = [];
+            api.save();
+            renderOutputs();
+          });
+
+          // Ausführung über Pyodide
+          const runScript = async () => {
+            const code = editor.value;
+            if (!code.trim()) {
+              showToast("Das Script ist leer.");
+              return;
+            }
+            runBtn.disabled = true;
+            runBtn.textContent = "Läuft…";
+            d.outputs = [{ type: "info", text: `Starte ${d.filename || "script.py"}…` }];
+            renderOutputs();
+
+            const t0 = performance.now();
+            let ns = null;
+            try {
+              const py = await PyodideManager.ensureLoaded();
+              // Optional benötigte Pyodide-Pakete (z. B. numpy, sympy) automatisch nachladen
+              try {
+                await py.loadPackagesFromImports(code);
+              } catch (_) {}
+
+              ns = py.globals.get("dict")();
+              const helpers = buildPythonHelpers();
+              ns.set("__js_list_cards", helpers.list_cards);
+              ns.set("__js_get_table", helpers.get_table);
+              ns.set("__js_get_fit", helpers.get_fit);
+              py.runPython(PY_INIT_CODE, { globals: ns });
+
+              const outBuf = [];
+              const errBuf = [];
+              py.setStdout({ batched: (m) => outBuf.push(m) });
+              py.setStderr({ batched: (m) => errBuf.push(m) });
+
+              await py.runPythonAsync(code, { globals: ns });
+
+              const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+              d.outputs = [];
+              if (outBuf.length) d.outputs.push({ type: "out", text: outBuf.join("\n") });
+              if (errBuf.length) d.outputs.push({ type: "err", text: errBuf.join("\n") });
+              d.outputs.push({ type: "info", text: `✓ Beendet in ${elapsed} s` });
+            } catch (err) {
+              d.outputs = [{ type: "err", text: String(err) }];
+            } finally {
+              if (ns && typeof ns.destroy === "function") ns.destroy();
+              runBtn.disabled = false;
+              runBtn.textContent = "▶ Run";
+              api.save();
+              renderOutputs();
+            }
+          };
+
+          runBtn.addEventListener("click", runScript);
+
+          wrap.append(tb, edWrap, outHdr, outBox);
+          container.appendChild(wrap);
+        }
+      });
+
+      /* =========================================================================
        * 11. KARTENTYP "calc" (CALC CAS MIT SYMPY, NUMPY, _, __, ___, GRAPH)
        * ========================================================================= */
       const calcNamespaces = new Map();
@@ -5768,7 +6187,7 @@ def __calc_exec(code, idx):
       const workspaceEl = document.getElementById("workspace");
       const sidebarListEl = document.getElementById("sidebarList");
       const sidebarCountEl = document.getElementById("sidebarCount");
-      const FULLSCREEN_CARD_TYPES = new Set(["markdown", "table", "chart", "fitdata", "calc", "python", "image"]);
+      const FULLSCREEN_CARD_TYPES = new Set(["markdown", "table", "chart", "fitdata", "calc", "python", "script", "image"]);
       let activeFullscreenCardId = null;
       let draggedCardId = null;
 
