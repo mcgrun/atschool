@@ -459,10 +459,15 @@
 
     .card.card-fullscreen .chart-stage {
       flex: 1;
+      max-width: 100%;
       min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .card.card-fullscreen .calc-plot-wrap {
+      max-width: 780px;
     }
 
     .card.card-fullscreen .chart-svg {
@@ -986,10 +991,41 @@
     .chart-stage {
       position: relative;
       width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
+    }
+
+    .calc-plot-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 6px;
+    }
+
+    .calc-plot-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #334155;
+    }
+
+    .calc-plot-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .calc-plot-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
     }
 
     .chart-svg {
@@ -5139,15 +5175,33 @@ def help():
     print("Calc CAS – Befehle:")
     print("  Symbole: x, y, z, t, k, m, n | Funktionen: f, g, h")
     print("  Letzte Ergebnisse: _, __, ___ sowie out[n]")
+    print("  Auswerten: val(f, 3) oder val(expr, {x: 3})")
     print("  Analysis: diff(expr, x), integrate(expr, x), solve(eq, x), null(expr), extrem(expr), kurvendiskussion(expr)")
     print("  LGS: linGs2(a1,b1,c1, a2,b2,c2), linGs3(...)")
-    print("  Tabellen & Plots: tab(expr, a, b, step), graph(expr, xmin, xmax), compdata(xs, ys, expr), fit(xs, ys, deg)")
+    print("  Tabellen & Plots: tab(expr, a, b, step), graph([f, g], -3, 3), compdata(xs, ys, expr), fit(xs, ys, deg)")
     print("  CardBus: list_cards(), get_table(nr), get_fit(nr)")
     return None
 
-def val(expr, subs_dict=None):
-    e = expr.subs(subs_dict) if subs_dict else expr
-    return N(e)
+def val(expr, subs_val=None, var=x):
+    if subs_val is None:
+        return N(expr)
+    if isinstance(subs_val, dict):
+        return N(sympify(expr).subs(subs_val))
+    if isinstance(subs_val, (list, tuple)) and len(subs_val) > 0 and isinstance(subs_val[0], (list, tuple)):
+        return N(sympify(expr).subs(subs_val))
+    if callable(expr) and not isinstance(expr, sp.Basic):
+        if isinstance(subs_val, (list, tuple)):
+            return N(expr(*subs_val))
+        return N(expr(subs_val))
+    if isinstance(expr, sp.Lambda):
+        if isinstance(subs_val, (list, tuple)):
+            return N(expr(*subs_val))
+        return N(expr(subs_val))
+    e = sympify(expr)
+    target = var
+    if target not in e.free_symbols and len(e.free_symbols) == 1:
+        target = next(iter(e.free_symbols))
+    return N(e.subs(target, subs_val))
 
 def null(expr, var=x):
     return solve(Eq(expr, 0), var)
@@ -5200,10 +5254,28 @@ def tab(expr, start=0, stop=5, step=1, var=x):
     return None
 
 def _eval_curve(expr, xs, var=x):
-    e = sympify(expr)
+    if callable(expr) and not isinstance(expr, sp.Basic):
+        ys = []
+        for xv in xs:
+            try:
+                v = complex(expr(xv))
+                if abs(v.imag) < 1e-9 and math.isfinite(v.real):
+                    ys.append(float(v.real))
+                else:
+                    ys.append(None)
+            except Exception:
+                ys.append(None)
+        return ys
+    if isinstance(expr, sp.Lambda):
+        e = expr(var)
+    else:
+        e = sympify(expr)
+    target = var
+    if target not in e.free_symbols and len(e.free_symbols) == 1:
+        target = next(iter(e.free_symbols))
     ys = []
     try:
-        fn = lambdify(var, e, modules=["numpy", "math"])
+        fn = lambdify(target, e, modules=["numpy", "math"])
         arr = fn(np.array(xs, dtype=float))
         if np.ndim(arr) == 0:
             arr = np.full(len(xs), float(arr))
@@ -5214,7 +5286,7 @@ def _eval_curve(expr, xs, var=x):
     except Exception:
         for xv in xs:
             try:
-                v = complex(N(e.subs(var, xv)))
+                v = complex(N(e.subs(target, xv)))
                 if abs(v.imag) < 1e-9 and math.isfinite(v.real):
                     ys.append(float(v.real))
                 else:
@@ -5227,12 +5299,13 @@ def graph(exprs, xmin=-5, xmax=5, ymin=None, ymax=None, var=x):
     if not isinstance(exprs, (list, tuple)):
         exprs = [exprs]
     xs = np.linspace(float(xmin), float(xmax), 260).tolist()
-    colors = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#d97706"]
+    colors = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#d97706", "#0891b2", "#db2777"]
     series = []
     for idx, ex in enumerate(exprs):
         ys = _eval_curve(ex, xs, var=var)
+        lbl = getattr(ex, "__name__", None) or str(ex)
         series.append({
-            "label": str(ex),
+            "label": lbl,
             "color": colors[idx % len(colors)],
             "xs": xs,
             "ys": ys
@@ -5360,8 +5433,8 @@ def __calc_exec(code, idx):
 `;
 
       function renderCalcInlinePlot(plotData) {
-        const W = 600, H = 270;
-        const pad = { top: 18, right: 20, bottom: 38, left: 54 };
+        const W = 540, H = 260;
+        const pad = { top: 18, right: 20, bottom: 36, left: 52 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
@@ -5399,7 +5472,7 @@ def __calc_exec(code, idx):
 
         const clipId = "calc_clip_" + Math.random().toString(36).slice(2, 9);
         const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H });
-        svg.style.cssText = "display:block; width:100%; height:auto; max-width:100%; background:#fff; border:1px solid var(--border); border-radius:8px; margin-top:6px;";
+        svg.style.cssText = "display:block; width:100%; height:auto; max-width:100%; background:#fff; border:1px solid var(--border); border-radius:8px;";
 
         const defs = mk("defs");
         const cp = mk("clipPath", { id: clipId });
@@ -5454,7 +5527,29 @@ def __calc_exec(code, idx):
         });
 
         svg.appendChild(grp);
-        return svg;
+
+        const wrap = document.createElement("div");
+        wrap.className = "calc-plot-wrap";
+        wrap.appendChild(svg);
+
+        if (Array.isArray(plotData.series) && plotData.series.length > 0) {
+          const legend = document.createElement("div");
+          legend.className = "calc-plot-legend";
+          plotData.series.forEach((s) => {
+            const item = document.createElement("span");
+            item.className = "calc-plot-legend-item";
+            const sw = document.createElement("span");
+            sw.className = "calc-plot-swatch";
+            sw.style.background = s.color || "#2563eb";
+            const txt = document.createElement("span");
+            txt.textContent = s.label || "";
+            item.append(sw, txt);
+            legend.appendChild(item);
+          });
+          wrap.appendChild(legend);
+        }
+
+        return wrap;
       }
 
       CardRegistry.register("calc", {
