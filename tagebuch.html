@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tagebuch</title>
+  <title>Mein Tagebuch</title>
   <style>
     /* =========================================================
        CSS-Variablen & Theme (Light / Dark Mode)
@@ -150,7 +150,7 @@
       background: transparent;
       color: var(--text-primary);
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       letter-spacing: -0.02em;
       line-height: 1.2;
       outline: none;
@@ -219,6 +219,59 @@
       background: rgba(220, 38, 38, 0.1);
     }
 
+    /* Modus-Filter (Alle / Tagebuch / Planung) */
+    .mode-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-filter-btn {
+      height: 30px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .mode-filter-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-filter-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-filter-btn.active[data-mode-filter="diary"] {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .mode-filter-btn.active[data-mode-filter="plan"] {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .mode-count {
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
     /* Suche */
     .search-wrap {
       position: relative;
@@ -278,7 +331,7 @@
       background: var(--bg-surface-alt);
     }
 
-    /* Kompakte Filter-Leiste */
+    /* Kompakte Icon-Filter-Leiste */
     .filter-bar {
       display: flex;
       align-items: center;
@@ -383,11 +436,59 @@
       gap: 8px;
     }
 
+    .entry-card.is-plan {
+      border-style: dashed;
+      border-left-style: solid;
+      background: color-mix(in srgb, #f59e0b 4%, var(--bg-surface));
+    }
+
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-toggle-pill {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .mode-toggle-pill:active {
+      transform: scale(0.95);
+    }
+
+    .mode-toggle-pill.is-diary {
+      background: rgba(37, 99, 235, 0.1);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: var(--accent);
+    }
+
+    .mode-toggle-pill.is-plan {
+      background: rgba(217, 119, 6, 0.14);
+      border-color: rgba(217, 119, 6, 0.45);
+      color: #d97706;
+    }
+
+    [data-theme="dark"] .mode-toggle-pill.is-plan {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.45);
     }
 
     .card-date {
@@ -462,6 +563,7 @@
     .card-photo-wrap {
       margin-top: 2px;
       cursor: zoom-in;
+      align-self: flex-start;
     }
 
     .card-photo {
@@ -607,9 +709,48 @@
       margin-left: auto;
     }
 
+    /* Kompakter Modus-Umschalter im Editor */
+    .editor-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .editor-mode-btn {
+      height: 30px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .editor-mode-btn.active[data-editor-mode="diary"] {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .editor-mode-btn.active[data-editor-mode="plan"] {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    /* Kompakte obere Editor-Zeile */
     .editor-top-row {
       display: grid;
-      grid-template-columns: 185px 1fr;
+      grid-template-columns: 190px 1fr;
       gap: 8px;
       flex-shrink: 0;
     }
@@ -620,28 +761,7 @@
       }
     }
 
-    .form-input,
-    .form-textarea {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .form-input {
-      height: 36px;
-    }
-
-    .form-input:focus,
-    .form-textarea:focus {
-      border-color: var(--accent);
-    }
-
-    /* Kompakter Icon-Picker: 2 Reihen à 6 kleine Icon-Buttons */
+    /* Sehr kompakter Icon-Picker: 2 Reihen à 6 kleine Icon-Buttons */
     .icon-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -654,23 +774,18 @@
       height: 36px;
       padding: 0;
       border-radius: var(--radius-sm);
-      border: 2px solid var(--border-color);
+      border: 1.5px solid var(--border-color);
       background: var(--bg-surface-alt);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: border-color 0.12s, background 0.12s, transform 0.1s;
-    }
-
-    .icon-option svg {
-      width: 20px;
-      height: 20px;
-      display: block;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
 
     .icon-option:hover {
-      border-color: var(--text-muted);
+      border-color: var(--opt-color, var(--accent));
+      background: var(--bg-surface);
     }
 
     .icon-option:active {
@@ -679,20 +794,27 @@
 
     .icon-option.selected {
       border-color: var(--opt-color, var(--accent));
-      background: var(--bg-surface);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--opt-color, #2563eb) 22%, transparent);
+      background: color-mix(in srgb, var(--opt-color, #2563eb) 14%, var(--bg-surface));
+      box-shadow: 0 0 0 1px var(--opt-color, var(--accent));
+    }
+
+    .icon-option svg {
+      width: 20px;
+      height: 20px;
+      display: block;
     }
 
     .icon-order-badge {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 15px;
-      height: 15px;
+      top: -4px;
+      right: -4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 3px;
       border-radius: var(--radius-full);
       background: var(--opt-color, var(--accent));
       color: #ffffff;
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       font-weight: 800;
       display: none;
       align-items: center;
@@ -701,57 +823,83 @@
     }
 
     .icon-option.selected .icon-order-badge {
-      display: flex;
+      display: inline-flex;
     }
 
-    /* Großer, dominanter Textbereich */
+    /* Großer Textbereich im Editor */
     .editor-text-wrap {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      flex: 1;
       min-height: 260px;
     }
 
     .editor-textarea {
-      flex: 1;
       width: 100%;
+      flex: 1;
       min-height: 260px;
       padding: 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-color);
       background: var(--bg-input);
       color: var(--text-primary);
-      font-size: 0.98rem;
-      line-height: 1.6;
+      font-size: 0.96rem;
+      line-height: 1.55;
       resize: vertical;
       outline: none;
+      transition: border-color 0.15s;
     }
 
     .editor-textarea:focus {
       border-color: var(--accent);
     }
 
-    /* Kompakte Bottom-Metadaten-Zeile (GPS & Foto) */
+    /* Kompakte Metadaten-Leiste: GPS & Foto */
     .editor-meta-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
     .meta-loc-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 140px;
       display: flex;
       align-items: center;
-      gap: 4px;
-      flex: 1;
-      min-width: 180px;
     }
 
     .meta-loc-input {
       height: 34px;
-      font-size: 0.84rem;
-      padding: 4px 8px;
+      padding-right: 28px;
+      font-size: 0.86rem;
+    }
+
+    .mini-clear-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .meta-loc-wrap .mini-clear-btn {
+      position: absolute;
+      right: 5px;
+    }
+
+    .mini-clear-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
     }
 
     .photo-thumb-chip {
@@ -769,57 +917,70 @@
     }
 
     .photo-thumb-chip img {
-      width: 28px;
-      height: 28px;
-      object-fit: cover;
+      width: 30px;
+      height: 30px;
       border-radius: 5px;
+      object-fit: cover;
       display: block;
     }
 
-    .mini-clear-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: var(--radius-full);
-      border: none;
-      background: transparent;
+    /* Formulare & Buttons */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--text-secondary);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
     }
 
-    .mini-clear-btn:hover {
-      color: var(--danger);
-      background: rgba(220, 38, 38, 0.1);
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
     }
 
-    /* Buttons */
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+
     .btn {
       height: 38px;
       padding: 0 14px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
-      font-weight: 600;
       font-size: 0.88rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, transform 0.1s;
-      white-space: nowrap;
     }
 
     .btn:active {
       transform: scale(0.97);
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-sm {
       height: 34px;
-      padding: 0 10px;
-      font-size: 0.82rem;
+      padding: 0 11px;
+      font-size: 0.83rem;
     }
 
     .btn-primary {
@@ -852,15 +1013,22 @@
 
     .btn-danger-outline {
       background: transparent;
-      border-color: rgba(220, 38, 38, 0.4);
+      border-color: var(--danger);
       color: var(--danger);
     }
 
     .btn-danger-outline:hover {
-      background: rgba(220, 38, 38, 0.08);
+      background: var(--danger);
+      color: #ffffff;
     }
 
-    /* Settings Sections */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Einstellungen & Status */
     .settings-section {
       padding: 12px;
       border-radius: var(--radius-md);
@@ -873,47 +1041,37 @@
 
     .settings-section h3 {
       margin: 0;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
+      font-weight: 700;
     }
 
-    .settings-section.danger-zone {
+    .danger-zone {
       border-color: rgba(220, 38, 38, 0.35);
-      background: rgba(220, 38, 38, 0.04);
+      background: rgba(220, 38, 38, 0.05);
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .form-label {
-      font-size: 0.8rem;
-      font-weight: 600;
+    .hint-text {
+      margin: 0;
+      font-size: 0.82rem;
       color: var(--text-secondary);
-    }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    @media (max-width: 460px) {
-      .btn-grid {
-        grid-template-columns: 1fr;
-      }
+      line-height: 1.45;
     }
 
     .status-box {
-      font-size: 0.82rem;
+      display: none;
       padding: 8px 10px;
       border-radius: var(--radius-sm);
-      display: none;
+      font-size: 0.82rem;
+      font-weight: 500;
     }
 
     .status-box.visible {
       display: block;
+    }
+
+    .status-box.info {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
     }
 
     .status-box.ok {
@@ -922,22 +1080,11 @@
     }
 
     .status-box.err {
-      background: rgba(220, 38, 38, 0.14);
+      background: rgba(220, 38, 38, 0.12);
       color: var(--danger);
     }
 
-    .status-box.info {
-      background: rgba(37, 99, 235, 0.12);
-      color: var(--accent);
-    }
-
-    .hint-text {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin: 0;
-    }
-
-    /* Passwort-Eingabe mit Sichtbarkeits-Toggle */
+    /* Passwort-Eingabe */
     .pw-input-wrap {
       position: relative;
       display: flex;
@@ -945,22 +1092,22 @@
     }
 
     .pw-input-wrap .form-input {
-      padding-right: 40px;
+      padding-right: 38px;
     }
 
     .pw-toggle-btn {
       position: absolute;
-      right: 4px;
-      width: 30px;
-      height: 30px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: 6px;
       background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
+      color: var(--text-secondary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     .pw-toggle-btn:hover {
@@ -973,11 +1120,11 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       cursor: zoom-out;
     }
 
@@ -987,8 +1134,8 @@
 
     .lightbox-backdrop img {
       max-width: 100%;
-      max-height: 90vh;
-      border-radius: var(--radius-sm);
+      max-height: 92vh;
+      border-radius: var(--radius-md);
       box-shadow: var(--shadow-lg);
     }
 
@@ -996,36 +1143,37 @@
     .toast-container {
       position: fixed;
       left: 50%;
-      bottom: 22px;
+      bottom: 24px;
       transform: translateX(-50%);
       z-index: 90;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       pointer-events: none;
-      width: min(92vw, 360px);
+      width: min(92vw, 380px);
+      align-items: center;
     }
 
     .toast {
       background: #0f172a;
       color: #ffffff;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
       font-weight: 500;
       box-shadow: var(--shadow-lg);
       text-align: center;
     }
 
     [data-theme="dark"] .toast {
-      background: #f8fafc;
+      background: #f1f5f9;
       color: #0f172a;
     }
   </style>
 </head>
 <body>
   <!-- =========================================================
-       Header & Navigation
+       Header mit editierbarem Namen, Aktionen & Filtern
        ========================================================= -->
   <header class="app-header">
     <div class="header-inner">
@@ -1034,11 +1182,10 @@
           <div class="brand-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-              <path d="M8 7h8"/><path d="M8 11h6"/>
             </svg>
           </div>
           <div class="brand-name-wrap" title="Tagebuch-Name bearbeiten">
-            <input id="diaryNameInput" class="brand-name-input" type="text" value="Mein Tagebuch" maxlength="60" aria-label="Name des Tagebuchs" />
+            <input id="diaryNameInput" class="brand-name-input" type="text" value="Mein Tagebuch" aria-label="Name des Tagebuchs" />
             <span class="brand-edit-icon" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
@@ -1049,34 +1196,49 @@
         </div>
 
         <div class="header-actions">
-          <button id="lockSessionBtn" class="icon-btn pw-active" type="button" style="display:none;" title="Passwort aktiv – Klicken zum sofortigen Löschen" aria-label="Gespeichertes Passwort sofort löschen">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <button id="lockSessionBtn" class="icon-btn pw-active" type="button" style="display:none;" title="Passwort sofort aus dem Speicher löschen" aria-label="Passwort-Sitzung sperren">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
               <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
             </svg>
           </button>
-          <button id="headerSaveBtn" class="icon-btn" type="button" title="Lokal speichern (JSON)" aria-label="Lokal speichern (JSON)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="headerSaveBtn" class="icon-btn" type="button" title="Lokal verschlüsselt speichern (JSON)" aria-label="Lokal speichern">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
               <polyline points="17 21 17 13 7 13 7 21"/>
               <polyline points="7 3 7 8 15 8"/>
             </svg>
           </button>
-          <button id="headerLoadBtn" class="icon-btn" type="button" title="Lokal laden (JSON)" aria-label="Lokal laden (JSON)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="headerLoadBtn" class="icon-btn" type="button" title="Lokal laden (JSON)" aria-label="Lokal laden">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
               <path d="M12 11v6"/>
               <path d="m9 14 3-3 3 3"/>
             </svg>
           </button>
-          <button id="themeToggleBtn" class="icon-btn" type="button" title="Hell-/Dunkelmodus umschalten" aria-label="Hell-/Dunkelmodus umschalten"></button>
-          <button id="settingsBtn" class="icon-btn" type="button" title="Einstellungen &amp; Sync" aria-label="Einstellungen &amp; Sync">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="Farbschema wechseln" aria-label="Farbschema wechseln"></button>
+          <button id="settingsBtn" class="icon-btn" type="button" title="Einstellungen &amp; Backup" aria-label="Einstellungen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
         </div>
+      </div>
+
+      <!-- Modus-Filter: Alle / Tagebuch / Planung -->
+      <div id="modeFilterBar" class="mode-filter-bar" role="tablist" aria-label="Nach Modus filtern">
+        <button class="mode-filter-btn active" type="button" data-mode-filter="all" role="tab" aria-selected="true">
+          <span>Alle</span><span id="countAll" class="mode-count">0</span>
+        </button>
+        <button class="mode-filter-btn" type="button" data-mode-filter="diary" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Tagebuch</span><span id="countDiary" class="mode-count">0</span>
+        </button>
+        <button class="mode-filter-btn" type="button" data-mode-filter="plan" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Planung</span><span id="countPlan" class="mode-count">0</span>
+        </button>
       </div>
 
       <!-- Suchfeld -->
@@ -1125,6 +1287,18 @@
 
       <form id="entryForm" class="modal-body">
         <input type="hidden" id="entryId" />
+
+        <!-- Umschalter: Tagebuch vs. Planung -->
+        <div id="editorModeSwitch" class="editor-mode-switch" role="group" aria-label="Eintragstyp wählen">
+          <button type="button" class="editor-mode-btn active" data-editor-mode="diary" aria-pressed="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>Tagebuch</span>
+          </button>
+          <button type="button" class="editor-mode-btn" data-editor-mode="plan" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Planung</span>
+          </button>
+        </div>
 
         <!-- Kompakte obere Zeile: Datum/Uhrzeit & optionaler Titel -->
         <div class="editor-top-row">
@@ -1222,7 +1396,7 @@
 
         <!-- Lokales JSON-Backup -->
         <div class="settings-section">
-          <h3>Lokales Backup (JSON)</h3>
+          <h3>Lokales Backup (verschlüsseltes JSON)</h3>
           <div class="btn-grid">
             <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">JSON Export</button>
             <button id="importJsonBtn" class="btn btn-secondary btn-sm" type="button">JSON Import</button>
@@ -1423,8 +1597,10 @@
          ========================================================= */
       let entries = [];
       let diaryName = DEFAULT_DIARY_NAME;
+      let activeModeFilter = 'all';
       let activeFilter = 'all';
       let searchQuery = '';
+      let currentEntryMode = 'diary';
       let selectedIcons = [];
       let currentPhotoDataUrl = null;
       let confirmCallback = null;
@@ -1448,6 +1624,10 @@
         headerLoadBtn: document.getElementById('headerLoadBtn'),
         themeToggleBtn: document.getElementById('themeToggleBtn'),
         settingsBtn: document.getElementById('settingsBtn'),
+        modeFilterBar: document.getElementById('modeFilterBar'),
+        countAll: document.getElementById('countAll'),
+        countDiary: document.getElementById('countDiary'),
+        countPlan: document.getElementById('countPlan'),
         searchInput: document.getElementById('searchInput'),
         searchClearBtn: document.getElementById('searchClearBtn'),
         filterBar: document.getElementById('filterBar'),
@@ -1461,6 +1641,7 @@
         cancelEditorBtn: document.getElementById('cancelEditorBtn'),
         deleteEntryBtn: document.getElementById('deleteEntryBtn'),
         entryForm: document.getElementById('entryForm'),
+        editorModeSwitch: document.getElementById('editorModeSwitch'),
         entryId: document.getElementById('entryId'),
         entryDate: document.getElementById('entryDate'),
         entryTitle: document.getElementById('entryTitle'),
@@ -1494,7 +1675,7 @@
         applyCodeBtn: document.getElementById('applyCodeBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
 
-        // Confirm, Lightbox, Toast
+        // Confirm, Password, Lightbox, Toast
         confirmModal: document.getElementById('confirmModal'),
         confirmTitle: document.getElementById('confirmTitle'),
         confirmMessage: document.getElementById('confirmMessage'),
@@ -1822,6 +2003,7 @@
         return {
           id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : generateId(),
           date: dateIso,
+          mode: raw.mode === 'plan' ? 'plan' : 'diary',
           title: typeof raw.title === 'string' ? raw.title : '',
           text: typeof raw.text === 'string' ? raw.text : '',
           icons: cleanIcons,
@@ -2038,19 +2220,41 @@
       }
 
       /* =========================================================
-         Rendering: Filter-Leiste & Eintrags-Liste
+         Rendering: Modus-Filter, Icon-Filter & Eintrags-Liste
          ========================================================= */
+      function renderModeFilterBar() {
+        let diaryCount = 0;
+        let planCount = 0;
+        entries.forEach(function (e) {
+          if (e.mode === 'plan') planCount++;
+          else diaryCount++;
+        });
+        els.countAll.textContent = String(entries.length);
+        els.countDiary.textContent = String(diaryCount);
+        els.countPlan.textContent = String(planCount);
+
+        const btns = els.modeFilterBar.querySelectorAll('[data-mode-filter]');
+        btns.forEach(function (btn) {
+          const isActive = btn.dataset.modeFilter === activeModeFilter;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+      }
+
       function renderFilterBar() {
+        const modeEntries = entries.filter(function (e) {
+          return activeModeFilter === 'all' || (e.mode || 'diary') === activeModeFilter;
+        });
         const counts = {};
         ICONS.forEach(function (i) { counts[i.id] = 0; });
-        entries.forEach(function (e) {
+        modeEntries.forEach(function (e) {
           (e.icons || []).forEach(function (id) {
             if (counts[id] !== undefined) counts[id]++;
           });
         });
 
         let html = '<button class="filter-chip ' + (activeFilter === 'all' ? 'active' : '') + '" data-filter="all" type="button">' +
-          '<span>Alle</span><span class="chip-count">' + entries.length + '</span></button>';
+          '<span>Alle</span><span class="chip-count">' + modeEntries.length + '</span></button>';
 
         ICONS.forEach(function (icon) {
           html += '<button class="filter-chip ' + (activeFilter === icon.id ? 'active' : '') + '" data-filter="' + icon.id + '" type="button" title="' + escapeHtml(icon.label) + '">' +
@@ -2066,6 +2270,10 @@
         const q = searchQuery.trim().toLowerCase();
         return entries
           .filter(function (e) {
+            const entryMode = e.mode === 'plan' ? 'plan' : 'diary';
+            if (activeModeFilter !== 'all' && entryMode !== activeModeFilter) {
+              return false;
+            }
             if (activeFilter !== 'all' && (e.icons || []).indexOf(activeFilter) === -1) {
               return false;
             }
@@ -2091,15 +2299,23 @@
                 '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>' +
               '</svg>' +
               '<h3>' + (entries.length === 0 ? 'Noch keine Einträge' : 'Keine Treffer') + '</h3>' +
-              '<p>' + (entries.length === 0 ? 'Tippe unten rechts auf das "+", um deinen ersten Tagebucheintrag zu schreiben.' : 'Passe Suche oder Icon-Filter an.') + '</p>' +
+              '<p>' + (entries.length === 0 ? 'Tippe unten rechts auf das "+", um deinen ersten Eintrag anzulegen.' : 'Passe Suche, Modus oder Icon-Filter an.') + '</p>' +
             '</div>';
           return;
         }
 
         els.entryList.innerHTML = filtered.map(function (entry) {
+          const entryMode = entry.mode === 'plan' ? 'plan' : 'diary';
+          const isPlan = entryMode === 'plan';
           const entryIcons = Array.isArray(entry.icons) ? entry.icons : [];
           const primaryIcon = ICON_MAP[entryIcons[0]];
-          const accentColor = primaryIcon ? primaryIcon.color : '#64748b';
+          const accentColor = primaryIcon ? primaryIcon.color : (isPlan ? '#d97706' : '#64748b');
+
+          const modeToggleHtml = '<button class="mode-toggle-pill ' + (isPlan ? 'is-plan' : 'is-diary') + '" data-toggle-mode="' + escapeHtml(entry.id) + '" type="button" title="Klicken zum Umschalten zwischen Planung und Tagebuch">' +
+            (isPlan
+              ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Planung</span>'
+              : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>Tagebuch</span>') +
+          '</button>';
 
           const badgesHtml = entryIcons.map(function (id) {
             const ic = ICON_MAP[id];
@@ -2117,7 +2333,6 @@
           const photoHtml = entry.photo
             ? '<div class="card-photo-wrap" data-photo-zoom="' + escapeHtml(entry.id) + '"><img class="card-photo" src="' + entry.photo + '" alt="Foto zum Eintrag" loading="lazy" /></div>'
             : '';
-
           const locationHtml = entry.location
             ? '<a class="card-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
                 '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
@@ -2125,10 +2340,13 @@
               '</a>'
             : '';
 
-          return '<article class="entry-card" style="--card-accent:' + accentColor + ';">' +
+          return '<article class="entry-card ' + (isPlan ? 'is-plan' : '') + '" style="--card-accent:' + accentColor + ';">' +
             '<div class="card-header">' +
               '<span class="card-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
-              '<button class="card-edit-btn" data-edit="' + escapeHtml(entry.id) + '" type="button">Bearbeiten</button>' +
+              '<div class="card-header-right">' +
+                modeToggleHtml +
+                '<button class="card-edit-btn" data-edit="' + escapeHtml(entry.id) + '" type="button">Bearbeiten</button>' +
+              '</div>' +
             '</div>' +
             (badgesHtml ? '<div class="card-badges">' + badgesHtml + '</div>' : '') +
             titleHtml + textHtml + photoHtml + locationHtml +
@@ -2137,6 +2355,7 @@
       }
 
       function renderAll() {
+        renderModeFilterBar();
         renderFilterBar();
         renderTimeline();
       }
@@ -2144,6 +2363,15 @@
       /* =========================================================
          Editor Modal & Kompakter Icon-Picker
          ========================================================= */
+      function updateEditorModeUI() {
+        const btns = els.editorModeSwitch.querySelectorAll('[data-editor-mode]');
+        btns.forEach(function (btn) {
+          const isActive = btn.dataset.editorMode === currentEntryMode;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+      }
+
       function renderIconGrid() {
         els.iconGrid.innerHTML = ICONS.map(function (icon) {
           const idx = selectedIcons.indexOf(icon.id);
@@ -2178,6 +2406,7 @@
           els.entryTitle.value = entryToEdit.title || '';
           els.entryText.value = entryToEdit.text || '';
           els.entryLocation.value = entryToEdit.location || '';
+          currentEntryMode = entryToEdit.mode === 'plan' ? 'plan' : 'diary';
           selectedIcons = Array.isArray(entryToEdit.icons) ? entryToEdit.icons.slice() : [];
           currentPhotoDataUrl = entryToEdit.photo || null;
           els.deleteEntryBtn.style.display = 'inline-flex';
@@ -2188,11 +2417,13 @@
           els.entryTitle.value = '';
           els.entryText.value = '';
           els.entryLocation.value = '';
+          currentEntryMode = activeModeFilter === 'plan' ? 'plan' : 'diary';
           selectedIcons = activeFilter !== 'all' ? [activeFilter] : [];
           currentPhotoDataUrl = null;
           els.deleteEntryBtn.style.display = 'none';
         }
 
+        updateEditorModeUI();
         updateLocationClearVisibility();
         updatePhotoPreview();
         renderIconGrid();
@@ -2388,6 +2619,20 @@
         applyTheme(current === 'dark' ? 'light' : 'dark');
       });
 
+      els.modeFilterBar.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-mode-filter]');
+        if (!btn) return;
+        activeModeFilter = btn.dataset.modeFilter;
+        renderAll();
+      });
+
+      els.editorModeSwitch.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-editor-mode]');
+        if (!btn) return;
+        currentEntryMode = btn.dataset.editorMode === 'plan' ? 'plan' : 'diary';
+        updateEditorModeUI();
+      });
+
       els.searchInput.addEventListener('input', function () {
         searchQuery = els.searchInput.value;
         els.searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
@@ -2510,6 +2755,7 @@
         const entryData = {
           id: id || generateId(),
           date: dateVal,
+          mode: currentEntryMode,
           title: title,
           text: text,
           icons: selectedIcons.slice(),
@@ -2519,7 +2765,11 @@
 
         if (id) {
           const idx = entries.findIndex(function (item) { return item.id === id; });
-          if (idx !== -1) entries[idx] = entryData;
+          if (idx !== -1) {
+            entries[idx] = entryData;
+          } else {
+            entries.unshift(entryData);
+          }
           showToast('Eintrag aktualisiert.');
         } else {
           entries.unshift(entryData);
@@ -2531,8 +2781,21 @@
         closeEditor();
       });
 
-      /* Timeline-Klicks: ToDo-Toggle, Bearbeiten, Foto-Lightbox */
+      /* Timeline-Klicks: Modus-Toggle, ToDo-Toggle, Bearbeiten, Foto-Lightbox */
       els.entryList.addEventListener('click', function (e) {
+        const modeToggleEl = e.target.closest('[data-toggle-mode]');
+        if (modeToggleEl) {
+          const id = modeToggleEl.dataset.toggleMode;
+          const item = entries.find(function (x) { return x.id === id; });
+          if (item) {
+            item.mode = item.mode === 'plan' ? 'diary' : 'plan';
+            saveEntries();
+            renderAll();
+            showToast(item.mode === 'plan' ? 'Auf "Planung" umgestellt.' : 'Auf "Tagebuch" umgestellt.');
+          }
+          return;
+        }
+
         const toggleEl = e.target.closest('[data-toggle-todo]');
         if (toggleEl) {
           const id = toggleEl.dataset.toggleTodo;
