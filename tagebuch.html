@@ -560,6 +560,47 @@
       color: var(--text-primary);
     }
 
+    .card-text.is-collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-text.is-expandable {
+      cursor: pointer;
+    }
+
+    .entry-card.is-collapsed .card-photo-wrap {
+      display: none;
+    }
+
+    .card-expand-btn {
+      align-self: flex-start;
+      padding: 2px 8px;
+      margin-top: -2px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      background: var(--bg-surface-alt);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .card-expand-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+    }
+
+    .card-expand-btn.is-hidden {
+      display: none;
+    }
+
     .card-photo-wrap {
       margin-top: 2px;
       cursor: zoom-in;
@@ -1603,6 +1644,7 @@
       let currentEntryMode = 'diary';
       let selectedIcons = [];
       let currentPhotoDataUrl = null;
+      const expandedEntryIds = new Set();
       let confirmCallback = null;
       let passwordModalHandler = null;
       let passwordModalMode = 'encrypt';
@@ -2307,6 +2349,7 @@
         els.entryList.innerHTML = filtered.map(function (entry) {
           const entryMode = entry.mode === 'plan' ? 'plan' : 'diary';
           const isPlan = entryMode === 'plan';
+          const isExpanded = expandedEntryIds.has(entry.id);
           const entryIcons = Array.isArray(entry.icons) ? entry.icons : [];
           const primaryIcon = ICON_MAP[entryIcons[0]];
           const accentColor = primaryIcon ? primaryIcon.color : (isPlan ? '#d97706' : '#64748b');
@@ -2329,9 +2372,20 @@
           }).join('');
 
           const titleHtml = entry.title ? '<h3 class="card-title">' + escapeHtml(entry.title) + '</h3>' : '';
-          const textHtml = entry.text ? '<p class="card-text">' + escapeHtml(entry.text) + '</p>' : '';
+          const textHtml = entry.text
+            ? '<p class="card-text ' + (isExpanded ? 'is-expandable' : 'is-collapsed') + '" data-card-text="' + escapeHtml(entry.id) + '">' + escapeHtml(entry.text) + '</p>'
+            : '';
           const photoHtml = entry.photo
             ? '<div class="card-photo-wrap" data-photo-zoom="' + escapeHtml(entry.id) + '"><img class="card-photo" src="' + entry.photo + '" alt="Foto zum Eintrag" loading="lazy" /></div>'
+            : '';
+          const expandLabel = isExpanded
+            ? 'Weniger anzeigen'
+            : (entry.photo ? 'Mehr anzeigen (inkl. Foto)' : 'Mehr anzeigen');
+          const expandIcon = isExpanded
+            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>'
+            : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+          const expandBtnHtml = (entry.text || entry.photo)
+            ? '<button class="card-expand-btn ' + (isExpanded || entry.photo ? '' : 'is-hidden') + '" data-toggle-expand="' + escapeHtml(entry.id) + '" type="button" aria-expanded="' + String(isExpanded) + '"><span>' + expandLabel + '</span>' + expandIcon + '</button>'
             : '';
           const locationHtml = entry.location
             ? '<a class="card-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
@@ -2340,7 +2394,7 @@
               '</a>'
             : '';
 
-          return '<article class="entry-card ' + (isPlan ? 'is-plan' : '') + '" style="--card-accent:' + accentColor + ';">' +
+          return '<article class="entry-card ' + (isPlan ? 'is-plan ' : '') + (isExpanded ? '' : 'is-collapsed') + '" data-entry-id="' + escapeHtml(entry.id) + '" style="--card-accent:' + accentColor + ';">' +
             '<div class="card-header">' +
               '<span class="card-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
               '<div class="card-header-right">' +
@@ -2349,9 +2403,29 @@
               '</div>' +
             '</div>' +
             (badgesHtml ? '<div class="card-badges">' + badgesHtml + '</div>' : '') +
-            titleHtml + textHtml + photoHtml + locationHtml +
+            titleHtml + textHtml + photoHtml + expandBtnHtml + locationHtml +
           '</article>';
         }).join('');
+
+        updateExpandButtons();
+      }
+
+      /* Prüft nach dem Rendern, welche eingeklappten Texte mehr als 3 Zeilen haben */
+      function updateExpandButtons() {
+        const cards = els.entryList.querySelectorAll('.entry-card.is-collapsed');
+        cards.forEach(function (card) {
+          const textEl = card.querySelector('.card-text.is-collapsed');
+          const btnEl = card.querySelector('.card-expand-btn');
+          const hasPhoto = !!card.querySelector('.card-photo-wrap');
+          const overflows = textEl ? (textEl.scrollHeight > textEl.clientHeight + 2) : false;
+          if (overflows || hasPhoto) {
+            if (btnEl) btnEl.classList.remove('is-hidden');
+            if (textEl) textEl.classList.add('is-expandable');
+          } else {
+            if (btnEl) btnEl.classList.add('is-hidden');
+            if (textEl) textEl.classList.remove('is-expandable');
+          }
+        });
       }
 
       function renderAll() {
@@ -2360,9 +2434,6 @@
         renderTimeline();
       }
 
-      /* =========================================================
-         Editor Modal & Kompakter Icon-Picker
-         ========================================================= */
       function updateEditorModeUI() {
         const btns = els.editorModeSwitch.querySelectorAll('[data-editor-mode]');
         btns.forEach(function (btn) {
@@ -2764,15 +2835,15 @@
         };
 
         if (id) {
-          const idx = entries.findIndex(function (item) { return item.id === id; });
+          const idx = entries.findIndex(function (x) { return x.id === id; });
           if (idx !== -1) {
             entries[idx] = entryData;
           } else {
-            entries.unshift(entryData);
+            entries.push(entryData);
           }
           showToast('Eintrag aktualisiert.');
         } else {
-          entries.unshift(entryData);
+          entries.push(entryData);
           showToast('Eintrag gespeichert.');
         }
 
@@ -2781,7 +2852,7 @@
         closeEditor();
       });
 
-      /* Timeline-Klicks: Modus-Toggle, ToDo-Toggle, Bearbeiten, Foto-Lightbox */
+      /* Timeline-Klicks: Modus-Toggle, ToDo-Toggle, Auf-/Einklappen, Bearbeiten, Foto-Lightbox */
       els.entryList.addEventListener('click', function (e) {
         const modeToggleEl = e.target.closest('[data-toggle-mode]');
         if (modeToggleEl) {
@@ -2793,6 +2864,30 @@
             renderAll();
             showToast(item.mode === 'plan' ? 'Auf "Planung" umgestellt.' : 'Auf "Tagebuch" umgestellt.');
           }
+          return;
+        }
+
+        const expandEl = e.target.closest('[data-toggle-expand]');
+        if (expandEl) {
+          const id = expandEl.dataset.toggleExpand;
+          if (expandedEntryIds.has(id)) {
+            expandedEntryIds.delete(id);
+          } else {
+            expandedEntryIds.add(id);
+          }
+          renderTimeline();
+          return;
+        }
+
+        const cardTextEl = e.target.closest('.card-text.is-expandable');
+        if (cardTextEl) {
+          const id = cardTextEl.dataset.cardText;
+          if (expandedEntryIds.has(id)) {
+            expandedEntryIds.delete(id);
+          } else {
+            expandedEntryIds.add(id);
+          }
+          renderTimeline();
           return;
         }
 
@@ -2995,6 +3090,9 @@
           els.lightbox.classList.remove('open');
         }
       });
+
+      /* Bei Fenstergrößenänderung prüfen, welche Texte über 3 Zeilen laufen */
+      window.addEventListener('resize', updateExpandButtons);
 
       /* =========================================================
          Initialisierung
