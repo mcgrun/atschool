@@ -6,49 +6,50 @@
   <title>Mein Tagebuch</title>
   <style>
     /* =========================================================
-       CSS-Variablen & Theme (Light / Dark Mode)
+       Design-Tokens (Light & Dark Mode)
        ========================================================= */
     :root {
-      --bg-app: #f3f5f8;
-      --bg-surface: #ffffff;
-      --bg-surface-alt: #f8fafc;
-      --bg-input: #ffffff;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
-      --border-color: #e2e8f0;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --plan-bg: #fffbeb;
+      --plan-border: #f59e0b;
+      --plan-text: #b45309;
       --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --success: #059669;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.18);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 18px;
-      --radius-full: 9999px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.14);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
     }
 
     [data-theme="dark"] {
-      --bg-app: #0b1120;
-      --bg-surface: #1e293b;
-      --bg-surface-alt: #263349;
-      --bg-input: #0f172a;
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --border-color: #334155;
-      --accent: #3b82f6;
-      --accent-hover: #60a5fa;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --plan-bg: rgba(245, 158, 11, 0.08);
+      --plan-border: #d97706;
+      --plan-text: #fbbf24;
       --danger: #ef4444;
-      --danger-hover: #f87171;
-      --success: #10b981;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
-      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
     * {
@@ -59,18 +60,11 @@
     html, body {
       margin: 0;
       padding: 0;
-      font-family: var(--font-sans);
-      background-color: var(--bg-app);
-      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    button, input, textarea {
-      font-family: inherit;
-      font-size: 1rem;
-      color: inherit;
     }
 
     /* =========================================================
@@ -80,15 +74,18 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background-color: var(--bg-surface);
-      border-bottom: 1px solid var(--border-color);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
     }
 
     .header-inner {
-      max-width: 760px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 10px 14px 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .header-top {
@@ -96,101 +93,82 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
       flex: 1;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #ffffff;
-      display: flex;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
     }
 
-    .brand-name-wrap {
+    .brand-text {
       display: flex;
-      align-items: center;
-      gap: 4px;
+      flex-direction: column;
       min-width: 0;
       flex: 1;
-      max-width: 240px;
-      padding: 2px 6px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      transition: border-color 0.15s, background-color 0.15s;
     }
 
-    .brand-name-wrap:hover {
-      border-color: var(--border-color);
-      background-color: var(--bg-surface-alt);
-    }
-
-    .brand-name-wrap:focus-within {
-      border-color: var(--accent);
-      background-color: var(--bg-input);
-    }
-
-    .brand-name-input {
+    .diary-name-input {
       width: 100%;
-      min-width: 60px;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
+      max-width: 320px;
+      font-size: 1.05rem;
       font-weight: 700;
-      font-size: 1.08rem;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 2px 6px;
+      margin-left: -6px;
       outline: none;
-      padding: 2px 0;
-      text-overflow: ellipsis;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .brand-edit-icon {
-      color: var(--text-muted);
-      flex-shrink: 0;
-      pointer-events: none;
-      display: flex;
-      opacity: 0.7;
+    .diary-name-input:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
     }
 
-    .brand-count {
+    .diary-name-input:focus {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+
+    .header-subtitle {
       font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-surface-alt);
-      border: 1px solid var(--border-color);
-      padding: 2px 7px;
-      border-radius: var(--radius-full);
-      flex-shrink: 0;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface-alt);
-      color: var(--text-primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -199,8 +177,8 @@
     }
 
     .icon-btn:hover {
-      border-color: var(--accent);
-      background: var(--bg-surface);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .icon-btn:active {
@@ -208,101 +186,48 @@
     }
 
     .icon-btn.pw-active {
+      background: var(--success-soft);
       border-color: var(--success);
       color: var(--success);
-      background: rgba(5, 150, 105, 0.1);
     }
 
-    .icon-btn.pw-active:hover {
-      border-color: var(--danger);
-      color: var(--danger);
-      background: rgba(220, 38, 38, 0.1);
-    }
-
-    /* Modus-Filter (Alle / Tagebuch / Planung) */
-    .mode-filter-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 3px;
-      margin-bottom: 8px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface-alt);
-      border: 1px solid var(--border-color);
-    }
-
-    .mode-filter-btn {
-      height: 30px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      display: inline-flex;
+    /* Suche & Modus-Filter */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      gap: 8px;
     }
 
-    .mode-filter-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .mode-filter-btn.active {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .mode-filter-btn.active[data-mode-filter="diary"] {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .mode-filter-btn.active[data-mode-filter="plan"] {
-      background: #d97706;
-      color: #ffffff;
-    }
-
-    .mode-count {
-      font-size: 0.72rem;
-      opacity: 0.85;
-    }
-
-    /* Suche */
-    .search-wrap {
+    .search-box {
       position: relative;
-      margin-bottom: 8px;
+      flex: 1;
+      min-width: 180px;
     }
 
-    .search-icon {
+    .search-box svg {
       position: absolute;
-      left: 11px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
       pointer-events: none;
-      display: flex;
     }
 
     .search-input {
       width: 100%;
       height: 36px;
-      padding: 0 34px 0 34px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
+      padding: 0 32px 0 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
       font-size: 0.9rem;
       outline: none;
-      transition: border-color 0.15s;
     }
 
     .search-input:focus {
-      border-color: var(--accent);
+      border-color: var(--primary);
     }
 
     .search-clear {
@@ -310,25 +235,56 @@
       right: 6px;
       top: 50%;
       transform: translateY(-50%);
-      width: 24px;
-      height: 24px;
       border: none;
-      border-radius: var(--radius-full);
       background: transparent;
       color: var(--text-muted);
       cursor: pointer;
+      padding: 4px;
       display: none;
-      align-items: center;
-      justify-content: center;
+      border-radius: 6px;
     }
 
     .search-clear.visible {
       display: inline-flex;
     }
 
-    .search-clear:hover {
-      color: var(--text-primary);
-      background: var(--bg-surface-alt);
+    .mode-filter-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .mode-filter-btn.active.mode-plan {
+      background: var(--plan-border);
+      color: #fff;
+    }
+
+    .mode-count {
+      font-size: 0.72rem;
+      opacity: 0.85;
     }
 
     /* Kompakte Icon-Filter-Leiste */
@@ -346,56 +302,48 @@
     }
 
     .filter-chip {
-      height: 30px;
-      padding: 0 9px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface-alt);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
 
     .filter-chip:hover {
-      border-color: var(--accent);
+      border-color: var(--primary);
     }
 
     .filter-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .filter-chip.active .chip-icon {
+      color: #fff !important;
     }
 
     .filter-chip .chip-count {
-      font-size: 0.72rem;
-      opacity: 0.85;
-    }
-
-    .chip-svg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .chip-svg svg {
-      width: 16px;
-      height: 16px;
-      display: block;
+      font-size: 0.7rem;
+      opacity: 0.75;
     }
 
     /* =========================================================
-       Main Content & Timeline-Karten
+       Hauptbereich / Timeline
        ========================================================= */
     .main-container {
-      max-width: 760px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 14px 14px 92px;
+      padding: 14px 14px 96px;
     }
 
     .entry-list {
@@ -407,227 +355,229 @@
     .empty-state {
       text-align: center;
       padding: 48px 20px;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      border: 1px dashed var(--border-color);
-      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
     }
 
-    .empty-state h3 {
-      margin: 12px 0 4px;
-      font-size: 1.02rem;
-      color: var(--text-primary);
+    .empty-state h2 {
+      margin: 12px 0 6px;
+      font-size: 1.1rem;
+      color: var(--text);
     }
 
     .empty-state p {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
+    /* Eintrags-Karte */
     .entry-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-left: 4px solid var(--card-accent, var(--accent));
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: border-color 0.15s;
     }
 
     .entry-card.is-plan {
-      border-style: dashed;
-      border-left-style: solid;
-      background: color-mix(in srgb, #f59e0b 4%, var(--bg-surface));
+      background: var(--plan-bg);
+      border: 1.5px dashed var(--plan-border);
     }
 
-    .card-header {
+    .entry-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .card-header-right {
+    .entry-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .entry-date {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .entry-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .entry-top-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
-    .mode-toggle-pill {
-      height: 26px;
-      padding: 0 9px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
+    .entry-mode-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
       font-size: 0.74rem;
       font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      gap: 4px;
+      transition: all 0.15s;
     }
 
-    .mode-toggle-pill:active {
-      transform: scale(0.95);
+    .entry-mode-toggle.is-plan {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--plan-border);
+      color: var(--plan-text);
     }
 
-    .mode-toggle-pill.is-diary {
-      background: rgba(37, 99, 235, 0.1);
-      border-color: rgba(37, 99, 235, 0.35);
-      color: var(--accent);
+    .entry-mode-toggle:hover {
+      border-color: var(--primary);
     }
 
-    .mode-toggle-pill.is-plan {
-      background: rgba(217, 119, 6, 0.14);
-      border-color: rgba(217, 119, 6, 0.45);
-      color: #d97706;
-    }
-
-    [data-theme="dark"] .mode-toggle-pill.is-plan {
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.45);
-    }
-
-    .card-date {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .card-edit-btn {
-      padding: 4px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface-alt);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
+    .card-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .card-edit-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .card-action-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
     }
 
-    .card-badges {
+    .card-action-btn.delete:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Icon-Badges auf der Karte */
+    .entry-badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .icon-badge {
+    .entry-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 8px 2px 5px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface-alt);
-      font-size: 0.76rem;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 600;
-      color: var(--text-primary);
+      border: 1px solid transparent;
     }
 
-    .icon-badge.clickable-toggle {
+    .entry-badge.clickable {
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
     }
 
-    .icon-badge.clickable-toggle:hover {
-      background: var(--bg-surface);
+    .entry-badge.clickable:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
     }
 
-    .icon-badge.clickable-toggle:active {
-      transform: scale(0.95);
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 1.04rem;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .card-text {
+    /* Eingeklappter Text (max. 3 Zeilen) */
+    .entry-text {
       margin: 0;
       font-size: 0.94rem;
       white-space: pre-wrap;
       word-break: break-word;
-      color: var(--text-primary);
+      color: var(--text);
+      cursor: pointer;
     }
 
-    .card-text.is-collapsed {
+    .entry-card:not(.expanded) .entry-text {
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    .card-text.is-expandable {
-      cursor: pointer;
-    }
-
-    .entry-card.is-collapsed .card-photo-wrap {
-      display: none;
-    }
-
-    .card-expand-btn {
-      align-self: flex-start;
-      padding: 2px 8px;
-      margin-top: -2px;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-full);
-      background: var(--bg-surface-alt);
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .card-expand-btn:hover {
-      background: var(--bg-surface);
-      border-color: var(--accent);
-    }
-
-    .card-expand-btn.is-hidden {
-      display: none;
-    }
-
-    .card-photo-wrap {
+    .entry-photo-wrap {
       margin-top: 2px;
-      cursor: zoom-in;
-      align-self: flex-start;
     }
 
-    .card-photo {
-      display: block;
+    .entry-card:not(.expanded) .entry-photo-wrap {
+      display: none;
+    }
+
+    .entry-photo {
       max-width: 100%;
       max-height: 280px;
-      border-radius: var(--radius-sm);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
       object-fit: cover;
-      border: 1px solid var(--border-color);
+      display: block;
     }
 
-    .card-location {
+    .entry-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .entry-location {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--accent);
+      color: var(--primary);
       text-decoration: none;
-      align-self: flex-start;
+      font-weight: 500;
     }
 
-    .card-location:hover {
+    .entry-location:hover {
+      text-decoration: underline;
+    }
+
+    .expand-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .expand-btn.visible {
+      display: inline-flex;
+    }
+
+    .expand-btn:hover {
       text-decoration: underline;
     }
 
@@ -636,27 +586,30 @@
       position: fixed;
       right: 20px;
       bottom: 22px;
-      z-index: 40;
-      width: 56px;
-      height: 56px;
-      border-radius: var(--radius-full);
+      z-index: 25;
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 999px;
       border: none;
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: var(--shadow-lg);
-      display: flex;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
       cursor: pointer;
       transition: background 0.15s, transform 0.12s;
     }
 
     .fab:hover {
-      background: var(--accent-hover);
+      background: var(--primary-hover);
+      transform: translateY(-1px);
     }
 
     .fab:active {
-      transform: scale(0.94);
+      transform: scale(0.96);
     }
 
     /* =========================================================
@@ -665,67 +618,53 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
-      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    .modal-panel {
+    .modal-dialog {
       width: 100%;
-      max-width: 600px;
+      max-width: 680px;
       max-height: 92vh;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .editor-panel {
-      height: min(92vh, 720px);
-    }
-
-    @media (max-width: 560px) {
-      .modal-backdrop.sheet-mobile {
-        padding: 0;
-        align-items: flex-end;
-      }
-
-      .modal-backdrop.sheet-mobile .modal-panel {
-        max-width: 100%;
-        max-height: 95vh;
-        height: 95vh;
-        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      }
+    .modal-dialog.compact {
+      max-width: 440px;
     }
 
     .modal-header {
       padding: 12px 16px;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-shrink: 0;
     }
 
-    .modal-title {
+    .modal-header h2 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
     }
 
     .modal-body {
-      padding: 12px 16px;
+      padding: 14px 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -735,522 +674,379 @@
 
     .modal-footer {
       padding: 10px 16px;
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
-      flex-shrink: 0;
+      background: var(--surface-alt);
     }
 
-    .footer-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    /* Kompakter Modus-Umschalter im Editor */
-    .editor-mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 3px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface-alt);
-      border: 1px solid var(--border-color);
-      flex-shrink: 0;
-    }
-
-    .editor-mode-btn {
-      height: 30px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .editor-mode-btn.active[data-editor-mode="diary"] {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .editor-mode-btn.active[data-editor-mode="plan"] {
-      background: #d97706;
-      color: #ffffff;
-    }
-
-    /* Kompakte obere Editor-Zeile */
+    /* Editor-Formular: Kompakter Kopf & großer Textbereich */
     .editor-top-row {
       display: grid;
-      grid-template-columns: 190px 1fr;
+      grid-template-columns: 1fr auto;
       gap: 8px;
-      flex-shrink: 0;
+      align-items: center;
     }
 
-    @media (max-width: 520px) {
-      .editor-top-row {
+    .editor-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 185px;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .editor-meta-row {
         grid-template-columns: 1fr;
       }
     }
 
-    /* Sehr kompakter Icon-Picker: 2 Reihen à 6 kleine Icon-Buttons */
-    .icon-grid {
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 8px 11px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .field-textarea {
+      min-height: 260px;
+      flex: 1;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    /* Sehr kompakter 6x2 Icon-Picker */
+    .icon-picker-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 5px;
-      flex-shrink: 0;
     }
 
-    .icon-option {
+    .icon-pick-btn {
       position: relative;
       height: 36px;
-      padding: 0;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border-color);
-      background: var(--bg-surface-alt);
-      display: flex;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
     }
 
-    .icon-option:hover {
-      border-color: var(--opt-color, var(--accent));
-      background: var(--bg-surface);
+    .icon-pick-btn:hover {
+      border-color: var(--primary);
     }
 
-    .icon-option:active {
-      transform: scale(0.95);
+    .icon-pick-btn.selected {
+      border-width: 2px;
+      transform: scale(1.02);
     }
 
-    .icon-option.selected {
-      border-color: var(--opt-color, var(--accent));
-      background: color-mix(in srgb, var(--opt-color, #2563eb) 14%, var(--bg-surface));
-      box-shadow: 0 0 0 1px var(--opt-color, var(--accent));
-    }
-
-    .icon-option svg {
-      width: 20px;
-      height: 20px;
-      display: block;
-    }
-
-    .icon-order-badge {
+    .pick-order-badge {
       position: absolute;
       top: -4px;
       right: -4px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 3px;
-      border-radius: var(--radius-full);
-      background: var(--opt-color, var(--accent));
-      color: #ffffff;
-      font-size: 0.65rem;
-      font-weight: 800;
-      display: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      line-height: 1;
     }
 
-    .icon-option.selected .icon-order-badge {
-      display: inline-flex;
-    }
-
-    /* Großer Textbereich im Editor */
-    .editor-text-wrap {
-      flex: 1;
+    /* Kompakte Extras-Leiste (GPS & Foto) */
+    .editor-extras-row {
       display: flex;
-      flex-direction: column;
-      min-height: 260px;
-    }
-
-    .editor-textarea {
-      width: 100%;
-      flex: 1;
-      min-height: 260px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      font-size: 0.96rem;
-      line-height: 1.55;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .editor-textarea:focus {
-      border-color: var(--accent);
-    }
-
-    /* Kompakte Metadaten-Leiste: GPS & Foto */
-    .editor-meta-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
       flex-wrap: wrap;
-      flex-shrink: 0;
+      align-items: center;
+      gap: 8px;
     }
 
-    .meta-loc-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 140px;
+    .location-input-wrap {
       display: flex;
-      align-items: center;
-    }
-
-    .meta-loc-input {
-      height: 34px;
-      padding-right: 28px;
-      font-size: 0.86rem;
-    }
-
-    .mini-clear-btn {
-      width: 22px;
-      height: 22px;
-      border: none;
-      border-radius: var(--radius-full);
-      background: var(--bg-surface-alt);
-      color: var(--text-secondary);
-      font-size: 1rem;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .meta-loc-wrap .mini-clear-btn {
-      position: absolute;
-      right: 5px;
-    }
-
-    .mini-clear-btn:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .photo-thumb-chip {
-      display: none;
       align-items: center;
       gap: 6px;
-      padding: 2px 6px 2px 3px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface-alt);
+      flex: 1;
+      min-width: 200px;
     }
 
-    .photo-thumb-chip.visible {
-      display: inline-flex;
+    .photo-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
     }
 
-    .photo-thumb-chip img {
-      width: 30px;
-      height: 30px;
-      border-radius: 5px;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Formulare & Buttons */
-    .form-group {
+    .photo-preview-bar.visible {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
     }
 
-    .form-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+    .photo-preview-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
 
-    .form-input, .form-textarea {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .form-input:focus, .form-textarea:focus {
-      border-color: var(--accent);
-    }
-
+    /* Buttons */
     .btn {
       height: 38px;
       padding: 0 14px;
-      border-radius: var(--radius-sm);
+      border-radius: 10px;
       border: 1px solid transparent;
       font-size: 0.88rem;
       font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
     .btn-sm {
       height: 34px;
       padding: 0 11px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
+      background: var(--primary);
+      color: #fff;
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      background: var(--primary-hover);
     }
 
     .btn-secondary {
-      background: var(--bg-surface-alt);
-      border-color: var(--border-color);
-      color: var(--text-primary);
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
     }
 
     .btn-secondary:hover {
-      border-color: var(--accent);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .btn-danger {
       background: var(--danger);
-      color: #ffffff;
+      color: #fff;
     }
 
     .btn-danger:hover {
-      background: var(--danger-hover);
+      opacity: 0.92;
     }
 
-    .btn-danger-outline {
-      background: transparent;
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .btn-danger-outline:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    /* Einstellungen */
+    .settings-section {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
-    /* Einstellungen & Status */
-    .settings-section {
-      padding: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface-alt);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .settings-section.danger-zone {
+      border-color: rgba(220, 38, 38, 0.4);
+      background: var(--danger-soft);
     }
 
     .settings-section h3 {
       margin: 0;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
     }
 
-    .danger-zone {
-      border-color: rgba(220, 38, 38, 0.35);
-      background: rgba(220, 38, 38, 0.05);
-    }
-
-    .hint-text {
+    .settings-hint {
       margin: 0;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
-    .status-box {
-      display: none;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 500;
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
 
-    .status-box.visible {
+    .field-label {
       display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-muted);
     }
 
-    .status-box.info {
-      background: rgba(37, 99, 235, 0.12);
-      color: var(--accent);
-    }
-
-    .status-box.ok {
-      background: rgba(5, 150, 105, 0.14);
-      color: var(--success);
-    }
-
-    .status-box.err {
-      background: rgba(220, 38, 38, 0.12);
-      color: var(--danger);
-    }
-
-    /* Passwort-Eingabe */
     .pw-input-wrap {
       position: relative;
       display: flex;
       align-items: center;
     }
 
-    .pw-input-wrap .form-input {
-      padding-right: 38px;
+    .pw-input-wrap .field-input {
+      padding-right: 40px;
     }
 
     .pw-toggle-btn {
       position: absolute;
       right: 6px;
-      width: 28px;
-      height: 28px;
       border: none;
-      border-radius: 6px;
       background: transparent;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      color: var(--text-muted);
       cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      border-radius: 6px;
     }
 
-    .pw-toggle-btn:hover {
-      color: var(--text-primary);
-      background: var(--bg-surface-alt);
+    .error-banner {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .error-banner.visible {
+      display: block;
     }
 
     /* Lightbox */
-    .lightbox-backdrop {
+    .lightbox {
       position: fixed;
       inset: 0;
-      z-index: 80;
+      z-index: 70;
       background: rgba(0, 0, 0, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       cursor: zoom-out;
     }
 
-    .lightbox-backdrop.open {
+    .lightbox.open {
       display: flex;
     }
 
-    .lightbox-backdrop img {
+    .lightbox img {
       max-width: 100%;
       max-height: 92vh;
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     }
 
     /* Toast */
-    .toast-container {
+    .toast {
       position: fixed;
       left: 50%;
       bottom: 24px;
-      transform: translateX(-50%);
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-      width: min(92vw, 380px);
-      align-items: center;
-    }
-
-    .toast {
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
       background: #0f172a;
-      color: #ffffff;
+      color: #f8fafc;
       padding: 10px 16px;
-      border-radius: var(--radius-full);
+      border-radius: 999px;
       font-size: 0.85rem;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 90vw;
       text-align: center;
     }
 
     [data-theme="dark"] .toast {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #0f172a;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
   <!-- =========================================================
-       Header mit editierbarem Namen, Aktionen & Filtern
+       Header
        ========================================================= -->
   <header class="app-header">
     <div class="header-inner">
       <div class="header-top">
-        <div class="brand">
+        <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <line x1="8" y1="7" x2="16" y2="7"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
             </svg>
           </div>
-          <div class="brand-name-wrap" title="Tagebuch-Name bearbeiten">
-            <input id="diaryNameInput" class="brand-name-input" type="text" value="Mein Tagebuch" aria-label="Name des Tagebuchs" />
-            <span class="brand-edit-icon" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-              </svg>
-            </span>
+          <div class="brand-text">
+            <input
+              id="diaryNameInput"
+              class="diary-name-input"
+              type="text"
+              value="Mein Tagebuch"
+              maxlength="60"
+              aria-label="Name des Tagebuchs"
+              title="Klicken zum Umbenennen"
+            />
+            <span id="headerEntryCount" class="header-subtitle">0 Einträge</span>
           </div>
-          <span id="headerEntryCount" class="brand-count">0</span>
         </div>
 
         <div class="header-actions">
-          <button id="lockSessionBtn" class="icon-btn pw-active" type="button" style="display:none;" title="Passwort sofort aus dem Speicher löschen" aria-label="Passwort-Sitzung sperren">
+          <button id="lockSessionBtn" class="icon-btn pw-active" type="button" style="display:none;" title="Passwort ist im Speicher – Klicken zum Löschen" aria-label="Passwort aus Speicher löschen">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
               <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
             </svg>
           </button>
-          <button id="headerSaveBtn" class="icon-btn" type="button" title="Lokal verschlüsselt speichern (JSON)" aria-label="Lokal speichern">
+          <button id="headerSaveBtn" class="icon-btn" type="button" title="Speichern (.tgb)" aria-label="Speichern">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
               <polyline points="17 21 17 13 7 13 7 21"/>
               <polyline points="7 3 7 8 15 8"/>
             </svg>
           </button>
-          <button id="headerLoadBtn" class="icon-btn" type="button" title="Lokal laden (JSON)" aria-label="Lokal laden">
+          <button id="headerSaveAsBtn" class="icon-btn" type="button" title="Speichern unter... (.tgb)" aria-label="Speichern unter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/>
+              <polyline points="7 3 7 8 15 8"/>
+              <path d="M16 19h6"/>
+              <path d="M19 16v6"/>
+            </svg>
+          </button>
+          <button id="headerLoadBtn" class="icon-btn" type="button" title="Datei laden (.tgb)" aria-label="Datei laden">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
               <path d="M12 11v6"/>
@@ -1258,402 +1054,375 @@
             </svg>
           </button>
           <button id="themeToggleBtn" class="icon-btn" type="button" title="Farbschema wechseln" aria-label="Farbschema wechseln"></button>
-          <button id="settingsBtn" class="icon-btn" type="button" title="Einstellungen &amp; Backup" aria-label="Einstellungen">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="settingsBtn" class="icon-btn" type="button" title="Einstellungen & Sync" aria-label="Einstellungen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Modus-Filter: Alle / Tagebuch / Planung -->
-      <div id="modeFilterBar" class="mode-filter-bar" role="tablist" aria-label="Nach Modus filtern">
-        <button class="mode-filter-btn active" type="button" data-mode-filter="all" role="tab" aria-selected="true">
-          <span>Alle</span><span id="countAll" class="mode-count">0</span>
-        </button>
-        <button class="mode-filter-btn" type="button" data-mode-filter="diary" role="tab" aria-selected="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          <span>Tagebuch</span><span id="countDiary" class="mode-count">0</span>
-        </button>
-        <button class="mode-filter-btn" type="button" data-mode-filter="plan" role="tab" aria-selected="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          <span>Planung</span><span id="countPlan" class="mode-count">0</span>
-        </button>
-      </div>
-
-      <!-- Suchfeld -->
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">
+      <div class="controls-row">
+        <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-        </span>
-        <input id="searchInput" class="search-input" type="search" placeholder="Suchen nach Titel, Text oder Ort..." autocomplete="off" />
-        <button id="searchClearBtn" class="search-clear" type="button" aria-label="Suche leeren">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
+          <input id="searchInput" class="search-input" type="text" placeholder="Suchen in Titel, Text, Ort..." />
+          <button id="searchClearBtn" class="search-clear" type="button" aria-label="Suche leeren">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="modeFilterGroup" class="mode-filter-group" role="tablist" aria-label="Modus-Filter">
+          <button class="mode-filter-btn active" type="button" data-mode="all">Alle <span class="mode-count" id="countAll">0</span></button>
+          <button class="mode-filter-btn" type="button" data-mode="diary">Tagebuch <span class="mode-count" id="countDiary">0</span></button>
+          <button class="mode-filter-btn mode-plan" type="button" data-mode="plan">Planung <span class="mode-count" id="countPlan">0</span></button>
+        </div>
       </div>
 
-      <!-- Kompakte Filter-Leiste -->
-      <nav id="filterBar" class="filter-bar" aria-label="Nach Icon filtern"></nav>
+      <div id="filterBar" class="filter-bar" aria-label="Icon-Filter"></div>
     </div>
   </header>
 
   <!-- =========================================================
-       Main Content / Eintrags-Liste
+       Hauptbereich / Eintrags-Liste
        ========================================================= -->
   <main class="main-container">
-    <section id="entryList" class="entry-list" aria-live="polite"></section>
+    <div id="entryList" class="entry-list"></div>
   </main>
 
-  <!-- Floating Action Button -->
-  <button id="addEntryFab" class="fab" type="button" title="Neuer Eintrag" aria-label="Neuer Eintrag">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-      <path d="M12 5v14M5 12h14"/>
+  <button id="newEntryBtn" class="fab" type="button" aria-label="Neuer Eintrag">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
     </svg>
+    <span>Neuer Eintrag</span>
   </button>
 
   <!-- =========================================================
-       Modal: Eintrags-Editor
+       Editor-Modal
        ========================================================= -->
-  <div id="editorModal" class="modal-backdrop sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
-    <div class="modal-panel editor-panel">
+  <div id="editorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal-dialog">
       <div class="modal-header">
-        <h2 id="editorModalTitle" class="modal-title">Neuer Eintrag</h2>
-        <button id="closeEditorBtn" class="icon-btn" type="button" aria-label="Schließen">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
+        <h2 id="editorModalTitle">Neuer Eintrag</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="mode-filter-group" aria-label="Eintragstyp">
+            <button id="editorModeDiaryBtn" class="mode-filter-btn active" type="button">Tagebuch</button>
+            <button id="editorModePlanBtn" class="mode-filter-btn mode-plan" type="button">Planung</button>
+          </div>
+          <button id="closeEditorBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <form id="entryForm" class="modal-body">
-        <input type="hidden" id="entryId" />
-
-        <!-- Umschalter: Tagebuch vs. Planung -->
-        <div id="editorModeSwitch" class="editor-mode-switch" role="group" aria-label="Eintragstyp wählen">
-          <button type="button" class="editor-mode-btn active" data-editor-mode="diary" aria-pressed="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            <span>Tagebuch</span>
-          </button>
-          <button type="button" class="editor-mode-btn" data-editor-mode="plan" aria-pressed="false">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            <span>Planung</span>
-          </button>
-        </div>
-
-        <!-- Kompakte obere Zeile: Datum/Uhrzeit & optionaler Titel -->
-        <div class="editor-top-row">
-          <input id="entryDate" class="form-input" type="datetime-local" required aria-label="Datum und Uhrzeit" />
-          <input id="entryTitle" class="form-input" type="text" placeholder="Titel (optional)..." aria-label="Titel" />
-        </div>
-
-        <!-- Sehr kompakter Icon-Picker: 2 Reihen à 6 Icons -->
-        <div id="iconGrid" class="icon-grid" role="group" aria-label="Icons auswählen"></div>
-
-        <!-- Dominanter, großer Textbereich -->
-        <div class="editor-text-wrap">
-          <textarea id="entryText" class="editor-textarea" placeholder="Schreibe deinen Tagebucheintrag..."></textarea>
-        </div>
-
-        <!-- Kompakte Metadaten-Leiste: GPS & Foto -->
-        <div class="editor-meta-bar">
-          <button id="gpsBtn" class="btn btn-secondary btn-sm" type="button" title="Aktuellen GPS-Standort abrufen">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
-            </svg>
-            <span>GPS</span>
-          </button>
-
-          <div class="meta-loc-wrap">
-            <input id="entryLocation" class="form-input meta-loc-input" type="text" placeholder="Ort / Koordinaten..." aria-label="Ort oder Koordinaten" />
-            <button id="clearLocationBtn" class="mini-clear-btn" type="button" title="Ort leeren" aria-label="Ort leeren" style="display:none;">&times;</button>
+      <form id="entryForm" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="modal-body">
+          <div class="editor-meta-row">
+            <input id="entryTitle" class="field-input" type="text" placeholder="Titel (optional)" maxlength="120" />
+            <input id="entryDate" class="field-input" type="datetime-local" required />
           </div>
 
-          <button id="photoTriggerBtn" class="btn btn-secondary btn-sm" type="button" title="Foto hinzufügen">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/>
-            </svg>
-            <span>Foto</span>
-          </button>
-          <input id="entryPhotoInput" type="file" accept="image/*" style="display:none;" />
+          <div id="iconPickerGrid" class="icon-picker-grid" aria-label="Icons auswählen"></div>
 
-          <div id="photoThumbChip" class="photo-thumb-chip">
-            <img id="photoPreviewImg" alt="Foto-Vorschau" />
-            <button id="removePhotoBtn" class="mini-clear-btn" type="button" title="Foto entfernen" aria-label="Foto entfernen">&times;</button>
+          <textarea id="entryText" class="field-textarea" placeholder="Schreibe deinen Eintrag oder deine Planung..."></textarea>
+
+          <div class="editor-extras-row">
+            <div class="location-input-wrap">
+              <input id="entryLocation" class="field-input" type="text" placeholder="Ort oder Koordinaten (optional)" />
+              <button id="gpsBtn" class="btn btn-secondary btn-sm" type="button" title="Aktuelle GPS-Position einfügen">GPS</button>
+            </div>
+            <button id="photoUploadBtn" class="btn btn-secondary btn-sm" type="button">Foto</button>
+            <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
           </div>
+
+          <div id="photoPreviewBar" class="photo-preview-bar">
+            <img id="photoPreviewImg" class="photo-preview-thumb" alt="Foto-Vorschau" />
+            <span style="font-size:0.82rem; color:var(--text-muted); flex:1;">Foto angehängt (komprimiert)</span>
+            <button id="removePhotoBtn" class="btn btn-secondary btn-sm" type="button">Entfernen</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelEditorBtn" class="btn btn-secondary" type="button">Abbrechen</button>
+          <button class="btn btn-primary" type="submit">Speichern</button>
         </div>
       </form>
-
-      <div class="modal-footer">
-        <button id="deleteEntryBtn" class="btn btn-danger-outline" type="button" style="display:none;">Löschen</button>
-        <div class="footer-right">
-          <button id="cancelEditorBtn" class="btn btn-secondary" type="button">Abbrechen</button>
-          <button id="saveEntryBtn" class="btn btn-primary" type="submit" form="entryForm">Speichern</button>
-        </div>
-      </div>
     </div>
   </div>
 
   <!-- =========================================================
-       Modal: Einstellungen, Backup & GitHub-Sync
+       Passwort-Modal (AES-256-GCM)
        ========================================================= -->
-  <div id="settingsModal" class="modal-backdrop sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal-panel">
+  <div id="passwordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal-dialog compact">
       <div class="modal-header">
-        <h2 id="settingsModalTitle" class="modal-title">Einstellungen &amp; Backup</h2>
-        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Schließen">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <h2 id="passwordModalTitle">Passwort eingeben</h2>
+        <button id="closePasswordBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
         </button>
       </div>
+      <form id="passwordForm">
+        <div class="modal-body">
+          <p id="passwordModalHint" class="settings-hint"></p>
+          <div id="passwordError" class="error-banner"></div>
 
+          <div>
+            <label class="field-label" for="passwordInput">Passwort</label>
+            <div class="pw-input-wrap">
+              <input id="passwordInput" class="field-input" type="password" autocomplete="current-password" required />
+              <button id="togglePwVisBtn" class="pw-toggle-btn" type="button" aria-label="Passwort anzeigen">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="passwordConfirmGroup">
+            <label class="field-label" for="passwordConfirmInput">Passwort bestätigen</label>
+            <input id="passwordConfirmInput" class="field-input" type="password" autocomplete="new-password" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelPasswordBtn" class="btn btn-secondary" type="button">Abbrechen</button>
+          <button id="submitPasswordBtn" class="btn btn-primary" type="submit">Weiter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Einstellungen-Modal
+       ========================================================= -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Einstellungen & Datensicherung</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
       <div class="modal-body">
-        <!-- GitHub Sync -->
+        <!-- Lokale Tagebuch-Datei (.tgb) -->
         <div class="settings-section">
-          <h3>GitHub-Synchronisation (REST API)</h3>
-          <div class="form-group">
-            <label class="form-label" for="ghRepoFull">Owner/Repository (z. B. benutzer/tagebuch)</label>
-            <input id="ghRepoFull" class="form-input" type="text" placeholder="benutzer/repo" autocomplete="off" />
-          </div>
+          <h3>Lokale Datei (verschlüsselte .tgb-Datei)</h3>
+          <p class="settings-hint">Speichert alle Einträge AES-256-GCM-verschlüsselt als .tgb-Datei. Das Passwort bleibt im Arbeitsspeicher, solange die Datei geöffnet ist.</p>
           <div class="btn-grid">
-            <div class="form-group">
-              <label class="form-label" for="ghPath">Dateipfad</label>
-              <input id="ghPath" class="form-input" type="text" value="tagebuch.json" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="ghBranch">Branch</label>
-              <input id="ghBranch" class="form-input" type="text" value="main" />
-            </div>
+            <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">Speichern unter (.tgb)</button>
+            <button id="importJsonBtn" class="btn btn-secondary btn-sm" type="button">Datei laden (.tgb)</button>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="ghToken">Personal Access Token (PAT)</label>
-            <input id="ghToken" class="form-input" type="password" placeholder="ghp_... oder github_pat_..." autocomplete="off" />
-          </div>
-          <div class="btn-grid">
-            <button id="ghPushBtn" class="btn btn-primary btn-sm" type="button">Push zu GitHub</button>
-            <button id="ghPullBtn" class="btn btn-secondary btn-sm" type="button">Pull von GitHub</button>
-          </div>
-          <div id="ghStatus" class="status-box" role="status"></div>
+          <input id="importJsonFile" type="file" accept=".tgb,.json,application/json" style="display:none;" />
         </div>
 
-        <!-- Lokales JSON-Backup -->
+        <!-- GitHub REST API Sync -->
         <div class="settings-section">
-          <h3>Lokales Backup (verschlüsseltes JSON)</h3>
+          <h3>GitHub Sync (Optional)</h3>
+          <p class="settings-hint">Synchronisiere dein Tagebuch als JSON-Datei mit einem privaten GitHub-Repository.</p>
+          <input id="ghToken" class="field-input" type="password" placeholder="GitHub Personal Access Token (repo)" />
           <div class="btn-grid">
-            <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">JSON Export</button>
-            <button id="importJsonBtn" class="btn btn-secondary btn-sm" type="button">JSON Import</button>
+            <input id="ghRepo" class="field-input" type="text" placeholder="benutzer/repository" />
+            <input id="ghPath" class="field-input" type="text" placeholder="tagebuch.json" value="tagebuch.json" />
           </div>
-          <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none;" />
+          <div class="btn-grid">
+            <button id="ghPushBtn" class="btn btn-primary btn-sm" type="button">Zu GitHub pushen</button>
+            <button id="ghPullBtn" class="btn btn-secondary btn-sm" type="button">Von GitHub laden</button>
+          </div>
         </div>
 
-        <!-- Quick Share Code -->
+        <!-- Kompakter Base64-Austausch -->
         <div class="settings-section">
-          <h3>Quick-Share-Code (Base64)</h3>
-          <p class="hint-text">Zum schnellen Kopieren &amp; Einfügen zwischen Geräten.</p>
-          <textarea id="shareCodeArea" class="form-textarea" style="min-height:70px; font-family:monospace; font-size:0.78rem;" placeholder="Export-Code erzeugen oder Import-Code hier einfügen..."></textarea>
+          <h3>Teilen per Text-Code</h3>
           <div class="btn-grid">
-            <button id="generateCodeBtn" class="btn btn-secondary btn-sm" type="button">Code erzeugen &amp; kopieren</button>
-            <button id="applyCodeBtn" class="btn btn-primary btn-sm" type="button">Code importieren</button>
+            <button id="copyShareCodeBtn" class="btn btn-secondary btn-sm" type="button">Code kopieren</button>
+            <button id="importShareCodeBtn" class="btn btn-secondary btn-sm" type="button">Code einfügen</button>
           </div>
+          <textarea id="shareCodeInput" class="field-input" rows="2" placeholder="Hier Code zum Importieren einfügen..." style="resize:vertical;"></textarea>
         </div>
 
         <!-- Danger Zone -->
         <div class="settings-section danger-zone">
-          <h3 style="color: var(--danger);">Danger Zone</h3>
-          <p class="hint-text">Löscht alle lokal gespeicherten Einträge unwiderruflich.</p>
+          <h3 style="color:var(--danger);">Danger Zone</h3>
+          <p class="settings-hint">Löscht alle lokal im Browser gespeicherten Einträge unwiderruflich.</p>
           <button id="clearAllBtn" class="btn btn-danger btn-sm" type="button">Alle Einträge löschen</button>
         </div>
       </div>
-
-      <div class="modal-footer">
-        <div class="footer-right">
-          <button id="doneSettingsBtn" class="btn btn-primary" type="button">Fertig</button>
-        </div>
-      </div>
     </div>
   </div>
 
   <!-- =========================================================
-       Modal: Bestätigungsdialog (ersetzt confirm())
+       Bestätigungs-Modal (Ersatz für confirm())
        ========================================================= -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-panel" style="max-width: 390px;">
+    <div class="modal-dialog compact">
       <div class="modal-header">
-        <h2 id="confirmTitle" class="modal-title">Bestätigen</h2>
+        <h2 id="confirmTitle">Bestätigen</h2>
       </div>
       <div class="modal-body">
-        <p id="confirmMessage" style="margin:0; font-size:0.92rem; color:var(--text-secondary);"></p>
+        <p id="confirmMessage" style="margin:0; font-size:0.92rem;"></p>
       </div>
       <div class="modal-footer">
-        <div class="footer-right">
-          <button id="confirmCancelBtn" class="btn btn-secondary" type="button">Abbrechen</button>
-          <button id="confirmOkBtn" class="btn btn-danger" type="button">Bestätigen</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       Modal: Passwort für lokale AES-256-GCM Verschlüsselung
-       ========================================================= -->
-  <div id="passwordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
-    <div class="modal-panel" style="max-width: 420px;">
-      <div class="modal-header">
-        <h2 id="passwordModalTitle" class="modal-title">Passwort eingeben</h2>
-        <button id="passwordCloseBtn" class="icon-btn" type="button" aria-label="Schließen">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="passwordForm" class="modal-body">
-        <p id="passwordModalHint" class="hint-text"></p>
-        <div class="form-group">
-          <label class="form-label" for="passwordInput">Passwort</label>
-          <div class="pw-input-wrap">
-            <input id="passwordInput" class="form-input" type="password" autocomplete="new-password" required placeholder="Sicheres Passwort..." />
-            <button id="passwordToggleBtn" class="pw-toggle-btn" type="button" title="Passwort anzeigen/verbergen" aria-label="Passwort anzeigen/verbergen">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div id="passwordConfirmGroup" class="form-group" style="display:none;">
-          <label class="form-label" for="passwordConfirmInput">Passwort bestätigen</label>
-          <input id="passwordConfirmInput" class="form-input" type="password" autocomplete="new-password" placeholder="Passwort wiederholen..." />
-        </div>
-        <div id="passwordError" class="status-box err" role="alert"></div>
-      </form>
-      <div class="modal-footer">
-        <div class="footer-right">
-          <button id="passwordCancelBtn" class="btn btn-secondary" type="button">Abbrechen</button>
-          <button id="passwordSubmitBtn" class="btn btn-primary" type="submit" form="passwordForm">Weiter</button>
-        </div>
+        <button id="confirmCancelBtn" class="btn btn-secondary" type="button">Abbrechen</button>
+        <button id="confirmOkBtn" class="btn btn-danger" type="button">Löschen</button>
       </div>
     </div>
   </div>
 
   <!-- Lightbox für Fotos -->
-  <div id="lightbox" class="lightbox-backdrop" aria-label="Foto-Vollansicht schließen">
-    <img id="lightboxImg" alt="Vollansicht" />
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Foto-Vollansicht">
+    <img id="lightboxImg" alt="Vergrößertes Foto" />
   </div>
 
-  <!-- Toast Benachrichtigungen -->
-  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <!-- Toast-Benachrichtigung -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
       /* =========================================================
-         Konstanten & Die 12 farbcodierten Inline-SVG-Icons
+         Konstanten & 12 farbcodierte Icons (Inline-SVGs)
          ========================================================= */
-      const STORAGE_KEY_ENTRIES = 'tagebuch_entries_v1';
-      const STORAGE_KEY_NAME = 'tagebuch_name_v1';
-      const STORAGE_KEY_THEME = 'tagebuch_theme_v1';
-      const STORAGE_KEY_GH = 'tagebuch_github_v1';
-      const DEFAULT_DIARY_NAME = 'Mein Tagebuch';
+      const STORAGE_KEY = 'tagebuch_app_entries_v1';
+      const NAME_KEY = 'tagebuch_app_name_v1';
+      const THEME_KEY = 'tagebuch_app_theme_v1';
+      const GH_KEY = 'tagebuch_app_gh_v1';
 
       const ICONS = [
         {
           id: '1',
           label: '1',
           color: '#2563eb',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10.5" fill="#2563eb"/><text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="sans-serif">1</text></svg>'
+          bg: 'rgba(37, 99, 235, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.5 9.5L12.5 8v8"/><line x1="10" y1="16" x2="14.5" y2="16"/></svg>'
         },
         {
           id: '2',
           label: '2',
-          color: '#4f46e5',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10.5" fill="#4f46e5"/><text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="sans-serif">2</text></svg>'
+          color: '#0891b2',
+          bg: 'rgba(8, 145, 178, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 10a2.5 2.5 0 0 1 5 0c0 2-5 3.5-5 6h5"/></svg>'
         },
         {
           id: '3',
           label: '3',
           color: '#7c3aed',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10.5" fill="#7c3aed"/><text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="sans-serif">3</text></svg>'
+          bg: 'rgba(124, 58, 237, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.5 1.5c0 1.2-1 1.8-2 1.8 1.2 0 2.2.8 2.2 2a2.5 2.5 0 0 1-4.7 1.2"/></svg>'
         },
         {
           id: 'todo',
           label: 'ToDo',
           color: '#ea580c',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="3" width="18" height="18" rx="4.5" stroke="#ea580c" stroke-width="2.4" fill="rgba(234,88,12,0.12)"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/></svg>'
+          bg: 'rgba(234, 88, 12, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>'
         },
         {
           id: 'ort',
           label: 'Ort',
-          color: '#0d9488',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z" fill="#0d9488"/><circle cx="12" cy="10" r="2.6" fill="#ffffff"/></svg>'
+          color: '#059669',
+          bg: 'rgba(5, 150, 105, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
         },
         {
           id: 'ereignis',
           label: 'Ereignis',
-          color: '#0891b2',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2.5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.8l-5.6 2.9 1.1-6.2L3 9.1l6.2-.9L12 2.5z" fill="#0891b2"/></svg>'
+          color: '#d97706',
+          bg: 'rgba(217, 119, 6, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
         },
         {
           id: 'achtung',
           label: 'Achtung',
           color: '#dc2626',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 3L2.5 20h19L12 3z" fill="#dc2626" stroke="#991b1b" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#ffffff"/></svg>'
+          bg: 'rgba(220, 38, 38, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
         },
         {
           id: 'x',
           label: 'X',
-          color: '#991b1b',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="10" fill="#991b1b"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg>'
+          color: '#be123c',
+          bg: 'rgba(190, 18, 60, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
         },
         {
           id: 'abgehakt',
           label: 'abgehakt',
           color: '#16a34a',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="10" fill="#16a34a"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          bg: 'rgba(22, 163, 74, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
         },
         {
           id: 'traurig',
           label: 'Traurig',
-          color: '#64748b',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="10" fill="#64748b"/><circle cx="8.8" cy="9.8" r="1.3" fill="#ffffff"/><circle cx="15.2" cy="9.8" r="1.3" fill="#ffffff"/><path d="M8.5 16.5c1-1.6 2.2-2.2 3.5-2.2s2.5.6 3.5 2.2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>'
+          color: '#475569',
+          bg: 'rgba(71, 85, 105, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
         },
         {
           id: 'neutral',
           label: 'Neutral',
-          color: '#a16207',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="10" fill="#ca8a04"/><circle cx="8.8" cy="9.8" r="1.3" fill="#ffffff"/><circle cx="15.2" cy="9.8" r="1.3" fill="#ffffff"/><path d="M8.5 15.2h7" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/></svg>'
+          color: '#ca8a04',
+          bg: 'rgba(202, 138, 4, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
         },
         {
           id: 'lachend',
           label: 'Lachend',
-          color: '#059669',
-          svg: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="10" fill="#059669"/><circle cx="8.8" cy="9.5" r="1.3" fill="#ffffff"/><circle cx="15.2" cy="9.5" r="1.3" fill="#ffffff"/><path d="M8 13.8c1 2.2 2.4 3.2 4 3.2s3-1 4-3.2" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/></svg>'
+          color: '#10b981',
+          bg: 'rgba(16, 185, 129, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
         }
       ];
 
       const ICON_MAP = {};
       ICONS.forEach(function (ic) { ICON_MAP[ic.id] = ic; });
 
-      /* Legacy-Icon-IDs aus früheren Versionen automatisch normalisieren */
-      const LEGACY_ICON_MAP = { prio1: '1', prio2: '2', prio3: '3' };
-
       /* =========================================================
-         App State
+         Anwendungszustand
          ========================================================= */
       let entries = [];
-      let diaryName = DEFAULT_DIARY_NAME;
-      let activeModeFilter = 'all';
-      let activeFilter = 'all';
+      let diaryName = 'Mein Tagebuch';
+      let activeModeFilter = 'all'; // 'all' | 'diary' | 'plan'
+      let activeIconFilter = null;
       let searchQuery = '';
-      let currentEntryMode = 'diary';
+      let expandedIds = new Set();
+
+      /* Editor-Zustand */
+      let editingId = null;
+      let editorMode = 'diary';
       let selectedIcons = [];
-      let currentPhotoDataUrl = null;
-      const expandedEntryIds = new Set();
+      let currentPhotoData = null;
+
+      /* Bestätigungs- & Passwort-Modal-Zustand */
       let confirmCallback = null;
       let passwordModalHandler = null;
       let passwordModalMode = 'encrypt';
 
-      /* Passwort-Cache (ausschließlich im RAM, 15 Minuten gültig) */
-      const PASSWORD_TTL_MS = 15 * 60 * 1000;
+      /* Passwort-Cache im RAM (bleibt aktiv, solange die Datei geöffnet ist) */
       let cachedPassword = null;
-      let cachedPasswordExpiresAt = 0;
-      let passwordClearTimer = null;
+
+      /* Aktuell geöffnete / gespeicherte lokale .tgb-Datei (File System Access API) */
+      let currentFileHandle = null;
+      let currentFileName = '';
+
+      let toastTimer = null;
 
       /* =========================================================
          DOM-Referenzen
@@ -1663,309 +1432,89 @@
         headerEntryCount: document.getElementById('headerEntryCount'),
         lockSessionBtn: document.getElementById('lockSessionBtn'),
         headerSaveBtn: document.getElementById('headerSaveBtn'),
+        headerSaveAsBtn: document.getElementById('headerSaveAsBtn'),
         headerLoadBtn: document.getElementById('headerLoadBtn'),
         themeToggleBtn: document.getElementById('themeToggleBtn'),
         settingsBtn: document.getElementById('settingsBtn'),
-        modeFilterBar: document.getElementById('modeFilterBar'),
+
+        searchInput: document.getElementById('searchInput'),
+        searchClearBtn: document.getElementById('searchClearBtn'),
+        modeFilterGroup: document.getElementById('modeFilterGroup'),
         countAll: document.getElementById('countAll'),
         countDiary: document.getElementById('countDiary'),
         countPlan: document.getElementById('countPlan'),
-        searchInput: document.getElementById('searchInput'),
-        searchClearBtn: document.getElementById('searchClearBtn'),
         filterBar: document.getElementById('filterBar'),
         entryList: document.getElementById('entryList'),
-        addEntryFab: document.getElementById('addEntryFab'),
+        newEntryBtn: document.getElementById('newEntryBtn'),
 
-        // Editor
         editorModal: document.getElementById('editorModal'),
         editorModalTitle: document.getElementById('editorModalTitle'),
+        editorModeDiaryBtn: document.getElementById('editorModeDiaryBtn'),
+        editorModePlanBtn: document.getElementById('editorModePlanBtn'),
         closeEditorBtn: document.getElementById('closeEditorBtn'),
         cancelEditorBtn: document.getElementById('cancelEditorBtn'),
-        deleteEntryBtn: document.getElementById('deleteEntryBtn'),
         entryForm: document.getElementById('entryForm'),
-        editorModeSwitch: document.getElementById('editorModeSwitch'),
-        entryId: document.getElementById('entryId'),
-        entryDate: document.getElementById('entryDate'),
         entryTitle: document.getElementById('entryTitle'),
-        iconGrid: document.getElementById('iconGrid'),
+        entryDate: document.getElementById('entryDate'),
+        iconPickerGrid: document.getElementById('iconPickerGrid'),
         entryText: document.getElementById('entryText'),
         entryLocation: document.getElementById('entryLocation'),
-        clearLocationBtn: document.getElementById('clearLocationBtn'),
         gpsBtn: document.getElementById('gpsBtn'),
-        photoTriggerBtn: document.getElementById('photoTriggerBtn'),
-        entryPhotoInput: document.getElementById('entryPhotoInput'),
-        photoThumbChip: document.getElementById('photoThumbChip'),
+        photoUploadBtn: document.getElementById('photoUploadBtn'),
+        photoFileInput: document.getElementById('photoFileInput'),
+        photoPreviewBar: document.getElementById('photoPreviewBar'),
         photoPreviewImg: document.getElementById('photoPreviewImg'),
         removePhotoBtn: document.getElementById('removePhotoBtn'),
 
-        // Settings
+        passwordModal: document.getElementById('passwordModal'),
+        passwordModalTitle: document.getElementById('passwordModalTitle'),
+        passwordModalHint: document.getElementById('passwordModalHint'),
+        passwordError: document.getElementById('passwordError'),
+        passwordForm: document.getElementById('passwordForm'),
+        passwordInput: document.getElementById('passwordInput'),
+        togglePwVisBtn: document.getElementById('togglePwVisBtn'),
+        passwordConfirmGroup: document.getElementById('passwordConfirmGroup'),
+        passwordConfirmInput: document.getElementById('passwordConfirmInput'),
+        closePasswordBtn: document.getElementById('closePasswordBtn'),
+        cancelPasswordBtn: document.getElementById('cancelPasswordBtn'),
+        submitPasswordBtn: document.getElementById('submitPasswordBtn'),
+
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-        doneSettingsBtn: document.getElementById('doneSettingsBtn'),
-        ghRepoFull: document.getElementById('ghRepoFull'),
-        ghPath: document.getElementById('ghPath'),
-        ghBranch: document.getElementById('ghBranch'),
-        ghToken: document.getElementById('ghToken'),
-        ghPushBtn: document.getElementById('ghPushBtn'),
-        ghPullBtn: document.getElementById('ghPullBtn'),
-        ghStatus: document.getElementById('ghStatus'),
         exportJsonBtn: document.getElementById('exportJsonBtn'),
         importJsonBtn: document.getElementById('importJsonBtn'),
         importJsonFile: document.getElementById('importJsonFile'),
-        shareCodeArea: document.getElementById('shareCodeArea'),
-        generateCodeBtn: document.getElementById('generateCodeBtn'),
-        applyCodeBtn: document.getElementById('applyCodeBtn'),
+        ghToken: document.getElementById('ghToken'),
+        ghRepo: document.getElementById('ghRepo'),
+        ghPath: document.getElementById('ghPath'),
+        ghPushBtn: document.getElementById('ghPushBtn'),
+        ghPullBtn: document.getElementById('ghPullBtn'),
+        copyShareCodeBtn: document.getElementById('copyShareCodeBtn'),
+        importShareCodeBtn: document.getElementById('importShareCodeBtn'),
+        shareCodeInput: document.getElementById('shareCodeInput'),
         clearAllBtn: document.getElementById('clearAllBtn'),
 
-        // Confirm, Password, Lightbox, Toast
         confirmModal: document.getElementById('confirmModal'),
         confirmTitle: document.getElementById('confirmTitle'),
         confirmMessage: document.getElementById('confirmMessage'),
         confirmCancelBtn: document.getElementById('confirmCancelBtn'),
         confirmOkBtn: document.getElementById('confirmOkBtn'),
-        passwordModal: document.getElementById('passwordModal'),
-        passwordModalTitle: document.getElementById('passwordModalTitle'),
-        passwordModalHint: document.getElementById('passwordModalHint'),
-        passwordCloseBtn: document.getElementById('passwordCloseBtn'),
-        passwordForm: document.getElementById('passwordForm'),
-        passwordInput: document.getElementById('passwordInput'),
-        passwordToggleBtn: document.getElementById('passwordToggleBtn'),
-        passwordConfirmGroup: document.getElementById('passwordConfirmGroup'),
-        passwordConfirmInput: document.getElementById('passwordConfirmInput'),
-        passwordError: document.getElementById('passwordError'),
-        passwordCancelBtn: document.getElementById('passwordCancelBtn'),
-        passwordSubmitBtn: document.getElementById('passwordSubmitBtn'),
+
         lightbox: document.getElementById('lightbox'),
         lightboxImg: document.getElementById('lightboxImg'),
-        toastContainer: document.getElementById('toastContainer')
+        toast: document.getElementById('toast')
       };
 
       /* =========================================================
          Hilfsfunktionen
          ========================================================= */
-      function showToast(message) {
-        const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-        setTimeout(function () { toast.remove(); }, 2600);
-      }
-
-      function openConfirm(title, message, okLabel, onConfirm) {
-        els.confirmTitle.textContent = title;
-        els.confirmMessage.textContent = message;
-        els.confirmOkBtn.textContent = okLabel || 'Bestätigen';
-        confirmCallback = onConfirm;
-        els.confirmModal.classList.add('open');
-      }
-
-      function closeConfirm() {
-        els.confirmModal.classList.remove('open');
-        confirmCallback = null;
-      }
-
-      /* =========================================================
-         Starke Verschlüsselung (AES-256-GCM + PBKDF2-SHA256)
-         ========================================================= */
-      const CRYPTO_ITERATIONS = 250000;
-
-      function bytesToBase64(bytes) {
-        let binary = '';
-        const chunkSize = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunkSize) {
-          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-        }
-        return btoa(binary);
-      }
-
-      function base64ToBytes(b64) {
-        const binary = atob(String(b64 || '').replace(/\s/g, ''));
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        return bytes;
-      }
-
-      function ensureWebCrypto() {
-        if (!window.crypto || !window.crypto.subtle) {
-          throw new Error('Web Crypto API nicht verfügbar (erfordert HTTPS, localhost oder moderne Browser-Umgebung).');
-        }
-      }
-
-      async function deriveAesKey(password, saltBytes, iterations) {
-        ensureWebCrypto();
-        const keyMaterial = await window.crypto.subtle.importKey(
-          'raw',
-          new TextEncoder().encode(password),
-          { name: 'PBKDF2' },
-          false,
-          ['deriveKey']
-        );
-        return window.crypto.subtle.deriveKey(
-          {
-            name: 'PBKDF2',
-            salt: saltBytes,
-            iterations: iterations,
-            hash: 'SHA-256'
-          },
-          keyMaterial,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
-      }
-
-      async function encryptJsonPayload(payloadObj, password) {
-        ensureWebCrypto();
-        const salt = window.crypto.getRandomValues(new Uint8Array(16));
-        const iv = window.crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveAesKey(password, salt, CRYPTO_ITERATIONS);
-        const plainBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
-        const cipherBuffer = await window.crypto.subtle.encrypt(
-          { name: 'AES-GCM', iv: iv },
-          key,
-          plainBytes
-        );
-        return {
-          encrypted: true,
-          version: 1,
-          cipher: 'AES-256-GCM',
-          kdf: 'PBKDF2-SHA256',
-          iterations: CRYPTO_ITERATIONS,
-          salt: bytesToBase64(salt),
-          iv: bytesToBase64(iv),
-          data: bytesToBase64(new Uint8Array(cipherBuffer))
-        };
-      }
-
-      async function decryptJsonPayload(envelope, password) {
-        ensureWebCrypto();
-        const salt = base64ToBytes(envelope.salt);
-        const iv = base64ToBytes(envelope.iv);
-        const cipherBytes = base64ToBytes(envelope.data);
-        const iterations = Number(envelope.iterations) || CRYPTO_ITERATIONS;
-        const key = await deriveAesKey(password, salt, iterations);
-        const plainBuffer = await window.crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: iv },
-          key,
-          cipherBytes
-        );
-        const plainText = new TextDecoder().decode(plainBuffer);
-        return JSON.parse(plainText);
-      }
-
-      /* =========================================================
-         Passwort-Cache im Arbeitsspeicher (15 Min. Auto-Löschung)
-         ========================================================= */
-      function updateLockButton() {
-        if (cachedPassword && Date.now() < cachedPasswordExpiresAt) {
-          const minsLeft = Math.max(1, Math.ceil((cachedPasswordExpiresAt - Date.now()) / 60000));
-          els.lockSessionBtn.style.display = 'inline-flex';
-          els.lockSessionBtn.title = 'Passwort noch ca. ' + minsLeft + ' Min. im Speicher – Klicken zum sofortigen Löschen';
-        } else {
-          els.lockSessionBtn.style.display = 'none';
-        }
-      }
-
-      function clearCachedPassword(reasonMsg) {
-        cachedPassword = null;
-        cachedPasswordExpiresAt = 0;
-        if (passwordClearTimer) {
-          clearTimeout(passwordClearTimer);
-          passwordClearTimer = null;
-        }
-        updateLockButton();
-        if (reasonMsg) {
-          showToast(reasonMsg);
-        }
-      }
-
-      function setCachedPassword(password) {
-        cachedPassword = password;
-        cachedPasswordExpiresAt = Date.now() + PASSWORD_TTL_MS;
-        if (passwordClearTimer) {
-          clearTimeout(passwordClearTimer);
-        }
-        passwordClearTimer = setTimeout(function () {
-          clearCachedPassword('Passwort nach 15 Minuten automatisch aus dem Speicher gelöscht.');
-        }, PASSWORD_TTL_MS);
-        updateLockButton();
-      }
-
-      function getCachedPassword() {
-        if (!cachedPassword) return null;
-        if (Date.now() >= cachedPasswordExpiresAt) {
-          clearCachedPassword('');
-          return null;
-        }
-        updateLockButton();
-        return cachedPassword;
-      }
-
-      function setPasswordError(msg) {
-        if (msg) {
-          els.passwordError.textContent = msg;
-          els.passwordError.className = 'status-box err visible';
-        } else {
-          els.passwordError.textContent = '';
-          els.passwordError.className = 'status-box err';
-        }
-      }
-
-      function openPasswordModal(options) {
-        passwordModalMode = options.mode || 'encrypt';
-        passwordModalHandler = options.onSubmit;
-        els.passwordModalTitle.textContent = options.title || 'Passwort';
-        els.passwordModalHint.textContent = options.hint || '';
-        els.passwordSubmitBtn.textContent = options.submitLabel || 'Bestätigen';
-        els.passwordSubmitBtn.disabled = false;
-        els.passwordInput.value = '';
-        els.passwordInput.type = 'password';
-        els.passwordConfirmInput.value = '';
-        els.passwordConfirmInput.type = 'password';
-        els.passwordConfirmGroup.style.display = passwordModalMode === 'encrypt' ? 'flex' : 'none';
-        els.passwordConfirmInput.required = passwordModalMode === 'encrypt';
-        setPasswordError('');
-        els.passwordModal.classList.add('open');
-        setTimeout(function () { els.passwordInput.focus(); }, 40);
-      }
-
-      function closePasswordModal() {
-        els.passwordModal.classList.remove('open');
-        els.passwordInput.value = '';
-        els.passwordConfirmInput.value = '';
-        setPasswordError('');
-        passwordModalHandler = null;
-      }
-
-      function generateId() {
-        return 'tb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-      }
-
-      function toLocalDateTimeValue(dateInput) {
-        const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
-        const safe = isNaN(d.getTime()) ? new Date() : d;
-        const pad = function (n) { return String(n).padStart(2, '0'); };
-        return safe.getFullYear() + '-' + pad(safe.getMonth() + 1) + '-' + pad(safe.getDate()) +
-          'T' + pad(safe.getHours()) + ':' + pad(safe.getMinutes());
-      }
-
-      function formatDisplayDate(isoString) {
-        try {
-          const d = new Date(isoString);
-          if (isNaN(d.getTime())) return String(isoString || '');
-          return new Intl.DateTimeFormat('de-DE', {
-            weekday: 'short',
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          }).format(d) + ' Uhr';
-        } catch (e) {
-          return String(isoString || '');
-        }
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('visible');
+        }, 3000);
       }
 
       function escapeHtml(str) {
@@ -1977,96 +1526,102 @@
           .replace(/'/g, '&#39;');
       }
 
-      /* UTF-8-sichere Base64-Helfer */
-      function utf8ToBase64(str) {
-        if (typeof TextEncoder !== 'undefined') {
-          const bytes = new TextEncoder().encode(str);
-          let binary = '';
-          for (let i = 0; i < bytes.length; i++) {
-            binary += String.fromCharCode(bytes[i]);
-          }
-          return btoa(binary);
-        }
-        return btoa(unescape(encodeURIComponent(str)));
+      function toLocalDateTimeValue(dateObj) {
+        const d = dateObj || new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
       }
 
-      function base64ToUtf8(b64) {
-        const clean = String(b64 || '').replace(/\s/g, '');
-        const binary = atob(clean);
-        if (typeof TextDecoder !== 'undefined') {
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) {
-            bytes[i] = binary.charCodeAt(i);
-          }
-          return new TextDecoder().decode(bytes);
-        }
-        return decodeURIComponent(escape(binary));
+      function formatDisplayDate(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr || '';
+        return d.toLocaleString('de-DE', {
+          weekday: 'short',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
       }
 
-      function copyToClipboard(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        let ok = false;
-        try {
-          ok = document.execCommand('copy');
-        } catch (e) {
-          ok = false;
-        }
-        ta.remove();
-        return ok;
+      function generateId() {
+        return 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
       }
 
-      /* =========================================================
-         Defensive Daten-Normalisierung & Storage
-         ========================================================= */
+      function sanitizeFilename(name) {
+        const cleaned = String(name || 'Mein_Tagebuch')
+          .trim()
+          .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+          .replace(/\s+/g, '_');
+        return cleaned || 'Mein_Tagebuch';
+      }
+
       function normalizeEntry(raw) {
         if (!raw || typeof raw !== 'object') return null;
-        let dateIso = new Date().toISOString();
-        if (raw.date) {
-          const parsedDate = new Date(raw.date);
-          if (!isNaN(parsedDate.getTime())) {
-            dateIso = parsedDate.toISOString();
-          }
-        }
-        const rawIcons = Array.isArray(raw.icons) ? raw.icons : [];
-        const cleanIcons = [];
-        rawIcons.forEach(function (id) {
-          const mapped = LEGACY_ICON_MAP[id] || String(id);
-          if (ICON_MAP[mapped] && cleanIcons.indexOf(mapped) === -1) {
-            cleanIcons.push(mapped);
-          }
-        });
-
+        const icons = Array.isArray(raw.icons)
+          ? raw.icons.filter(function (id) { return !!ICON_MAP[id]; })
+          : [];
         return {
-          id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : generateId(),
-          date: dateIso,
-          mode: raw.mode === 'plan' ? 'plan' : 'diary',
+          id: typeof raw.id === 'string' && raw.id ? raw.id : generateId(),
           title: typeof raw.title === 'string' ? raw.title : '',
+          date: typeof raw.date === 'string' && raw.date ? raw.date : toLocalDateTimeValue(new Date()),
+          mode: raw.mode === 'plan' ? 'plan' : 'diary',
+          icons: icons,
           text: typeof raw.text === 'string' ? raw.text : '',
-          icons: cleanIcons,
           location: typeof raw.location === 'string' ? raw.location : '',
           photo: typeof raw.photo === 'string' && raw.photo.startsWith('data:image/') ? raw.photo : null
         };
       }
 
+      /* =========================================================
+         Theme (Light / Dark)
+         ========================================================= */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        els.themeToggleBtn.innerHTML = theme === 'dark'
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        const preferred = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        applyTheme(preferred);
+      }
+
+      /* =========================================================
+         LocalStorage: Tagebuch-Name & Einträge
+         ========================================================= */
+      function loadDiaryName() {
+        try {
+          const saved = localStorage.getItem(NAME_KEY);
+          if (saved && saved.trim()) {
+            diaryName = saved.trim();
+          }
+        } catch (e) {}
+        els.diaryNameInput.value = diaryName;
+        document.title = diaryName;
+      }
+
+      function saveDiaryName(newName) {
+        const cleaned = String(newName || '').trim() || 'Mein Tagebuch';
+        diaryName = cleaned;
+        document.title = diaryName;
+        try { localStorage.setItem(NAME_KEY, diaryName); } catch (e) {}
+      }
+
       function loadEntries() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY_ENTRIES);
-          if (!raw) {
-            entries = [];
-            return;
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              entries = parsed.map(normalizeEntry).filter(Boolean);
+            }
           }
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) {
-            entries = [];
-            return;
-          }
-          entries = parsed.map(normalizeEntry).filter(Boolean);
         } catch (e) {
           entries = [];
         }
@@ -2074,77 +1629,246 @@
 
       function saveEntries() {
         try {
-          localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
         } catch (e) {
-          showToast('Speicherlimit erreicht! Bitte ältere Fotos entfernen oder sichern.');
+          showToast('Speicherlimit im Browser erreicht – bitte lokal als .tgb sichern.');
         }
       }
 
       /* =========================================================
-         Tagebuch-Name & Dateinamen-Helfer
+         Web Crypto API: AES-256-GCM + PBKDF2-SHA256 (250.000 Iter.)
          ========================================================= */
-      function loadDiaryName() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY_NAME);
-          diaryName = (saved && saved.trim()) ? saved.trim() : DEFAULT_DIARY_NAME;
-        } catch (e) {
-          diaryName = DEFAULT_DIARY_NAME;
+      function bytesToBase64(bytes) {
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
         }
-        els.diaryNameInput.value = diaryName;
-        document.title = diaryName;
+        return btoa(binary);
       }
 
-      function saveDiaryName(name) {
-        const clean = (name || '').trim() || DEFAULT_DIARY_NAME;
-        diaryName = clean;
-        document.title = diaryName;
-        try {
-          localStorage.setItem(STORAGE_KEY_NAME, diaryName);
-        } catch (e) {}
+      function base64ToBytes(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
       }
 
-      function sanitizeFilename(name) {
-        const cleaned = String(name || '')
-          .trim()
-          .replace(/\s+/g, '_')
-          .replace(/[^a-zA-Z0-9äöüÄÖÜß_-]/g, '')
-          .replace(/_+/g, '_')
-          .replace(/^_+|_+$/g, '');
-        return cleaned || 'Tagebuch';
+      async function deriveAesKey(password, salt, iterations) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('Web Crypto API ist in diesem Browser-Kontext nicht verfügbar.');
+        }
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          'raw',
+          enc.encode(password),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return window.crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: iterations,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
       }
 
-      function formatTimestampForFilename(date) {
-        const d = date instanceof Date ? date : new Date();
-        const pad = function (n) { return String(n).padStart(2, '0'); };
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
-          '_' + pad(d.getHours()) + '-' + pad(d.getMinutes()) + '-' + pad(d.getSeconds());
-      }
-
-      async function performEncryptedExport(password) {
-        const safeName = sanitizeFilename(diaryName);
-        const timestamp = formatTimestampForFilename(new Date());
-        const filename = safeName + '_' + timestamp + '.json';
-        const payload = {
-          name: diaryName,
-          exportedAt: new Date().toISOString(),
-          entries: entries
+      async function encryptJsonPayload(payloadObj, password) {
+        const iterations = 250000;
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(password, salt, iterations);
+        const plaintext = new TextEncoder().encode(JSON.stringify(payloadObj));
+        const ciphertextBuf = await window.crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: iv },
+          key,
+          plaintext
+        );
+        return {
+          encrypted: true,
+          version: 1,
+          cipher: 'AES-256-GCM',
+          kdf: 'PBKDF2-SHA256',
+          iterations: iterations,
+          salt: bytesToBase64(salt),
+          iv: bytesToBase64(iv),
+          data: bytesToBase64(new Uint8Array(ciphertextBuf))
         };
-        const encryptedEnvelope = await encryptJsonPayload(payload, password);
-        const blob = new Blob([JSON.stringify(encryptedEnvelope, null, 2)], { type: 'application/json' });
+      }
+
+      async function decryptJsonPayload(envelope, password) {
+        const iterations = Number(envelope.iterations) || 250000;
+        const salt = base64ToBytes(envelope.salt);
+        const iv = base64ToBytes(envelope.iv);
+        const data = base64ToBytes(envelope.data);
+        const key = await deriveAesKey(password, salt, iterations);
+        const decryptedBuf = await window.crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: iv },
+          key,
+          data
+        );
+        const jsonStr = new TextDecoder().decode(decryptedBuf);
+        return JSON.parse(jsonStr);
+      }
+
+      /* =========================================================
+         Passwort-Cache im Arbeitsspeicher (ohne automatisches Löschen)
+         ========================================================= */
+      function updateLockButton() {
+        if (cachedPassword) {
+          els.lockSessionBtn.style.display = 'inline-flex';
+          const fileInfo = currentFileName ? ' (' + currentFileName + ')' : '';
+          els.lockSessionBtn.title = 'Passwort ist im Speicher' + fileInfo + ' – Klicken zum Löschen';
+        } else {
+          els.lockSessionBtn.style.display = 'none';
+        }
+      }
+
+      function clearCachedPassword(reasonMsg) {
+        cachedPassword = null;
+        updateLockButton();
+        if (reasonMsg) {
+          showToast(reasonMsg);
+        }
+      }
+
+      function setCachedPassword(password) {
+        cachedPassword = password;
+        updateLockButton();
+      }
+
+      function getCachedPassword() {
+        return cachedPassword || null;
+      }
+
+      function setPasswordError(msg) {
+        if (msg) {
+          els.passwordError.textContent = msg;
+          els.passwordError.classList.add('visible');
+        } else {
+          els.passwordError.textContent = '';
+          els.passwordError.classList.remove('visible');
+        }
+      }
+
+      function openPasswordModal(opts) {
+        passwordModalMode = opts.mode || 'encrypt';
+        passwordModalHandler = opts.onSubmit || null;
+        els.passwordModalTitle.textContent = opts.title || 'Passwort eingeben';
+        els.passwordModalHint.textContent = opts.hint || '';
+        els.submitPasswordBtn.textContent = opts.submitLabel || 'Weiter';
+        els.passwordInput.value = '';
+        els.passwordConfirmInput.value = '';
+        els.passwordInput.type = 'password';
+        els.passwordConfirmInput.type = 'password';
+        els.passwordConfirmGroup.style.display = passwordModalMode === 'encrypt' ? 'block' : 'none';
+        els.passwordConfirmInput.required = passwordModalMode === 'encrypt';
+        setPasswordError('');
+        els.passwordModal.classList.add('open');
+        setTimeout(function () { els.passwordInput.focus(); }, 40);
+      }
+
+      function closePasswordModal() {
+        els.passwordModal.classList.remove('open');
+        passwordModalHandler = null;
+        els.passwordInput.value = '';
+        els.passwordConfirmInput.value = '';
+        setPasswordError('');
+      }
+
+      /* =========================================================
+         Lokale .tgb-Dateien: Speichern, Speichern unter & Laden
+         ========================================================= */
+      function buildTgbFilename() {
+        return sanitizeFilename(diaryName) + '.tgb';
+      }
+
+      function downloadBlobFallback(content, filename) {
+        const blob = new Blob([content], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Verschlüsselt gespeichert: ' + filename);
       }
 
-      async function exportLocalJson() {
+      async function writeContentToHandle(handle, content) {
+        const writable = await handle.createWritable();
+        await writable.write(content);
+        await writable.close();
+      }
+
+      async function performEncryptedSave(password, forceSaveAs) {
+        const payload = {
+          name: diaryName,
+          savedAt: new Date().toISOString(),
+          entries: entries
+        };
+        const encryptedEnvelope = await encryptJsonPayload(payload, password);
+        const content = JSON.stringify(encryptedEnvelope, null, 2);
+
+        /* Direktes Überschreiben, wenn bereits eine Datei geöffnet ist */
+        if (!forceSaveAs && currentFileHandle) {
+          try {
+            await writeContentToHandle(currentFileHandle, content);
+            showToast('Gespeichert: ' + (currentFileName || buildTgbFilename()));
+            return true;
+          } catch (err) {
+            currentFileHandle = null;
+          }
+        }
+
+        const suggestedName = currentFileName && currentFileName.toLowerCase().endsWith('.tgb')
+          ? currentFileName
+          : buildTgbFilename();
+
+        /* Nativer "Speichern unter"-Dialog über File System Access API */
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: suggestedName,
+              types: [
+                {
+                  description: 'Tagebuch-Datei (.tgb)',
+                  accept: { 'application/octet-stream': ['.tgb'] }
+                }
+              ]
+            });
+            await writeContentToHandle(handle, content);
+            currentFileHandle = handle;
+            currentFileName = handle.name || suggestedName;
+            updateLockButton();
+            showToast('Verschlüsselt gespeichert: ' + currentFileName);
+            return true;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return false;
+            }
+          }
+        }
+
+        downloadBlobFallback(content, suggestedName);
+        currentFileName = suggestedName;
+        updateLockButton();
+        showToast('Verschlüsselt gespeichert: ' + suggestedName);
+        return true;
+      }
+
+      async function saveLocalFile(forceSaveAs) {
         const activePw = getCachedPassword();
         if (activePw) {
           try {
-            await performEncryptedExport(activePw);
+            await performEncryptedSave(activePw, !!forceSaveAs);
             return;
           } catch (err) {
             showToast('Speichern fehlgeschlagen: ' + err.message);
@@ -2154,18 +1878,49 @@
 
         openPasswordModal({
           mode: 'encrypt',
-          title: 'Verschlüsselt lokal speichern',
-          hint: 'Deine JSON-Datei wird mit AES-256-GCM geschützt. Das Passwort bleibt 15 Minuten im Arbeitsspeicher und wird danach automatisch gelöscht.',
+          title: forceSaveAs ? 'Speichern unter (.tgb)' : 'Tagebuch verschlüsselt speichern',
+          hint: 'Deine .tgb-Datei wird mit AES-256-GCM verschlüsselt. Das Passwort bleibt im Speicher, solange die Datei geöffnet ist.',
           submitLabel: 'Verschlüsseln & speichern',
           onSubmit: async function (password) {
-            await performEncryptedExport(password);
-            setCachedPassword(password);
+            const saved = await performEncryptedSave(password, !!forceSaveAs);
+            if (saved) {
+              setCachedPassword(password);
+            }
             closePasswordModal();
           }
         });
       }
 
-      function applyImportedPayload(parsed, fileName) {
+      async function openLocalFile() {
+        if (typeof window.showOpenFilePicker === 'function') {
+          try {
+            const handles = await window.showOpenFilePicker({
+              multiple: false,
+              types: [
+                {
+                  description: 'Tagebuch-Datei (.tgb, .json)',
+                  accept: {
+                    'application/octet-stream': ['.tgb'],
+                    'application/json': ['.json']
+                  }
+                }
+              ]
+            });
+            if (handles && handles[0]) {
+              const file = await handles[0].getFile();
+              importLocalJsonFile(file, handles[0]);
+            }
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return;
+            }
+          }
+        }
+        els.importJsonFile.click();
+      }
+
+      function applyImportedPayload(parsed, fileName, fileHandle) {
         let rawEntries = null;
         let importedName = null;
 
@@ -2177,7 +1932,7 @@
             importedName = parsed.name.trim();
           }
         } else {
-          throw new Error('Ungültiges JSON-Format.');
+          throw new Error('Ungültiges Dateiformat.');
         }
 
         if (importedName) {
@@ -2185,13 +1940,17 @@
           els.diaryNameInput.value = diaryName;
         }
 
+        currentFileHandle = fileHandle || null;
+        currentFileName = fileName || '';
+
         entries = rawEntries.map(normalizeEntry).filter(Boolean);
         saveEntries();
         renderAll();
+        updateLockButton();
         showToast(entries.length + ' Einträge aus "' + fileName + '" geladen.');
       }
 
-      function importLocalJsonFile(file) {
+      function importLocalJsonFile(file, fileHandle) {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = async function () {
@@ -2203,24 +1962,24 @@
               if (activePw) {
                 try {
                   const decryptedDirect = await decryptJsonPayload(parsed, activePw);
-                  applyImportedPayload(decryptedDirect, file.name);
+                  applyImportedPayload(decryptedDirect, file.name, fileHandle);
                   return;
                 } catch (e) {
-                  /* Zwischengespeichertes Passwort passt nicht zu dieser Datei -> Dialog öffnen */
+                  /* Zwischengespeichertes Passwort passt nicht -> Dialog öffnen */
                 }
               }
 
               openPasswordModal({
                 mode: 'decrypt',
-                title: 'Verschlüsselte Datei laden',
+                title: 'Verschlüsselte Datei öffnen',
                 hint: activePw
-                  ? 'Das zwischengespeicherte Passwort passt nicht zu "' + file.name + '". Bitte gib das richtige Passwort ein.'
-                  : 'Die Datei "' + file.name + '" ist mit ' + (parsed.cipher || 'AES-256-GCM') + ' verschlüsselt. Das Passwort bleibt nach dem Entsperren 15 Minuten im Speicher.',
-                submitLabel: 'Entschlüsseln & laden',
+                  ? 'Das gespeicherte Passwort passt nicht zu "' + file.name + '". Bitte gib das richtige Passwort ein.'
+                  : 'Die Datei "' + file.name + '" ist mit ' + (parsed.cipher || 'AES-256-GCM') + ' verschlüsselt. Das Passwort bleibt im Speicher, solange die Datei geöffnet ist.',
+                submitLabel: 'Entschlüsseln & öffnen',
                 onSubmit: async function (password) {
                   try {
                     const decrypted = await decryptJsonPayload(parsed, password);
-                    applyImportedPayload(decrypted, file.name);
+                    applyImportedPayload(decrypted, file.name, fileHandle);
                     setCachedPassword(password);
                     closePasswordModal();
                   } catch (decryptErr) {
@@ -2231,524 +1990,523 @@
               return;
             }
 
-            applyImportedPayload(parsed, file.name);
+            applyImportedPayload(parsed, file.name, fileHandle);
           } catch (err) {
-            showToast('Import fehlgeschlagen: ' + err.message);
+            showToast('Laden fehlgeschlagen: ' + err.message);
           }
         };
         reader.readAsText(file);
       }
 
       /* =========================================================
-         Theme (Light / Dark Mode)
+         Rendering: Modus-Filter, Icon-Filter & Timeline
          ========================================================= */
-      function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
-        els.themeToggleBtn.innerHTML = theme === 'dark'
-          ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
-          : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      function getModeFilteredEntries() {
+        if (activeModeFilter === 'all') return entries;
+        return entries.filter(function (e) { return e.mode === activeModeFilter; });
       }
 
-      function initTheme() {
-        let saved = null;
-        try { saved = localStorage.getItem(STORAGE_KEY_THEME); } catch (e) {}
-        if (saved === 'dark' || saved === 'light') {
-          applyTheme(saved);
-        } else {
-          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          applyTheme(prefersDark ? 'dark' : 'light');
-        }
-      }
+      function renderModeFilters() {
+        const total = entries.length;
+        const diaryCount = entries.filter(function (e) { return e.mode !== 'plan'; }).length;
+        const planCount = entries.filter(function (e) { return e.mode === 'plan'; }).length;
 
-      /* =========================================================
-         Rendering: Modus-Filter, Icon-Filter & Eintrags-Liste
-         ========================================================= */
-      function renderModeFilterBar() {
-        let diaryCount = 0;
-        let planCount = 0;
-        entries.forEach(function (e) {
-          if (e.mode === 'plan') planCount++;
-          else diaryCount++;
-        });
-        els.countAll.textContent = String(entries.length);
-        els.countDiary.textContent = String(diaryCount);
-        els.countPlan.textContent = String(planCount);
+        els.countAll.textContent = total;
+        els.countDiary.textContent = diaryCount;
+        els.countPlan.textContent = planCount;
 
-        const btns = els.modeFilterBar.querySelectorAll('[data-mode-filter]');
-        btns.forEach(function (btn) {
-          const isActive = btn.dataset.modeFilter === activeModeFilter;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-selected', String(isActive));
+        const fileSuffix = currentFileName ? ' · ' + currentFileName : '';
+        els.headerEntryCount.textContent = total + (total === 1 ? ' Eintrag' : ' Einträge') + fileSuffix;
+
+        els.modeFilterGroup.querySelectorAll('.mode-filter-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.mode === activeModeFilter);
         });
       }
 
-      function renderFilterBar() {
-        const modeEntries = entries.filter(function (e) {
-          return activeModeFilter === 'all' || (e.mode || 'diary') === activeModeFilter;
-        });
+      function renderIconFilters() {
+        const modeEntries = getModeFilteredEntries();
         const counts = {};
-        ICONS.forEach(function (i) { counts[i.id] = 0; });
-        modeEntries.forEach(function (e) {
-          (e.icons || []).forEach(function (id) {
-            if (counts[id] !== undefined) counts[id]++;
+        modeEntries.forEach(function (entry) {
+          entry.icons.forEach(function (id) {
+            counts[id] = (counts[id] || 0) + 1;
           });
         });
 
-        let html = '<button class="filter-chip ' + (activeFilter === 'all' ? 'active' : '') + '" data-filter="all" type="button">' +
-          '<span>Alle</span><span class="chip-count">' + modeEntries.length + '</span></button>';
-
-        ICONS.forEach(function (icon) {
-          html += '<button class="filter-chip ' + (activeFilter === icon.id ? 'active' : '') + '" data-filter="' + icon.id + '" type="button" title="' + escapeHtml(icon.label) + '">' +
-            '<span class="chip-svg">' + icon.svg + '</span>' +
-            '<span class="chip-count">' + counts[icon.id] + '</span>' +
+        let html = '<button class="filter-chip' + (activeIconFilter === null ? ' active' : '') + '" type="button" data-icon="">Alle <span class="chip-count">' + modeEntries.length + '</span></button>';
+        ICONS.forEach(function (ic) {
+          const isActive = activeIconFilter === ic.id;
+          const cnt = counts[ic.id] || 0;
+          html += '<button class="filter-chip' + (isActive ? ' active' : '') + '" type="button" data-icon="' + ic.id + '" title="' + escapeHtml(ic.label) + '">' +
+            '<span class="chip-icon" style="color:' + ic.color + '; display:inline-flex;">' + ic.svg + '</span>' +
+            '<span>' + escapeHtml(ic.label) + '</span>' +
+            '<span class="chip-count">' + cnt + '</span>' +
             '</button>';
         });
-
         els.filterBar.innerHTML = html;
       }
 
-      function getFilteredEntries() {
-        const q = searchQuery.trim().toLowerCase();
-        return entries
-          .filter(function (e) {
-            const entryMode = e.mode === 'plan' ? 'plan' : 'diary';
-            if (activeModeFilter !== 'all' && entryMode !== activeModeFilter) {
-              return false;
+      function updateExpandButtons() {
+        els.entryList.querySelectorAll('.entry-card').forEach(function (card) {
+          const id = card.dataset.id;
+          const isExpanded = expandedIds.has(id);
+          const textEl = card.querySelector('.entry-text');
+          const hasPhoto = !!card.querySelector('.entry-photo-wrap');
+          const btn = card.querySelector('.expand-btn');
+          if (!btn) return;
+
+          let isClamped = false;
+          if (textEl && !isExpanded) {
+            isClamped = textEl.scrollHeight > textEl.clientHeight + 2;
+          }
+
+          if (isExpanded || isClamped || hasPhoto) {
+            btn.classList.add('visible');
+            if (isExpanded) {
+              btn.textContent = 'Weniger anzeigen';
+            } else {
+              btn.textContent = hasPhoto ? 'Mehr anzeigen (inkl. Foto)' : 'Mehr anzeigen';
             }
-            if (activeFilter !== 'all' && (e.icons || []).indexOf(activeFilter) === -1) {
-              return false;
-            }
-            if (q) {
-              const hay = ((e.title || '') + ' ' + (e.text || '') + ' ' + (e.location || '')).toLowerCase();
-              return hay.indexOf(q) !== -1;
-            }
-            return true;
-          })
-          .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+          } else {
+            btn.classList.remove('visible');
+          }
+        });
       }
 
-      function renderTimeline() {
-        const filtered = getFilteredEntries();
-        els.headerEntryCount.textContent = filtered.length === entries.length
-          ? String(entries.length)
-          : filtered.length + ' / ' + entries.length;
+      function renderEntries() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = getModeFilteredEntries()
+          .filter(function (entry) {
+            if (activeIconFilter && entry.icons.indexOf(activeIconFilter) === -1) return false;
+            if (!q) return true;
+            const hay = (entry.title + ' ' + entry.text + ' ' + entry.location).toLowerCase();
+            return hay.indexOf(q) !== -1;
+          })
+          .sort(function (a, b) {
+            return new Date(b.date).getTime() - new Date(a.date).getTime();
+          });
 
         if (filtered.length === 0) {
           els.entryList.innerHTML =
             '<div class="empty-state">' +
-              '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5;">' +
-                '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>' +
-              '</svg>' +
-              '<h3>' + (entries.length === 0 ? 'Noch keine Einträge' : 'Keine Treffer') + '</h3>' +
-              '<p>' + (entries.length === 0 ? 'Tippe unten rechts auf das "+", um deinen ersten Eintrag anzulegen.' : 'Passe Suche, Modus oder Icon-Filter an.') + '</p>' +
+            '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
+            '<h2>' + (entries.length === 0 ? 'Noch keine Einträge' : 'Keine passenden Einträge') + '</h2>' +
+            '<p>' + (entries.length === 0 ? 'Tippe unten rechts auf „Neuer Eintrag“, um dein Tagebuch zu starten.' : 'Passe deine Suche oder die Filter oben an.') + '</p>' +
             '</div>';
           return;
         }
 
         els.entryList.innerHTML = filtered.map(function (entry) {
-          const entryMode = entry.mode === 'plan' ? 'plan' : 'diary';
-          const isPlan = entryMode === 'plan';
-          const isExpanded = expandedEntryIds.has(entry.id);
-          const entryIcons = Array.isArray(entry.icons) ? entry.icons : [];
-          const primaryIcon = ICON_MAP[entryIcons[0]];
-          const accentColor = primaryIcon ? primaryIcon.color : (isPlan ? '#d97706' : '#64748b');
+          const isPlan = entry.mode === 'plan';
+          const isExpanded = expandedIds.has(entry.id);
 
-          const modeToggleHtml = '<button class="mode-toggle-pill ' + (isPlan ? 'is-plan' : 'is-diary') + '" data-toggle-mode="' + escapeHtml(entry.id) + '" type="button" title="Klicken zum Umschalten zwischen Planung und Tagebuch">' +
-            (isPlan
-              ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Planung</span>'
-              : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>Tagebuch</span>') +
-          '</button>';
-
-          const badgesHtml = entryIcons.map(function (id) {
-            const ic = ICON_MAP[id];
-            if (!ic) return '';
-            const isToggleable = id === 'todo' || id === 'abgehakt';
-            const toggleAttr = isToggleable
-              ? ' data-toggle-todo="' + escapeHtml(entry.id) + '" title="Klicken zum Umschalten zwischen ToDo und abgehakt"'
-              : '';
-            return '<span class="icon-badge ' + (isToggleable ? 'clickable-toggle' : '') + '" style="border-color:' + ic.color + '44;"' + toggleAttr + '>' +
-              '<span class="chip-svg">' + ic.svg + '</span><span>' + escapeHtml(ic.label) + '</span></span>';
-          }).join('');
-
-          const titleHtml = entry.title ? '<h3 class="card-title">' + escapeHtml(entry.title) + '</h3>' : '';
-          const textHtml = entry.text
-            ? '<p class="card-text ' + (isExpanded ? 'is-expandable' : 'is-collapsed') + '" data-card-text="' + escapeHtml(entry.id) + '">' + escapeHtml(entry.text) + '</p>'
+          const badgesHtml = entry.icons.length
+            ? '<div class="entry-badges">' + entry.icons.map(function (iconId) {
+                const ic = ICON_MAP[iconId];
+                if (!ic) return '';
+                const isToggle = iconId === 'todo' || iconId === 'abgehakt';
+                return '<span class="entry-badge' + (isToggle ? ' clickable' : '') + '" ' +
+                  (isToggle ? 'data-action="toggle-todo" data-icon-id="' + iconId + '" title="Klicken zum Umschalten (ToDo / abgehakt)" ' : '') +
+                  'style="background:' + ic.bg + '; color:' + ic.color + '; border-color:' + ic.color + '33;">' +
+                  ic.svg + '<span>' + escapeHtml(ic.label) + '</span></span>';
+              }).join('') + '</div>'
             : '';
+
+          const titleHtml = entry.title ? '<h3 class="entry-title">' + escapeHtml(entry.title) + '</h3>' : '';
+          const textHtml = entry.text ? '<p class="entry-text" data-action="toggle-expand">' + escapeHtml(entry.text) + '</p>' : '';
           const photoHtml = entry.photo
-            ? '<div class="card-photo-wrap" data-photo-zoom="' + escapeHtml(entry.id) + '"><img class="card-photo" src="' + entry.photo + '" alt="Foto zum Eintrag" loading="lazy" /></div>'
-            : '';
-          const expandLabel = isExpanded
-            ? 'Weniger anzeigen'
-            : (entry.photo ? 'Mehr anzeigen (inkl. Foto)' : 'Mehr anzeigen');
-          const expandIcon = isExpanded
-            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>'
-            : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-          const expandBtnHtml = (entry.text || entry.photo)
-            ? '<button class="card-expand-btn ' + (isExpanded || entry.photo ? '' : 'is-hidden') + '" data-toggle-expand="' + escapeHtml(entry.id) + '" type="button" aria-expanded="' + String(isExpanded) + '"><span>' + expandLabel + '</span>' + expandIcon + '</button>'
-            : '';
-          const locationHtml = entry.location
-            ? '<a class="card-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
-                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
-                '<span>' + escapeHtml(entry.location) + '</span>' +
-              '</a>'
+            ? '<div class="entry-photo-wrap"><img class="entry-photo" src="' + entry.photo + '" alt="Eintragsfoto" data-action="zoom-photo" /></div>'
             : '';
 
-          return '<article class="entry-card ' + (isPlan ? 'is-plan ' : '') + (isExpanded ? '' : 'is-collapsed') + '" data-entry-id="' + escapeHtml(entry.id) + '" style="--card-accent:' + accentColor + ';">' +
-            '<div class="card-header">' +
-              '<span class="card-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
-              '<div class="card-header-right">' +
-                modeToggleHtml +
-                '<button class="card-edit-btn" data-edit="' + escapeHtml(entry.id) + '" type="button">Bearbeiten</button>' +
+          const locationHtml = entry.location
+            ? '<a class="entry-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+              '<span>' + escapeHtml(entry.location) + '</span></a>'
+            : '<span></span>';
+
+          return '<article class="entry-card' + (isPlan ? ' is-plan' : '') + (isExpanded ? ' expanded' : '') + '" data-id="' + escapeHtml(entry.id) + '">' +
+            '<div class="entry-header">' +
+              '<div class="entry-meta">' +
+                '<span class="entry-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
+                titleHtml +
+              '</div>' +
+              '<div class="entry-top-actions">' +
+                '<button class="entry-mode-toggle' + (isPlan ? ' is-plan' : '') + '" type="button" data-action="toggle-mode" title="Zwischen Tagebuch und Planung umschalten">' +
+                  (isPlan ? 'Planung' : 'Tagebuch') +
+                '</button>' +
+                '<button class="card-action-btn" type="button" data-action="edit" title="Bearbeiten" aria-label="Bearbeiten">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+                '</button>' +
+                '<button class="card-action-btn delete" type="button" data-action="delete" title="Löschen" aria-label="Löschen">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
+                '</button>' +
               '</div>' +
             '</div>' +
-            (badgesHtml ? '<div class="card-badges">' + badgesHtml + '</div>' : '') +
-            titleHtml + textHtml + photoHtml + expandBtnHtml + locationHtml +
+            badgesHtml +
+            textHtml +
+            photoHtml +
+            '<div class="entry-footer">' +
+              locationHtml +
+              '<button class="expand-btn" type="button" data-action="toggle-expand">Mehr anzeigen</button>' +
+            '</div>' +
           '</article>';
         }).join('');
 
-        updateExpandButtons();
-      }
-
-      /* Prüft nach dem Rendern, welche eingeklappten Texte mehr als 3 Zeilen haben */
-      function updateExpandButtons() {
-        const cards = els.entryList.querySelectorAll('.entry-card.is-collapsed');
-        cards.forEach(function (card) {
-          const textEl = card.querySelector('.card-text.is-collapsed');
-          const btnEl = card.querySelector('.card-expand-btn');
-          const hasPhoto = !!card.querySelector('.card-photo-wrap');
-          const overflows = textEl ? (textEl.scrollHeight > textEl.clientHeight + 2) : false;
-          if (overflows || hasPhoto) {
-            if (btnEl) btnEl.classList.remove('is-hidden');
-            if (textEl) textEl.classList.add('is-expandable');
-          } else {
-            if (btnEl) btnEl.classList.add('is-hidden');
-            if (textEl) textEl.classList.remove('is-expandable');
-          }
-        });
+        requestAnimationFrame(updateExpandButtons);
       }
 
       function renderAll() {
-        renderModeFilterBar();
-        renderFilterBar();
-        renderTimeline();
+        renderModeFilters();
+        renderIconFilters();
+        renderEntries();
       }
 
+      /* =========================================================
+         Editor-Funktionen
+         ========================================================= */
       function updateEditorModeUI() {
-        const btns = els.editorModeSwitch.querySelectorAll('[data-editor-mode]');
-        btns.forEach(function (btn) {
-          const isActive = btn.dataset.editorMode === currentEntryMode;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-pressed', String(isActive));
-        });
+        els.editorModeDiaryBtn.classList.toggle('active', editorMode === 'diary');
+        els.editorModePlanBtn.classList.toggle('active', editorMode === 'plan');
       }
 
-      function renderIconGrid() {
-        els.iconGrid.innerHTML = ICONS.map(function (icon) {
-          const idx = selectedIcons.indexOf(icon.id);
-          const isSelected = idx !== -1;
-          return '<button type="button" class="icon-option ' + (isSelected ? 'selected' : '') + '" data-icon-id="' + icon.id + '" style="--opt-color:' + icon.color + ';" title="' + escapeHtml(icon.label) + '" aria-label="' + escapeHtml(icon.label) + '" aria-pressed="' + isSelected + '">' +
-            '<span class="icon-order-badge">' + (isSelected ? idx + 1 : '') + '</span>' +
-            icon.svg +
-          '</button>';
+      function renderIconPicker() {
+        els.iconPickerGrid.innerHTML = ICONS.map(function (ic) {
+          const idx = selectedIcons.indexOf(ic.id);
+          const isSel = idx !== -1;
+          const style = isSel
+            ? 'background:' + ic.bg + '; border-color:' + ic.color + '; color:' + ic.color + ';'
+            : 'color:' + ic.color + ';';
+          return '<button class="icon-pick-btn' + (isSel ? ' selected' : '') + '" type="button" data-icon-id="' + ic.id + '" title="' + escapeHtml(ic.label) + '" style="' + style + '">' +
+            ic.svg +
+            (isSel ? '<span class="pick-order-badge">' + (idx + 1) + '</span>' : '') +
+            '</button>';
         }).join('');
       }
 
-      function updateLocationClearVisibility() {
-        els.clearLocationBtn.style.display = els.entryLocation.value.trim() ? 'inline-flex' : 'none';
-      }
-
       function updatePhotoPreview() {
-        if (currentPhotoDataUrl) {
-          els.photoPreviewImg.src = currentPhotoDataUrl;
-          els.photoThumbChip.classList.add('visible');
+        if (currentPhotoData) {
+          els.photoPreviewImg.src = currentPhotoData;
+          els.photoPreviewBar.classList.add('visible');
         } else {
           els.photoPreviewImg.removeAttribute('src');
-          els.photoThumbChip.classList.remove('visible');
+          els.photoPreviewBar.classList.remove('visible');
         }
       }
 
-      function openEditor(entryToEdit) {
-        els.entryPhotoInput.value = '';
-        if (entryToEdit) {
+      function openEditor(entryId) {
+        const existing = entryId ? entries.find(function (e) { return e.id === entryId; }) : null;
+        if (existing) {
+          editingId = existing.id;
           els.editorModalTitle.textContent = 'Eintrag bearbeiten';
-          els.entryId.value = entryToEdit.id;
-          els.entryDate.value = toLocalDateTimeValue(entryToEdit.date);
-          els.entryTitle.value = entryToEdit.title || '';
-          els.entryText.value = entryToEdit.text || '';
-          els.entryLocation.value = entryToEdit.location || '';
-          currentEntryMode = entryToEdit.mode === 'plan' ? 'plan' : 'diary';
-          selectedIcons = Array.isArray(entryToEdit.icons) ? entryToEdit.icons.slice() : [];
-          currentPhotoDataUrl = entryToEdit.photo || null;
-          els.deleteEntryBtn.style.display = 'inline-flex';
+          els.entryTitle.value = existing.title;
+          els.entryDate.value = existing.date;
+          els.entryText.value = existing.text;
+          els.entryLocation.value = existing.location;
+          editorMode = existing.mode === 'plan' ? 'plan' : 'diary';
+          selectedIcons = existing.icons.slice();
+          currentPhotoData = existing.photo || null;
         } else {
+          editingId = null;
           els.editorModalTitle.textContent = 'Neuer Eintrag';
-          els.entryId.value = '';
-          els.entryDate.value = toLocalDateTimeValue(new Date());
           els.entryTitle.value = '';
+          els.entryDate.value = toLocalDateTimeValue(new Date());
           els.entryText.value = '';
           els.entryLocation.value = '';
-          currentEntryMode = activeModeFilter === 'plan' ? 'plan' : 'diary';
-          selectedIcons = activeFilter !== 'all' ? [activeFilter] : [];
-          currentPhotoDataUrl = null;
-          els.deleteEntryBtn.style.display = 'none';
+          editorMode = activeModeFilter === 'plan' ? 'plan' : 'diary';
+          selectedIcons = [];
+          currentPhotoData = null;
         }
-
         updateEditorModeUI();
-        updateLocationClearVisibility();
+        renderIconPicker();
         updatePhotoPreview();
-        renderIconGrid();
         els.editorModal.classList.add('open');
-        setTimeout(function () { els.entryText.focus(); }, 50);
+        setTimeout(function () { els.entryText.focus(); }, 40);
       }
 
       function closeEditor() {
         els.editorModal.classList.remove('open');
+        editingId = null;
       }
 
       /* Clientseitige Foto-Komprimierung (max. 800px, JPEG 0.7) */
-      function compressImage(file) {
-        return new Promise(function (resolve, reject) {
-          const reader = new FileReader();
-          reader.onerror = function () { reject(new Error('Datei konnte nicht gelesen werden.')); };
-          reader.onload = function () {
-            const img = new Image();
-            img.onerror = function () { reject(new Error('Bild konnte nicht geladen werden.')); };
-            img.onload = function () {
-              const maxW = 800;
-              let w = img.width;
-              let h = img.height;
-              if (w > maxW) {
-                h = Math.round((h * maxW) / w);
-                w = maxW;
+      function compressImageFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
               }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', 0.7));
-            };
-            img.src = reader.result;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.7));
           };
-          reader.readAsDataURL(file);
-        });
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
       }
 
       /* =========================================================
-         GitHub Sync & Backup
+         Einstellungen, GitHub Sync, Base64-Teilen & Confirm-Modal
          ========================================================= */
-      function loadGitHubConfig() {
+      function openSettings() {
         try {
-          const cfg = JSON.parse(localStorage.getItem(STORAGE_KEY_GH) || '{}');
-          els.ghRepoFull.value = cfg.repoFull || (cfg.owner && cfg.repo ? cfg.owner + '/' + cfg.repo : '');
-          els.ghPath.value = cfg.path || 'tagebuch.json';
-          els.ghBranch.value = cfg.branch || 'main';
-          els.ghToken.value = cfg.token || '';
+          const savedGh = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
+          els.ghToken.value = savedGh.token || '';
+          els.ghRepo.value = savedGh.repo || '';
+          els.ghPath.value = savedGh.path || 'tagebuch.json';
         } catch (e) {}
+        els.settingsModal.classList.add('open');
       }
 
-      function saveGitHubConfig() {
+      function closeSettings() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      function saveGhConfig() {
         const cfg = {
-          repoFull: els.ghRepoFull.value.trim(),
-          path: els.ghPath.value.trim() || 'tagebuch.json',
-          branch: els.ghBranch.value.trim() || 'main',
-          token: els.ghToken.value.trim()
+          token: els.ghToken.value.trim(),
+          repo: els.ghRepo.value.trim(),
+          path: els.ghPath.value.trim() || 'tagebuch.json'
         };
-        try { localStorage.setItem(STORAGE_KEY_GH, JSON.stringify(cfg)); } catch (e) {}
+        try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch (e) {}
         return cfg;
       }
 
-      function setGhStatus(msg, type) {
-        els.ghStatus.textContent = msg;
-        els.ghStatus.className = 'status-box visible ' + (type || 'info');
-      }
-
       async function githubPush() {
-        const cfg = saveGitHubConfig();
-        const parts = cfg.repoFull.split('/').map(function (s) { return s.trim(); }).filter(Boolean);
-        if (parts.length !== 2 || !cfg.token) {
-          setGhStatus('Bitte "Owner/Repo" (z. B. user/repo) und Personal Access Token angeben.', 'err');
+        const cfg = saveGhConfig();
+        if (!cfg.token || !cfg.repo) {
+          showToast('Bitte GitHub Token und Repository angeben.');
           return;
         }
-        setGhStatus('Speichere auf GitHub...', 'info');
-        const owner = parts[0];
-        const repo = parts[1];
-        const encodedPath = cfg.path.split('/').map(encodeURIComponent).join('/');
-        const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/' + encodedPath;
-        const headers = {
-          'Authorization': 'Bearer ' + cfg.token,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        };
-
         try {
-          let sha;
-          const checkRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch), { headers: headers });
-          if (checkRes.ok) {
-            const existing = await checkRes.json();
+          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
+          let sha = null;
+          const getRes = await fetch(apiUrl, {
+            headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
+          });
+          if (getRes.ok) {
+            const existing = await getRes.json();
             sha = existing.sha;
-          } else if (checkRes.status !== 404) {
-            throw new Error('GitHub Fehler (' + checkRes.status + ')');
           }
-
-          const payload = {
-            message: 'Tagebuch Backup (' + new Date().toLocaleString('de-DE') + ')',
-            content: utf8ToBase64(JSON.stringify(entries, null, 2)),
-            branch: cfg.branch
-          };
-          if (sha) payload.sha = sha;
-
+          const payloadStr = JSON.stringify({ name: diaryName, entries: entries }, null, 2);
+          const contentB64 = bytesToBase64(new TextEncoder().encode(payloadStr));
           const putRes = await fetch(apiUrl, {
             method: 'PUT',
-            headers: headers,
-            body: JSON.stringify(payload)
+            headers: {
+              Authorization: 'Bearer ' + cfg.token,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: 'Tagebuch-Update (' + new Date().toLocaleString('de-DE') + ')',
+              content: contentB64,
+              sha: sha || undefined
+            })
           });
-
-          if (!putRes.ok) {
-            const errData = await putRes.json().catch(function () { return {}; });
-            throw new Error(errData.message || ('HTTP ' + putRes.status));
-          }
-
-          setGhStatus('Erfolgreich auf GitHub gespeichert (' + entries.length + ' Einträge).', 'ok');
-          showToast('Push zu GitHub erfolgreich!');
+          if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+          showToast('Erfolgreich zu GitHub gepusht.');
         } catch (err) {
-          setGhStatus('Fehler beim Push: ' + err.message, 'err');
+          showToast('GitHub Push fehlgeschlagen: ' + err.message);
         }
       }
 
       async function githubPull() {
-        const cfg = saveGitHubConfig();
-        const parts = cfg.repoFull.split('/').map(function (s) { return s.trim(); }).filter(Boolean);
-        if (parts.length !== 2 || !cfg.token) {
-          setGhStatus('Bitte "Owner/Repo" (z. B. user/repo) und Personal Access Token angeben.', 'err');
+        const cfg = saveGhConfig();
+        if (!cfg.token || !cfg.repo) {
+          showToast('Bitte GitHub Token und Repository angeben.');
           return;
         }
-        setGhStatus('Lade Daten von GitHub...', 'info');
-        const owner = parts[0];
-        const repo = parts[1];
-        const encodedPath = cfg.path.split('/').map(encodeURIComponent).join('/');
-        const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/' + encodedPath + '?ref=' + encodeURIComponent(cfg.branch);
-
         try {
+          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
           const res = await fetch(apiUrl, {
-            headers: {
-              'Authorization': 'Bearer ' + cfg.token,
-              'Accept': 'application/vnd.github+json'
-            }
+            headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
           });
-          if (!res.ok) {
-            const errData = await res.json().catch(function () { return {}; });
-            throw new Error(errData.message || ('HTTP ' + res.status));
-          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          const decoded = base64ToUtf8(data.content);
+          const decoded = new TextDecoder().decode(base64ToBytes(data.content.replace(/\s/g, '')));
           const parsed = JSON.parse(decoded);
-          if (!Array.isArray(parsed)) {
-            throw new Error('Ungültiges JSON-Format in der Datei.');
-          }
-          entries = parsed.map(normalizeEntry).filter(Boolean);
-          saveEntries();
-          renderAll();
-          setGhStatus('Erfolgreich geladen (' + entries.length + ' Einträge).', 'ok');
-          showToast('Pull von GitHub erfolgreich!');
+          applyImportedPayload(parsed, cfg.path, null);
+          closeSettings();
         } catch (err) {
-          setGhStatus('Fehler beim Pull: ' + err.message, 'err');
+          showToast('GitHub Laden fehlgeschlagen: ' + err.message);
         }
       }
 
-      /* =========================================================
-         Event Listener (Event Delegation)
-         ========================================================= */
-      els.diaryNameInput.addEventListener('input', function () {
-        const val = els.diaryNameInput.value.trim();
-        diaryName = val || DEFAULT_DIARY_NAME;
-        document.title = diaryName;
-        try { localStorage.setItem(STORAGE_KEY_NAME, diaryName); } catch (e) {}
-      });
+      function openConfirm(title, message, okLabel, onOk) {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        els.confirmOkBtn.textContent = okLabel || 'OK';
+        confirmCallback = onOk;
+        els.confirmModal.classList.add('open');
+      }
 
-      els.diaryNameInput.addEventListener('blur', function () {
+      function closeConfirm() {
+        els.confirmModal.classList.remove('open');
+        confirmCallback = null;
+      }
+
+      /* =========================================================
+         Event-Listener
+         ========================================================= */
+      els.diaryNameInput.addEventListener('change', function () {
         saveDiaryName(els.diaryNameInput.value);
         els.diaryNameInput.value = diaryName;
-      });
-
-      els.diaryNameInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          els.diaryNameInput.blur();
-        }
+        showToast('Name gespeichert: ' + diaryName);
       });
 
       els.lockSessionBtn.addEventListener('click', function () {
-        clearCachedPassword('Passwort sofort aus dem Speicher gelöscht.');
+        clearCachedPassword('Passwort aus dem Speicher gelöscht.');
       });
 
-      els.headerSaveBtn.addEventListener('click', exportLocalJson);
-      els.headerLoadBtn.addEventListener('click', function () { els.importJsonFile.click(); });
+      els.headerSaveBtn.addEventListener('click', function () { saveLocalFile(false); });
+      els.headerSaveAsBtn.addEventListener('click', function () { saveLocalFile(true); });
+      els.headerLoadBtn.addEventListener('click', openLocalFile);
 
       els.themeToggleBtn.addEventListener('click', function () {
-        const current = document.documentElement.getAttribute('data-theme');
-        applyTheme(current === 'dark' ? 'light' : 'dark');
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       });
 
-      els.modeFilterBar.addEventListener('click', function (e) {
-        const btn = e.target.closest('[data-mode-filter]');
-        if (!btn) return;
-        activeModeFilter = btn.dataset.modeFilter;
-        renderAll();
+      els.settingsBtn.addEventListener('click', openSettings);
+      els.closeSettingsBtn.addEventListener('click', closeSettings);
+      els.settingsModal.addEventListener('click', function (e) {
+        if (e.target === els.settingsModal) closeSettings();
       });
 
-      els.editorModeSwitch.addEventListener('click', function (e) {
-        const btn = e.target.closest('[data-editor-mode]');
-        if (!btn) return;
-        currentEntryMode = btn.dataset.editorMode === 'plan' ? 'plan' : 'diary';
-        updateEditorModeUI();
-      });
-
+      /* Suche */
       els.searchInput.addEventListener('input', function () {
         searchQuery = els.searchInput.value;
         els.searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
-        renderTimeline();
+        renderEntries();
       });
 
       els.searchClearBtn.addEventListener('click', function () {
-        els.searchInput.value = '';
         searchQuery = '';
+        els.searchInput.value = '';
         els.searchClearBtn.classList.remove('visible');
-        renderTimeline();
-        els.searchInput.focus();
+        renderEntries();
       });
 
-      els.filterBar.addEventListener('click', function (e) {
-        const btn = e.target.closest('[data-filter]');
+      /* Modus-Filter */
+      els.modeFilterGroup.addEventListener('click', function (e) {
+        const btn = e.target.closest('.mode-filter-btn');
         if (!btn) return;
-        activeFilter = btn.dataset.filter;
+        activeModeFilter = btn.dataset.mode;
         renderAll();
       });
 
-      els.addEntryFab.addEventListener('click', function () { openEditor(null); });
+      /* Icon-Filter */
+      els.filterBar.addEventListener('click', function (e) {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        const iconId = chip.dataset.icon;
+        activeIconFilter = iconId ? (activeIconFilter === iconId ? null : iconId) : null;
+        renderIconFilters();
+        renderEntries();
+      });
+
+      /* Timeline-Aktionen (Delegation) */
+      els.entryList.addEventListener('click', function (e) {
+        const card = e.target.closest('.entry-card');
+        if (!card) return;
+        const id = card.dataset.id;
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+
+        if (action === 'toggle-expand') {
+          if (expandedIds.has(id)) {
+            expandedIds.delete(id);
+          } else {
+            expandedIds.add(id);
+          }
+          card.classList.toggle('expanded', expandedIds.has(id));
+          updateExpandButtons();
+        } else if (action === 'toggle-mode') {
+          const entry = entries.find(function (item) { return item.id === id; });
+          if (entry) {
+            entry.mode = entry.mode === 'plan' ? 'diary' : 'plan';
+            saveEntries();
+            renderAll();
+            showToast(entry.mode === 'plan' ? 'Als Planung markiert.' : 'Ins Tagebuch verschoben.');
+          }
+        } else if (action === 'toggle-todo') {
+          const entry = entries.find(function (item) { return item.id === id; });
+          const iconId = actionEl.dataset.iconId;
+          if (entry) {
+            const idx = entry.icons.indexOf(iconId);
+            if (idx !== -1) {
+              const nextIcon = iconId === 'todo' ? 'abgehakt' : 'todo';
+              if (entry.icons.indexOf(nextIcon) === -1) {
+                entry.icons[idx] = nextIcon;
+              } else {
+                entry.icons.splice(idx, 1);
+              }
+              saveEntries();
+              renderAll();
+            }
+          }
+        } else if (action === 'edit') {
+          openEditor(id);
+        } else if (action === 'delete') {
+          openConfirm('Eintrag löschen', 'Möchtest du diesen Eintrag wirklich löschen?', 'Löschen', function () {
+            entries = entries.filter(function (item) { return item.id !== id; });
+            expandedIds.delete(id);
+            saveEntries();
+            renderAll();
+            showToast('Eintrag gelöscht.');
+          });
+        } else if (action === 'zoom-photo') {
+          const entry = entries.find(function (item) { return item.id === id; });
+          if (entry && entry.photo) {
+            els.lightboxImg.src = entry.photo;
+            els.lightbox.classList.add('open');
+          }
+        }
+      });
+
+      /* Editor-Events */
+      els.newEntryBtn.addEventListener('click', function () { openEditor(null); });
       els.closeEditorBtn.addEventListener('click', closeEditor);
       els.cancelEditorBtn.addEventListener('click', closeEditor);
       els.editorModal.addEventListener('click', function (e) {
         if (e.target === els.editorModal) closeEditor();
       });
 
-      els.iconGrid.addEventListener('click', function (e) {
-        const btn = e.target.closest('[data-icon-id]');
+      els.editorModeDiaryBtn.addEventListener('click', function () {
+        editorMode = 'diary';
+        updateEditorModeUI();
+      });
+
+      els.editorModePlanBtn.addEventListener('click', function () {
+        editorMode = 'plan';
+        updateEditorModeUI();
+      });
+
+      els.iconPickerGrid.addEventListener('click', function (e) {
+        const btn = e.target.closest('.icon-pick-btn');
         if (!btn) return;
-        const id = btn.dataset.iconId;
-        const idx = selectedIcons.indexOf(id);
+        const iconId = btn.dataset.iconId;
+        const idx = selectedIcons.indexOf(iconId);
         if (idx === -1) {
-          selectedIcons.push(id);
+          selectedIcons.push(iconId);
         } else {
           selectedIcons.splice(idx, 1);
         }
-        renderIconGrid();
-      });
-
-      els.entryLocation.addEventListener('input', updateLocationClearVisibility);
-      els.clearLocationBtn.addEventListener('click', function () {
-        els.entryLocation.value = '';
-        updateLocationClearVisibility();
+        renderIconPicker();
       });
 
       els.gpsBtn.addEventListener('click', function () {
@@ -2756,94 +2514,70 @@
           showToast('GPS wird von diesem Browser nicht unterstützt.');
           return;
         }
-        showToast('Ermittle GPS-Position...');
+        els.gpsBtn.disabled = true;
+        els.gpsBtn.textContent = '...';
         navigator.geolocation.getCurrentPosition(
           function (pos) {
-            const lat = pos.coords.latitude.toFixed(5);
-            const lon = pos.coords.longitude.toFixed(5);
-            els.entryLocation.value = lat + ', ' + lon;
-            updateLocationClearVisibility();
-            showToast('GPS-Koordinaten übernommen.');
+            els.entryLocation.value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+            els.gpsBtn.disabled = false;
+            els.gpsBtn.textContent = 'GPS';
+            showToast('GPS-Position eingefügt.');
           },
-          function (err) {
-            showToast('GPS-Fehler: ' + err.message);
+          function () {
+            els.gpsBtn.disabled = false;
+            els.gpsBtn.textContent = 'GPS';
+            showToast('Standort konnte nicht ermittelt werden.');
           },
           { enableHighAccuracy: true, timeout: 10000 }
         );
       });
 
-      els.photoTriggerBtn.addEventListener('click', function () {
-        els.entryPhotoInput.click();
-      });
-
-      els.entryPhotoInput.addEventListener('change', async function (e) {
+      els.photoUploadBtn.addEventListener('click', function () { els.photoFileInput.click(); });
+      els.photoFileInput.addEventListener('change', function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        try {
-          currentPhotoDataUrl = await compressImage(file);
+        compressImageFile(file, function (dataUrl) {
+          currentPhotoData = dataUrl;
           updatePhotoPreview();
-          showToast('Foto komprimiert hinzugefügt.');
-        } catch (err) {
-          showToast(err.message);
-        }
+          showToast('Foto komprimiert und angehängt.');
+        });
+        els.photoFileInput.value = '';
       });
 
       els.removePhotoBtn.addEventListener('click', function () {
-        currentPhotoDataUrl = null;
-        els.entryPhotoInput.value = '';
+        currentPhotoData = null;
         updatePhotoPreview();
-      });
-
-      els.deleteEntryBtn.addEventListener('click', function () {
-        const id = els.entryId.value;
-        if (!id) return;
-        openConfirm(
-          'Eintrag löschen',
-          'Möchtest du diesen Eintrag wirklich unwiderruflich löschen?',
-          'Löschen',
-          function () {
-            entries = entries.filter(function (x) { return x.id !== id; });
-            saveEntries();
-            renderAll();
-            closeEditor();
-            showToast('Eintrag gelöscht.');
-          }
-        );
       });
 
       els.entryForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        const id = els.entryId.value;
         const title = els.entryTitle.value.trim();
         const text = els.entryText.value.trim();
+        const date = els.entryDate.value || toLocalDateTimeValue(new Date());
+        const location = els.entryLocation.value.trim();
 
-        if (!title && !text && !currentPhotoDataUrl) {
-          showToast('Bitte mindestens Text, einen Titel oder ein Foto eingeben.');
+        if (!title && !text && !currentPhotoData && selectedIcons.length === 0) {
+          showToast('Bitte gib mindestens einen Text, Titel oder ein Icon ein.');
           return;
         }
 
-        const dateVal = els.entryDate.value ? new Date(els.entryDate.value).toISOString() : new Date().toISOString();
         const entryData = {
-          id: id || generateId(),
-          date: dateVal,
-          mode: currentEntryMode,
+          id: editingId || generateId(),
           title: title,
-          text: text,
+          date: date,
+          mode: editorMode,
           icons: selectedIcons.slice(),
-          location: els.entryLocation.value.trim(),
-          photo: currentPhotoDataUrl
+          text: text,
+          location: location,
+          photo: currentPhotoData
         };
 
-        if (id) {
-          const idx = entries.findIndex(function (x) { return x.id === id; });
-          if (idx !== -1) {
-            entries[idx] = entryData;
-          } else {
-            entries.push(entryData);
-          }
+        if (editingId) {
+          const idx = entries.findIndex(function (item) { return item.id === editingId; });
+          if (idx !== -1) entries[idx] = entryData;
           showToast('Eintrag aktualisiert.');
         } else {
-          entries.push(entryData);
+          entries.unshift(entryData);
           showToast('Eintrag gespeichert.');
         }
 
@@ -2852,192 +2586,14 @@
         closeEditor();
       });
 
-      /* Timeline-Klicks: Modus-Toggle, ToDo-Toggle, Auf-/Einklappen, Bearbeiten, Foto-Lightbox */
-      els.entryList.addEventListener('click', function (e) {
-        const modeToggleEl = e.target.closest('[data-toggle-mode]');
-        if (modeToggleEl) {
-          const id = modeToggleEl.dataset.toggleMode;
-          const item = entries.find(function (x) { return x.id === id; });
-          if (item) {
-            item.mode = item.mode === 'plan' ? 'diary' : 'plan';
-            saveEntries();
-            renderAll();
-            showToast(item.mode === 'plan' ? 'Auf "Planung" umgestellt.' : 'Auf "Tagebuch" umgestellt.');
-          }
-          return;
-        }
-
-        const expandEl = e.target.closest('[data-toggle-expand]');
-        if (expandEl) {
-          const id = expandEl.dataset.toggleExpand;
-          if (expandedEntryIds.has(id)) {
-            expandedEntryIds.delete(id);
-          } else {
-            expandedEntryIds.add(id);
-          }
-          renderTimeline();
-          return;
-        }
-
-        const cardTextEl = e.target.closest('.card-text.is-expandable');
-        if (cardTextEl) {
-          const id = cardTextEl.dataset.cardText;
-          if (expandedEntryIds.has(id)) {
-            expandedEntryIds.delete(id);
-          } else {
-            expandedEntryIds.add(id);
-          }
-          renderTimeline();
-          return;
-        }
-
-        const toggleEl = e.target.closest('[data-toggle-todo]');
-        if (toggleEl) {
-          const id = toggleEl.dataset.toggleTodo;
-          const item = entries.find(function (x) { return x.id === id; });
-          if (item && Array.isArray(item.icons)) {
-            const todoIdx = item.icons.indexOf('todo');
-            const doneIdx = item.icons.indexOf('abgehakt');
-            if (todoIdx !== -1) {
-              item.icons[todoIdx] = 'abgehakt';
-              showToast('Als abgehakt markiert.');
-            } else if (doneIdx !== -1) {
-              item.icons[doneIdx] = 'todo';
-              showToast('Wieder auf ToDo gesetzt.');
-            }
-            saveEntries();
-            renderAll();
-          }
-          return;
-        }
-
-        const editBtn = e.target.closest('[data-edit]');
-        if (editBtn) {
-          const item = entries.find(function (x) { return x.id === editBtn.dataset.edit; });
-          if (item) openEditor(item);
-          return;
-        }
-
-        const photoWrap = e.target.closest('[data-photo-zoom]');
-        if (photoWrap) {
-          const item = entries.find(function (x) { return x.id === photoWrap.dataset.photoZoom; });
-          if (item && item.photo) {
-            els.lightboxImg.src = item.photo;
-            els.lightbox.classList.add('open');
-          }
-        }
-      });
-
-      els.lightbox.addEventListener('click', function () {
-        els.lightbox.classList.remove('open');
-        els.lightboxImg.removeAttribute('src');
-      });
-
-      /* Settings Modal */
-      els.settingsBtn.addEventListener('click', function () {
-        loadGitHubConfig();
-        els.ghStatus.className = 'status-box';
-        els.settingsModal.classList.add('open');
-      });
-
-      function closeSettings() {
-        saveGitHubConfig();
-        els.settingsModal.classList.remove('open');
-      }
-
-      els.closeSettingsBtn.addEventListener('click', closeSettings);
-      els.doneSettingsBtn.addEventListener('click', closeSettings);
-      els.settingsModal.addEventListener('click', function (e) {
-        if (e.target === els.settingsModal) closeSettings();
-      });
-
-      els.ghPushBtn.addEventListener('click', githubPush);
-      els.ghPullBtn.addEventListener('click', githubPull);
-
-      /* JSON Export & Import */
-      els.exportJsonBtn.addEventListener('click', exportLocalJson);
-
-      els.importJsonBtn.addEventListener('click', function () { els.importJsonFile.click(); });
-      els.importJsonFile.addEventListener('change', function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (file) {
-          importLocalJsonFile(file);
-        }
-        els.importJsonFile.value = '';
-      });
-
-      /* Quick Share Code (Base64) */
-      els.generateCodeBtn.addEventListener('click', function () {
-        try {
-          const code = utf8ToBase64(JSON.stringify(entries));
-          els.shareCodeArea.value = code;
-          const copied = copyToClipboard(code);
-          showToast(copied ? 'Code erzeugt & kopiert!' : 'Code erzeugt – bitte manuell kopieren.');
-        } catch (e) {
-          showToast('Fehler beim Erzeugen des Codes.');
-        }
-      });
-
-      els.applyCodeBtn.addEventListener('click', function () {
-        const raw = els.shareCodeArea.value.trim();
-        if (!raw) {
-          showToast('Bitte zuerst einen Code einfügen.');
-          return;
-        }
-        try {
-          const jsonStr = raw.startsWith('[') ? raw : base64ToUtf8(raw);
-          const parsed = JSON.parse(jsonStr);
-          if (!Array.isArray(parsed)) throw new Error('Kein gültiges Backup.');
-          entries = parsed.map(normalizeEntry).filter(Boolean);
-          saveEntries();
-          renderAll();
-          showToast(entries.length + ' Einträge importiert.');
-        } catch (e) {
-          showToast('Ungültiger Export-/Import-Code.');
-        }
-      });
-
-      /* Danger Zone: Doppelte Bestätigung */
-      els.clearAllBtn.addEventListener('click', function () {
-        openConfirm(
-          'Alle Einträge löschen (1/2)',
-          'Möchtest du wirklich alle ' + entries.length + ' lokalen Einträge löschen?',
-          'Weiter',
-          function () {
-            setTimeout(function () {
-              openConfirm(
-                'Endgültig löschen (2/2)',
-                'Letzte Warnung: Alle lokalen Tagebuch-Daten werden unwiderruflich entfernt!',
-                'Jetzt alles löschen',
-                function () {
-                  entries = [];
-                  saveEntries();
-                  renderAll();
-                  closeSettings();
-                  showToast('Alle lokalen Einträge gelöscht.');
-                }
-              );
-            }, 60);
-          }
-        );
-      });
-
-      /* Confirm Modal Events */
-      els.confirmCancelBtn.addEventListener('click', closeConfirm);
-      els.confirmOkBtn.addEventListener('click', function () {
-        const cb = confirmCallback;
-        closeConfirm();
-        if (typeof cb === 'function') cb();
-      });
-
-      /* Password Modal Events */
-      els.passwordCloseBtn.addEventListener('click', closePasswordModal);
-      els.passwordCancelBtn.addEventListener('click', closePasswordModal);
+      /* Passwort-Modal Events */
+      els.closePasswordBtn.addEventListener('click', closePasswordModal);
+      els.cancelPasswordBtn.addEventListener('click', closePasswordModal);
       els.passwordModal.addEventListener('click', function (e) {
         if (e.target === els.passwordModal) closePasswordModal();
       });
 
-      els.passwordToggleBtn.addEventListener('click', function () {
+      els.togglePwVisBtn.addEventListener('click', function () {
         const nextType = els.passwordInput.type === 'password' ? 'text' : 'password';
         els.passwordInput.type = nextType;
         els.passwordConfirmInput.type = nextType;
@@ -3045,43 +2601,115 @@
 
       els.passwordForm.addEventListener('submit', async function (e) {
         e.preventDefault();
-        if (typeof passwordModalHandler !== 'function') return;
-
+        setPasswordError('');
         const pw = els.passwordInput.value;
         if (!pw) {
-          setPasswordError('Bitte ein Passwort eingeben.');
+          setPasswordError('Bitte gib ein Passwort ein.');
           return;
         }
         if (passwordModalMode === 'encrypt') {
           if (pw.length < 4) {
-            setPasswordError('Bitte mindestens 4 Zeichen als Passwort wählen.');
+            setPasswordError('Bitte verwende mindestens 4 Zeichen.');
             return;
           }
           if (pw !== els.passwordConfirmInput.value) {
-            setPasswordError('Die beiden Passwörter stimmen nicht überein.');
+            setPasswordError('Die Passwörter stimmen nicht überein.');
             return;
           }
         }
-
-        setPasswordError('');
-        const origLabel = els.passwordSubmitBtn.textContent;
-        els.passwordSubmitBtn.disabled = true;
-        els.passwordSubmitBtn.textContent = passwordModalMode === 'encrypt' ? 'Verschlüssle...' : 'Entschlüssle...';
-
-        try {
-          await passwordModalHandler(pw);
-        } catch (err) {
-          setPasswordError(err && err.message ? err.message : 'Vorgang fehlgeschlagen.');
-          els.passwordInput.focus();
-          els.passwordInput.select();
-        } finally {
-          els.passwordSubmitBtn.disabled = false;
-          els.passwordSubmitBtn.textContent = origLabel;
+        if (passwordModalHandler) {
+          els.submitPasswordBtn.disabled = true;
+          try {
+            await passwordModalHandler(pw);
+          } catch (err) {
+            setPasswordError(err.message || 'Fehler bei der Verarbeitung.');
+          } finally {
+            els.submitPasswordBtn.disabled = false;
+          }
         }
       });
 
-      /* Escape-Taste schließt offene Modals */
+      /* Datei-Export & Import (.tgb / .json) */
+      els.exportJsonBtn.addEventListener('click', function () { saveLocalFile(true); });
+      els.importJsonBtn.addEventListener('click', openLocalFile);
+      els.importJsonFile.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          importLocalJsonFile(file, null);
+        }
+        els.importJsonFile.value = '';
+      });
+
+      /* GitHub Sync */
+      els.ghPushBtn.addEventListener('click', githubPush);
+      els.ghPullBtn.addEventListener('click', githubPull);
+
+      /* Base64-Teilen */
+      els.copyShareCodeBtn.addEventListener('click', function () {
+        try {
+          const raw = JSON.stringify({ name: diaryName, entries: entries });
+          const code = bytesToBase64(new TextEncoder().encode(raw));
+          els.shareCodeInput.value = code;
+          els.shareCodeInput.select();
+          document.execCommand('copy');
+          showToast('Teilen-Code in die Zwischenablage kopiert.');
+        } catch (err) {
+          showToast('Code konnte nicht erstellt werden.');
+        }
+      });
+
+      els.importShareCodeBtn.addEventListener('click', function () {
+        const code = els.shareCodeInput.value.trim();
+        if (!code) {
+          showToast('Bitte füge zuerst einen Code ein.');
+          return;
+        }
+        try {
+          const decoded = new TextDecoder().decode(base64ToBytes(code));
+          const parsed = JSON.parse(decoded);
+          applyImportedPayload(parsed, 'Teilen-Code', null);
+          els.shareCodeInput.value = '';
+          closeSettings();
+        } catch (err) {
+          showToast('Ungültiger Code.');
+        }
+      });
+
+      /* Danger Zone */
+      els.clearAllBtn.addEventListener('click', function () {
+        openConfirm('Alle Einträge löschen', 'Sollen wirklich alle Einträge im Browser gelöscht werden?', 'Alles löschen', function () {
+          entries = [];
+          expandedIds.clear();
+          saveEntries();
+          renderAll();
+          closeSettings();
+          showToast('Alle Einträge gelöscht.');
+        });
+      });
+
+      /* Bestätigungs-Modal */
+      els.confirmCancelBtn.addEventListener('click', closeConfirm);
+      els.confirmModal.addEventListener('click', function (e) {
+        if (e.target === els.confirmModal) closeConfirm();
+      });
+      els.confirmOkBtn.addEventListener('click', function () {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      /* Lightbox */
+      els.lightbox.addEventListener('click', function () {
+        els.lightbox.classList.remove('open');
+      });
+
+      /* Tastenkürzel: Escape schließt Modals, Strg+S / Cmd+S speichert .tgb */
       document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveLocalFile(false);
+          return;
+        }
         if (e.key === 'Escape') {
           closeEditor();
           closeSettings();
