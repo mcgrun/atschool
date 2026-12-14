@@ -3,226 +3,2733 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome Home, McGrun!</title>
-
-  <!-- Inline SVG-Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%230f172a' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='82' cy='36' r='11' fill='%23fbbf24'/%3E%3Ccircle cx='38' cy='76' r='14' fill='none' stroke='%23f8fafc' stroke-width='4'/%3E%3Ccircle cx='82' cy='76' r='14' fill='none' stroke='%23f8fafc' stroke-width='4'/%3E%3Cpath d='M38 76 L53 57 L72 57 L82 76 M53 57 L58 76 L38 76' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-
+  <title>Mein Tagebuch</title>
   <style>
+    /* =========================================================
+       Design-Tokens (Light & Dark Mode)
+       ========================================================= */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --plan-bg: #fffbeb;
+      --plan-border: #f59e0b;
+      --plan-text: #b45309;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.14);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --plan-bg: rgba(245, 158, 11, 0.08);
+      --plan-border: #d97706;
+      --plan-text: #fbbf24;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    body {
+
+    html, body {
       margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
       min-height: 100vh;
+    }
+
+    /* =========================================================
+       Header & Navigation
+       ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      color: #f8fafc;
+      gap: 8px;
     }
-    header.banner {
-      width: 100%;
-      padding: 1.5rem 1rem;
-      background: rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    }
-    header.banner h1 {
-      margin: 0;
-      font-size: clamp(1.75rem, 4vw, 2.75rem);
-      letter-spacing: -0.02em;
-    }
-    main {
-      flex: 1;
+
+    .header-top {
       display: flex;
-      justify-content: center;
       align-items: center;
-      padding: 2rem;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .button-grid {
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .diary-name-input {
+      width: 100%;
+      max-width: 320px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 2px 6px;
+      margin-left: -6px;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .diary-name-input:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .diary-name-input:focus {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+
+    .header-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.pw-active {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Suche & Modus-Filter */
+    .controls-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 1.5rem;
-      width: 100%;
-      max-width: 1120px;
-    }
-    .nav-btn {
-      flex: 1 1 240px;
-      display: inline-flex;
-      justify-content: center;
       align-items: center;
-      gap: 0.75rem;
-      padding: 1.35rem 1.75rem;
-      font-size: clamp(1.1rem, 2.2vw, 1.4rem);
-      font-weight: 700;
-      color: #0f172a;
-      text-decoration: none;
-      border-radius: 14px;
-      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      gap: 8px;
     }
-    .nav-btn.map {
-      background: #38bdf8;
-      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
     }
-    .nav-btn.map:hover {
-      background: #7dd3fc;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45);
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
     }
-    .nav-btn.weather {
-      background: #fbbf24;
-      box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
-    }
-    .nav-btn.weather:hover {
-      background: #fcd34d;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(251, 191, 36, 0.42);
-    }
-    .nav-btn.newton {
-      background: #34d399;
-      box-shadow: 0 10px 25px rgba(52, 211, 153, 0.3);
-    }
-    .nav-btn.newton:hover {
-      background: #6ee7b7;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(52, 211, 153, 0.42);
-    }
-    .nav-btn.markdown {
-      background: #c084fc;
-      box-shadow: 0 10px 25px rgba(192, 132, 252, 0.3);
-    }
-    .nav-btn.markdown:hover {
-      background: #d8b4fe;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(192, 132, 252, 0.42);
-    }
-    .nav-btn.python {
-      background: #60a5fa;
-      box-shadow: 0 10px 25px rgba(96, 165, 250, 0.3);
-    }
-    .nav-btn.python:hover {
-      background: #93c5fd;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(96, 165, 250, 0.42);
-    }
-    .nav-btn.calc {
-      background: #fb7185;
-      box-shadow: 0 10px 25px rgba(251, 113, 133, 0.3);
-    }
-    .nav-btn.calc:hover {
-      background: #fda4af;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(251, 113, 133, 0.42);
-    }
-    .nav-btn.datasheet {
-      background: #2dd4bf;
-      box-shadow: 0 10px 25px rgba(45, 212, 191, 0.3);
-    }
-    .nav-btn.datasheet:hover {
-      background: #5eead4;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(45, 212, 191, 0.42);
-    }
-    .nav-btn.mindmap {
-      background: #fb923c;
-      box-shadow: 0 10px 25px rgba(251, 146, 60, 0.3);
-    }
-    .nav-btn.mindmap:hover {
-      background: #fdba74;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(251, 146, 60, 0.42);
-    }
-    .nav-btn.pinnwand {
-      background: #a3e635;
-      box-shadow: 0 10px 25px rgba(163, 230, 53, 0.3);
-    }
-    .nav-btn.pinnwand:hover {
-      background: #bef264;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(163, 230, 53, 0.42);
-    }
-    .nav-btn.camperlog {
-      background: #f59e0b;
-      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
-    }
-    .nav-btn.camperlog:hover {
-      background: #fbbf24;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.42);
-    }
-    .nav-btn.workspace {
-      background: #818cf8;
-      box-shadow: 0 10px 25px rgba(129, 140, 248, 0.3);
-    }
-    .nav-btn.workspace:hover {
-      background: #a5b4fc;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(129, 140, 248, 0.42);
-    }
-    .nav-btn.tagebuch {
-      background: #f472b6;
-      box-shadow: 0 10px 25px rgba(244, 114, 182, 0.3);
-    }
-    .nav-btn.tagebuch:hover {
-      background: #f9a8d4;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(244, 114, 182, 0.42);
-    }
-    .nav-btn:active {
-      transform: translateY(0);
-    }
-    footer.site-footer {
+
+    .search-input {
       width: 100%;
-      padding: 1rem 1.5rem;
+      height: 36px;
+      padding: 0 32px 0 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+      border-radius: 6px;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .mode-filter-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .mode-filter-btn.active.mode-plan {
+      background: var(--plan-border);
+      color: #fff;
+    }
+
+    .mode-count {
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
+    /* Kompakte Icon-Filter-Leiste */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--primary);
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .filter-chip.active .chip-icon {
+      color: #fff !important;
+    }
+
+    .filter-chip .chip-count {
+      font-size: 0.7rem;
+      opacity: 0.75;
+    }
+
+    /* =========================================================
+       Hauptbereich / Timeline
+       ========================================================= */
+    .main-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty-state {
       text-align: center;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      color: #94a3b8;
-      background: rgba(15, 23, 42, 0.45);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
     }
-    footer.site-footer a {
-      color: #cbd5e1;
+
+    .empty-state h2 {
+      margin: 12px 0 6px;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    /* Eintrags-Karte */
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .entry-card.is-plan {
+      background: var(--plan-bg);
+      border: 1.5px dashed var(--plan-border);
+    }
+
+    .entry-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .entry-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .entry-date {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .entry-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .entry-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .entry-mode-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .entry-mode-toggle.is-plan {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--plan-border);
+      color: var(--plan-text);
+    }
+
+    .entry-mode-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    .card-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .card-action-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .card-action-btn.delete:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Icon-Badges auf der Karte */
+    .entry-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .entry-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .entry-badge.clickable {
+      cursor: pointer;
+    }
+
+    .entry-badge.clickable:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+    }
+
+    /* Eingeklappter Text (max. 3 Zeilen) */
+    .entry-text {
+      margin: 0;
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .entry-card:not(.expanded) .entry-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .entry-photo-wrap {
+      margin-top: 2px;
+    }
+
+    .entry-card:not(.expanded) .entry-photo-wrap {
+      display: none;
+    }
+
+    .entry-photo {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      object-fit: cover;
+      display: block;
+    }
+
+    .entry-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .entry-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--primary);
       text-decoration: none;
-      border-bottom: 1px dotted rgba(203, 213, 225, 0.4);
+      font-weight: 500;
     }
-    footer.site-footer a:hover {
-      color: #38bdf8;
-      border-bottom-color: #38bdf8;
+
+    .entry-location:hover {
+      text-decoration: underline;
+    }
+
+    .expand-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .expand-btn.visible {
+      display: inline-flex;
+    }
+
+    .expand-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 25;
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .fab:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================
+       Modals & Editor
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog.compact {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+
+    /* Editor-Formular: Kompakter Kopf & großer Textbereich */
+    .editor-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .editor-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 185px;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .editor-meta-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 8px 11px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .field-textarea {
+      min-height: 260px;
+      flex: 1;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    /* Sehr kompakter 6x2 Icon-Picker */
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .icon-pick-btn {
+      position: relative;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+
+    .icon-pick-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .icon-pick-btn.selected {
+      border-width: 2px;
+      transform: scale(1.02);
+    }
+
+    .pick-order-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Kompakte Extras-Leiste (GPS & Foto) */
+    .editor-extras-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .location-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .photo-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .photo-preview-bar.visible {
+      display: flex;
+    }
+
+    .photo-preview-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    /* Buttons */
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.92;
+    }
+
+    /* Einstellungen */
+    .settings-section {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settings-section.danger-zone {
+      border-color: rgba(220, 38, 38, 0.4);
+      background: var(--danger-soft);
+    }
+
+    .settings-section h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .settings-hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .pw-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-input-wrap .field-input {
+      padding-right: 40px;
+    }
+
+    .pw-toggle-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      border-radius: 6px;
+    }
+
+    .error-banner {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 92vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <header class="banner">
-    <h1>Welcome Home, McGrun!</h1>
+  <!-- =========================================================
+       Header
+       ========================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <line x1="8" y1="7" x2="16" y2="7"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <input
+              id="diaryNameInput"
+              class="diary-name-input"
+              type="text"
+              value="Mein Tagebuch"
+              maxlength="60"
+              aria-label="Name des Tagebuchs"
+              title="Klicken zum Umbenennen"
+            />
+            <span id="headerEntryCount" class="header-subtitle">0 Einträge</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="lockSessionBtn" class="icon-btn pw-active" type="button" style="display:none;" title="Passwort ist im Speicher – Klicken zum Löschen" aria-label="Passwort aus Speicher löschen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+            </svg>
+          </button>
+          <button id="headerSaveBtn" class="icon-btn" type="button" title="Speichern (.tgb)" aria-label="Speichern">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+          </button>
+          <button id="headerSaveAsBtn" class="icon-btn" type="button" title="Speichern unter... (.tgb)" aria-label="Speichern unter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/>
+              <polyline points="7 3 7 8 15 8"/>
+              <path d="M16 19h6"/>
+              <path d="M19 16v6"/>
+            </svg>
+          </button>
+          <button id="headerLoadBtn" class="icon-btn" type="button" title="Datei laden (.tgb)" aria-label="Datei laden">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <path d="M12 11v6"/>
+              <path d="m9 14 3-3 3 3"/>
+            </svg>
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="Farbschema wechseln" aria-label="Farbschema wechseln"></button>
+          <button id="settingsBtn" class="icon-btn" type="button" title="Einstellungen & Sync" aria-label="Einstellungen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="Suchen in Titel, Text, Ort..." />
+          <button id="searchClearBtn" class="search-clear" type="button" aria-label="Suche leeren">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="modeFilterGroup" class="mode-filter-group" role="tablist" aria-label="Modus-Filter">
+          <button class="mode-filter-btn active" type="button" data-mode="all">Alle <span class="mode-count" id="countAll">0</span></button>
+          <button class="mode-filter-btn" type="button" data-mode="diary">Tagebuch <span class="mode-count" id="countDiary">0</span></button>
+          <button class="mode-filter-btn mode-plan" type="button" data-mode="plan">Planung <span class="mode-count" id="countPlan">0</span></button>
+        </div>
+      </div>
+
+      <div id="filterBar" class="filter-bar" aria-label="Icon-Filter"></div>
+    </div>
   </header>
 
-  <main>
-    <div class="button-grid">
-      <a href="map.html" class="nav-btn map">🗺️ Fahrradkarte</a>
-      <a href="wetter.html" class="nav-btn weather">🌦️ Wetter &amp; Radar</a>
-      <a href="newton.html" class="nav-btn newton">🧮 Newton Web</a>
-      <a href="markdown.html" class="nav-btn markdown">📝 Markdown-Editor</a>
-      <a href="python.html" class="nav-btn python">🐍 Python</a>
-      <a href="web-calc.html" class="nav-btn calc">📊 Calc</a>
-      <a href="datasheet.html" class="nav-btn datasheet">📋 DataSheet</a>
-      <a href="hybrid_mindmap_editor-4.html" class="nav-btn mindmap">🧠 MindMap</a>
-      <a href="pinnwand.html" class="nav-btn pinnwand">📌 Pinnwand</a>
-      <a href="camperlog.html" class="nav-btn camperlog">🚐 CamperLog</a>
-      <a href="workspace.html" class="nav-btn workspace">🗂️ Workspace</a>
-      <a href="tagebuch.html" class="nav-btn tagebuch">📔 Tagebuch</a>
-    </div>
+  <!-- =========================================================
+       Hauptbereich / Eintrags-Liste
+       ========================================================= -->
+  <main class="main-container">
+    <div id="entryList" class="entry-list"></div>
   </main>
 
-  <footer class="site-footer">
-    Privates Projekt · Gehostet auf <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> ·
-    Daten &amp; Engines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
-    <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky (DWD)</a> &amp;
-    <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a> ·
-    © 2026 Christian Grunwald (<a href="LICENSE">MIT-Lizenz</a>)
-  </footer>
+  <button id="newEntryBtn" class="fab" type="button" aria-label="Neuer Eintrag">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    <span>Neuer Eintrag</span>
+  </button>
+
+  <!-- =========================================================
+       Editor-Modal
+       ========================================================= -->
+  <div id="editorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="editorModalTitle">Neuer Eintrag</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="mode-filter-group" aria-label="Eintragstyp">
+            <button id="editorModeDiaryBtn" class="mode-filter-btn active" type="button">Tagebuch</button>
+            <button id="editorModePlanBtn" class="mode-filter-btn mode-plan" type="button">Planung</button>
+          </div>
+          <button id="closeEditorBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <form id="entryForm" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="modal-body">
+          <div class="editor-meta-row">
+            <input id="entryTitle" class="field-input" type="text" placeholder="Titel (optional)" maxlength="120" />
+            <input id="entryDate" class="field-input" type="datetime-local" required />
+          </div>
+
+          <div id="iconPickerGrid" class="icon-picker-grid" aria-label="Icons auswählen"></div>
+
+          <textarea id="entryText" class="field-textarea" placeholder="Schreibe deinen Eintrag oder deine Planung..."></textarea>
+
+          <div class="editor-extras-row">
+            <div class="location-input-wrap">
+              <input id="entryLocation" class="field-input" type="text" placeholder="Ort oder Koordinaten (optional)" />
+              <button id="gpsBtn" class="btn btn-secondary btn-sm" type="button" title="Aktuelle GPS-Position einfügen">GPS</button>
+            </div>
+            <button id="photoUploadBtn" class="btn btn-secondary btn-sm" type="button">Foto</button>
+            <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
+          </div>
+
+          <div id="photoPreviewBar" class="photo-preview-bar">
+            <img id="photoPreviewImg" class="photo-preview-thumb" alt="Foto-Vorschau" />
+            <span style="font-size:0.82rem; color:var(--text-muted); flex:1;">Foto angehängt (komprimiert)</span>
+            <button id="removePhotoBtn" class="btn btn-secondary btn-sm" type="button">Entfernen</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelEditorBtn" class="btn btn-secondary" type="button">Abbrechen</button>
+          <button class="btn btn-primary" type="submit">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Passwort-Modal (AES-256-GCM)
+       ========================================================= -->
+  <div id="passwordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal-dialog compact">
+      <div class="modal-header">
+        <h2 id="passwordModalTitle">Passwort eingeben</h2>
+        <button id="closePasswordBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="passwordForm">
+        <div class="modal-body">
+          <p id="passwordModalHint" class="settings-hint"></p>
+          <div id="passwordError" class="error-banner"></div>
+
+          <div>
+            <label class="field-label" for="passwordInput">Passwort</label>
+            <div class="pw-input-wrap">
+              <input id="passwordInput" class="field-input" type="password" autocomplete="current-password" required />
+              <button id="togglePwVisBtn" class="pw-toggle-btn" type="button" aria-label="Passwort anzeigen">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="passwordConfirmGroup">
+            <label class="field-label" for="passwordConfirmInput">Passwort bestätigen</label>
+            <input id="passwordConfirmInput" class="field-input" type="password" autocomplete="new-password" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelPasswordBtn" class="btn btn-secondary" type="button">Abbrechen</button>
+          <button id="submitPasswordBtn" class="btn btn-primary" type="submit">Weiter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Einstellungen-Modal
+       ========================================================= -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Einstellungen & Datensicherung</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Lokale Tagebuch-Datei (.tgb) -->
+        <div class="settings-section">
+          <h3>Lokale Datei (verschlüsselte .tgb-Datei)</h3>
+          <p class="settings-hint">Speichert alle Einträge AES-256-GCM-verschlüsselt als .tgb-Datei. Das Passwort bleibt im Arbeitsspeicher, solange die Datei geöffnet ist.</p>
+          <div class="btn-grid">
+            <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">Speichern unter (.tgb)</button>
+            <button id="importJsonBtn" class="btn btn-secondary btn-sm" type="button">Datei laden (.tgb)</button>
+          </div>
+          <input id="importJsonFile" type="file" accept=".tgb,.json,application/json" style="display:none;" />
+        </div>
+
+        <!-- GitHub REST API Sync -->
+        <div class="settings-section">
+          <h3>GitHub Sync (Optional)</h3>
+          <p class="settings-hint">Synchronisiere dein Tagebuch als JSON-Datei mit einem privaten GitHub-Repository.</p>
+          <input id="ghToken" class="field-input" type="password" placeholder="GitHub Personal Access Token (repo)" />
+          <div class="btn-grid">
+            <input id="ghRepo" class="field-input" type="text" placeholder="benutzer/repository" />
+            <input id="ghPath" class="field-input" type="text" placeholder="tagebuch.json" value="tagebuch.json" />
+          </div>
+          <div class="btn-grid">
+            <button id="ghPushBtn" class="btn btn-primary btn-sm" type="button">Zu GitHub pushen</button>
+            <button id="ghPullBtn" class="btn btn-secondary btn-sm" type="button">Von GitHub laden</button>
+          </div>
+        </div>
+
+        <!-- Kompakter Base64-Austausch -->
+        <div class="settings-section">
+          <h3>Teilen per Text-Code</h3>
+          <div class="btn-grid">
+            <button id="copyShareCodeBtn" class="btn btn-secondary btn-sm" type="button">Code kopieren</button>
+            <button id="importShareCodeBtn" class="btn btn-secondary btn-sm" type="button">Code einfügen</button>
+          </div>
+          <textarea id="shareCodeInput" class="field-input" rows="2" placeholder="Hier Code zum Importieren einfügen..." style="resize:vertical;"></textarea>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section danger-zone">
+          <h3 style="color:var(--danger);">Danger Zone</h3>
+          <p class="settings-hint">Löscht alle lokal im Browser gespeicherten Einträge unwiderruflich.</p>
+          <button id="clearAllBtn" class="btn btn-danger btn-sm" type="button">Alle Einträge löschen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Bestätigungs-Modal (Ersatz für confirm())
+       ========================================================= -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog compact">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Bestätigen</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0; font-size:0.92rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmCancelBtn" class="btn btn-secondary" type="button">Abbrechen</button>
+        <button id="confirmOkBtn" class="btn btn-danger" type="button">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox für Fotos -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Foto-Vollansicht">
+    <img id="lightboxImg" alt="Vergrößertes Foto" />
+  </div>
+
+  <!-- Toast-Benachrichtigung -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      /* =========================================================
+         Konstanten & 12 farbcodierte Icons (Inline-SVGs)
+         ========================================================= */
+      const STORAGE_KEY = 'tagebuch_app_entries_v1';
+      const NAME_KEY = 'tagebuch_app_name_v1';
+      const THEME_KEY = 'tagebuch_app_theme_v1';
+      const GH_KEY = 'tagebuch_app_gh_v1';
+
+      const ICONS = [
+        {
+          id: '1',
+          label: '1',
+          color: '#2563eb',
+          bg: 'rgba(37, 99, 235, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.5 9.5L12.5 8v8"/><line x1="10" y1="16" x2="14.5" y2="16"/></svg>'
+        },
+        {
+          id: '2',
+          label: '2',
+          color: '#0891b2',
+          bg: 'rgba(8, 145, 178, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 10a2.5 2.5 0 0 1 5 0c0 2-5 3.5-5 6h5"/></svg>'
+        },
+        {
+          id: '3',
+          label: '3',
+          color: '#7c3aed',
+          bg: 'rgba(124, 58, 237, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.5 1.5c0 1.2-1 1.8-2 1.8 1.2 0 2.2.8 2.2 2a2.5 2.5 0 0 1-4.7 1.2"/></svg>'
+        },
+        {
+          id: 'todo',
+          label: 'ToDo',
+          color: '#ea580c',
+          bg: 'rgba(234, 88, 12, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>'
+        },
+        {
+          id: 'ort',
+          label: 'Ort',
+          color: '#059669',
+          bg: 'rgba(5, 150, 105, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+        },
+        {
+          id: 'ereignis',
+          label: 'Ereignis',
+          color: '#d97706',
+          bg: 'rgba(217, 119, 6, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+        },
+        {
+          id: 'achtung',
+          label: 'Achtung',
+          color: '#dc2626',
+          bg: 'rgba(220, 38, 38, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        },
+        {
+          id: 'x',
+          label: 'X',
+          color: '#be123c',
+          bg: 'rgba(190, 18, 60, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+        },
+        {
+          id: 'abgehakt',
+          label: 'abgehakt',
+          color: '#16a34a',
+          bg: 'rgba(22, 163, 74, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        },
+        {
+          id: 'traurig',
+          label: 'Traurig',
+          color: '#475569',
+          bg: 'rgba(71, 85, 105, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+        },
+        {
+          id: 'neutral',
+          label: 'Neutral',
+          color: '#ca8a04',
+          bg: 'rgba(202, 138, 4, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+        },
+        {
+          id: 'lachend',
+          label: 'Lachend',
+          color: '#10b981',
+          bg: 'rgba(16, 185, 129, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+        }
+      ];
+
+      const ICON_MAP = {};
+      ICONS.forEach(function (ic) { ICON_MAP[ic.id] = ic; });
+
+      /* =========================================================
+         Anwendungszustand
+         ========================================================= */
+      let entries = [];
+      let diaryName = 'Mein Tagebuch';
+      let activeModeFilter = 'all'; // 'all' | 'diary' | 'plan'
+      let activeIconFilter = null;
+      let searchQuery = '';
+      let expandedIds = new Set();
+
+      /* Editor-Zustand */
+      let editingId = null;
+      let editorMode = 'diary';
+      let selectedIcons = [];
+      let currentPhotoData = null;
+
+      /* Bestätigungs- & Passwort-Modal-Zustand */
+      let confirmCallback = null;
+      let passwordModalHandler = null;
+      let passwordModalMode = 'encrypt';
+
+      /* Passwort-Cache im RAM (bleibt aktiv, solange die Datei geöffnet ist) */
+      let cachedPassword = null;
+
+      /* Aktuell geöffnete / gespeicherte lokale .tgb-Datei (File System Access API) */
+      let currentFileHandle = null;
+      let currentFileName = '';
+
+      let toastTimer = null;
+
+      /* =========================================================
+         DOM-Referenzen
+         ========================================================= */
+      const els = {
+        diaryNameInput: document.getElementById('diaryNameInput'),
+        headerEntryCount: document.getElementById('headerEntryCount'),
+        lockSessionBtn: document.getElementById('lockSessionBtn'),
+        headerSaveBtn: document.getElementById('headerSaveBtn'),
+        headerSaveAsBtn: document.getElementById('headerSaveAsBtn'),
+        headerLoadBtn: document.getElementById('headerLoadBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        settingsBtn: document.getElementById('settingsBtn'),
+
+        searchInput: document.getElementById('searchInput'),
+        searchClearBtn: document.getElementById('searchClearBtn'),
+        modeFilterGroup: document.getElementById('modeFilterGroup'),
+        countAll: document.getElementById('countAll'),
+        countDiary: document.getElementById('countDiary'),
+        countPlan: document.getElementById('countPlan'),
+        filterBar: document.getElementById('filterBar'),
+        entryList: document.getElementById('entryList'),
+        newEntryBtn: document.getElementById('newEntryBtn'),
+
+        editorModal: document.getElementById('editorModal'),
+        editorModalTitle: document.getElementById('editorModalTitle'),
+        editorModeDiaryBtn: document.getElementById('editorModeDiaryBtn'),
+        editorModePlanBtn: document.getElementById('editorModePlanBtn'),
+        closeEditorBtn: document.getElementById('closeEditorBtn'),
+        cancelEditorBtn: document.getElementById('cancelEditorBtn'),
+        entryForm: document.getElementById('entryForm'),
+        entryTitle: document.getElementById('entryTitle'),
+        entryDate: document.getElementById('entryDate'),
+        iconPickerGrid: document.getElementById('iconPickerGrid'),
+        entryText: document.getElementById('entryText'),
+        entryLocation: document.getElementById('entryLocation'),
+        gpsBtn: document.getElementById('gpsBtn'),
+        photoUploadBtn: document.getElementById('photoUploadBtn'),
+        photoFileInput: document.getElementById('photoFileInput'),
+        photoPreviewBar: document.getElementById('photoPreviewBar'),
+        photoPreviewImg: document.getElementById('photoPreviewImg'),
+        removePhotoBtn: document.getElementById('removePhotoBtn'),
+
+        passwordModal: document.getElementById('passwordModal'),
+        passwordModalTitle: document.getElementById('passwordModalTitle'),
+        passwordModalHint: document.getElementById('passwordModalHint'),
+        passwordError: document.getElementById('passwordError'),
+        passwordForm: document.getElementById('passwordForm'),
+        passwordInput: document.getElementById('passwordInput'),
+        togglePwVisBtn: document.getElementById('togglePwVisBtn'),
+        passwordConfirmGroup: document.getElementById('passwordConfirmGroup'),
+        passwordConfirmInput: document.getElementById('passwordConfirmInput'),
+        closePasswordBtn: document.getElementById('closePasswordBtn'),
+        cancelPasswordBtn: document.getElementById('cancelPasswordBtn'),
+        submitPasswordBtn: document.getElementById('submitPasswordBtn'),
+
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonBtn: document.getElementById('importJsonBtn'),
+        importJsonFile: document.getElementById('importJsonFile'),
+        ghToken: document.getElementById('ghToken'),
+        ghRepo: document.getElementById('ghRepo'),
+        ghPath: document.getElementById('ghPath'),
+        ghPushBtn: document.getElementById('ghPushBtn'),
+        ghPullBtn: document.getElementById('ghPullBtn'),
+        copyShareCodeBtn: document.getElementById('copyShareCodeBtn'),
+        importShareCodeBtn: document.getElementById('importShareCodeBtn'),
+        shareCodeInput: document.getElementById('shareCodeInput'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+
+        lightbox: document.getElementById('lightbox'),
+        lightboxImg: document.getElementById('lightboxImg'),
+        toast: document.getElementById('toast')
+      };
+
+      /* =========================================================
+         Hilfsfunktionen
+         ========================================================= */
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('visible');
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toLocalDateTimeValue(dateObj) {
+        const d = dateObj || new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function formatDisplayDate(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr || '';
+        return d.toLocaleString('de-DE', {
+          weekday: 'short',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function generateId() {
+        return 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function sanitizeFilename(name) {
+        const cleaned = String(name || 'Mein_Tagebuch')
+          .trim()
+          .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+          .replace(/\s+/g, '_');
+        return cleaned || 'Mein_Tagebuch';
+      }
+
+      function normalizeEntry(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const icons = Array.isArray(raw.icons)
+          ? raw.icons.filter(function (id) { return !!ICON_MAP[id]; })
+          : [];
+        return {
+          id: typeof raw.id === 'string' && raw.id ? raw.id : generateId(),
+          title: typeof raw.title === 'string' ? raw.title : '',
+          date: typeof raw.date === 'string' && raw.date ? raw.date : toLocalDateTimeValue(new Date()),
+          mode: raw.mode === 'plan' ? 'plan' : 'diary',
+          icons: icons,
+          text: typeof raw.text === 'string' ? raw.text : '',
+          location: typeof raw.location === 'string' ? raw.location : '',
+          photo: typeof raw.photo === 'string' && raw.photo.startsWith('data:image/') ? raw.photo : null
+        };
+      }
+
+      /* =========================================================
+         Theme (Light / Dark)
+         ========================================================= */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        els.themeToggleBtn.innerHTML = theme === 'dark'
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        const preferred = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        applyTheme(preferred);
+      }
+
+      /* =========================================================
+         LocalStorage: Tagebuch-Name & Einträge
+         ========================================================= */
+      function loadDiaryName() {
+        try {
+          const saved = localStorage.getItem(NAME_KEY);
+          if (saved && saved.trim()) {
+            diaryName = saved.trim();
+          }
+        } catch (e) {}
+        els.diaryNameInput.value = diaryName;
+        document.title = diaryName;
+      }
+
+      function saveDiaryName(newName) {
+        const cleaned = String(newName || '').trim() || 'Mein Tagebuch';
+        diaryName = cleaned;
+        document.title = diaryName;
+        try { localStorage.setItem(NAME_KEY, diaryName); } catch (e) {}
+      }
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              entries = parsed.map(normalizeEntry).filter(Boolean);
+            }
+          }
+        } catch (e) {
+          entries = [];
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (e) {
+          showToast('Speicherlimit im Browser erreicht – bitte lokal als .tgb sichern.');
+        }
+      }
+
+      /* =========================================================
+         Web Crypto API: AES-256-GCM + PBKDF2-SHA256 (250.000 Iter.)
+         ========================================================= */
+      function bytesToBase64(bytes) {
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBytes(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function deriveAesKey(password, salt, iterations) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('Web Crypto API ist in diesem Browser-Kontext nicht verfügbar.');
+        }
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          'raw',
+          enc.encode(password),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return window.crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: iterations,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptJsonPayload(payloadObj, password) {
+        const iterations = 250000;
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(password, salt, iterations);
+        const plaintext = new TextEncoder().encode(JSON.stringify(payloadObj));
+        const ciphertextBuf = await window.crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: iv },
+          key,
+          plaintext
+        );
+        return {
+          encrypted: true,
+          version: 1,
+          cipher: 'AES-256-GCM',
+          kdf: 'PBKDF2-SHA256',
+          iterations: iterations,
+          salt: bytesToBase64(salt),
+          iv: bytesToBase64(iv),
+          data: bytesToBase64(new Uint8Array(ciphertextBuf))
+        };
+      }
+
+      async function decryptJsonPayload(envelope, password) {
+        const iterations = Number(envelope.iterations) || 250000;
+        const salt = base64ToBytes(envelope.salt);
+        const iv = base64ToBytes(envelope.iv);
+        const data = base64ToBytes(envelope.data);
+        const key = await deriveAesKey(password, salt, iterations);
+        const decryptedBuf = await window.crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: iv },
+          key,
+          data
+        );
+        const jsonStr = new TextDecoder().decode(decryptedBuf);
+        return JSON.parse(jsonStr);
+      }
+
+      /* =========================================================
+         Passwort-Cache im Arbeitsspeicher (ohne automatisches Löschen)
+         ========================================================= */
+      function updateLockButton() {
+        if (cachedPassword) {
+          els.lockSessionBtn.style.display = 'inline-flex';
+          const fileInfo = currentFileName ? ' (' + currentFileName + ')' : '';
+          els.lockSessionBtn.title = 'Passwort ist im Speicher' + fileInfo + ' – Klicken zum Löschen';
+        } else {
+          els.lockSessionBtn.style.display = 'none';
+        }
+      }
+
+      function clearCachedPassword(reasonMsg) {
+        cachedPassword = null;
+        updateLockButton();
+        if (reasonMsg) {
+          showToast(reasonMsg);
+        }
+      }
+
+      function setCachedPassword(password) {
+        cachedPassword = password;
+        updateLockButton();
+      }
+
+      function getCachedPassword() {
+        return cachedPassword || null;
+      }
+
+      function setPasswordError(msg) {
+        if (msg) {
+          els.passwordError.textContent = msg;
+          els.passwordError.classList.add('visible');
+        } else {
+          els.passwordError.textContent = '';
+          els.passwordError.classList.remove('visible');
+        }
+      }
+
+      function openPasswordModal(opts) {
+        passwordModalMode = opts.mode || 'encrypt';
+        passwordModalHandler = opts.onSubmit || null;
+        els.passwordModalTitle.textContent = opts.title || 'Passwort eingeben';
+        els.passwordModalHint.textContent = opts.hint || '';
+        els.submitPasswordBtn.textContent = opts.submitLabel || 'Weiter';
+        els.passwordInput.value = '';
+        els.passwordConfirmInput.value = '';
+        els.passwordInput.type = 'password';
+        els.passwordConfirmInput.type = 'password';
+        els.passwordConfirmGroup.style.display = passwordModalMode === 'encrypt' ? 'block' : 'none';
+        els.passwordConfirmInput.required = passwordModalMode === 'encrypt';
+        setPasswordError('');
+        els.passwordModal.classList.add('open');
+        setTimeout(function () { els.passwordInput.focus(); }, 40);
+      }
+
+      function closePasswordModal() {
+        els.passwordModal.classList.remove('open');
+        passwordModalHandler = null;
+        els.passwordInput.value = '';
+        els.passwordConfirmInput.value = '';
+        setPasswordError('');
+      }
+
+      /* =========================================================
+         Lokale .tgb-Dateien: Speichern, Speichern unter & Laden
+         ========================================================= */
+      function buildTgbFilename() {
+        return sanitizeFilename(diaryName) + '.tgb';
+      }
+
+      function downloadBlobFallback(content, filename) {
+        const blob = new Blob([content], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      async function writeContentToHandle(handle, content) {
+        const writable = await handle.createWritable();
+        await writable.write(content);
+        await writable.close();
+      }
+
+      async function performEncryptedSave(password, forceSaveAs) {
+        const payload = {
+          name: diaryName,
+          savedAt: new Date().toISOString(),
+          entries: entries
+        };
+        const encryptedEnvelope = await encryptJsonPayload(payload, password);
+        const content = JSON.stringify(encryptedEnvelope, null, 2);
+
+        /* Direktes Überschreiben, wenn bereits eine Datei geöffnet ist */
+        if (!forceSaveAs && currentFileHandle) {
+          try {
+            await writeContentToHandle(currentFileHandle, content);
+            showToast('Gespeichert: ' + (currentFileName || buildTgbFilename()));
+            return true;
+          } catch (err) {
+            currentFileHandle = null;
+          }
+        }
+
+        const suggestedName = currentFileName && currentFileName.toLowerCase().endsWith('.tgb')
+          ? currentFileName
+          : buildTgbFilename();
+
+        /* Nativer "Speichern unter"-Dialog über File System Access API */
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: suggestedName,
+              types: [
+                {
+                  description: 'Tagebuch-Datei (.tgb)',
+                  accept: { 'application/octet-stream': ['.tgb'] }
+                }
+              ]
+            });
+            await writeContentToHandle(handle, content);
+            currentFileHandle = handle;
+            currentFileName = handle.name || suggestedName;
+            updateLockButton();
+            showToast('Verschlüsselt gespeichert: ' + currentFileName);
+            return true;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return false;
+            }
+          }
+        }
+
+        downloadBlobFallback(content, suggestedName);
+        currentFileName = suggestedName;
+        updateLockButton();
+        showToast('Verschlüsselt gespeichert: ' + suggestedName);
+        return true;
+      }
+
+      async function saveLocalFile(forceSaveAs) {
+        const activePw = getCachedPassword();
+        if (activePw) {
+          try {
+            await performEncryptedSave(activePw, !!forceSaveAs);
+            return;
+          } catch (err) {
+            showToast('Speichern fehlgeschlagen: ' + err.message);
+            return;
+          }
+        }
+
+        openPasswordModal({
+          mode: 'encrypt',
+          title: forceSaveAs ? 'Speichern unter (.tgb)' : 'Tagebuch verschlüsselt speichern',
+          hint: 'Deine .tgb-Datei wird mit AES-256-GCM verschlüsselt. Das Passwort bleibt im Speicher, solange die Datei geöffnet ist.',
+          submitLabel: 'Verschlüsseln & speichern',
+          onSubmit: async function (password) {
+            const saved = await performEncryptedSave(password, !!forceSaveAs);
+            if (saved) {
+              setCachedPassword(password);
+            }
+            closePasswordModal();
+          }
+        });
+      }
+
+      async function openLocalFile() {
+        if (typeof window.showOpenFilePicker === 'function') {
+          try {
+            const handles = await window.showOpenFilePicker({
+              multiple: false,
+              types: [
+                {
+                  description: 'Tagebuch-Datei (.tgb, .json)',
+                  accept: {
+                    'application/octet-stream': ['.tgb'],
+                    'application/json': ['.json']
+                  }
+                }
+              ]
+            });
+            if (handles && handles[0]) {
+              const file = await handles[0].getFile();
+              importLocalJsonFile(file, handles[0]);
+            }
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return;
+            }
+          }
+        }
+        els.importJsonFile.click();
+      }
+
+      function applyImportedPayload(parsed, fileName, fileHandle) {
+        let rawEntries = null;
+        let importedName = null;
+
+        if (Array.isArray(parsed)) {
+          rawEntries = parsed;
+        } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
+          rawEntries = parsed.entries;
+          if (typeof parsed.name === 'string' && parsed.name.trim()) {
+            importedName = parsed.name.trim();
+          }
+        } else {
+          throw new Error('Ungültiges Dateiformat.');
+        }
+
+        if (importedName) {
+          saveDiaryName(importedName);
+          els.diaryNameInput.value = diaryName;
+        }
+
+        currentFileHandle = fileHandle || null;
+        currentFileName = fileName || '';
+
+        entries = rawEntries.map(normalizeEntry).filter(Boolean);
+        saveEntries();
+        renderAll();
+        updateLockButton();
+        showToast(entries.length + ' Einträge aus "' + fileName + '" geladen.');
+      }
+
+      function importLocalJsonFile(file, fileHandle) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function () {
+          try {
+            const parsed = JSON.parse(reader.result);
+
+            if (parsed && typeof parsed === 'object' && parsed.encrypted === true && parsed.data && parsed.salt && parsed.iv) {
+              const activePw = getCachedPassword();
+              if (activePw) {
+                try {
+                  const decryptedDirect = await decryptJsonPayload(parsed, activePw);
+                  applyImportedPayload(decryptedDirect, file.name, fileHandle);
+                  return;
+                } catch (e) {
+                  /* Zwischengespeichertes Passwort passt nicht -> Dialog öffnen */
+                }
+              }
+
+              openPasswordModal({
+                mode: 'decrypt',
+                title: 'Verschlüsselte Datei öffnen',
+                hint: activePw
+                  ? 'Das gespeicherte Passwort passt nicht zu "' + file.name + '". Bitte gib das richtige Passwort ein.'
+                  : 'Die Datei "' + file.name + '" ist mit ' + (parsed.cipher || 'AES-256-GCM') + ' verschlüsselt. Das Passwort bleibt im Speicher, solange die Datei geöffnet ist.',
+                submitLabel: 'Entschlüsseln & öffnen',
+                onSubmit: async function (password) {
+                  try {
+                    const decrypted = await decryptJsonPayload(parsed, password);
+                    applyImportedPayload(decrypted, file.name, fileHandle);
+                    setCachedPassword(password);
+                    closePasswordModal();
+                  } catch (decryptErr) {
+                    throw new Error('Falsches Passwort oder beschädigte Datei.');
+                  }
+                }
+              });
+              return;
+            }
+
+            applyImportedPayload(parsed, file.name, fileHandle);
+          } catch (err) {
+            showToast('Laden fehlgeschlagen: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================
+         Rendering: Modus-Filter, Icon-Filter & Timeline
+         ========================================================= */
+      function getModeFilteredEntries() {
+        if (activeModeFilter === 'all') return entries;
+        return entries.filter(function (e) { return e.mode === activeModeFilter; });
+      }
+
+      function renderModeFilters() {
+        const total = entries.length;
+        const diaryCount = entries.filter(function (e) { return e.mode !== 'plan'; }).length;
+        const planCount = entries.filter(function (e) { return e.mode === 'plan'; }).length;
+
+        els.countAll.textContent = total;
+        els.countDiary.textContent = diaryCount;
+        els.countPlan.textContent = planCount;
+
+        const fileSuffix = currentFileName ? ' · ' + currentFileName : '';
+        els.headerEntryCount.textContent = total + (total === 1 ? ' Eintrag' : ' Einträge') + fileSuffix;
+
+        els.modeFilterGroup.querySelectorAll('.mode-filter-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.mode === activeModeFilter);
+        });
+      }
+
+      function renderIconFilters() {
+        const modeEntries = getModeFilteredEntries();
+        const counts = {};
+        modeEntries.forEach(function (entry) {
+          entry.icons.forEach(function (id) {
+            counts[id] = (counts[id] || 0) + 1;
+          });
+        });
+
+        let html = '<button class="filter-chip' + (activeIconFilter === null ? ' active' : '') + '" type="button" data-icon="">Alle <span class="chip-count">' + modeEntries.length + '</span></button>';
+        ICONS.forEach(function (ic) {
+          const isActive = activeIconFilter === ic.id;
+          const cnt = counts[ic.id] || 0;
+          html += '<button class="filter-chip' + (isActive ? ' active' : '') + '" type="button" data-icon="' + ic.id + '" title="' + escapeHtml(ic.label) + '">' +
+            '<span class="chip-icon" style="color:' + ic.color + '; display:inline-flex;">' + ic.svg + '</span>' +
+            '<span>' + escapeHtml(ic.label) + '</span>' +
+            '<span class="chip-count">' + cnt + '</span>' +
+            '</button>';
+        });
+        els.filterBar.innerHTML = html;
+      }
+
+      function updateExpandButtons() {
+        els.entryList.querySelectorAll('.entry-card').forEach(function (card) {
+          const id = card.dataset.id;
+          const isExpanded = expandedIds.has(id);
+          const textEl = card.querySelector('.entry-text');
+          const hasPhoto = !!card.querySelector('.entry-photo-wrap');
+          const btn = card.querySelector('.expand-btn');
+          if (!btn) return;
+
+          let isClamped = false;
+          if (textEl && !isExpanded) {
+            isClamped = textEl.scrollHeight > textEl.clientHeight + 2;
+          }
+
+          if (isExpanded || isClamped || hasPhoto) {
+            btn.classList.add('visible');
+            if (isExpanded) {
+              btn.textContent = 'Weniger anzeigen';
+            } else {
+              btn.textContent = hasPhoto ? 'Mehr anzeigen (inkl. Foto)' : 'Mehr anzeigen';
+            }
+          } else {
+            btn.classList.remove('visible');
+          }
+        });
+      }
+
+      function renderEntries() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = getModeFilteredEntries()
+          .filter(function (entry) {
+            if (activeIconFilter && entry.icons.indexOf(activeIconFilter) === -1) return false;
+            if (!q) return true;
+            const hay = (entry.title + ' ' + entry.text + ' ' + entry.location).toLowerCase();
+            return hay.indexOf(q) !== -1;
+          })
+          .sort(function (a, b) {
+            return new Date(b.date).getTime() - new Date(a.date).getTime();
+          });
+
+        if (filtered.length === 0) {
+          els.entryList.innerHTML =
+            '<div class="empty-state">' +
+            '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
+            '<h2>' + (entries.length === 0 ? 'Noch keine Einträge' : 'Keine passenden Einträge') + '</h2>' +
+            '<p>' + (entries.length === 0 ? 'Tippe unten rechts auf „Neuer Eintrag“, um dein Tagebuch zu starten.' : 'Passe deine Suche oder die Filter oben an.') + '</p>' +
+            '</div>';
+          return;
+        }
+
+        els.entryList.innerHTML = filtered.map(function (entry) {
+          const isPlan = entry.mode === 'plan';
+          const isExpanded = expandedIds.has(entry.id);
+
+          const badgesHtml = entry.icons.length
+            ? '<div class="entry-badges">' + entry.icons.map(function (iconId) {
+                const ic = ICON_MAP[iconId];
+                if (!ic) return '';
+                const isToggle = iconId === 'todo' || iconId === 'abgehakt';
+                return '<span class="entry-badge' + (isToggle ? ' clickable' : '') + '" ' +
+                  (isToggle ? 'data-action="toggle-todo" data-icon-id="' + iconId + '" title="Klicken zum Umschalten (ToDo / abgehakt)" ' : '') +
+                  'style="background:' + ic.bg + '; color:' + ic.color + '; border-color:' + ic.color + '33;">' +
+                  ic.svg + '<span>' + escapeHtml(ic.label) + '</span></span>';
+              }).join('') + '</div>'
+            : '';
+
+          const titleHtml = entry.title ? '<h3 class="entry-title">' + escapeHtml(entry.title) + '</h3>' : '';
+          const textHtml = entry.text ? '<p class="entry-text" data-action="toggle-expand">' + escapeHtml(entry.text) + '</p>' : '';
+          const photoHtml = entry.photo
+            ? '<div class="entry-photo-wrap"><img class="entry-photo" src="' + entry.photo + '" alt="Eintragsfoto" data-action="zoom-photo" /></div>'
+            : '';
+
+          const locationHtml = entry.location
+            ? '<a class="entry-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+              '<span>' + escapeHtml(entry.location) + '</span></a>'
+            : '<span></span>';
+
+          return '<article class="entry-card' + (isPlan ? ' is-plan' : '') + (isExpanded ? ' expanded' : '') + '" data-id="' + escapeHtml(entry.id) + '">' +
+            '<div class="entry-header">' +
+              '<div class="entry-meta">' +
+                '<span class="entry-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
+                titleHtml +
+              '</div>' +
+              '<div class="entry-top-actions">' +
+                '<button class="entry-mode-toggle' + (isPlan ? ' is-plan' : '') + '" type="button" data-action="toggle-mode" title="Zwischen Tagebuch und Planung umschalten">' +
+                  (isPlan ? 'Planung' : 'Tagebuch') +
+                '</button>' +
+                '<button class="card-action-btn" type="button" data-action="edit" title="Bearbeiten" aria-label="Bearbeiten">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+                '</button>' +
+                '<button class="card-action-btn delete" type="button" data-action="delete" title="Löschen" aria-label="Löschen">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            badgesHtml +
+            textHtml +
+            photoHtml +
+            '<div class="entry-footer">' +
+              locationHtml +
+              '<button class="expand-btn" type="button" data-action="toggle-expand">Mehr anzeigen</button>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+
+        requestAnimationFrame(updateExpandButtons);
+      }
+
+      function renderAll() {
+        renderModeFilters();
+        renderIconFilters();
+        renderEntries();
+      }
+
+      /* =========================================================
+         Editor-Funktionen
+         ========================================================= */
+      function updateEditorModeUI() {
+        els.editorModeDiaryBtn.classList.toggle('active', editorMode === 'diary');
+        els.editorModePlanBtn.classList.toggle('active', editorMode === 'plan');
+      }
+
+      function renderIconPicker() {
+        els.iconPickerGrid.innerHTML = ICONS.map(function (ic) {
+          const idx = selectedIcons.indexOf(ic.id);
+          const isSel = idx !== -1;
+          const style = isSel
+            ? 'background:' + ic.bg + '; border-color:' + ic.color + '; color:' + ic.color + ';'
+            : 'color:' + ic.color + ';';
+          return '<button class="icon-pick-btn' + (isSel ? ' selected' : '') + '" type="button" data-icon-id="' + ic.id + '" title="' + escapeHtml(ic.label) + '" style="' + style + '">' +
+            ic.svg +
+            (isSel ? '<span class="pick-order-badge">' + (idx + 1) + '</span>' : '') +
+            '</button>';
+        }).join('');
+      }
+
+      function updatePhotoPreview() {
+        if (currentPhotoData) {
+          els.photoPreviewImg.src = currentPhotoData;
+          els.photoPreviewBar.classList.add('visible');
+        } else {
+          els.photoPreviewImg.removeAttribute('src');
+          els.photoPreviewBar.classList.remove('visible');
+        }
+      }
+
+      function openEditor(entryId) {
+        const existing = entryId ? entries.find(function (e) { return e.id === entryId; }) : null;
+        if (existing) {
+          editingId = existing.id;
+          els.editorModalTitle.textContent = 'Eintrag bearbeiten';
+          els.entryTitle.value = existing.title;
+          els.entryDate.value = existing.date;
+          els.entryText.value = existing.text;
+          els.entryLocation.value = existing.location;
+          editorMode = existing.mode === 'plan' ? 'plan' : 'diary';
+          selectedIcons = existing.icons.slice();
+          currentPhotoData = existing.photo || null;
+        } else {
+          editingId = null;
+          els.editorModalTitle.textContent = 'Neuer Eintrag';
+          els.entryTitle.value = '';
+          els.entryDate.value = toLocalDateTimeValue(new Date());
+          els.entryText.value = '';
+          els.entryLocation.value = '';
+          editorMode = activeModeFilter === 'plan' ? 'plan' : 'diary';
+          selectedIcons = [];
+          currentPhotoData = null;
+        }
+        updateEditorModeUI();
+        renderIconPicker();
+        updatePhotoPreview();
+        els.editorModal.classList.add('open');
+        setTimeout(function () { els.entryText.focus(); }, 40);
+      }
+
+      function closeEditor() {
+        els.editorModal.classList.remove('open');
+        editingId = null;
+      }
+
+      /* Clientseitige Foto-Komprimierung (max. 800px, JPEG 0.7) */
+      function compressImageFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.7));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* =========================================================
+         Einstellungen, GitHub Sync, Base64-Teilen & Confirm-Modal
+         ========================================================= */
+      function openSettings() {
+        try {
+          const savedGh = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
+          els.ghToken.value = savedGh.token || '';
+          els.ghRepo.value = savedGh.repo || '';
+          els.ghPath.value = savedGh.path || 'tagebuch.json';
+        } catch (e) {}
+        els.settingsModal.classList.add('open');
+      }
+
+      function closeSettings() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      function saveGhConfig() {
+        const cfg = {
+          token: els.ghToken.value.trim(),
+          repo: els.ghRepo.value.trim(),
+          path: els.ghPath.value.trim() || 'tagebuch.json'
+        };
+        try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch (e) {}
+        return cfg;
+      }
+
+      async function githubPush() {
+        const cfg = saveGhConfig();
+        if (!cfg.token || !cfg.repo) {
+          showToast('Bitte GitHub Token und Repository angeben.');
+          return;
+        }
+        try {
+          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
+          let sha = null;
+          const getRes = await fetch(apiUrl, {
+            headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
+          });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+          const payloadStr = JSON.stringify({ name: diaryName, entries: entries }, null, 2);
+          const contentB64 = bytesToBase64(new TextEncoder().encode(payloadStr));
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: 'Bearer ' + cfg.token,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: 'Tagebuch-Update (' + new Date().toLocaleString('de-DE') + ')',
+              content: contentB64,
+              sha: sha || undefined
+            })
+          });
+          if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+          showToast('Erfolgreich zu GitHub gepusht.');
+        } catch (err) {
+          showToast('GitHub Push fehlgeschlagen: ' + err.message);
+        }
+      }
+
+      async function githubPull() {
+        const cfg = saveGhConfig();
+        if (!cfg.token || !cfg.repo) {
+          showToast('Bitte GitHub Token und Repository angeben.');
+          return;
+        }
+        try {
+          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
+          const res = await fetch(apiUrl, {
+            headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const decoded = new TextDecoder().decode(base64ToBytes(data.content.replace(/\s/g, '')));
+          const parsed = JSON.parse(decoded);
+          applyImportedPayload(parsed, cfg.path, null);
+          closeSettings();
+        } catch (err) {
+          showToast('GitHub Laden fehlgeschlagen: ' + err.message);
+        }
+      }
+
+      function openConfirm(title, message, okLabel, onOk) {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        els.confirmOkBtn.textContent = okLabel || 'OK';
+        confirmCallback = onOk;
+        els.confirmModal.classList.add('open');
+      }
+
+      function closeConfirm() {
+        els.confirmModal.classList.remove('open');
+        confirmCallback = null;
+      }
+
+      /* =========================================================
+         Event-Listener
+         ========================================================= */
+      els.diaryNameInput.addEventListener('change', function () {
+        saveDiaryName(els.diaryNameInput.value);
+        els.diaryNameInput.value = diaryName;
+        showToast('Name gespeichert: ' + diaryName);
+      });
+
+      els.lockSessionBtn.addEventListener('click', function () {
+        clearCachedPassword('Passwort aus dem Speicher gelöscht.');
+      });
+
+      els.headerSaveBtn.addEventListener('click', function () { saveLocalFile(false); });
+      els.headerSaveAsBtn.addEventListener('click', function () { saveLocalFile(true); });
+      els.headerLoadBtn.addEventListener('click', openLocalFile);
+
+      els.themeToggleBtn.addEventListener('click', function () {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
+
+      els.settingsBtn.addEventListener('click', openSettings);
+      els.closeSettingsBtn.addEventListener('click', closeSettings);
+      els.settingsModal.addEventListener('click', function (e) {
+        if (e.target === els.settingsModal) closeSettings();
+      });
+
+      /* Suche */
+      els.searchInput.addEventListener('input', function () {
+        searchQuery = els.searchInput.value;
+        els.searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
+        renderEntries();
+      });
+
+      els.searchClearBtn.addEventListener('click', function () {
+        searchQuery = '';
+        els.searchInput.value = '';
+        els.searchClearBtn.classList.remove('visible');
+        renderEntries();
+      });
+
+      /* Modus-Filter */
+      els.modeFilterGroup.addEventListener('click', function (e) {
+        const btn = e.target.closest('.mode-filter-btn');
+        if (!btn) return;
+        activeModeFilter = btn.dataset.mode;
+        renderAll();
+      });
+
+      /* Icon-Filter */
+      els.filterBar.addEventListener('click', function (e) {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        const iconId = chip.dataset.icon;
+        activeIconFilter = iconId ? (activeIconFilter === iconId ? null : iconId) : null;
+        renderIconFilters();
+        renderEntries();
+      });
+
+      /* Timeline-Aktionen (Delegation) */
+      els.entryList.addEventListener('click', function (e) {
+        const card = e.target.closest('.entry-card');
+        if (!card) return;
+        const id = card.dataset.id;
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+
+        if (action === 'toggle-expand') {
+          if (expandedIds.has(id)) {
+            expandedIds.delete(id);
+          } else {
+            expandedIds.add(id);
+          }
+          card.classList.toggle('expanded', expandedIds.has(id));
+          updateExpandButtons();
+        } else if (action === 'toggle-mode') {
+          const entry = entries.find(function (item) { return item.id === id; });
+          if (entry) {
+            entry.mode = entry.mode === 'plan' ? 'diary' : 'plan';
+            saveEntries();
+            renderAll();
+            showToast(entry.mode === 'plan' ? 'Als Planung markiert.' : 'Ins Tagebuch verschoben.');
+          }
+        } else if (action === 'toggle-todo') {
+          const entry = entries.find(function (item) { return item.id === id; });
+          const iconId = actionEl.dataset.iconId;
+          if (entry) {
+            const idx = entry.icons.indexOf(iconId);
+            if (idx !== -1) {
+              const nextIcon = iconId === 'todo' ? 'abgehakt' : 'todo';
+              if (entry.icons.indexOf(nextIcon) === -1) {
+                entry.icons[idx] = nextIcon;
+              } else {
+                entry.icons.splice(idx, 1);
+              }
+              saveEntries();
+              renderAll();
+            }
+          }
+        } else if (action === 'edit') {
+          openEditor(id);
+        } else if (action === 'delete') {
+          openConfirm('Eintrag löschen', 'Möchtest du diesen Eintrag wirklich löschen?', 'Löschen', function () {
+            entries = entries.filter(function (item) { return item.id !== id; });
+            expandedIds.delete(id);
+            saveEntries();
+            renderAll();
+            showToast('Eintrag gelöscht.');
+          });
+        } else if (action === 'zoom-photo') {
+          const entry = entries.find(function (item) { return item.id === id; });
+          if (entry && entry.photo) {
+            els.lightboxImg.src = entry.photo;
+            els.lightbox.classList.add('open');
+          }
+        }
+      });
+
+      /* Editor-Events */
+      els.newEntryBtn.addEventListener('click', function () { openEditor(null); });
+      els.closeEditorBtn.addEventListener('click', closeEditor);
+      els.cancelEditorBtn.addEventListener('click', closeEditor);
+      els.editorModal.addEventListener('click', function (e) {
+        if (e.target === els.editorModal) closeEditor();
+      });
+
+      els.editorModeDiaryBtn.addEventListener('click', function () {
+        editorMode = 'diary';
+        updateEditorModeUI();
+      });
+
+      els.editorModePlanBtn.addEventListener('click', function () {
+        editorMode = 'plan';
+        updateEditorModeUI();
+      });
+
+      els.iconPickerGrid.addEventListener('click', function (e) {
+        const btn = e.target.closest('.icon-pick-btn');
+        if (!btn) return;
+        const iconId = btn.dataset.iconId;
+        const idx = selectedIcons.indexOf(iconId);
+        if (idx === -1) {
+          selectedIcons.push(iconId);
+        } else {
+          selectedIcons.splice(idx, 1);
+        }
+        renderIconPicker();
+      });
+
+      els.gpsBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+          showToast('GPS wird von diesem Browser nicht unterstützt.');
+          return;
+        }
+        els.gpsBtn.disabled = true;
+        els.gpsBtn.textContent = '...';
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            els.entryLocation.value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+            els.gpsBtn.disabled = false;
+            els.gpsBtn.textContent = 'GPS';
+            showToast('GPS-Position eingefügt.');
+          },
+          function () {
+            els.gpsBtn.disabled = false;
+            els.gpsBtn.textContent = 'GPS';
+            showToast('Standort konnte nicht ermittelt werden.');
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      els.photoUploadBtn.addEventListener('click', function () { els.photoFileInput.click(); });
+      els.photoFileInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, function (dataUrl) {
+          currentPhotoData = dataUrl;
+          updatePhotoPreview();
+          showToast('Foto komprimiert und angehängt.');
+        });
+        els.photoFileInput.value = '';
+      });
+
+      els.removePhotoBtn.addEventListener('click', function () {
+        currentPhotoData = null;
+        updatePhotoPreview();
+      });
+
+      els.entryForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = els.entryTitle.value.trim();
+        const text = els.entryText.value.trim();
+        const date = els.entryDate.value || toLocalDateTimeValue(new Date());
+        const location = els.entryLocation.value.trim();
+
+        if (!title && !text && !currentPhotoData && selectedIcons.length === 0) {
+          showToast('Bitte gib mindestens einen Text, Titel oder ein Icon ein.');
+          return;
+        }
+
+        const entryData = {
+          id: editingId || generateId(),
+          title: title,
+          date: date,
+          mode: editorMode,
+          icons: selectedIcons.slice(),
+          text: text,
+          location: location,
+          photo: currentPhotoData
+        };
+
+        if (editingId) {
+          const idx = entries.findIndex(function (item) { return item.id === editingId; });
+          if (idx !== -1) entries[idx] = entryData;
+          showToast('Eintrag aktualisiert.');
+        } else {
+          entries.unshift(entryData);
+          showToast('Eintrag gespeichert.');
+        }
+
+        saveEntries();
+        renderAll();
+        closeEditor();
+      });
+
+      /* Passwort-Modal Events */
+      els.closePasswordBtn.addEventListener('click', closePasswordModal);
+      els.cancelPasswordBtn.addEventListener('click', closePasswordModal);
+      els.passwordModal.addEventListener('click', function (e) {
+        if (e.target === els.passwordModal) closePasswordModal();
+      });
+
+      els.togglePwVisBtn.addEventListener('click', function () {
+        const nextType = els.passwordInput.type === 'password' ? 'text' : 'password';
+        els.passwordInput.type = nextType;
+        els.passwordConfirmInput.type = nextType;
+      });
+
+      els.passwordForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        setPasswordError('');
+        const pw = els.passwordInput.value;
+        if (!pw) {
+          setPasswordError('Bitte gib ein Passwort ein.');
+          return;
+        }
+        if (passwordModalMode === 'encrypt') {
+          if (pw.length < 4) {
+            setPasswordError('Bitte verwende mindestens 4 Zeichen.');
+            return;
+          }
+          if (pw !== els.passwordConfirmInput.value) {
+            setPasswordError('Die Passwörter stimmen nicht überein.');
+            return;
+          }
+        }
+        if (passwordModalHandler) {
+          els.submitPasswordBtn.disabled = true;
+          try {
+            await passwordModalHandler(pw);
+          } catch (err) {
+            setPasswordError(err.message || 'Fehler bei der Verarbeitung.');
+          } finally {
+            els.submitPasswordBtn.disabled = false;
+          }
+        }
+      });
+
+      /* Datei-Export & Import (.tgb / .json) */
+      els.exportJsonBtn.addEventListener('click', function () { saveLocalFile(true); });
+      els.importJsonBtn.addEventListener('click', openLocalFile);
+      els.importJsonFile.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          importLocalJsonFile(file, null);
+        }
+        els.importJsonFile.value = '';
+      });
+
+      /* GitHub Sync */
+      els.ghPushBtn.addEventListener('click', githubPush);
+      els.ghPullBtn.addEventListener('click', githubPull);
+
+      /* Base64-Teilen */
+      els.copyShareCodeBtn.addEventListener('click', function () {
+        try {
+          const raw = JSON.stringify({ name: diaryName, entries: entries });
+          const code = bytesToBase64(new TextEncoder().encode(raw));
+          els.shareCodeInput.value = code;
+          els.shareCodeInput.select();
+          document.execCommand('copy');
+          showToast('Teilen-Code in die Zwischenablage kopiert.');
+        } catch (err) {
+          showToast('Code konnte nicht erstellt werden.');
+        }
+      });
+
+      els.importShareCodeBtn.addEventListener('click', function () {
+        const code = els.shareCodeInput.value.trim();
+        if (!code) {
+          showToast('Bitte füge zuerst einen Code ein.');
+          return;
+        }
+        try {
+          const decoded = new TextDecoder().decode(base64ToBytes(code));
+          const parsed = JSON.parse(decoded);
+          applyImportedPayload(parsed, 'Teilen-Code', null);
+          els.shareCodeInput.value = '';
+          closeSettings();
+        } catch (err) {
+          showToast('Ungültiger Code.');
+        }
+      });
+
+      /* Danger Zone */
+      els.clearAllBtn.addEventListener('click', function () {
+        openConfirm('Alle Einträge löschen', 'Sollen wirklich alle Einträge im Browser gelöscht werden?', 'Alles löschen', function () {
+          entries = [];
+          expandedIds.clear();
+          saveEntries();
+          renderAll();
+          closeSettings();
+          showToast('Alle Einträge gelöscht.');
+        });
+      });
+
+      /* Bestätigungs-Modal */
+      els.confirmCancelBtn.addEventListener('click', closeConfirm);
+      els.confirmModal.addEventListener('click', function (e) {
+        if (e.target === els.confirmModal) closeConfirm();
+      });
+      els.confirmOkBtn.addEventListener('click', function () {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      /* Lightbox */
+      els.lightbox.addEventListener('click', function () {
+        els.lightbox.classList.remove('open');
+      });
+
+      /* Tastenkürzel: Escape schließt Modals, Strg+S / Cmd+S speichert .tgb */
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveLocalFile(false);
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeEditor();
+          closeSettings();
+          closeConfirm();
+          closePasswordModal();
+          els.lightbox.classList.remove('open');
+        }
+      });
+
+      /* Bei Fenstergrößenänderung prüfen, welche Texte über 3 Zeilen laufen */
+      window.addEventListener('resize', updateExpandButtons);
+
+      /* =========================================================
+         Initialisierung
+         ========================================================= */
+      initTheme();
+      loadDiaryName();
+      loadEntries();
+      renderAll();
+    });
+  </script>
 </body>
 </html>
