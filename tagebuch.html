@@ -304,11 +304,14 @@
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 2px;
-      scrollbar-width: none;
+      scrollbar-width: thin;
     }
 
-    .filter-bar::-webkit-scrollbar {
-      display: none;
+    @media (min-width: 640px) {
+      .filter-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
     }
 
     .filter-chip {
@@ -412,6 +415,7 @@
       flex-direction: column;
       gap: 2px;
       min-width: 0;
+      cursor: pointer;
     }
 
     .entry-date {
@@ -1439,7 +1443,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    function initApp() {
       'use strict';
 
       /* =========================================================
@@ -2399,7 +2403,9 @@
             );
           })
           .sort(function (a, b) {
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
+            const ta = new Date(a.date).getTime() || 0;
+            const tb = new Date(b.date).getTime() || 0;
+            return tb - ta;
           });
       }
 
@@ -2454,7 +2460,9 @@
               '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
               '<h2>' + (hasFilter ? 'Keine passenden Einträge gefunden' : 'Noch keine Einträge vorhanden') + '</h2>' +
               '<p>' + (hasFilter ? 'Passe deine Suche oder die Filter oben an.' : 'Tippe unten rechts auf „Neuer Eintrag“, um zu starten.') + '</p>' +
+              (hasFilter ? '<button class="btn btn-secondary btn-sm" type="button" data-action="reset-filters" style="margin-top:12px;">Alle Filter zurücksetzen</button>' : '') +
             '</div>';
+          void els.entryList.offsetHeight;
           return;
         }
 
@@ -2502,7 +2510,7 @@
           return (
             '<article class="entry-card' + (isPlan ? ' is-plan' : '') + (isExpanded ? ' expanded' : '') + '" data-entry-id="' + entry.id + '" data-has-photo="' + (entry.photo ? '1' : '0') + '">' +
               '<div class="entry-header">' +
-                '<div class="entry-meta">' +
+                '<div class="entry-meta" data-action="toggle-expand" data-id="' + entry.id + '" title="Klicken zum Auf- oder Einklappen">' +
                   '<span class="entry-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
                   titleHtml +
                 '</div>' +
@@ -2530,7 +2538,13 @@
         }).join('');
 
         els.entryList.innerHTML = html;
-        updateExpandButtons();
+        /* Sauberes Neuzeichnen auf Desktop-Browsern erzwingen */
+        void els.entryList.offsetHeight;
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(updateExpandButtons);
+        } else {
+          updateExpandButtons();
+        }
       }
 
       function updateExpandButtons() {
@@ -2785,6 +2799,9 @@
         if (!btn) return;
         activeModeFilter = btn.getAttribute('data-mode') || 'all';
         renderAll();
+        if (window.scrollY > 80) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
 
       /* Icon-Filter */
@@ -2795,6 +2812,9 @@
         activeIconFilter = iconId ? (activeIconFilter === iconId ? null : iconId) : null;
         renderIconFilterBar();
         renderEntries();
+        if (window.scrollY > 80) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
 
       /* Timeline-Karten-Aktionen (Delegation) */
@@ -2803,6 +2823,16 @@
         if (!target) return;
         const action = target.getAttribute('data-action');
         const id = target.getAttribute('data-id');
+
+        if (action === 'reset-filters') {
+          activeModeFilter = 'all';
+          activeIconFilter = null;
+          searchQuery = '';
+          els.searchInput.value = '';
+          els.searchClearBtn.classList.remove('visible');
+          renderAll();
+          return;
+        }
 
         if (action === 'open-photo') {
           els.lightboxImg.src = target.getAttribute('src');
@@ -2937,7 +2967,8 @@
         const title = els.entryTitle.value.trim();
         const text = els.entryText.value.trim();
         const location = els.entryLocation.value.trim();
-        const dateVal = els.entryDate.value ? new Date(els.entryDate.value).toISOString() : new Date().toISOString();
+        const parsedDate = els.entryDate.value ? new Date(els.entryDate.value) : new Date();
+        const dateVal = !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : new Date().toISOString();
 
         if (!title && !text && !editorPhotoData && editorIcons.length === 0) {
           showToast('Bitte mindestens Text, Titel, Icon oder Foto angeben.');
@@ -3113,7 +3144,13 @@
       initTheme();
       updateLockButton();
       renderAll();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
