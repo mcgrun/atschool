@@ -180,3 +180,59 @@
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(34, 211, 238, 0.42);
     }
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+    footer.site-footer {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    footer.site-footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(203, 213, 225, 0.4);
+    }
+    footer.site-footer a:hover {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <h1>Welcome Home, McGrun!</h1>
+  </header>
+
+  <main>
+    <div class="button-grid">
+      <a href="map.html" class="nav-btn map">🗺️ Fahrradkarte</a>
+      <a href="wetter.html" class="nav-btn weather">🌦️ Wetter &amp; Radar</a>
+      <a href="newton.html" class="nav-btn newton">🧮 Newton Web</a>
+      <a href="markdown.html" class="nav-btn markdown">📝 Markdown-Editor</a>
+      <a href="python.html" class="nav-btn python">🐍 Python</a>
+      <a href="web-calc.html" class="nav-btn calc">📊 Calc</a>
+      <a href="datasheet.html" class="nav-btn datasheet">📋 DataSheet</a>
+      <a href="hybrid_mindmap_editor-4.html" class="nav-btn mindmap">🧠 MindMap</a>
+      <a href="pinnwand.html" class="nav-btn pinnwand">📌 Pinnwand</a>
+      <a href="camperlog.html" class="nav-btn camperlog">🚐 CamperLog</a>
+      <a href="workspace.html" class="nav-btn workspace">🗂️ Workspace</a>
+      <a href="tagebuch.html" class="nav-btn tagebuch">📔 Tagebuch</a>
+      <a href="github_data_manager.html" class="nav-btn datamanager">📁 Datei.Manager</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Privates Projekt · Gehostet auf <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> ·
+    Daten &amp; Engines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+    <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky (DWD)</a> &amp;
+    <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a> ·
+    © 2026 Christian Grunwald (<a href="LICENSE">MIT-Lizenz</a>)
+  </footer>
+</body>
+</html>
