@@ -160,6 +160,8 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .icon-btn {
@@ -174,6 +176,14 @@
       justify-content: center;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn.with-label {
+      width: auto;
+      padding: 0 10px;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
     .icon-btn:hover {
@@ -645,7 +655,7 @@
     }
 
     .modal-dialog.compact {
-      max-width: 440px;
+      max-width: 480px;
     }
 
     .modal-header {
@@ -680,16 +690,10 @@
       justify-content: flex-end;
       gap: 8px;
       background: var(--surface-alt);
+      flex-wrap: wrap;
     }
 
     /* Editor-Formular: Kompakter Kopf & großer Textbereich */
-    .editor-top-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
-    }
-
     .editor-meta-row {
       display: grid;
       grid-template-columns: 1fr 185px;
@@ -700,9 +704,16 @@
       .editor-meta-row {
         grid-template-columns: 1fr;
       }
+      .icon-btn.with-label span {
+        display: none;
+      }
+      .icon-btn.with-label {
+        width: 38px;
+        padding: 0;
+      }
     }
 
-    .field-input, .field-textarea {
+    .field-input, .field-textarea, .field-select {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -714,7 +725,7 @@
       outline: none;
     }
 
-    .field-input:focus, .field-textarea:focus {
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
       border-color: var(--primary);
     }
 
@@ -825,6 +836,11 @@
       transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-sm {
       height: 34px;
       padding: 0 11px;
@@ -836,7 +852,7 @@
       color: #fff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
@@ -846,7 +862,7 @@
       color: var(--text);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: var(--primary);
       color: var(--primary);
     }
@@ -856,11 +872,11 @@
       color: #fff;
     }
 
-    .btn-danger:hover {
+    .btn-danger:hover:not(:disabled) {
       opacity: 0.92;
     }
 
-    /* Einstellungen */
+    /* Einstellungen & Server-Dialog */
     .settings-section {
       padding: 12px;
       border-radius: 12px;
@@ -886,6 +902,16 @@
       margin: 0;
       font-size: 0.8rem;
       color: var(--text-muted);
+    }
+
+    .info-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      color: var(--text);
+      font-size: 0.79rem;
+      line-height: 1.45;
     }
 
     .btn-grid {
@@ -924,6 +950,28 @@
       border-radius: 6px;
     }
 
+    .pw-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
     .error-banner {
       display: none;
       padding: 8px 10px;
@@ -935,6 +983,20 @@
     }
 
     .error-banner.visible {
+      display: block;
+    }
+
+    .success-banner {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .success-banner.visible {
       display: block;
     }
 
@@ -1031,6 +1093,15 @@
               <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
             </svg>
           </button>
+          <button id="headerServerBtn" class="icon-btn with-label" type="button" title="Verschlüsselt auf GitHub-Server speichern / laden (.tgb)" aria-label="Server">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="7" rx="2" ry="2"/>
+              <rect x="2" y="14" width="20" height="7" rx="2" ry="2"/>
+              <line x1="6" y1="6.5" x2="6.01" y2="6.5"/>
+              <line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
+            </svg>
+            <span>Server</span>
+          </button>
           <button id="headerSaveBtn" class="icon-btn" type="button" title="Speichern (.tgb)" aria-label="Speichern">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
@@ -1090,14 +1161,14 @@
   </header>
 
   <!-- =========================================================
-       Hauptbereich / Eintrags-Liste
+       Hauptbereich / Timeline
        ========================================================= -->
   <main class="main-container">
     <div id="entryList" class="entry-list"></div>
   </main>
 
-  <button id="newEntryBtn" class="fab" type="button" aria-label="Neuer Eintrag">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+  <button id="newEntryFab" class="fab" type="button" aria-label="Neuer Eintrag">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
       <line x1="12" y1="5" x2="12" y2="19"/>
       <line x1="5" y1="12" x2="19" y2="12"/>
     </svg>
@@ -1112,9 +1183,9 @@
       <div class="modal-header">
         <h2 id="editorModalTitle">Neuer Eintrag</h2>
         <div style="display:flex; align-items:center; gap:8px;">
-          <div class="mode-filter-group" aria-label="Eintragstyp">
-            <button id="editorModeDiaryBtn" class="mode-filter-btn active" type="button">Tagebuch</button>
-            <button id="editorModePlanBtn" class="mode-filter-btn mode-plan" type="button">Planung</button>
+          <div id="editorModeGroup" class="mode-filter-group" role="group" aria-label="Eintragstyp">
+            <button id="editorModeDiaryBtn" class="mode-filter-btn active" type="button" data-mode="diary">Tagebuch</button>
+            <button id="editorModePlanBtn" class="mode-filter-btn mode-plan" type="button" data-mode="plan">Planung</button>
           </div>
           <button id="closeEditorBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
@@ -1125,7 +1196,7 @@
         </div>
       </div>
 
-      <form id="entryForm" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <form id="entryForm" style="display:flex; flex-direction:column; flex:1; min-height:0;">
         <div class="modal-body">
           <div class="editor-meta-row">
             <input id="entryTitle" class="field-input" type="text" placeholder="Titel (optional)" maxlength="120" />
@@ -1138,11 +1209,25 @@
 
           <div class="editor-extras-row">
             <div class="location-input-wrap">
-              <input id="entryLocation" class="field-input" type="text" placeholder="Ort oder Koordinaten (optional)" />
-              <button id="gpsBtn" class="btn btn-secondary btn-sm" type="button" title="Aktuelle GPS-Position einfügen">GPS</button>
+              <input id="entryLocation" class="field-input" type="text" placeholder="Ort oder Koordinaten..." />
+              <button id="gpsBtn" class="btn btn-secondary btn-sm" type="button" title="Aktuellen GPS-Standort abrufen">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>GPS</span>
+              </button>
             </div>
-            <button id="photoUploadBtn" class="btn btn-secondary btn-sm" type="button">Foto</button>
-            <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
+
+            <button id="photoPickBtn" class="btn btn-secondary btn-sm" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span>Foto</span>
+            </button>
+            <input id="entryPhotoInput" type="file" accept="image/*" style="display:none;" />
           </div>
 
           <div id="photoPreviewBar" class="photo-preview-bar">
@@ -1157,6 +1242,75 @@
           <button class="btn btn-primary" type="submit">Speichern</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Server-Modal (Verschlüsseltes .tgb auf GitHub speichern/laden)
+       ========================================================= -->
+  <div id="serverModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
+    <div class="modal-dialog compact">
+      <div class="modal-header">
+        <h2 id="serverModalTitle">Server speichern / laden (GitHub)</h2>
+        <button id="closeServerBtn" class="icon-btn" type="button" aria-label="Schließen" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="info-box">
+          <strong>Doppelter Schutz:</strong> Deine <code>.tgb</code>-Datei wird vor dem Hochladen lokal mit <strong>AES-256-GCM</strong> verschlüsselt und per HTTPS in deinem privaten GitHub-Repository gespeichert. Dein Token bleibt nur im Arbeitsspeicher (RAM), solange die App geöffnet ist.
+        </div>
+
+        <div id="serverError" class="error-banner"></div>
+        <div id="serverSuccess" class="success-banner"></div>
+
+        <div>
+          <label class="field-label" for="serverRepoInput">GitHub-Repository (benutzer/repository)</label>
+          <input id="serverRepoInput" class="field-input" type="text" placeholder="z. B. mcgrun/mein-tagebuch" autocomplete="off" />
+        </div>
+
+        <div class="btn-grid">
+          <div>
+            <label class="field-label" for="serverDirInput">Ordner im Repo (optional)</label>
+            <input id="serverDirInput" class="field-input" type="text" value="Dokumente" placeholder="Dokumente" />
+          </div>
+          <div>
+            <label class="field-label" for="serverBranchInput">Branch</label>
+            <input id="serverBranchInput" class="field-input" type="text" value="main" placeholder="main" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="serverFileInput">Dateiname (.tgb)</label>
+          <input id="serverFileInput" class="field-input" type="text" placeholder="Mein_Tagebuch.tgb" />
+        </div>
+
+        <div>
+          <label class="field-label" for="serverPasswordInput">GitHub Personal Access Token (bleibt im Speicher, solange die App offen ist)</label>
+          <div class="pw-input-wrap">
+            <input id="serverPasswordInput" class="field-input" type="password" placeholder="ghp_... oder github_pat_..." autocomplete="off" />
+            <button id="toggleServerPwVisBtn" class="pw-toggle-btn" type="button" aria-label="Token anzeigen">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div id="serverPwStatusRow" class="pw-status-row" style="display:none;">
+            <span>GitHub-Token ist im Arbeitsspeicher aktiv</span>
+            <button id="clearServerPwBtn" class="link-btn" type="button">Aus Speicher löschen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="serverLoadBtn" class="btn btn-secondary" type="button">Vom Server laden</button>
+        <button id="serverSaveBtn" class="btn btn-primary" type="button">Auf Server speichern</button>
+      </div>
     </div>
   </div>
 
@@ -1231,19 +1385,11 @@
           <input id="importJsonFile" type="file" accept=".tgb,.json,application/json" style="display:none;" />
         </div>
 
-        <!-- GitHub REST API Sync -->
+        <!-- GitHub Server-Sync (Verschlüsselt) -->
         <div class="settings-section">
-          <h3>GitHub Sync (Optional)</h3>
-          <p class="settings-hint">Synchronisiere dein Tagebuch als JSON-Datei mit einem privaten GitHub-Repository.</p>
-          <input id="ghToken" class="field-input" type="password" placeholder="GitHub Personal Access Token (repo)" />
-          <div class="btn-grid">
-            <input id="ghRepo" class="field-input" type="text" placeholder="benutzer/repository" />
-            <input id="ghPath" class="field-input" type="text" placeholder="tagebuch.json" value="tagebuch.json" />
-          </div>
-          <div class="btn-grid">
-            <button id="ghPushBtn" class="btn btn-primary btn-sm" type="button">Zu GitHub pushen</button>
-            <button id="ghPullBtn" class="btn btn-secondary btn-sm" type="button">Von GitHub laden</button>
-          </div>
+          <h3>Server-Sync über GitHub (verschlüsselte .tgb)</h3>
+          <p class="settings-hint">Speichere und lade dein Tagebuch AES-256-GCM-verschlüsselt über den „Server“-Button direkt in deinem privaten GitHub-Repository.</p>
+          <button id="openServerFromSettingsBtn" class="btn btn-primary btn-sm" type="button">Server-Dialog öffnen</button>
         </div>
 
         <!-- Kompakter Base64-Austausch -->
@@ -1267,7 +1413,7 @@
   </div>
 
   <!-- =========================================================
-       Bestätigungs-Modal (Ersatz für confirm())
+       Bestätigungs-Modal
        ========================================================= -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-dialog compact">
@@ -1302,127 +1448,103 @@
       const STORAGE_KEY = 'tagebuch_app_entries_v1';
       const NAME_KEY = 'tagebuch_app_name_v1';
       const THEME_KEY = 'tagebuch_app_theme_v1';
-      const GH_KEY = 'tagebuch_app_gh_v1';
+      const SERVER_CFG_KEY = 'tagebuch_app_gh_server_v1';
+
+      const DEFAULT_SERVER_CFG = {
+        repo: '',
+        branch: 'main',
+        dir: 'Dokumente'
+      };
 
       const ICONS = [
         {
           id: '1',
           label: '1',
-          color: '#2563eb',
-          bg: 'rgba(37, 99, 235, 0.13)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.5 9.5L12.5 8v8"/><line x1="10" y1="16" x2="14.5" y2="16"/></svg>'
+          color: '#dc2626',
+          bg: 'rgba(220, 38, 38, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 9l2-2v10"/><line x1="9" y1="17" x2="15" y2="17"/></svg>'
         },
         {
           id: '2',
           label: '2',
-          color: '#0891b2',
-          bg: 'rgba(8, 145, 178, 0.13)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 10a2.5 2.5 0 0 1 5 0c0 2-5 3.5-5 6h5"/></svg>'
+          color: '#ea580c',
+          bg: 'rgba(234, 88, 12, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 3 0 0 1 6 0c0 2-3 3-6 7.5h6"/></svg>'
         },
         {
           id: '3',
           label: '3',
-          color: '#7c3aed',
-          bg: 'rgba(124, 58, 237, 0.13)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.5 1.5c0 1.2-1 1.8-2 1.8 1.2 0 2.2.8 2.2 2a2.5 2.5 0 0 1-4.7 1.2"/></svg>'
+          color: '#d97706',
+          bg: 'rgba(217, 119, 6, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 8.5a2.5 2.5 0 0 1 5 0c0 1.4-1.2 2.3-2.5 2.5 1.5.2 2.7 1.2 2.7 2.7a2.8 2.8 0 0 1-5.5.6"/></svg>'
         },
         {
           id: 'todo',
           label: 'ToDo',
-          color: '#ea580c',
-          bg: 'rgba(234, 88, 12, 0.14)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>'
+          color: '#2563eb',
+          bg: 'rgba(37, 99, 235, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
         },
         {
           id: 'ort',
           label: 'Ort',
-          color: '#059669',
-          bg: 'rgba(5, 150, 105, 0.14)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+          color: '#0d9488',
+          bg: 'rgba(13, 148, 136, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
         },
         {
           id: 'ereignis',
           label: 'Ereignis',
-          color: '#d97706',
-          bg: 'rgba(217, 119, 6, 0.15)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+          color: '#7c3aed',
+          bg: 'rgba(124, 58, 237, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
         },
         {
           id: 'achtung',
           label: 'Achtung',
-          color: '#dc2626',
-          bg: 'rgba(220, 38, 38, 0.14)',
+          color: '#eab308',
+          bg: 'rgba(234, 179, 8, 0.16)',
           svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
         },
         {
           id: 'x',
           label: 'X',
-          color: '#be123c',
-          bg: 'rgba(190, 18, 60, 0.14)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+          color: '#e11d48',
+          bg: 'rgba(225, 29, 72, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
         },
         {
           id: 'abgehakt',
           label: 'abgehakt',
           color: '#16a34a',
-          bg: 'rgba(22, 163, 74, 0.15)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+          bg: 'rgba(22, 163, 74, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
         },
         {
           id: 'traurig',
           label: 'Traurig',
-          color: '#475569',
-          bg: 'rgba(71, 85, 105, 0.15)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+          color: '#4f46e5',
+          bg: 'rgba(79, 70, 229, 0.13)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
         },
         {
           id: 'neutral',
           label: 'Neutral',
-          color: '#ca8a04',
-          bg: 'rgba(202, 138, 4, 0.15)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+          color: '#64748b',
+          bg: 'rgba(100, 116, 139, 0.15)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
         },
         {
           id: 'lachend',
           label: 'Lachend',
           color: '#10b981',
-          bg: 'rgba(16, 185, 129, 0.15)',
-          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+          bg: 'rgba(16, 185, 129, 0.14)',
+          svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
         }
       ];
 
       const ICON_MAP = {};
       ICONS.forEach(function (ic) { ICON_MAP[ic.id] = ic; });
-
-      /* =========================================================
-         Anwendungszustand
-         ========================================================= */
-      let entries = [];
-      let diaryName = 'Mein Tagebuch';
-      let activeModeFilter = 'all'; // 'all' | 'diary' | 'plan'
-      let activeIconFilter = null;
-      let searchQuery = '';
-      let expandedIds = new Set();
-
-      /* Editor-Zustand */
-      let editingId = null;
-      let editorMode = 'diary';
-      let selectedIcons = [];
-      let currentPhotoData = null;
-
-      /* Bestätigungs- & Passwort-Modal-Zustand */
-      let confirmCallback = null;
-      let passwordModalHandler = null;
-      let passwordModalMode = 'encrypt';
-
-      /* Passwort-Cache im RAM (bleibt aktiv, solange die Datei geöffnet ist) */
-      let cachedPassword = null;
-
-      /* Aktuell geöffnete / gespeicherte lokale .tgb-Datei (File System Access API) */
-      let currentFileHandle = null;
-      let currentFileName = '';
-
-      let toastTimer = null;
 
       /* =========================================================
          DOM-Referenzen
@@ -1431,6 +1553,7 @@
         diaryNameInput: document.getElementById('diaryNameInput'),
         headerEntryCount: document.getElementById('headerEntryCount'),
         lockSessionBtn: document.getElementById('lockSessionBtn'),
+        headerServerBtn: document.getElementById('headerServerBtn'),
         headerSaveBtn: document.getElementById('headerSaveBtn'),
         headerSaveAsBtn: document.getElementById('headerSaveAsBtn'),
         headerLoadBtn: document.getElementById('headerLoadBtn'),
@@ -1445,7 +1568,7 @@
         countPlan: document.getElementById('countPlan'),
         filterBar: document.getElementById('filterBar'),
         entryList: document.getElementById('entryList'),
-        newEntryBtn: document.getElementById('newEntryBtn'),
+        newEntryFab: document.getElementById('newEntryFab'),
 
         editorModal: document.getElementById('editorModal'),
         editorModalTitle: document.getElementById('editorModalTitle'),
@@ -1460,11 +1583,26 @@
         entryText: document.getElementById('entryText'),
         entryLocation: document.getElementById('entryLocation'),
         gpsBtn: document.getElementById('gpsBtn'),
-        photoUploadBtn: document.getElementById('photoUploadBtn'),
-        photoFileInput: document.getElementById('photoFileInput'),
+        photoPickBtn: document.getElementById('photoPickBtn'),
+        entryPhotoInput: document.getElementById('entryPhotoInput'),
         photoPreviewBar: document.getElementById('photoPreviewBar'),
         photoPreviewImg: document.getElementById('photoPreviewImg'),
         removePhotoBtn: document.getElementById('removePhotoBtn'),
+
+        serverModal: document.getElementById('serverModal'),
+        closeServerBtn: document.getElementById('closeServerBtn'),
+        serverError: document.getElementById('serverError'),
+        serverSuccess: document.getElementById('serverSuccess'),
+        serverRepoInput: document.getElementById('serverRepoInput'),
+        serverDirInput: document.getElementById('serverDirInput'),
+        serverBranchInput: document.getElementById('serverBranchInput'),
+        serverFileInput: document.getElementById('serverFileInput'),
+        serverPasswordInput: document.getElementById('serverPasswordInput'),
+        toggleServerPwVisBtn: document.getElementById('toggleServerPwVisBtn'),
+        serverPwStatusRow: document.getElementById('serverPwStatusRow'),
+        clearServerPwBtn: document.getElementById('clearServerPwBtn'),
+        serverLoadBtn: document.getElementById('serverLoadBtn'),
+        serverSaveBtn: document.getElementById('serverSaveBtn'),
 
         passwordModal: document.getElementById('passwordModal'),
         passwordModalTitle: document.getElementById('passwordModalTitle'),
@@ -1484,11 +1622,7 @@
         exportJsonBtn: document.getElementById('exportJsonBtn'),
         importJsonBtn: document.getElementById('importJsonBtn'),
         importJsonFile: document.getElementById('importJsonFile'),
-        ghToken: document.getElementById('ghToken'),
-        ghRepo: document.getElementById('ghRepo'),
-        ghPath: document.getElementById('ghPath'),
-        ghPushBtn: document.getElementById('ghPushBtn'),
-        ghPullBtn: document.getElementById('ghPullBtn'),
+        openServerFromSettingsBtn: document.getElementById('openServerFromSettingsBtn'),
         copyShareCodeBtn: document.getElementById('copyShareCodeBtn'),
         importShareCodeBtn: document.getElementById('importShareCodeBtn'),
         shareCodeInput: document.getElementById('shareCodeInput'),
@@ -1506,6 +1640,31 @@
       };
 
       /* =========================================================
+         App-Zustand (State)
+         ========================================================= */
+      let diaryName = loadDiaryName();
+      let entries = loadEntries();
+      let activeModeFilter = 'all';
+      let activeIconFilter = null;
+      let searchQuery = '';
+      let expandedIds = new Set();
+
+      /* Editor-Zustand */
+      let editingEntryId = null;
+      let editorMode = 'diary';
+      let editorIcons = [];
+      let editorPhotoData = null;
+
+      /* Datei- & Passwort-Sitzung (nur im RAM) */
+      let currentFileHandle = null;
+      let currentFileName = null;
+      let cachedPassword = null;
+      let cachedServerPassword = null;
+      let passwordModalConfig = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      /* =========================================================
          Hilfsfunktionen
          ========================================================= */
       function showToast(msg) {
@@ -1514,7 +1673,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           els.toast.classList.remove('visible');
-        }, 3000);
+        }, 2800);
       }
 
       function escapeHtml(str) {
@@ -1526,8 +1685,12 @@
           .replace(/'/g, '&#39;');
       }
 
-      function toLocalDateTimeValue(dateObj) {
-        const d = dateObj || new Date();
+      function generateId() {
+        return 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function toDatetimeLocalValue(dateObj) {
+        const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
         const pad = function (n) { return String(n).padStart(2, '0'); };
         return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
           'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -1546,69 +1709,48 @@
         });
       }
 
-      function generateId() {
-        return 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-      }
-
       function sanitizeFilename(name) {
         const cleaned = String(name || 'Mein_Tagebuch')
           .trim()
-          .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
-          .replace(/\s+/g, '_');
+          .replace(/[äÄ]/g, 'ae')
+          .replace(/[öÖ]/g, 'oe')
+          .replace(/[üÜ]/g, 'ue')
+          .replace(/ß/g, 'ss')
+          .replace(/[^a-zA-Z0-9._-]+/g, '_')
+          .replace(/^_+|_+$/g, '');
         return cleaned || 'Mein_Tagebuch';
+      }
+
+      function buildTgbFilename() {
+        return sanitizeFilename(diaryName) + '.tgb';
       }
 
       function normalizeEntry(raw) {
         if (!raw || typeof raw !== 'object') return null;
-        const icons = Array.isArray(raw.icons)
-          ? raw.icons.filter(function (id) { return !!ICON_MAP[id]; })
-          : [];
+        const rawIcons = Array.isArray(raw.icons) ? raw.icons : [];
+        const validIcons = rawIcons.filter(function (id) { return Boolean(ICON_MAP[id]); });
         return {
           id: typeof raw.id === 'string' && raw.id ? raw.id : generateId(),
-          title: typeof raw.title === 'string' ? raw.title : '',
-          date: typeof raw.date === 'string' && raw.date ? raw.date : toLocalDateTimeValue(new Date()),
           mode: raw.mode === 'plan' ? 'plan' : 'diary',
-          icons: icons,
+          title: typeof raw.title === 'string' ? raw.title : '',
           text: typeof raw.text === 'string' ? raw.text : '',
+          date: typeof raw.date === 'string' && raw.date ? raw.date : new Date().toISOString(),
+          icons: validIcons,
           location: typeof raw.location === 'string' ? raw.location : '',
           photo: typeof raw.photo === 'string' && raw.photo.startsWith('data:image/') ? raw.photo : null
         };
       }
 
-      /* =========================================================
-         Theme (Light / Dark)
-         ========================================================= */
-      function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        els.themeToggleBtn.innerHTML = theme === 'dark'
-          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
-          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-      }
-
-      function initTheme() {
-        let saved = null;
-        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-        const preferred = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        applyTheme(preferred);
-      }
-
-      /* =========================================================
-         LocalStorage: Tagebuch-Name & Einträge
-         ========================================================= */
       function loadDiaryName() {
         try {
           const saved = localStorage.getItem(NAME_KEY);
-          if (saved && saved.trim()) {
-            diaryName = saved.trim();
-          }
+          if (saved && saved.trim()) return saved.trim();
         } catch (e) {}
-        els.diaryNameInput.value = diaryName;
-        document.title = diaryName;
+        return 'Mein Tagebuch';
       }
 
-      function saveDiaryName(newName) {
-        const cleaned = String(newName || '').trim() || 'Mein Tagebuch';
-        diaryName = cleaned;
+      function saveDiaryName(name) {
+        diaryName = (name || '').trim() || 'Mein Tagebuch';
         document.title = diaryName;
         try { localStorage.setItem(NAME_KEY, diaryName); } catch (e) {}
       }
@@ -1616,14 +1758,12 @@
       function loadEntries() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              entries = parsed.map(normalizeEntry).filter(Boolean);
-            }
-          }
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizeEntry).filter(Boolean);
         } catch (e) {
-          entries = [];
+          return [];
         }
       }
 
@@ -1631,12 +1771,59 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
         } catch (e) {
-          showToast('Speicherlimit im Browser erreicht – bitte lokal als .tgb sichern.');
+          showToast('Hinweis: Browser-Speicher voll (evtl. große Fotos). Bitte als .tgb sichern.');
         }
       }
 
       /* =========================================================
-         Web Crypto API: AES-256-GCM + PBKDF2-SHA256 (250.000 Iter.)
+         Theme (Light / Dark)
+         ========================================================= */
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        els.themeToggleBtn.innerHTML = isDark
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (!saved) {
+          saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        applyTheme(saved);
+      }
+
+      /* =========================================================
+         Passwort- & Token-Status im RAM
+         ========================================================= */
+      function getCachedPassword() {
+        return cachedPassword;
+      }
+
+      function setCachedPassword(pw) {
+        cachedPassword = pw || null;
+        updateLockButton();
+      }
+
+      function updateLockButton() {
+        const hasAnyPw = Boolean(cachedPassword || cachedServerPassword);
+        if (hasAnyPw) {
+          els.lockSessionBtn.style.display = 'inline-flex';
+          const parts = [];
+          if (cachedPassword) parts.push('Datei-Passwort');
+          if (cachedServerPassword) parts.push('GitHub-Token');
+          els.lockSessionBtn.title = parts.join(' & ') + ' im Speicher – Klicken zum Löschen';
+        } else {
+          els.lockSessionBtn.style.display = 'none';
+        }
+        els.serverPwStatusRow.style.display = cachedServerPassword ? 'flex' : 'none';
+        els.headerServerBtn.classList.toggle('pw-active', Boolean(cachedServerPassword));
+      }
+
+      /* =========================================================
+         AES-256-GCM Verschlüsselung (Web Crypto API)
          ========================================================= */
       function bytesToBase64(bytes) {
         let binary = '';
@@ -1656,22 +1843,19 @@
         return bytes;
       }
 
-      async function deriveAesKey(password, salt, iterations) {
-        if (!window.crypto || !window.crypto.subtle) {
-          throw new Error('Web Crypto API ist in diesem Browser-Kontext nicht verfügbar.');
-        }
+      async function deriveAesKey(password, saltBytes, iterations) {
         const enc = new TextEncoder();
-        const keyMaterial = await window.crypto.subtle.importKey(
+        const keyMaterial = await crypto.subtle.importKey(
           'raw',
           enc.encode(password),
           { name: 'PBKDF2' },
           false,
           ['deriveKey']
         );
-        return window.crypto.subtle.deriveKey(
+        return crypto.subtle.deriveKey(
           {
             name: 'PBKDF2',
-            salt: salt,
+            salt: saltBytes,
             iterations: iterations,
             hash: 'SHA-256'
           },
@@ -1682,486 +1866,701 @@
         );
       }
 
-      async function encryptJsonPayload(payloadObj, password) {
+      async function encryptJsonPayload(dataObj, password) {
+        if (!window.crypto || !crypto.subtle) {
+          throw new Error('Web Crypto API wird in diesem Browser/Kontext (z. B. unsicheres HTTP) nicht unterstützt.');
+        }
         const iterations = 250000;
-        const salt = window.crypto.getRandomValues(new Uint8Array(16));
-        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await deriveAesKey(password, salt, iterations);
-        const plaintext = new TextEncoder().encode(JSON.stringify(payloadObj));
-        const ciphertextBuf = await window.crypto.subtle.encrypt(
-          { name: 'AES-GCM', iv: iv },
-          key,
-          plaintext
-        );
+        const plainBytes = new TextEncoder().encode(JSON.stringify(dataObj));
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, plainBytes);
         return {
-          encrypted: true,
-          version: 1,
-          cipher: 'AES-256-GCM',
+          format: 'tagebuch-encrypted-v1',
+          alg: 'AES-256-GCM',
           kdf: 'PBKDF2-SHA256',
           iterations: iterations,
           salt: bytesToBase64(salt),
           iv: bytesToBase64(iv),
-          data: bytesToBase64(new Uint8Array(ciphertextBuf))
+          ciphertext: bytesToBase64(new Uint8Array(cipherBuf))
         };
       }
 
       async function decryptJsonPayload(envelope, password) {
+        if (!window.crypto || !crypto.subtle) {
+          throw new Error('Web Crypto API wird in diesem Browser/Kontext nicht unterstützt.');
+        }
         const iterations = Number(envelope.iterations) || 250000;
         const salt = base64ToBytes(envelope.salt);
         const iv = base64ToBytes(envelope.iv);
-        const data = base64ToBytes(envelope.data);
+        const ciphertext = base64ToBytes(envelope.ciphertext);
         const key = await deriveAesKey(password, salt, iterations);
-        const decryptedBuf = await window.crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: iv },
-          key,
-          data
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ciphertext);
+        const plainText = new TextDecoder().decode(plainBuf);
+        return JSON.parse(plainText);
+      }
+
+      function isEncryptedEnvelope(obj) {
+        return Boolean(
+          obj &&
+          typeof obj === 'object' &&
+          obj.format === 'tagebuch-encrypted-v1' &&
+          typeof obj.salt === 'string' &&
+          typeof obj.iv === 'string' &&
+          typeof obj.ciphertext === 'string'
         );
-        const jsonStr = new TextDecoder().decode(decryptedBuf);
-        return JSON.parse(jsonStr);
       }
 
       /* =========================================================
-         Passwort-Cache im Arbeitsspeicher (ohne automatisches Löschen)
+         Passwort-Dialog
          ========================================================= */
-      function updateLockButton() {
-        if (cachedPassword) {
-          els.lockSessionBtn.style.display = 'inline-flex';
-          const fileInfo = currentFileName ? ' (' + currentFileName + ')' : '';
-          els.lockSessionBtn.title = 'Passwort ist im Speicher' + fileInfo + ' – Klicken zum Löschen';
-        } else {
-          els.lockSessionBtn.style.display = 'none';
-        }
-      }
-
-      function clearCachedPassword(reasonMsg) {
-        cachedPassword = null;
-        updateLockButton();
-        if (reasonMsg) {
-          showToast(reasonMsg);
-        }
-      }
-
-      function setCachedPassword(password) {
-        cachedPassword = password;
-        updateLockButton();
-      }
-
-      function getCachedPassword() {
-        return cachedPassword || null;
-      }
-
-      function setPasswordError(msg) {
-        if (msg) {
-          els.passwordError.textContent = msg;
-          els.passwordError.classList.add('visible');
-        } else {
-          els.passwordError.textContent = '';
-          els.passwordError.classList.remove('visible');
-        }
-      }
-
-      function openPasswordModal(opts) {
-        passwordModalMode = opts.mode || 'encrypt';
-        passwordModalHandler = opts.onSubmit || null;
-        els.passwordModalTitle.textContent = opts.title || 'Passwort eingeben';
-        els.passwordModalHint.textContent = opts.hint || '';
-        els.submitPasswordBtn.textContent = opts.submitLabel || 'Weiter';
+      function openPasswordModal(cfg) {
+        passwordModalConfig = cfg;
+        els.passwordModalTitle.textContent = cfg.title || 'Passwort eingeben';
+        els.passwordModalHint.textContent = cfg.hint || '';
+        els.submitPasswordBtn.textContent = cfg.submitLabel || 'Weiter';
         els.passwordInput.value = '';
-        els.passwordConfirmInput.value = '';
         els.passwordInput.type = 'password';
+        els.passwordConfirmInput.value = '';
         els.passwordConfirmInput.type = 'password';
-        els.passwordConfirmGroup.style.display = passwordModalMode === 'encrypt' ? 'block' : 'none';
-        els.passwordConfirmInput.required = passwordModalMode === 'encrypt';
-        setPasswordError('');
+        els.passwordConfirmGroup.style.display = cfg.mode === 'encrypt' ? 'block' : 'none';
+        els.passwordError.textContent = cfg.initialError || '';
+        els.passwordError.classList.toggle('visible', Boolean(cfg.initialError));
         els.passwordModal.classList.add('open');
         setTimeout(function () { els.passwordInput.focus(); }, 40);
       }
 
       function closePasswordModal() {
         els.passwordModal.classList.remove('open');
-        passwordModalHandler = null;
+        passwordModalConfig = null;
         els.passwordInput.value = '';
         els.passwordConfirmInput.value = '';
-        setPasswordError('');
+        els.passwordError.textContent = '';
+        els.passwordError.classList.remove('visible');
       }
 
       /* =========================================================
-         Lokale .tgb-Dateien: Speichern, Speichern unter & Laden
+         Lokales Speichern & Laden (.tgb mit File System Access API)
          ========================================================= */
-      function buildTgbFilename() {
-        return sanitizeFilename(diaryName) + '.tgb';
-      }
-
-      function downloadBlobFallback(content, filename) {
-        const blob = new Blob([content], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-
-      async function writeContentToHandle(handle, content) {
-        const writable = await handle.createWritable();
-        await writable.write(content);
-        await writable.close();
-      }
-
-      async function performEncryptedSave(password, forceSaveAs) {
+      async function writeEncryptedTgbFile(password, forceSaveAs) {
         const payload = {
           name: diaryName,
           savedAt: new Date().toISOString(),
           entries: entries
         };
-        const encryptedEnvelope = await encryptJsonPayload(payload, password);
-        const content = JSON.stringify(encryptedEnvelope, null, 2);
+        const envelope = await encryptJsonPayload(payload, password);
+        const jsonStr = JSON.stringify(envelope, null, 2);
 
-        /* Direktes Überschreiben, wenn bereits eine Datei geöffnet ist */
-        if (!forceSaveAs && currentFileHandle) {
+        if (window.showSaveFilePicker) {
           try {
-            await writeContentToHandle(currentFileHandle, content);
-            showToast('Gespeichert: ' + (currentFileName || buildTgbFilename()));
-            return true;
-          } catch (err) {
-            currentFileHandle = null;
-          }
-        }
-
-        const suggestedName = currentFileName && currentFileName.toLowerCase().endsWith('.tgb')
-          ? currentFileName
-          : buildTgbFilename();
-
-        /* Nativer "Speichern unter"-Dialog über File System Access API */
-        if (typeof window.showSaveFilePicker === 'function') {
-          try {
-            const handle = await window.showSaveFilePicker({
-              suggestedName: suggestedName,
-              types: [
-                {
-                  description: 'Tagebuch-Datei (.tgb)',
-                  accept: { 'application/octet-stream': ['.tgb'] }
-                }
-              ]
-            });
-            await writeContentToHandle(handle, content);
-            currentFileHandle = handle;
-            currentFileName = handle.name || suggestedName;
-            updateLockButton();
-            showToast('Verschlüsselt gespeichert: ' + currentFileName);
-            return true;
-          } catch (err) {
-            if (err && err.name === 'AbortError') {
-              return false;
+            let handle = forceSaveAs ? null : currentFileHandle;
+            if (!handle) {
+              handle = await window.showSaveFilePicker({
+                suggestedName: currentFileName || buildTgbFilename(),
+                types: [{
+                  description: 'Verschlüsseltes Tagebuch (.tgb)',
+                  accept: { 'application/octet-stream': ['.tgb'], 'application/json': ['.tgb', '.json'] }
+                }]
+              });
             }
+            const writable = await handle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            currentFileHandle = handle;
+            currentFileName = handle.name || buildTgbFilename();
+            renderModeFilters();
+            showToast('Gespeichert: ' + currentFileName);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            /* Fallback auf Download bei sonstigen Fehlern */
           }
         }
 
-        downloadBlobFallback(content, suggestedName);
-        currentFileName = suggestedName;
-        updateLockButton();
-        showToast('Verschlüsselt gespeichert: ' + suggestedName);
-        return true;
+        const filename = currentFileName || buildTgbFilename();
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        currentFileName = filename;
+        renderModeFilters();
+        showToast('Heruntergeladen: ' + filename);
       }
 
-      async function saveLocalFile(forceSaveAs) {
+      async function handleLocalSave(forceSaveAs) {
         const activePw = getCachedPassword();
         if (activePw) {
           try {
-            await performEncryptedSave(activePw, !!forceSaveAs);
-            return;
+            await writeEncryptedTgbFile(activePw, forceSaveAs);
           } catch (err) {
-            showToast('Speichern fehlgeschlagen: ' + err.message);
-            return;
+            showToast('Fehler beim Speichern: ' + (err.message || err));
           }
+          return;
         }
 
         openPasswordModal({
           mode: 'encrypt',
           title: forceSaveAs ? 'Speichern unter (.tgb)' : 'Tagebuch verschlüsselt speichern',
-          hint: 'Deine .tgb-Datei wird mit AES-256-GCM verschlüsselt. Das Passwort bleibt im Speicher, solange die Datei geöffnet ist.',
+          hint: 'Vergib ein Passwort für die AES-256-GCM-Verschlüsselung. Es bleibt im Speicher, solange die Datei geöffnet ist.',
           submitLabel: 'Verschlüsseln & speichern',
           onSubmit: async function (password) {
-            const saved = await performEncryptedSave(password, !!forceSaveAs);
-            if (saved) {
-              setCachedPassword(password);
-            }
+            setCachedPassword(password);
             closePasswordModal();
+            try {
+              await writeEncryptedTgbFile(password, forceSaveAs);
+            } catch (err) {
+              showToast('Fehler beim Speichern: ' + (err.message || err));
+            }
           }
         });
       }
 
-      async function openLocalFile() {
-        if (typeof window.showOpenFilePicker === 'function') {
-          try {
-            const handles = await window.showOpenFilePicker({
-              multiple: false,
-              types: [
-                {
-                  description: 'Tagebuch-Datei (.tgb, .json)',
-                  accept: {
-                    'application/octet-stream': ['.tgb'],
-                    'application/json': ['.json']
-                  }
-                }
-              ]
-            });
-            if (handles && handles[0]) {
-              const file = await handles[0].getFile();
-              importLocalJsonFile(file, handles[0]);
-            }
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') {
-              return;
-            }
-          }
-        }
-        els.importJsonFile.click();
-      }
+      function applyLoadedDiaryData(data, fileName, fileHandle) {
+        let loadedEntries = [];
+        let loadedName = null;
 
-      function applyImportedPayload(parsed, fileName, fileHandle) {
-        let rawEntries = null;
-        let importedName = null;
-
-        if (Array.isArray(parsed)) {
-          rawEntries = parsed;
-        } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
-          rawEntries = parsed.entries;
-          if (typeof parsed.name === 'string' && parsed.name.trim()) {
-            importedName = parsed.name.trim();
+        if (Array.isArray(data)) {
+          loadedEntries = data.map(normalizeEntry).filter(Boolean);
+        } else if (data && typeof data === 'object' && Array.isArray(data.entries)) {
+          loadedEntries = data.entries.map(normalizeEntry).filter(Boolean);
+          if (typeof data.name === 'string' && data.name.trim()) {
+            loadedName = data.name.trim();
           }
         } else {
-          throw new Error('Ungültiges Dateiformat.');
+          throw new Error('Unbekanntes Dateiformat.');
         }
 
-        if (importedName) {
-          saveDiaryName(importedName);
-          els.diaryNameInput.value = diaryName;
+        entries = loadedEntries;
+        saveEntries();
+
+        if (loadedName) {
+          els.diaryNameInput.value = loadedName;
+          saveDiaryName(loadedName);
         }
 
         currentFileHandle = fileHandle || null;
-        currentFileName = fileName || '';
-
-        entries = rawEntries.map(normalizeEntry).filter(Boolean);
-        saveEntries();
+        currentFileName = fileName || null;
+        expandedIds.clear();
         renderAll();
-        updateLockButton();
-        showToast(entries.length + ' Einträge aus "' + fileName + '" geladen.');
+        showToast('Geladen: ' + (fileName || 'Tagebuch') + ' (' + entries.length + ' Einträge)');
       }
 
-      function importLocalJsonFile(file, fileHandle) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async function () {
+      async function processParsedDiaryObject(parsed, fileName, fileHandle, onSuccess) {
+        if (!isEncryptedEnvelope(parsed)) {
+          applyLoadedDiaryData(parsed, fileName, fileHandle);
+          if (onSuccess) onSuccess();
+          return;
+        }
+
+        const activePw = getCachedPassword();
+        if (activePw) {
           try {
-            const parsed = JSON.parse(reader.result);
+            const decrypted = await decryptJsonPayload(parsed, activePw);
+            applyLoadedDiaryData(decrypted, fileName, fileHandle);
+            if (onSuccess) onSuccess();
+            return;
+          } catch (e) {
+            /* Gespeichertes Passwort passte nicht zu dieser Datei -> Dialog öffnen */
+          }
+        }
 
-            if (parsed && typeof parsed === 'object' && parsed.encrypted === true && parsed.data && parsed.salt && parsed.iv) {
-              const activePw = getCachedPassword();
-              if (activePw) {
-                try {
-                  const decryptedDirect = await decryptJsonPayload(parsed, activePw);
-                  applyImportedPayload(decryptedDirect, file.name, fileHandle);
-                  return;
-                } catch (e) {
-                  /* Zwischengespeichertes Passwort passt nicht -> Dialog öffnen */
-                }
-              }
-
-              openPasswordModal({
-                mode: 'decrypt',
-                title: 'Verschlüsselte Datei öffnen',
-                hint: activePw
-                  ? 'Das gespeicherte Passwort passt nicht zu "' + file.name + '". Bitte gib das richtige Passwort ein.'
-                  : 'Die Datei "' + file.name + '" ist mit ' + (parsed.cipher || 'AES-256-GCM') + ' verschlüsselt. Das Passwort bleibt im Speicher, solange die Datei geöffnet ist.',
-                submitLabel: 'Entschlüsseln & öffnen',
-                onSubmit: async function (password) {
-                  try {
-                    const decrypted = await decryptJsonPayload(parsed, password);
-                    applyImportedPayload(decrypted, file.name, fileHandle);
-                    setCachedPassword(password);
-                    closePasswordModal();
-                  } catch (decryptErr) {
-                    throw new Error('Falsches Passwort oder beschädigte Datei.');
-                  }
-                }
-              });
-              return;
+        openPasswordModal({
+          mode: 'decrypt',
+          title: 'Verschlüsselte Datei öffnen',
+          hint: 'Gib das Passwort für "' + (fileName || 'Tagebuch.tgb') + '" ein.',
+          submitLabel: 'Entschlüsseln & öffnen',
+          onSubmit: async function (password, showErr) {
+            try {
+              const decrypted = await decryptJsonPayload(parsed, password);
+              setCachedPassword(password);
+              closePasswordModal();
+              applyLoadedDiaryData(decrypted, fileName, fileHandle);
+              if (onSuccess) onSuccess();
+            } catch (err) {
+              showErr('Falsches Passwort oder beschädigte Datei. Bitte erneut versuchen.');
             }
+          }
+        });
+      }
 
-            applyImportedPayload(parsed, file.name, fileHandle);
+      async function handleLocalLoad() {
+        if (window.showOpenFilePicker) {
+          try {
+            const handles = await window.showOpenFilePicker({
+              multiple: false,
+              types: [{
+                description: 'Tagebuch-Datei (.tgb, .json)',
+                accept: { 'application/octet-stream': ['.tgb'], 'application/json': ['.tgb', '.json'] }
+              }]
+            });
+            const handle = handles[0];
+            const file = await handle.getFile();
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            await processParsedDiaryObject(parsed, file.name, handle);
+            return;
           } catch (err) {
-            showToast('Laden fehlgeschlagen: ' + err.message);
+            if (err && err.name === 'AbortError') return;
+            showToast('Fehler beim Laden: ' + (err.message || 'Ungültige Datei'));
+            return;
+          }
+        }
+        els.importJsonFile.value = '';
+        els.importJsonFile.click();
+      }
+
+      /* =========================================================
+         Server-Dialog (Verschlüsseltes .tgb über GitHub REST API)
+         ========================================================= */
+      function loadServerConfig() {
+        let cfg = Object.assign({}, DEFAULT_SERVER_CFG);
+        try {
+          const saved = JSON.parse(localStorage.getItem(SERVER_CFG_KEY) || 'null');
+          if (saved && typeof saved === 'object') {
+            cfg = Object.assign(cfg, saved);
+          }
+        } catch (e) {}
+        return cfg;
+      }
+
+      function saveServerConfig() {
+        const cfg = {
+          repo: els.serverRepoInput.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, ''),
+          branch: els.serverBranchInput.value.trim() || 'main',
+          dir: els.serverDirInput.value.trim().replace(/^\/+|\/+$/g, '')
+        };
+        try { localStorage.setItem(SERVER_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        return cfg;
+      }
+
+      function setServerFeedback(errMsg, okMsg) {
+        if (errMsg) {
+          els.serverError.textContent = errMsg;
+          els.serverError.classList.add('visible');
+        } else {
+          els.serverError.textContent = '';
+          els.serverError.classList.remove('visible');
+        }
+        if (okMsg) {
+          els.serverSuccess.textContent = okMsg;
+          els.serverSuccess.classList.add('visible');
+        } else {
+          els.serverSuccess.textContent = '';
+          els.serverSuccess.classList.remove('visible');
+        }
+      }
+
+      function openServerModal() {
+        const cfg = loadServerConfig();
+        els.serverRepoInput.value = cfg.repo;
+        els.serverDirInput.value = cfg.dir;
+        els.serverBranchInput.value = cfg.branch;
+        els.serverFileInput.value = currentFileName && currentFileName.toLowerCase().endsWith('.tgb')
+          ? currentFileName
+          : buildTgbFilename();
+        els.serverPasswordInput.value = cachedServerPassword || '';
+        els.serverPasswordInput.type = 'password';
+        setServerFeedback('', '');
+        updateLockButton();
+        els.serverModal.classList.add('open');
+        if (!cfg.repo) {
+          setTimeout(function () { els.serverRepoInput.focus(); }, 40);
+        } else if (!cachedServerPassword) {
+          setTimeout(function () { els.serverPasswordInput.focus(); }, 40);
+        }
+      }
+
+      function closeServerModal() {
+        els.serverModal.classList.remove('open');
+        setServerFeedback('', '');
+      }
+
+      function getServerRequestParams() {
+        const cfg = saveServerConfig();
+        let fileName = els.serverFileInput.value.trim() || buildTgbFilename();
+        if (!fileName.toLowerCase().endsWith('.tgb') && !fileName.toLowerCase().endsWith('.json')) {
+          fileName += '.tgb';
+        }
+        const tokenInput = els.serverPasswordInput.value.trim();
+        const token = tokenInput || cachedServerPassword;
+
+        if (!cfg.repo || cfg.repo.indexOf('/') === -1) {
+          throw new Error('Bitte ein gültiges GitHub-Repository im Format "benutzer/repository" eingeben.');
+        }
+        if (!token) {
+          throw new Error('Bitte dein GitHub Personal Access Token eingeben.');
+        }
+
+        cachedServerPassword = token;
+        updateLockButton();
+
+        const repoPath = cfg.dir ? (cfg.dir + '/' + fileName) : fileName;
+        const encodedPath = repoPath.split('/').map(encodeURIComponent).join('/');
+        const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + encodedPath;
+
+        return {
+          repo: cfg.repo,
+          branch: cfg.branch,
+          dir: cfg.dir,
+          fileName: fileName,
+          repoPath: repoPath,
+          apiUrl: apiUrl,
+          token: token
+        };
+      }
+
+      async function uploadEncryptedToServer(params, tgbPassword) {
+        const payload = {
+          name: diaryName,
+          savedAt: new Date().toISOString(),
+          entries: entries
+        };
+        const encryptedEnvelope = await encryptJsonPayload(payload, tgbPassword);
+        const bodyStr = JSON.stringify(encryptedEnvelope, null, 2);
+        const contentB64 = bytesToBase64(new TextEncoder().encode(bodyStr));
+
+        const headers = {
+          'Authorization': 'Bearer ' + params.token,
+          'Accept': 'application/vnd.github+json'
+        };
+
+        let existingSha = null;
+        const getRes = await fetch(params.apiUrl + '?ref=' + encodeURIComponent(params.branch), {
+          method: 'GET',
+          headers: headers
+        });
+
+        if (getRes.status === 401 || getRes.status === 403) {
+          cachedServerPassword = null;
+          updateLockButton();
+          throw new Error('GitHub-Anmeldung fehlgeschlagen (Token ungültig oder fehlende Schreibrechte).');
+        }
+        if (getRes.ok) {
+          const existingData = await getRes.json();
+          existingSha = existingData.sha || null;
+        } else if (getRes.status !== 404) {
+          throw new Error('GitHub-Fehler beim Prüfen der Datei (HTTP ' + getRes.status + ').');
+        }
+
+        const putRes = await fetch(params.apiUrl, {
+          method: 'PUT',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+          body: JSON.stringify({
+            message: 'Verschlüsseltes Tagebuch-Update (' + new Date().toLocaleString('de-DE') + ')',
+            content: contentB64,
+            branch: params.branch,
+            sha: existingSha || undefined
+          })
+        });
+
+        if (putRes.status === 401 || putRes.status === 403) {
+          cachedServerPassword = null;
+          updateLockButton();
+          throw new Error('GitHub-Schreibzugriff verweigert (Token-Rechte "Contents: Read & write" prüfen).');
+        }
+        if (!putRes.ok) {
+          let detail = '';
+          try {
+            const errObj = await putRes.json();
+            detail = errObj.message || '';
+          } catch (e) {}
+          throw new Error('GitHub-Fehler HTTP ' + putRes.status + (detail ? ': ' + detail : ''));
+        }
+
+        currentFileName = params.fileName;
+        renderModeFilters();
+        setServerFeedback('', 'Verschlüsselt auf GitHub gespeichert: ' + params.repoPath);
+        showToast('Auf GitHub gespeichert: ' + params.fileName);
+      }
+
+      async function handleServerSave() {
+        setServerFeedback('', '');
+        let params;
+        try {
+          params = getServerRequestParams();
+        } catch (err) {
+          setServerFeedback(err.message, '');
+          return;
+        }
+
+        const executeUpload = async function (tgbPw) {
+          els.serverSaveBtn.disabled = true;
+          els.serverLoadBtn.disabled = true;
+          try {
+            await uploadEncryptedToServer(params, tgbPw);
+          } catch (err) {
+            setServerFeedback(err.message || 'Speichern auf GitHub fehlgeschlagen.', '');
+          } finally {
+            els.serverSaveBtn.disabled = false;
+            els.serverLoadBtn.disabled = false;
           }
         };
-        reader.readAsText(file);
+
+        const activeTgbPw = getCachedPassword();
+        if (activeTgbPw) {
+          await executeUpload(activeTgbPw);
+          return;
+        }
+
+        openPasswordModal({
+          mode: 'encrypt',
+          title: 'Verschlüsselungs-Passwort (.tgb)',
+          hint: 'Die Datei wird vor dem Hochladen zu GitHub mit AES-256-GCM verschlüsselt.',
+          submitLabel: 'Verschlüsseln & hochladen',
+          onSubmit: async function (password) {
+            setCachedPassword(password);
+            closePasswordModal();
+            await executeUpload(password);
+          }
+        });
+      }
+
+      async function handleServerLoad() {
+        setServerFeedback('', '');
+        let params;
+        try {
+          params = getServerRequestParams();
+        } catch (err) {
+          setServerFeedback(err.message, '');
+          return;
+        }
+
+        els.serverSaveBtn.disabled = true;
+        els.serverLoadBtn.disabled = true;
+        try {
+          const res = await fetch(params.apiUrl + '?ref=' + encodeURIComponent(params.branch), {
+            method: 'GET',
+            headers: {
+              'Authorization': 'Bearer ' + params.token,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+
+          if (res.status === 401 || res.status === 403) {
+            cachedServerPassword = null;
+            updateLockButton();
+            throw new Error('GitHub-Anmeldung fehlgeschlagen (Token ungültig oder fehlende Leserechte).');
+          }
+          if (res.status === 404) {
+            throw new Error('Datei "' + params.repoPath + '" wurde im Repository "' + params.repo + '" nicht gefunden.');
+          }
+          if (!res.ok) {
+            throw new Error('GitHub-Fehler HTTP ' + res.status);
+          }
+
+          const data = await res.json();
+          if (!data || !data.content) {
+            throw new Error('GitHub hat keinen Dateiinhalt zurückgeliefert.');
+          }
+
+          const rawText = new TextDecoder().decode(base64ToBytes(data.content.replace(/\s/g, '')));
+          let parsed;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (e) {
+            throw new Error('Die geladene Datei ist kein gültiges Tagebuch-Format.');
+          }
+
+          await processParsedDiaryObject(parsed, params.fileName, null, function () {
+            closeServerModal();
+          });
+        } catch (err) {
+          setServerFeedback(err.message || 'Laden von GitHub fehlgeschlagen.', '');
+        } finally {
+          els.serverSaveBtn.disabled = false;
+          els.serverLoadBtn.disabled = false;
+        }
       }
 
       /* =========================================================
          Rendering: Modus-Filter, Icon-Filter & Timeline
          ========================================================= */
-      function getModeFilteredEntries() {
+      function getEntriesMatchingMode() {
         if (activeModeFilter === 'all') return entries;
         return entries.filter(function (e) { return e.mode === activeModeFilter; });
       }
 
+      function getFilteredEntries() {
+        const q = searchQuery.trim().toLowerCase();
+        return getEntriesMatchingMode()
+          .filter(function (e) {
+            if (activeIconFilter && e.icons.indexOf(activeIconFilter) === -1) return false;
+            if (!q) return true;
+            return (
+              e.title.toLowerCase().indexOf(q) !== -1 ||
+              e.text.toLowerCase().indexOf(q) !== -1 ||
+              e.location.toLowerCase().indexOf(q) !== -1
+            );
+          })
+          .sort(function (a, b) {
+            return new Date(b.date).getTime() - new Date(a.date).getTime();
+          });
+      }
+
       function renderModeFilters() {
-        const total = entries.length;
-        const diaryCount = entries.filter(function (e) { return e.mode !== 'plan'; }).length;
-        const planCount = entries.filter(function (e) { return e.mode === 'plan'; }).length;
+        let diaryCount = 0;
+        let planCount = 0;
+        entries.forEach(function (e) {
+          if (e.mode === 'plan') planCount++;
+          else diaryCount++;
+        });
+        els.countAll.textContent = String(entries.length);
+        els.countDiary.textContent = String(diaryCount);
+        els.countPlan.textContent = String(planCount);
 
-        els.countAll.textContent = total;
-        els.countDiary.textContent = diaryCount;
-        els.countPlan.textContent = planCount;
+        const suffix = currentFileName ? (' · ' + currentFileName) : '';
+        els.headerEntryCount.textContent = entries.length + (entries.length === 1 ? ' Eintrag' : ' Einträge') + suffix;
 
-        const fileSuffix = currentFileName ? ' · ' + currentFileName : '';
-        els.headerEntryCount.textContent = total + (total === 1 ? ' Eintrag' : ' Einträge') + fileSuffix;
-
-        els.modeFilterGroup.querySelectorAll('.mode-filter-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.dataset.mode === activeModeFilter);
+        const btns = els.modeFilterGroup.querySelectorAll('.mode-filter-btn');
+        btns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === activeModeFilter);
         });
       }
 
-      function renderIconFilters() {
-        const modeEntries = getModeFilteredEntries();
+      function renderIconFilterBar() {
+        const modeEntries = getEntriesMatchingMode();
         const counts = {};
-        modeEntries.forEach(function (entry) {
-          entry.icons.forEach(function (id) {
-            counts[id] = (counts[id] || 0) + 1;
+        ICONS.forEach(function (ic) { counts[ic.id] = 0; });
+        modeEntries.forEach(function (e) {
+          e.icons.forEach(function (id) {
+            if (counts[id] !== undefined) counts[id]++;
           });
         });
 
         let html = '<button class="filter-chip' + (activeIconFilter === null ? ' active' : '') + '" type="button" data-icon="">Alle <span class="chip-count">' + modeEntries.length + '</span></button>';
         ICONS.forEach(function (ic) {
           const isActive = activeIconFilter === ic.id;
-          const cnt = counts[ic.id] || 0;
-          html += '<button class="filter-chip' + (isActive ? ' active' : '') + '" type="button" data-icon="' + ic.id + '" title="' + escapeHtml(ic.label) + '">' +
-            '<span class="chip-icon" style="color:' + ic.color + '; display:inline-flex;">' + ic.svg + '</span>' +
+          html += '<button class="filter-chip' + (isActive ? ' active' : '') + '" type="button" data-icon="' + ic.id + '" title="Nach ' + escapeHtml(ic.label) + ' filtern">' +
+            '<span class="chip-icon" style="display:inline-flex; color:' + ic.color + ';">' + ic.svg + '</span>' +
             '<span>' + escapeHtml(ic.label) + '</span>' +
-            '<span class="chip-count">' + cnt + '</span>' +
+            '<span class="chip-count">' + counts[ic.id] + '</span>' +
             '</button>';
         });
         els.filterBar.innerHTML = html;
       }
 
+      function renderEntries() {
+        const list = getFilteredEntries();
+        if (list.length === 0) {
+          const hasFilter = activeModeFilter !== 'all' || activeIconFilter !== null || searchQuery.trim() !== '';
+          els.entryList.innerHTML =
+            '<div class="empty-state">' +
+              '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
+              '<h2>' + (hasFilter ? 'Keine passenden Einträge gefunden' : 'Noch keine Einträge vorhanden') + '</h2>' +
+              '<p>' + (hasFilter ? 'Passe deine Suche oder die Filter oben an.' : 'Tippe unten rechts auf „Neuer Eintrag“, um zu starten.') + '</p>' +
+            '</div>';
+          return;
+        }
+
+        const html = list.map(function (entry) {
+          const isPlan = entry.mode === 'plan';
+          const isExpanded = expandedIds.has(entry.id);
+
+          const badgesHtml = entry.icons.length > 0
+            ? '<div class="entry-badges">' + entry.icons.map(function (id) {
+                const ic = ICON_MAP[id];
+                if (!ic) return '';
+                const isToggleable = id === 'todo' || id === 'abgehakt';
+                return '<span class="entry-badge' + (isToggleable ? ' clickable' : '') + '" ' +
+                  (isToggleable ? 'data-action="toggle-todo" data-id="' + entry.id + '" title="Klicken zum Umschalten (ToDo / abgehakt)" ' : '') +
+                  'style="color:' + ic.color + '; background:' + ic.bg + '; border-color:' + ic.color + '33;">' +
+                  '<span style="display:inline-flex;">' + ic.svg + '</span>' +
+                  '<span>' + escapeHtml(ic.label) + '</span>' +
+                  '</span>';
+              }).join('') + '</div>'
+            : '';
+
+          const titleHtml = entry.title
+            ? '<h3 class="entry-title">' + escapeHtml(entry.title) + '</h3>'
+            : '';
+
+          const textHtml = entry.text
+            ? '<p class="entry-text" data-action="toggle-expand" data-id="' + entry.id + '">' + escapeHtml(entry.text) + '</p>'
+            : '';
+
+          const photoHtml = entry.photo
+            ? '<div class="entry-photo-wrap"><img class="entry-photo" src="' + entry.photo + '" alt="Foto zum Eintrag" data-action="open-photo" /></div>'
+            : '';
+
+          const locationHtml = entry.location
+            ? '<a class="entry-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+                '<span>' + escapeHtml(entry.location) + '</span>' +
+              '</a>'
+            : '';
+
+          const expandLabel = isExpanded
+            ? 'Weniger anzeigen'
+            : (entry.photo ? 'Mehr anzeigen (inkl. Foto)' : 'Mehr anzeigen');
+
+          return (
+            '<article class="entry-card' + (isPlan ? ' is-plan' : '') + (isExpanded ? ' expanded' : '') + '" data-entry-id="' + entry.id + '" data-has-photo="' + (entry.photo ? '1' : '0') + '">' +
+              '<div class="entry-header">' +
+                '<div class="entry-meta">' +
+                  '<span class="entry-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
+                  titleHtml +
+                '</div>' +
+                '<div class="entry-top-actions">' +
+                  '<button class="entry-mode-toggle' + (isPlan ? ' is-plan' : '') + '" type="button" data-action="toggle-mode" data-id="' + entry.id + '" title="Zwischen Tagebuch und Planung umschalten">' +
+                    (isPlan ? 'Planung' : 'Tagebuch') +
+                  '</button>' +
+                  '<button class="card-action-btn" type="button" data-action="edit" data-id="' + entry.id + '" title="Bearbeiten" aria-label="Bearbeiten">' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+                  '</button>' +
+                  '<button class="card-action-btn delete" type="button" data-action="delete" data-id="' + entry.id + '" title="Löschen" aria-label="Löschen">' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              badgesHtml +
+              textHtml +
+              photoHtml +
+              '<div class="entry-footer">' +
+                locationHtml +
+                '<button class="expand-btn' + (isExpanded || entry.photo ? ' visible' : '') + '" type="button" data-action="toggle-expand" data-id="' + entry.id + '">' + expandLabel + '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        els.entryList.innerHTML = html;
+        updateExpandButtons();
+      }
+
       function updateExpandButtons() {
-        els.entryList.querySelectorAll('.entry-card').forEach(function (card) {
-          const id = card.dataset.id;
-          const isExpanded = expandedIds.has(id);
-          const textEl = card.querySelector('.entry-text');
-          const hasPhoto = !!card.querySelector('.entry-photo-wrap');
+        const cards = els.entryList.querySelectorAll('.entry-card');
+        cards.forEach(function (card) {
           const btn = card.querySelector('.expand-btn');
+          const textEl = card.querySelector('.entry-text');
+          const hasPhoto = card.getAttribute('data-has-photo') === '1';
+          const isExpanded = card.classList.contains('expanded');
           if (!btn) return;
-
-          let isClamped = false;
-          if (textEl && !isExpanded) {
-            isClamped = textEl.scrollHeight > textEl.clientHeight + 2;
-          }
-
-          if (isExpanded || isClamped || hasPhoto) {
+          if (isExpanded || hasPhoto) {
             btn.classList.add('visible');
-            if (isExpanded) {
-              btn.textContent = 'Weniger anzeigen';
-            } else {
-              btn.textContent = hasPhoto ? 'Mehr anzeigen (inkl. Foto)' : 'Mehr anzeigen';
-            }
+            return;
+          }
+          if (textEl && textEl.scrollHeight > textEl.clientHeight + 2) {
+            btn.classList.add('visible');
           } else {
             btn.classList.remove('visible');
           }
         });
       }
 
-      function renderEntries() {
-        const q = searchQuery.trim().toLowerCase();
-        const filtered = getModeFilteredEntries()
-          .filter(function (entry) {
-            if (activeIconFilter && entry.icons.indexOf(activeIconFilter) === -1) return false;
-            if (!q) return true;
-            const hay = (entry.title + ' ' + entry.text + ' ' + entry.location).toLowerCase();
-            return hay.indexOf(q) !== -1;
-          })
-          .sort(function (a, b) {
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
-          });
-
-        if (filtered.length === 0) {
-          els.entryList.innerHTML =
-            '<div class="empty-state">' +
-            '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' +
-            '<h2>' + (entries.length === 0 ? 'Noch keine Einträge' : 'Keine passenden Einträge') + '</h2>' +
-            '<p>' + (entries.length === 0 ? 'Tippe unten rechts auf „Neuer Eintrag“, um dein Tagebuch zu starten.' : 'Passe deine Suche oder die Filter oben an.') + '</p>' +
-            '</div>';
-          return;
-        }
-
-        els.entryList.innerHTML = filtered.map(function (entry) {
-          const isPlan = entry.mode === 'plan';
-          const isExpanded = expandedIds.has(entry.id);
-
-          const badgesHtml = entry.icons.length
-            ? '<div class="entry-badges">' + entry.icons.map(function (iconId) {
-                const ic = ICON_MAP[iconId];
-                if (!ic) return '';
-                const isToggle = iconId === 'todo' || iconId === 'abgehakt';
-                return '<span class="entry-badge' + (isToggle ? ' clickable' : '') + '" ' +
-                  (isToggle ? 'data-action="toggle-todo" data-icon-id="' + iconId + '" title="Klicken zum Umschalten (ToDo / abgehakt)" ' : '') +
-                  'style="background:' + ic.bg + '; color:' + ic.color + '; border-color:' + ic.color + '33;">' +
-                  ic.svg + '<span>' + escapeHtml(ic.label) + '</span></span>';
-              }).join('') + '</div>'
-            : '';
-
-          const titleHtml = entry.title ? '<h3 class="entry-title">' + escapeHtml(entry.title) + '</h3>' : '';
-          const textHtml = entry.text ? '<p class="entry-text" data-action="toggle-expand">' + escapeHtml(entry.text) + '</p>' : '';
-          const photoHtml = entry.photo
-            ? '<div class="entry-photo-wrap"><img class="entry-photo" src="' + entry.photo + '" alt="Eintragsfoto" data-action="zoom-photo" /></div>'
-            : '';
-
-          const locationHtml = entry.location
-            ? '<a class="entry-location" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(entry.location) + '" target="_blank" rel="noopener noreferrer">' +
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
-              '<span>' + escapeHtml(entry.location) + '</span></a>'
-            : '<span></span>';
-
-          return '<article class="entry-card' + (isPlan ? ' is-plan' : '') + (isExpanded ? ' expanded' : '') + '" data-id="' + escapeHtml(entry.id) + '">' +
-            '<div class="entry-header">' +
-              '<div class="entry-meta">' +
-                '<span class="entry-date">' + escapeHtml(formatDisplayDate(entry.date)) + '</span>' +
-                titleHtml +
-              '</div>' +
-              '<div class="entry-top-actions">' +
-                '<button class="entry-mode-toggle' + (isPlan ? ' is-plan' : '') + '" type="button" data-action="toggle-mode" title="Zwischen Tagebuch und Planung umschalten">' +
-                  (isPlan ? 'Planung' : 'Tagebuch') +
-                '</button>' +
-                '<button class="card-action-btn" type="button" data-action="edit" title="Bearbeiten" aria-label="Bearbeiten">' +
-                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
-                '</button>' +
-                '<button class="card-action-btn delete" type="button" data-action="delete" title="Löschen" aria-label="Löschen">' +
-                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
-                '</button>' +
-              '</div>' +
-            '</div>' +
-            badgesHtml +
-            textHtml +
-            photoHtml +
-            '<div class="entry-footer">' +
-              locationHtml +
-              '<button class="expand-btn" type="button" data-action="toggle-expand">Mehr anzeigen</button>' +
-            '</div>' +
-          '</article>';
-        }).join('');
-
-        requestAnimationFrame(updateExpandButtons);
-      }
-
       function renderAll() {
         renderModeFilters();
-        renderIconFilters();
+        renderIconFilterBar();
         renderEntries();
       }
 
       /* =========================================================
-         Editor-Funktionen
+         Editor-Logik (inkl. 6x2 Icon-Picker & Foto-Komprimierung)
          ========================================================= */
       function updateEditorModeUI() {
         els.editorModeDiaryBtn.classList.toggle('active', editorMode === 'diary');
@@ -2170,21 +2569,23 @@
 
       function renderIconPicker() {
         els.iconPickerGrid.innerHTML = ICONS.map(function (ic) {
-          const idx = selectedIcons.indexOf(ic.id);
-          const isSel = idx !== -1;
-          const style = isSel
-            ? 'background:' + ic.bg + '; border-color:' + ic.color + '; color:' + ic.color + ';'
+          const idx = editorIcons.indexOf(ic.id);
+          const isSelected = idx !== -1;
+          const styleStr = isSelected
+            ? 'color:' + ic.color + '; background:' + ic.bg + '; border-color:' + ic.color + ';'
             : 'color:' + ic.color + ';';
-          return '<button class="icon-pick-btn' + (isSel ? ' selected' : '') + '" type="button" data-icon-id="' + ic.id + '" title="' + escapeHtml(ic.label) + '" style="' + style + '">' +
-            ic.svg +
-            (isSel ? '<span class="pick-order-badge">' + (idx + 1) + '</span>' : '') +
-            '</button>';
+          return (
+            '<button class="icon-pick-btn' + (isSelected ? ' selected' : '') + '" type="button" data-icon-id="' + ic.id + '" title="' + escapeHtml(ic.label) + '" style="' + styleStr + '">' +
+              ic.svg +
+              (isSelected ? '<span class="pick-order-badge">' + (idx + 1) + '</span>' : '') +
+            '</button>'
+          );
         }).join('');
       }
 
-      function updatePhotoPreview() {
-        if (currentPhotoData) {
-          els.photoPreviewImg.src = currentPhotoData;
+      function updatePhotoPreviewUI() {
+        if (editorPhotoData) {
+          els.photoPreviewImg.src = editorPhotoData;
           els.photoPreviewBar.classList.add('visible');
         } else {
           els.photoPreviewImg.removeAttribute('src');
@@ -2193,80 +2594,79 @@
       }
 
       function openEditor(entryId) {
-        const existing = entryId ? entries.find(function (e) { return e.id === entryId; }) : null;
-        if (existing) {
-          editingId = existing.id;
+        if (entryId) {
+          const existing = entries.find(function (e) { return e.id === entryId; });
+          if (!existing) return;
+          editingEntryId = existing.id;
           els.editorModalTitle.textContent = 'Eintrag bearbeiten';
+          editorMode = existing.mode;
           els.entryTitle.value = existing.title;
-          els.entryDate.value = existing.date;
+          els.entryDate.value = toDatetimeLocalValue(new Date(existing.date));
           els.entryText.value = existing.text;
           els.entryLocation.value = existing.location;
-          editorMode = existing.mode === 'plan' ? 'plan' : 'diary';
-          selectedIcons = existing.icons.slice();
-          currentPhotoData = existing.photo || null;
+          editorIcons = existing.icons.slice();
+          editorPhotoData = existing.photo || null;
         } else {
-          editingId = null;
+          editingEntryId = null;
           els.editorModalTitle.textContent = 'Neuer Eintrag';
+          editorMode = activeModeFilter === 'plan' ? 'plan' : 'diary';
           els.entryTitle.value = '';
-          els.entryDate.value = toLocalDateTimeValue(new Date());
+          els.entryDate.value = toDatetimeLocalValue(new Date());
           els.entryText.value = '';
           els.entryLocation.value = '';
-          editorMode = activeModeFilter === 'plan' ? 'plan' : 'diary';
-          selectedIcons = [];
-          currentPhotoData = null;
+          editorIcons = [];
+          editorPhotoData = null;
         }
+
         updateEditorModeUI();
         renderIconPicker();
-        updatePhotoPreview();
+        updatePhotoPreviewUI();
         els.editorModal.classList.add('open');
         setTimeout(function () { els.entryText.focus(); }, 40);
       }
 
       function closeEditor() {
         els.editorModal.classList.remove('open');
-        editingId = null;
+        editingEntryId = null;
       }
 
-      /* Clientseitige Foto-Komprimierung (max. 800px, JPEG 0.7) */
-      function compressImageFile(file, callback) {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            const maxDim = 800;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
+      function compressImageFile(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onerror = function () { reject(new Error('Datei konnte nicht gelesen werden.')); };
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onerror = function () { reject(new Error('Ungültiges Bildformat.')); };
+            img.onload = function () {
+              const maxDim = 800;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round(h * (maxDim / w));
+                  w = maxDim;
+                } else {
+                  w = Math.round(w * (maxDim / h));
+                  h = maxDim;
+                }
               }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            callback(canvas.toDataURL('image/jpeg', 0.7));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = ev.target.result;
           };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+          reader.readAsDataURL(file);
+        });
       }
 
       /* =========================================================
-         Einstellungen, GitHub Sync, Base64-Teilen & Confirm-Modal
+         Einstellungen, Base64-Teilen & Confirm-Modal
          ========================================================= */
       function openSettings() {
-        try {
-          const savedGh = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
-          els.ghToken.value = savedGh.token || '';
-          els.ghRepo.value = savedGh.repo || '';
-          els.ghPath.value = savedGh.path || 'tagebuch.json';
-        } catch (e) {}
         els.settingsModal.classList.add('open');
       }
 
@@ -2274,80 +2674,10 @@
         els.settingsModal.classList.remove('open');
       }
 
-      function saveGhConfig() {
-        const cfg = {
-          token: els.ghToken.value.trim(),
-          repo: els.ghRepo.value.trim(),
-          path: els.ghPath.value.trim() || 'tagebuch.json'
-        };
-        try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch (e) {}
-        return cfg;
-      }
-
-      async function githubPush() {
-        const cfg = saveGhConfig();
-        if (!cfg.token || !cfg.repo) {
-          showToast('Bitte GitHub Token und Repository angeben.');
-          return;
-        }
-        try {
-          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
-          let sha = null;
-          const getRes = await fetch(apiUrl, {
-            headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
-          });
-          if (getRes.ok) {
-            const existing = await getRes.json();
-            sha = existing.sha;
-          }
-          const payloadStr = JSON.stringify({ name: diaryName, entries: entries }, null, 2);
-          const contentB64 = bytesToBase64(new TextEncoder().encode(payloadStr));
-          const putRes = await fetch(apiUrl, {
-            method: 'PUT',
-            headers: {
-              Authorization: 'Bearer ' + cfg.token,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: 'Tagebuch-Update (' + new Date().toLocaleString('de-DE') + ')',
-              content: contentB64,
-              sha: sha || undefined
-            })
-          });
-          if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
-          showToast('Erfolgreich zu GitHub gepusht.');
-        } catch (err) {
-          showToast('GitHub Push fehlgeschlagen: ' + err.message);
-        }
-      }
-
-      async function githubPull() {
-        const cfg = saveGhConfig();
-        if (!cfg.token || !cfg.repo) {
-          showToast('Bitte GitHub Token und Repository angeben.');
-          return;
-        }
-        try {
-          const apiUrl = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path;
-          const res = await fetch(apiUrl, {
-            headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          const decoded = new TextDecoder().decode(base64ToBytes(data.content.replace(/\s/g, '')));
-          const parsed = JSON.parse(decoded);
-          applyImportedPayload(parsed, cfg.path, null);
-          closeSettings();
-        } catch (err) {
-          showToast('GitHub Laden fehlgeschlagen: ' + err.message);
-        }
-      }
-
       function openConfirm(title, message, okLabel, onOk) {
         els.confirmTitle.textContent = title;
         els.confirmMessage.textContent = message;
-        els.confirmOkBtn.textContent = okLabel || 'OK';
+        els.confirmOkBtn.textContent = okLabel || 'Bestätigen';
         confirmCallback = onOk;
         els.confirmModal.classList.add('open');
       }
@@ -2360,30 +2690,79 @@
       /* =========================================================
          Event-Listener
          ========================================================= */
+      els.diaryNameInput.value = diaryName;
+      document.title = diaryName;
+
       els.diaryNameInput.addEventListener('change', function () {
         saveDiaryName(els.diaryNameInput.value);
         els.diaryNameInput.value = diaryName;
         showToast('Name gespeichert: ' + diaryName);
       });
 
-      els.lockSessionBtn.addEventListener('click', function () {
-        clearCachedPassword('Passwort aus dem Speicher gelöscht.');
+      els.diaryNameInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          els.diaryNameInput.blur();
+        }
       });
 
-      els.headerSaveBtn.addEventListener('click', function () { saveLocalFile(false); });
-      els.headerSaveAsBtn.addEventListener('click', function () { saveLocalFile(true); });
-      els.headerLoadBtn.addEventListener('click', openLocalFile);
-
+      /* Theme */
       els.themeToggleBtn.addEventListener('click', function () {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         applyTheme(next);
         try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       });
 
-      els.settingsBtn.addEventListener('click', openSettings);
-      els.closeSettingsBtn.addEventListener('click', closeSettings);
-      els.settingsModal.addEventListener('click', function (e) {
-        if (e.target === els.settingsModal) closeSettings();
+      /* Passwort-/Token-Speicher sofort leeren */
+      els.lockSessionBtn.addEventListener('click', function () {
+        cachedPassword = null;
+        cachedServerPassword = null;
+        updateLockButton();
+        showToast('Passwort & Token aus dem Speicher gelöscht.');
+      });
+
+      /* Header-Aktionen: Server, Speichern, Speichern unter, Laden */
+      els.headerServerBtn.addEventListener('click', openServerModal);
+      els.headerSaveBtn.addEventListener('click', function () { handleLocalSave(false); });
+      els.headerSaveAsBtn.addEventListener('click', function () { handleLocalSave(true); });
+      els.headerLoadBtn.addEventListener('click', handleLocalLoad);
+
+      /* Tastenkombination Strg+S / Cmd+S */
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          if (!els.editorModal.classList.contains('open')) {
+            e.preventDefault();
+            handleLocalSave(false);
+          }
+        }
+        if (e.key === 'Escape') {
+          if (els.lightbox.classList.contains('open')) {
+            els.lightbox.classList.remove('open');
+          } else if (els.confirmModal.classList.contains('open')) {
+            closeConfirm();
+          } else if (els.passwordModal.classList.contains('open')) {
+            closePasswordModal();
+          } else if (els.serverModal.classList.contains('open')) {
+            closeServerModal();
+          } else if (els.settingsModal.classList.contains('open')) {
+            closeSettings();
+          } else if (els.editorModal.classList.contains('open')) {
+            closeEditor();
+          }
+        }
+      });
+
+      /* Fallback Datei-Input (für Browser ohne File System Access API) */
+      els.importJsonFile.addEventListener('change', async function () {
+        const file = els.importJsonFile.files && els.importJsonFile.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          await processParsedDiaryObject(parsed, file.name, null);
+        } catch (err) {
+          showToast('Datei konnte nicht gelesen werden.');
+        }
       });
 
       /* Suche */
@@ -2404,7 +2783,7 @@
       els.modeFilterGroup.addEventListener('click', function (e) {
         const btn = e.target.closest('.mode-filter-btn');
         if (!btn) return;
-        activeModeFilter = btn.dataset.mode;
+        activeModeFilter = btn.getAttribute('data-mode') || 'all';
         renderAll();
       });
 
@@ -2412,74 +2791,77 @@
       els.filterBar.addEventListener('click', function (e) {
         const chip = e.target.closest('.filter-chip');
         if (!chip) return;
-        const iconId = chip.dataset.icon;
+        const iconId = chip.getAttribute('data-icon');
         activeIconFilter = iconId ? (activeIconFilter === iconId ? null : iconId) : null;
-        renderIconFilters();
+        renderIconFilterBar();
         renderEntries();
       });
 
-      /* Timeline-Aktionen (Delegation) */
+      /* Timeline-Karten-Aktionen (Delegation) */
       els.entryList.addEventListener('click', function (e) {
-        const card = e.target.closest('.entry-card');
-        if (!card) return;
-        const id = card.dataset.id;
-        const actionEl = e.target.closest('[data-action]');
-        if (!actionEl) return;
-        const action = actionEl.dataset.action;
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+        const id = target.getAttribute('data-id');
 
-        if (action === 'toggle-expand') {
-          if (expandedIds.has(id)) {
-            expandedIds.delete(id);
-          } else {
-            expandedIds.add(id);
-          }
-          card.classList.toggle('expanded', expandedIds.has(id));
-          updateExpandButtons();
-        } else if (action === 'toggle-mode') {
+        if (action === 'open-photo') {
+          els.lightboxImg.src = target.getAttribute('src');
+          els.lightbox.classList.add('open');
+          return;
+        }
+
+        if (action === 'toggle-expand' && id) {
+          if (expandedIds.has(id)) expandedIds.delete(id);
+          else expandedIds.add(id);
+          renderEntries();
+          return;
+        }
+
+        if (action === 'toggle-mode' && id) {
           const entry = entries.find(function (item) { return item.id === id; });
-          if (entry) {
-            entry.mode = entry.mode === 'plan' ? 'diary' : 'plan';
-            saveEntries();
-            renderAll();
-            showToast(entry.mode === 'plan' ? 'Als Planung markiert.' : 'Ins Tagebuch verschoben.');
-          }
-        } else if (action === 'toggle-todo') {
+          if (!entry) return;
+          entry.mode = entry.mode === 'plan' ? 'diary' : 'plan';
+          saveEntries();
+          renderAll();
+          showToast('Umgestellt auf: ' + (entry.mode === 'plan' ? 'Planung' : 'Tagebuch'));
+          return;
+        }
+
+        if (action === 'toggle-todo' && id) {
           const entry = entries.find(function (item) { return item.id === id; });
-          const iconId = actionEl.dataset.iconId;
-          if (entry) {
-            const idx = entry.icons.indexOf(iconId);
-            if (idx !== -1) {
-              const nextIcon = iconId === 'todo' ? 'abgehakt' : 'todo';
-              if (entry.icons.indexOf(nextIcon) === -1) {
-                entry.icons[idx] = nextIcon;
-              } else {
-                entry.icons.splice(idx, 1);
-              }
-              saveEntries();
-              renderAll();
-            }
+          if (!entry) return;
+          const todoIdx = entry.icons.indexOf('todo');
+          const doneIdx = entry.icons.indexOf('abgehakt');
+          if (todoIdx !== -1) {
+            entry.icons.splice(todoIdx, 1, 'abgehakt');
+            entry.icons = entry.icons.filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+          } else if (doneIdx !== -1) {
+            entry.icons.splice(doneIdx, 1, 'todo');
+            entry.icons = entry.icons.filter(function (v, i, arr) { return arr.indexOf(v) === i; });
           }
-        } else if (action === 'edit') {
+          saveEntries();
+          renderAll();
+          return;
+        }
+
+        if (action === 'edit' && id) {
           openEditor(id);
-        } else if (action === 'delete') {
-          openConfirm('Eintrag löschen', 'Möchtest du diesen Eintrag wirklich löschen?', 'Löschen', function () {
+          return;
+        }
+
+        if (action === 'delete' && id) {
+          openConfirm('Eintrag löschen', 'Möchtest du diesen Eintrag wirklich unwiderruflich löschen?', 'Löschen', function () {
             entries = entries.filter(function (item) { return item.id !== id; });
             expandedIds.delete(id);
             saveEntries();
             renderAll();
             showToast('Eintrag gelöscht.');
           });
-        } else if (action === 'zoom-photo') {
-          const entry = entries.find(function (item) { return item.id === id; });
-          if (entry && entry.photo) {
-            els.lightboxImg.src = entry.photo;
-            els.lightbox.classList.add('open');
-          }
         }
       });
 
-      /* Editor-Events */
-      els.newEntryBtn.addEventListener('click', function () { openEditor(null); });
+      /* FAB & Editor-Events */
+      els.newEntryFab.addEventListener('click', function () { openEditor(null); });
       els.closeEditorBtn.addEventListener('click', closeEditor);
       els.cancelEditorBtn.addEventListener('click', closeEditor);
       els.editorModal.addEventListener('click', function (e) {
@@ -2499,13 +2881,10 @@
       els.iconPickerGrid.addEventListener('click', function (e) {
         const btn = e.target.closest('.icon-pick-btn');
         if (!btn) return;
-        const iconId = btn.dataset.iconId;
-        const idx = selectedIcons.indexOf(iconId);
-        if (idx === -1) {
-          selectedIcons.push(iconId);
-        } else {
-          selectedIcons.splice(idx, 1);
-        }
+        const iconId = btn.getAttribute('data-icon-id');
+        const idx = editorIcons.indexOf(iconId);
+        if (idx === -1) editorIcons.push(iconId);
+        else editorIcons.splice(idx, 1);
         renderIconPicker();
       });
 
@@ -2515,66 +2894,71 @@
           return;
         }
         els.gpsBtn.disabled = true;
-        els.gpsBtn.textContent = '...';
         navigator.geolocation.getCurrentPosition(
           function (pos) {
-            els.entryLocation.value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+            const lat = pos.coords.latitude.toFixed(5);
+            const lng = pos.coords.longitude.toFixed(5);
+            els.entryLocation.value = lat + ', ' + lng;
             els.gpsBtn.disabled = false;
-            els.gpsBtn.textContent = 'GPS';
-            showToast('GPS-Position eingefügt.');
+            showToast('GPS-Position übernommen.');
           },
           function () {
             els.gpsBtn.disabled = false;
-            els.gpsBtn.textContent = 'GPS';
-            showToast('Standort konnte nicht ermittelt werden.');
+            showToast('GPS-Standort konnte nicht ermittelt werden.');
           },
           { enableHighAccuracy: true, timeout: 10000 }
         );
       });
 
-      els.photoUploadBtn.addEventListener('click', function () { els.photoFileInput.click(); });
-      els.photoFileInput.addEventListener('change', function (e) {
-        const file = e.target.files && e.target.files[0];
+      els.photoPickBtn.addEventListener('click', function () {
+        els.entryPhotoInput.value = '';
+        els.entryPhotoInput.click();
+      });
+
+      els.entryPhotoInput.addEventListener('change', async function () {
+        const file = els.entryPhotoInput.files && els.entryPhotoInput.files[0];
         if (!file) return;
-        compressImageFile(file, function (dataUrl) {
-          currentPhotoData = dataUrl;
-          updatePhotoPreview();
-          showToast('Foto komprimiert und angehängt.');
-        });
-        els.photoFileInput.value = '';
+        try {
+          editorPhotoData = await compressImageFile(file);
+          updatePhotoPreviewUI();
+          showToast('Foto komprimiert & angehängt.');
+        } catch (err) {
+          showToast(err.message || 'Foto konnte nicht geladen werden.');
+        }
       });
 
       els.removePhotoBtn.addEventListener('click', function () {
-        currentPhotoData = null;
-        updatePhotoPreview();
+        editorPhotoData = null;
+        updatePhotoPreviewUI();
       });
 
       els.entryForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const title = els.entryTitle.value.trim();
         const text = els.entryText.value.trim();
-        const date = els.entryDate.value || toLocalDateTimeValue(new Date());
         const location = els.entryLocation.value.trim();
+        const dateVal = els.entryDate.value ? new Date(els.entryDate.value).toISOString() : new Date().toISOString();
 
-        if (!title && !text && !currentPhotoData && selectedIcons.length === 0) {
-          showToast('Bitte gib mindestens einen Text, Titel oder ein Icon ein.');
+        if (!title && !text && !editorPhotoData && editorIcons.length === 0) {
+          showToast('Bitte mindestens Text, Titel, Icon oder Foto angeben.');
           return;
         }
 
         const entryData = {
-          id: editingId || generateId(),
-          title: title,
-          date: date,
+          id: editingEntryId || generateId(),
           mode: editorMode,
-          icons: selectedIcons.slice(),
+          title: title,
           text: text,
+          date: dateVal,
+          icons: editorIcons.slice(),
           location: location,
-          photo: currentPhotoData
+          photo: editorPhotoData
         };
 
-        if (editingId) {
-          const idx = entries.findIndex(function (item) { return item.id === editingId; });
+        if (editingEntryId) {
+          const idx = entries.findIndex(function (item) { return item.id === editingEntryId; });
           if (idx !== -1) entries[idx] = entryData;
+          else entries.unshift(entryData);
           showToast('Eintrag aktualisiert.');
         } else {
           entries.unshift(entryData);
@@ -2582,11 +2966,31 @@
         }
 
         saveEntries();
-        renderAll();
         closeEditor();
+        renderAll();
       });
 
-      /* Passwort-Modal Events */
+      /* Server-Modal-Events */
+      els.closeServerBtn.addEventListener('click', closeServerModal);
+      els.serverModal.addEventListener('click', function (e) {
+        if (e.target === els.serverModal) closeServerModal();
+      });
+
+      els.toggleServerPwVisBtn.addEventListener('click', function () {
+        els.serverPasswordInput.type = els.serverPasswordInput.type === 'password' ? 'text' : 'password';
+      });
+
+      els.clearServerPwBtn.addEventListener('click', function () {
+        cachedServerPassword = null;
+        els.serverPasswordInput.value = '';
+        updateLockButton();
+        showToast('GitHub-Token aus dem Speicher gelöscht.');
+      });
+
+      els.serverSaveBtn.addEventListener('click', handleServerSave);
+      els.serverLoadBtn.addEventListener('click', handleServerLoad);
+
+      /* Passwort-Modal-Events */
       els.closePasswordBtn.addEventListener('click', closePasswordModal);
       els.cancelPasswordBtn.addEventListener('click', closePasswordModal);
       els.passwordModal.addEventListener('click', function (e) {
@@ -2601,133 +3005,113 @@
 
       els.passwordForm.addEventListener('submit', async function (e) {
         e.preventDefault();
-        setPasswordError('');
+        if (!passwordModalConfig) return;
         const pw = els.passwordInput.value;
-        if (!pw) {
-          setPasswordError('Bitte gib ein Passwort ein.');
+        const showErr = function (msg) {
+          els.passwordError.textContent = msg;
+          els.passwordError.classList.add('visible');
+        };
+
+        if (!pw || pw.length < 4) {
+          showErr('Bitte ein Passwort mit mindestens 4 Zeichen eingeben.');
           return;
         }
-        if (passwordModalMode === 'encrypt') {
-          if (pw.length < 4) {
-            setPasswordError('Bitte verwende mindestens 4 Zeichen.');
-            return;
-          }
-          if (pw !== els.passwordConfirmInput.value) {
-            setPasswordError('Die Passwörter stimmen nicht überein.');
-            return;
-          }
+        if (passwordModalConfig.mode === 'encrypt' && pw !== els.passwordConfirmInput.value) {
+          showErr('Die beiden Passwörter stimmen nicht überein.');
+          return;
         }
-        if (passwordModalHandler) {
-          els.submitPasswordBtn.disabled = true;
-          try {
-            await passwordModalHandler(pw);
-          } catch (err) {
-            setPasswordError(err.message || 'Fehler bei der Verarbeitung.');
-          } finally {
-            els.submitPasswordBtn.disabled = false;
-          }
+
+        els.passwordError.classList.remove('visible');
+        els.submitPasswordBtn.disabled = true;
+        try {
+          await passwordModalConfig.onSubmit(pw, showErr);
+        } finally {
+          els.submitPasswordBtn.disabled = false;
         }
       });
 
-      /* Datei-Export & Import (.tgb / .json) */
-      els.exportJsonBtn.addEventListener('click', function () { saveLocalFile(true); });
-      els.importJsonBtn.addEventListener('click', openLocalFile);
-      els.importJsonFile.addEventListener('change', function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (file) {
-          importLocalJsonFile(file, null);
-        }
-        els.importJsonFile.value = '';
+      /* Einstellungen-Modal-Events */
+      els.settingsBtn.addEventListener('click', openSettings);
+      els.closeSettingsBtn.addEventListener('click', closeSettings);
+      els.settingsModal.addEventListener('click', function (e) {
+        if (e.target === els.settingsModal) closeSettings();
       });
 
-      /* GitHub Sync */
-      els.ghPushBtn.addEventListener('click', githubPush);
-      els.ghPullBtn.addEventListener('click', githubPull);
+      els.exportJsonBtn.addEventListener('click', function () {
+        closeSettings();
+        handleLocalSave(true);
+      });
+
+      els.importJsonBtn.addEventListener('click', function () {
+        closeSettings();
+        handleLocalLoad();
+      });
+
+      els.openServerFromSettingsBtn.addEventListener('click', function () {
+        closeSettings();
+        openServerModal();
+      });
 
       /* Base64-Teilen */
-      els.copyShareCodeBtn.addEventListener('click', function () {
+      els.copyShareCodeBtn.addEventListener('click', async function () {
         try {
-          const raw = JSON.stringify({ name: diaryName, entries: entries });
-          const code = bytesToBase64(new TextEncoder().encode(raw));
-          els.shareCodeInput.value = code;
-          els.shareCodeInput.select();
-          document.execCommand('copy');
-          showToast('Teilen-Code in die Zwischenablage kopiert.');
+          const payload = { name: diaryName, entries: entries };
+          const code = bytesToBase64(new TextEncoder().encode(JSON.stringify(payload)));
+          await navigator.clipboard.writeText(code);
+          showToast('Text-Code in die Zwischenablage kopiert.');
         } catch (err) {
-          showToast('Code konnte nicht erstellt werden.');
+          showToast('Kopieren fehlgeschlagen.');
         }
       });
 
       els.importShareCodeBtn.addEventListener('click', function () {
         const code = els.shareCodeInput.value.trim();
         if (!code) {
-          showToast('Bitte füge zuerst einen Code ein.');
+          showToast('Bitte zuerst einen Text-Code einfügen.');
           return;
         }
         try {
-          const decoded = new TextDecoder().decode(base64ToBytes(code));
-          const parsed = JSON.parse(decoded);
-          applyImportedPayload(parsed, 'Teilen-Code', null);
+          const jsonStr = new TextDecoder().decode(base64ToBytes(code));
+          const parsed = JSON.parse(jsonStr);
+          applyLoadedDiaryData(parsed, null, null);
           els.shareCodeInput.value = '';
           closeSettings();
         } catch (err) {
-          showToast('Ungültiger Code.');
+          showToast('Ungültiger Text-Code.');
         }
       });
 
       /* Danger Zone */
       els.clearAllBtn.addEventListener('click', function () {
-        openConfirm('Alle Einträge löschen', 'Sollen wirklich alle Einträge im Browser gelöscht werden?', 'Alles löschen', function () {
+        openConfirm('Alle Einträge löschen', 'Möchtest du wirklich ALLE Einträge unwiderruflich löschen?', 'Alle löschen', function () {
           entries = [];
           expandedIds.clear();
           saveEntries();
-          renderAll();
           closeSettings();
-          showToast('Alle Einträge gelöscht.');
+          renderAll();
+          showToast('Alle Einträge wurden gelöscht.');
         });
       });
 
-      /* Bestätigungs-Modal */
+      /* Confirm-Modal & Lightbox */
       els.confirmCancelBtn.addEventListener('click', closeConfirm);
-      els.confirmModal.addEventListener('click', function (e) {
-        if (e.target === els.confirmModal) closeConfirm();
-      });
       els.confirmOkBtn.addEventListener('click', function () {
-        const fn = confirmCallback;
+        const cb = confirmCallback;
         closeConfirm();
-        if (fn) fn();
+        if (cb) cb();
       });
 
-      /* Lightbox */
       els.lightbox.addEventListener('click', function () {
         els.lightbox.classList.remove('open');
       });
 
-      /* Tastenkürzel: Escape schließt Modals, Strg+S / Cmd+S speichert .tgb */
-      document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-          e.preventDefault();
-          saveLocalFile(false);
-          return;
-        }
-        if (e.key === 'Escape') {
-          closeEditor();
-          closeSettings();
-          closeConfirm();
-          closePasswordModal();
-          els.lightbox.classList.remove('open');
-        }
-      });
-
-      /* Bei Fenstergrößenänderung prüfen, welche Texte über 3 Zeilen laufen */
       window.addEventListener('resize', updateExpandButtons);
 
       /* =========================================================
          Initialisierung
          ========================================================= */
       initTheme();
-      loadDiaryName();
-      loadEntries();
+      updateLockButton();
       renderAll();
     });
   </script>
