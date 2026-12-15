@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathe-Trainer: Quadratische Funktionen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Benutzerdefinierte Stile für mathematische Darstellung und Range-Slider */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .math {
+            font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            font-style: italic;
+        }
+        .math-normal {
+            font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            font-style: normal;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: manipulation;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Kopfbereich & Hauptnavigation -->
+    <header class="bg-gradient-to-r from-sky-700 to-blue-800 text-white shadow-md sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-sky-500/30 text-sky-100 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-sky-400/30">Sekundarstufe I • Kapitel II</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Quadratische Funktionen</h1>
+                    <p class="text-sky-100 text-xs sm:text-sm">Interaktive Vorbereitung auf die Klassenarbeit</p>
+                </div>
+
+                <!-- Gesamtpunktestand im Header -->
+                <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/15 self-start sm:self-auto">
+                    <div class="text-right">
+                        <div class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Gelöste Aufgaben</div>
+                        <div class="text-base sm:text-lg font-bold" id="header-score">0 / 0 richtig</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 font-bold text-lg" title="Punktestand">
+                        ★
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab-Navigation -->
+            <nav class="flex gap-2 mt-4 overflow-x-auto pb-1" aria-label="Hauptnavigation">
+                <button id="tab-btn-trainer" onclick="switchTab('trainer')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 bg-white text-sky-800 shadow-sm">
+                    <span>🎯</span>
+                    <span>Übungsaufgaben-Trainer</span>
+                </button>
+                <button id="tab-btn-explorer" onclick="switchTab('explorer')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 bg-sky-800/60 text-sky-100 hover:bg-sky-700/80">
+                    <span>📈</span>
+                    <span>Parabel-Explorer</span>
+                </button>
+                <button id="tab-btn-checklist" onclick="switchTab('checklist')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 bg-sky-800/60 text-sky-100 hover:bg-sky-700/80">
+                    <span>✅</span>
+                    <span>Lern-Checkliste</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hauptinhalt -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: ÜBUNGSAUFGABEN-TRAINER                             -->
+        <!-- ========================================================= -->
+        <section id="view-trainer" class="fade-in space-y-5">
+            <!-- Kategorie-Auswahl & Statistik-Karten -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="category-cards">
+                <!-- Wird per JS befüllt -->
+            </div>
+
+            <!-- Aktive Aufgaben-Karte -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- Aufgaben-Kopfzeile -->
+                <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="task-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-lg">Kategorie 1</span>
+                        <span id="task-type-label" class="text-xs font-medium text-slate-500">Aufgabentyp</span>
+                    </div>
+                    <button onclick="generateNewTask()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white text-sm font-semibold shadow-sm transition">
+                        <span>🎲</span>
+                        <span>Neue Aufgabe</span>
+                    </button>
+                </div>
+
+                <!-- Aufgabenstellung & Eingabebereich -->
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div id="task-prompt" class="text-base sm:text-lg text-slate-800 leading-relaxed">
+                        <!-- Aufgabenstellung wird hier gerendert -->
+                    </div>
+
+                    <!-- Optionale Skizze für Sachaufgaben (z. B. Hängebrücke) -->
+                    <div id="task-visual" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-center">
+                    </div>
+
+                    <!-- Eingabefelder / Auswahlmöglichkeiten -->
+                    <form id="task-form" onsubmit="event.preventDefault(); checkAnswer();" class="space-y-4">
+                        <div id="task-inputs" class="space-y-3">
+                            <!-- Dynamische Eingabefelder -->
+                        </div>
+
+                        <!-- Aktionsbuttons -->
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button type="submit" id="btn-check" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm sm:text-base shadow-sm transition">
+                                Antwort prüfen
+                            </button>
+                            <button type="button" onclick="toggleHint()" class="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-sm transition">
+                                💡 Tipp anzeigen
+                            </button>
+                            <button type="button" onclick="toggleSolution()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                                📖 Lösungsweg
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Feedback-Box -->
+                    <div id="task-feedback" class="hidden rounded-xl p-4 border text-sm sm:text-base"></div>
+
+                    <!-- Tipp-Box -->
+                    <div id="task-hint" class="hidden rounded-xl p-4 bg-amber-50/80 border border-amber-200 text-amber-950 text-sm space-y-1">
+                        <div class="font-bold flex items-center gap-1.5"><span>💡</span><span>Hilfestellung:</span></div>
+                        <div id="task-hint-content"></div>
+                    </div>
+
+                    <!-- Schritt-für-Schritt-Lösungsweg -->
+                    <div id="task-solution" class="hidden rounded-xl p-4 sm:p-5 bg-sky-50/70 border border-sky-200 text-slate-800 text-sm space-y-2">
+                        <div class="font-bold text-sky-900 flex items-center gap-1.5 text-base"><span>📝</span><span>Schritt-für-Schritt-Lösungsweg:</span></div>
+                        <div id="task-solution-content" class="space-y-2 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: INTERAKTIVER PARABEL-EXPLORER                      -->
+        <!-- ========================================================= -->
+        <section id="view-explorer" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Interaktiver Parabel-Explorer</h2>
+                        <p class="text-sm text-slate-500">Verändere die Parameter <span class="math font-bold">a</span>, <span class="math font-bold">d</span> und <span class="math font-bold">e</span> und beobachte den Graphen sowie die Gleichungen.</p>
+                    </div>
+                    <button onclick="resetExplorer()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        ↺ Normalparabel (<span class="math">f(x) = x²</span>)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
+                    <!-- Canvas Bereich -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div id="canvas-container" class="w-full aspect-square max-h-[460px] bg-white rounded-xl border-2 border-slate-200 overflow-hidden relative shadow-inner">
+                            <canvas id="parabola-canvas"></canvas>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs text-slate-500 px-1">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-slate-400 inline-block border-dashed border-t"></span> Normalparabel <span class="math">g(x) = x²</span></span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-sky-600 inline-block rounded"></span> Aktuelle Parabel <span class="math">f(x)</span></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Scheitelpunkt <span class="math">S</span></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> <span class="math">y</span>-Achsenabschnitt</span>
+                        </div>
+                    </div>
+
+                    <!-- Steuerungs- & Info-Bereich -->
+                    <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                        <!-- Schieberegler -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-4">
+                            <!-- Parameter a -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="slider-a" class="font-semibold text-sm text-slate-700">Streckfaktor <span class="math text-base text-sky-700">a</span></label>
+                                    <span id="val-a" class="font-mono font-bold text-sm bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-md">1</span>
+                                </div>
+                                <input type="range" id="slider-a" min="-3" max="3" step="0.25" value="1" class="w-full" oninput="updateExplorer()">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <span>−3 (nach unten)</span>
+                                    <span>0</span>
+                                    <span>+3 (nach oben)</span>
+                                </div>
+                            </div>
+
+                            <!-- Parameter d -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="slider-d" class="font-semibold text-sm text-slate-700">Verschiebung <span class="math text-base text-sky-700">x</span>-Richtung (<span class="math text-base text-sky-700">d</span>)</label>
+                                    <span id="val-d" class="font-mono font-bold text-sm bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-md">0</span>
+                                </div>
+                                <input type="range" id="slider-d" min="-5" max="5" step="0.5" value="0" class="w-full" oninput="updateExplorer()">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <span>−5 (links)</span>
+                                    <span>0</span>
+                                    <span>+5 (rechts)</span>
+                                </div>
+                            </div>
+
+                            <!-- Parameter e -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="slider-e" class="font-semibold text-sm text-slate-700">Verschiebung <span class="math text-base text-sky-700">y</span>-Richtung (<span class="math text-base text-sky-700">e</span>)</label>
+                                    <span id="val-e" class="font-mono font-bold text-sm bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-md">0</span>
+                                </div>
+                                <input type="range" id="slider-e" min="-5" max="5" step="0.5" value="0" class="w-full" oninput="updateExplorer()">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <span>−5 (unten)</span>
+                                    <span>0</span>
+                                    <span>+5 (oben)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live-Gleichungen & Eigenschaften -->
+                        <div class="bg-sky-50/80 rounded-xl p-4 border border-sky-200 space-y-3">
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Scheitelpunktform</div>
+                                <div id="eq-vertex" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 math-normal">f(x) = x²</div>
+                            </div>
+                            <div class="border-t border-sky-200/80 pt-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Normalform (ausmultipliziert)</div>
+                                <div id="eq-standard" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 math-normal">f(x) = x²</div>
+                            </div>
+                            <div class="border-t border-sky-200/80 pt-2.5 grid grid-cols-2 gap-2 text-sm">
+                                <div class="bg-white p-2.5 rounded-lg border border-sky-100">
+                                    <span class="text-xs text-slate-500 block">Scheitelpunkt</span>
+                                    <span id="info-vertex" class="font-bold text-rose-600">S(0 | 0)</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-lg border border-sky-100">
+                                    <span class="text-xs text-slate-500 block">y-Achsenabschnitt</span>
+                                    <span id="info-yintercept" class="font-bold text-emerald-700">c = 0</span>
+                                </div>
+                            </div>
+                            <div id="info-properties" class="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-sky-100 leading-relaxed">
+                                Normalparabel, nach oben geöffnet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: INTERAKTIVE CHECKLISTE                             -->
+        <!-- ========================================================= -->
+        <section id="view-checklist" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Lern-Checkliste: Quadratische Funktionen</h2>
+                        <p class="text-sm text-slate-500">Hake ab, was du schon sicher beherrschst. Dein Fortschritt wird automatisch gespeichert.</p>
+                    </div>
+                    <button onclick="resetChecklist()" class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
+                        Alle Häkchen zurücksetzen
+                    </button>
+                </div>
+
+                <!-- Fortschrittsbalken -->
+                <div class="mt-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center text-sm font-semibold mb-2">
+                        <span class="text-slate-700">Dein Vorbereitungs-Fortschritt</span>
+                        <span id="checklist-progress-text" class="text-sky-700">0 von 12 Zielen erreicht (0%)</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Checklisten-Bereiche -->
+                <div id="checklist-container" class="mt-6 space-y-6">
+                    <!-- Wird per JS befüllt -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fußzeile -->
+    <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
+        Interaktiver Mathe-Trainer • Quadratische Funktionen (Scheitelpunktform, Normalform, Quadratische Ergänzung &amp; Modellieren)
+    </footer>
+
+    <script>
+        /* =====================================================================
+           HILFSFUNKTIONEN FÜR MATHEMATISCHE FORMATIERUNG & ZUFALLSZAHLEN
+           ===================================================================== */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Formatiert Zahlen sauber mit deutschem Komma (z.B. 1.5 -> "1,5", -0 -> "0")
+        function fmt(num, decimals = 2) {
+            if (Math.abs(num) < 1e-9) num = 0;
+            const rounded = Math.round(num * Math.pow(10, decimals)) / Math.pow(10, decimals);
+            return rounded.toString().replace('.', ',');
+        }
+
+        // Parst deutsche und englische Kommazahlen aus Nutzereingaben
+        function parseNum(str) {
+            if (typeof str !== 'string') return NaN;
+            const cleaned = str.trim().replace(',', '.').replace(/\s+/g, '');
+            if (cleaned === '') return NaN;
+            // Erlaubt auch einfache Brüche wie 1/4 oder -3/2
+            if (/^[+-]?\d+\/[+-]?\d+$/.test(cleaned)) {
+                const parts = cleaned.split('/');
+                const denom = parseFloat(parts[1]);
+                return denom === 0 ? NaN : parseFloat(parts[0]) / denom;
+            }
+            return Number(cleaned);
+        }
+
+        function approxEqual(a, b, tol = 0.02) {
+            return !isNaN(a) && !isNaN(b) && Math.abs(a - b) <= tol;
+        }
+
+        // Baut sauberen HTML-String für Scheitelpunktform f(x) = a(x - d)² + e
+        function formatVertexForm(a, d, e, fnName = 'f(x)') {
+            let aStr = '';
+            if (a === 1) aStr = '';
+            else if (a === -1) aStr = '−';
+            else aStr = fmt(a) + ' · ';
+
+            let inner = 'x';
+            if (d > 0) inner = `(x − ${fmt(d)})²`;
+            else if (d < 0) inner = `(x + ${fmt(Math.abs(d))})²`;
+            else inner = 'x²';
+
+            // Wenn d === 0 und a !== 1/-1, kein Malpunkt nötig vor x²
+            if (d === 0 && a !== 1 && a !== -1) {
+                aStr = fmt(a);
+            }
+
+            let eStr = '';
+            if (e > 0) eStr = ` + ${fmt(e)}`;
+            else if (e < 0) eStr = ` − ${fmt(Math.abs(e))}`;
+
+            return `<span class="math">${fnName}</span> = ${aStr}${inner}${eStr}`;
+        }
+
+        // Baut sauberen HTML-String für Normalform f(x) = ax² + bx + c
+        function formatStandardForm(a, b, c, fnName = 'f(x)') {
+            let parts = [];
+
+            // ax²
+            if (a !== 0) {
+                if (a === 1) parts.push('<span class="math">x</span>²');
+                else if (a === -1) parts.push('−<span class="math">x</span>²');
+                else parts.push(`${fmt(a)}<span class="math">x</span>²`);
+            }
+
+            // bx
+            if (b !== 0) {
+                const sign = b > 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' − ' : '−');
+                const absB = Math.abs(b);
+                const bCoeff = absB === 1 ? '' : fmt(absB);
+                parts.push(`${sign}${bCoeff}<span class="math">x</span>`);
+            }
+
+            // c
+            if (c !== 0 || parts.length === 0) {
+                const sign = c > 0 ? (parts.length ? ' + ' : '') : (c < 0 ? (parts.length ? ' − ' : '−') : '');
+                parts.push(`${sign}${fmt(Math.abs(c))}`);
+            }
+
+            return `<span class="math">${fnName}</span> = ${parts.join('')}`;
+        }
+
+        /* =====================================================================
+           TAB-STEUERUNG
+           ===================================================================== */
+        function switchTab(tabName) {
+            ['trainer', 'explorer', 'checklist'].forEach(t => {
+                const view = document.getElementById('view-' + t);
+                const btn = document.getElementById('tab-btn-' + t);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 bg-white text-sky-800 shadow-sm';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 bg-sky-800/60 text-sky-100 hover:bg-sky-700/80';
+                }
+            });
+
+            if (tabName === 'explorer') {
+                setTimeout(() => {
+                    resizeCanvas();
+                    updateExplorer();
+                }, 20);
+            }
+        }
+
+        /* =====================================================================
+           1. CHECKLISTE MIT LOCALSTORAGE
+           ===================================================================== */
+        const CHECKLIST_DATA = [
+            {
+                category: '1. Grundlagen & Eigenschaften (f(x) = a·x²)',
+                items: [
+                    { id: 'c1_1', title: 'Wertetabelle & Zeichnen', desc: 'Ich kann zu einer Funktionsgleichung eine Wertetabelle anlegen und die Parabel sauber zeichnen.' },
+                    { id: 'c1_2', title: 'Bedeutung des Parameters a', desc: 'Ich erkenne an a die Öffnungsrichtung (oben/unten) sowie Streckung und Stauchung.' },
+                    { id: 'c1_3', title: 'Änderungsverhalten', desc: 'Ich weiß, dass dem n-fachen x-Wert der n²-fache Funktionswert zugeordnet wird.' }
+                ]
+            },
+            {
+                category: '2. Scheitelpunktform: f(x) = a(x − d)² + e',
+                items: [
+                    { id: 'c2_1', title: 'Scheitelpunkt & Parameter ablesen', desc: 'Ich kann S(d|e) (Vorzeichenfalle bei d!), Streckfaktor a und die Symmetrieachse ablesen.' },
+                    { id: 'c2_2', title: 'Graphen zuordnen & Gleichung aufstellen', desc: 'Ich kann Parabeln ihre Gleichung zuordnen und aus einem Graphen die Scheitelpunktform bestimmen.' },
+                    { id: 'c2_3', title: 'Punktprobe & fehlende Koordinaten', desc: 'Ich kann prüfen, ob ein Punkt auf der Parabel liegt, und fehlende Koordinaten berechnen.' }
+                ]
+            },
+            {
+                category: '3. Normalform: f(x) = ax² + bx + c',
+                items: [
+                    { id: 'c3_1', title: 'Ablesen aus der Normalform', desc: 'Ich kann den Streckfaktor a und den y-Achsenabschnitt c direkt aus der Normalform ablesen.' },
+                    { id: 'c3_2', title: 'Scheitelpunktform → Normalform', desc: 'Ich kann die Scheitelpunktform durch Ausmultiplizieren (binomische Formeln!) in die Normalform umwandeln.' },
+                    { id: 'c3_3', title: 'Normalform → Scheitelpunktform', desc: 'Ich beherrsche die quadratische Ergänzung, um aus der Normalform den Scheitelpunkt zu bestimmen.' },
+                    { id: 'c3_4', title: 'Gleichung aus Punkten bestimmen', desc: 'Ich kann mithilfe des y-Achsenabschnitts und zwei Punkten die Normalform ermitteln.' }
+                ]
+            },
+            {
+                category: '4. Nullstellen & Sachaufgaben (Modellieren)',
+                items: [
+                    { id: 'c4_1', title: 'Aussagen begründen (Wahr/Falsch)', desc: 'Ich kann anhand von a und c begründen, wie viele Schnittpunkte eine Parabel mit der x-Achse hat.' },
+                    { id: 'c4_2', title: 'Sachzusammenhänge & Modellieren', desc: 'Ich kann ein Koordinatensystem geschickt in Skizzen legen (z.B. Hängebrücke) und Extremwerte (z.B. Steinwurf) berechnen.' }
+                ]
+            }
+        ];
+
+        let checklistState = {};
+
+        function loadChecklist() {
+            try {
+                const saved = localStorage.getItem('qf_checklist_v1');
+                if (saved) checklistState = JSON.parse(saved);
+            } catch (e) {
+                checklistState = {};
+            }
+            renderChecklist();
+        }
+
+        function toggleChecklistItem(id) {
+            checklistState[id] = !checklistState[id];
+            try {
+                localStorage.setItem('qf_checklist_v1', JSON.stringify(checklistState));
+            } catch (e) {}
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            checklistState = {};
+            try {
+                localStorage.removeItem('qf_checklist_v1');
+            } catch (e) {}
+            renderChecklist();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            let total = 0;
+            let checked = 0;
+
+            container.innerHTML = CHECKLIST_DATA.map(group => {
+                const itemsHtml = group.items.map(item => {
+                    total++;
+                    const isChecked = !!checklistState[item.id];
+                    if (isChecked) checked++;
+                    return `
+                        <label onclick="toggleChecklistItem('${item.id}')" class="flex items-start gap-3.5 p-3.5 rounded-xl border transition cursor-pointer select-none ${isChecked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200 hover:border-sky-300'}">
+                            <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center border-2 transition shrink-0 ${isChecked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'}">
+                                ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-sm sm:text-base ${isChecked ? 'text-emerald-950 line-through decoration-emerald-400' : 'text-slate-800'}">${item.title}</div>
+                                <div class="text-xs sm:text-sm ${isChecked ? 'text-emerald-800/80' : 'text-slate-600'} mt-0.5">${item.desc}</div>
+                            </div>
+                        </label>
+                    `;
+                }).join('');
+
+                return `
+                    <div>
+                        <h3 class="font-bold text-sky-800 text-sm sm:text-base mb-2.5 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+                            <span>${group.category}</span>
+                        </h3>
+                        <div class="space-y-2">${itemsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+            document.getElementById('checklist-progress-text').textContent = `${checked} von ${total} Zielen erreicht (${pct}%)`;
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+        }
+
+        /* =====================================================================
+           2. INTERAKTIVER PARABEL-EXPLORER (HTML5 CANVAS)
+           ===================================================================== */
+        const canvas = document.getElementById('parabola-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('view-explorer').classList.contains('hidden')) {
+                resizeCanvas();
+                updateExplorer();
+            }
+        });
+
+        function resetExplorer() {
+            document.getElementById('slider-a').value = 1;
+            document.getElementById('slider-d').value = 0;
+            document.getElementById('slider-e').value = 0;
+            updateExplorer();
+        }
+
+        function updateExplorer() {
+            const a = parseFloat(document.getElementById('slider-a').value);
+            const d = parseFloat(document.getElementById('slider-d').value);
+            const e = parseFloat(document.getElementById('slider-e').value);
+
+            document.getElementById('val-a').textContent = fmt(a);
+            document.getElementById('val-d').textContent = fmt(d);
+            document.getElementById('val-e').textContent = fmt(e);
+
+            // Normalform berechnen: a(x - d)² + e = ax² - 2adx + (ad² + e)
+            const b = -2 * a * d;
+            const c = a * d * d + e;
+
+            document.getElementById('eq-vertex').innerHTML = formatVertexForm(a, d, e);
+            document.getElementById('eq-standard').innerHTML = formatStandardForm(a, b, c);
+            document.getElementById('info-vertex').textContent = `S(${fmt(d)} | ${fmt(e)})`;
+            document.getElementById('info-yintercept').textContent = `c = ${fmt(c)} (Punkt (0 | ${fmt(c)}))`;
+
+            // Eigenschaften-Text
+            let propText = '';
+            if (a === 0) {
+                propText = `<strong>Sonderfall a = 0:</strong> Es entsteht keine Parabel, sondern eine waagerechte Gerade mit <span class="math">f(x) = ${fmt(e)}</span>.`;
+            } else {
+                const openDir = a > 0 ? 'nach <strong>oben</strong> geöffnet (Scheitelpunkt ist Tiefpunkt)' : 'nach <strong>unten</strong> geöffnet (Scheitelpunkt ist Hochpunkt)';
+                let shape = 'genauso breit wie die Normalparabel';
+                if (Math.abs(a) > 1) shape = '<strong>gestreckt</strong> (enger als die Normalparabel)';
+                else if (Math.abs(a) < 1) shape = '<strong>gestaucht</strong> (breiter als die Normalparabel)';
+                propText = `Die Parabel ist ${openDir} und ${shape}. Symmetrieachse: <span class="math">x = ${fmt(d)}</span>.`;
+            }
+            document.getElementById('info-properties').innerHTML = propText;
+
+            drawParabolaCanvas(a, d, e, c);
+        }
+
+        function drawParabolaCanvas(a, d, e, c) {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (!w || !h) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Koordinatensystem von -7 bis +7 auf beiden Achsen
+            const range = 7;
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = w / (2 * range);
+
+            const toPxX = x => cx + x * scale;
+            const toPxY = y => cy - y * scale;
+
+            // Gitterlinien
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = -range + 1; i < range; i++) {
+                ctx.beginPath();
+                ctx.moveTo(toPxX(i), 0);
+                ctx.lineTo(toPxX(i), h);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, toPxY(i));
+                ctx.lineTo(w, toPxY(i));
+                ctx.stroke();
+            }
+
+            // Achsen
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.75;
+            // x-Achse
+            ctx.beginPath();
+            ctx.moveTo(0, cy);
+            ctx.lineTo(w, cy);
+            ctx.stroke();
+            // y-Achse
+            ctx.beginPath();
+            ctx.moveTo(cx, 0);
+            ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Pfeilspitzen & Achsenbeschriftung
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('x', w - 14, cy - 8);
+            ctx.fillText('y', cx + 8, 14);
+
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillStyle = '#64748b';
+            for (let i = -6; i <= 6; i++) {
+                if (i === 0) continue;
+                ctx.fillText(i.toString(), toPxX(i) - (i < 0 ? 6 : 3), cy + 14);
+                ctx.fillText(i.toString(), cx + 6, toPxY(i) + 3);
+            }
+
+            // Referenz: Normalparabel g(x) = x² gestrichelt
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            for (let px = 0; px <= w; px += 2) {
+                const x = (px - cx) / scale;
+                const y = x * x;
+                const py = toPxY(y);
+                if (px === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Symmetrieachse x = d
+            if (a !== 0) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(225, 29, 72, 0.35)';
+                ctx.lineWidth = 1.25;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(toPxX(d), 0);
+                ctx.lineTo(toPxX(d), h);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Aktuelle Parabel f(x) = a(x - d)² + e
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let px = 0; px <= w; px += 1.5) {
+                const x = (px - cx) / scale;
+                const y = a * Math.pow(x - d, 2) + e;
+                const py = toPxY(y);
+                if (px === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // y-Achsenabschnitt (0 | c) einzeichnen
+            if (c >= -range && c <= range) {
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.arc(toPxX(0), toPxY(c), 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // Scheitelpunkt S(d | e) einzeichnen
+            if (a !== 0) {
+                const sx = toPxX(d);
+                const sy = toPxY(e);
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#be123c';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                const labelOffsetY = a > 0 ? 18 : -10;
+                ctx.fillText(`S(${fmt(d)}|${fmt(e)})`, sx + 8, sy + labelOffsetY);
+            }
+        }
+
+        /* =====================================================================
+           3. ÜBUNGSAUFGABEN-TRAINER MIT ZUFALLSGENERATOR
+           ===================================================================== */
+        const CATEGORIES = [
+            { id: 1, short: 'Kategorie 1', title: 'Eigenschaften & Parameter', icon: '📐' },
+            { id: 2, short: 'Kategorie 2', title: 'Scheitelpunktform', icon: '🎯' },
+            { id: 3, short: 'Kategorie 3', title: 'Normalform & Umformen', icon: '🔄' },
+            { id: 4, short: 'Kategorie 4', title: 'Nullstellen & Sachaufgaben', icon: '🌉' }
+        ];
+
+        let activeCategory = 1;
+        let currentTask = null;
+        let taskSolved = false;
+
+        // Statistik pro Kategorie
+        let stats = {
+            1: { correct: 0, total: 0 },
+            2: { correct: 0, total: 0 },
+            3: { correct: 0, total: 0 },
+            4: { correct: 0, total: 0 }
+        };
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            renderCategoryCards();
+            generateNewTask();
+        }
+
+        function renderCategoryCards() {
+            const container = document.getElementById('category-cards');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat.id === activeCategory;
+                const st = stats[cat.id];
+                return `
+                    <button onclick="selectCategory(${cat.id})" class="text-left p-3.5 rounded-2xl border-2 transition flex flex-col justify-between ${isActive ? 'bg-sky-50 border-sky-600 shadow-sm' : 'bg-white border-slate-200 hover:border-sky-300'}">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-lg">${cat.icon}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'}">${st.correct} / ${st.total}</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-sky-700' : 'text-slate-400'}">${cat.short}</div>
+                            <div class="font-bold text-sm text-slate-900 leading-snug">${cat.title}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // Gesamtscore im Header aktualisieren
+            const totalCorrect = Object.values(stats).reduce((sum, s) => sum + s.correct, 0);
+            const totalAttempts = Object.values(stats).reduce((sum, s) => sum + s.total, 0);
+            document.getElementById('header-score').textContent = `${totalCorrect} / ${totalAttempts} richtig`;
+        }
+
+        /* ---------------------------------------------------------------------
+           AUFGABENGENERATOREN JE KATEGORIE
+           --------------------------------------------------------------------- */
+        function generateTaskForCategory(catId) {
+            if (catId === 1) {
+                const sub = randChoice(['properties_a', 'missing_y', 'scaling_n']);
+                if (sub === 'properties_a') {
+                    const a = randChoice([-3, -2, -1.5, -0.5, -0.25, 0.25, 0.5, 1.5, 2, 3]);
+                    const openAns = a > 0 ? 'oben' : 'unten';
+                    const shapeAns = Math.abs(a) > 1 ? 'gestreckt' : 'gestaucht';
+                    return {
+                        typeLabel: 'Eigenschaften von f(x) = a·x²',
+                        prompt: `Betrachte die quadratische Funktion <span class="font-bold bg-slate-100 px-2 py-0.5 rounded">${formatStandardForm(a, 0, 0)}</span>.<br>Gib an, in welche Richtung die Parabel geöffnet ist und ob sie gegenüber der Normalparabel gestreckt oder gestaucht ist.`,
+                        inputs: [
+                            { id: 'open', label: 'Öffnungsrichtung:', type: 'select', options: [
+                                { val: '', text: 'Bitte wählen...' },
+                                { val: 'oben', text: 'nach oben geöffnet' },
+                                { val: 'unten', text: 'nach unten geöffnet' }
+                            ]},
+                            { id: 'shape', label: 'Form im Vergleich zur Normalparabel:', type: 'select', options: [
+                                { val: '', text: 'Bitte wählen...' },
+                                { val: 'gestreckt', text: 'gestreckt (enger als Normalparabel)' },
+                                { val: 'gestaucht', text: 'gestaucht (breiter als Normalparabel)' }
+                            ]}
+                        ],
+                        hint: `Schau dir das Vorzeichen von <span class="math">a = ${fmt(a)}</span> für die Öffnung an (<span class="math">a &gt; 0</span>: oben, <span class="math">a &lt; 0</span>: unten) und den Betrag <span class="math">|a|</span> für Streckung (<span class="math">|a| &gt; 1</span>) bzw. Stauchung (<span class="math">|a| &lt; 1</span>).`,
+                        solution: `
+                            <p>1. <strong>Öffnungsrichtung:</strong> Da <span class="math">a = ${fmt(a)} ${a > 0 ? '&gt; 0' : '&lt; 0'}</span> ist, ist die Parabel <strong>nach ${openAns} geöffnet</strong>.</p>
+                            <p>2. <strong>Streckung / Stauchung:</strong> Da <span class="math">|a| = ${fmt(Math.abs(a))} ${Math.abs(a) > 1 ? '&gt; 1' : '&lt; 1'}</span> ist, verläuft der Graph ${Math.abs(a) > 1 ? 'enger' : 'breiter'} als die Normalparabel – sie ist also <strong>${shapeAns}</strong>.</p>
+                        `,
+                        check: (vals) => vals.open === openAns && vals.shape === shapeAns
+                    };
+                } else if (sub === 'missing_y') {
+                    const a = randChoice([-2, -1, -0.5, 0.5, 2, 3]);
+                    const d = randChoice([-3, -2, -1, 0, 1, 2, 3]);
+                    const e = randChoice([-4, -2, 0, 2, 4, 5]);
+                    const xVal = randChoice([-4, -3, -2, -1, 1, 2, 3, 4]);
+                    const yVal = a * Math.pow(xVal - d, 2) + e;
+                    return {
+                        typeLabel: 'Koordinaten berechnen',
+                        prompt: `Der Punkt <span class="math">P(${fmt(xVal)} | y)</span> liegt auf der Parabel mit der Gleichung <span class="font-bold bg-slate-100 px-2 py-0.5 rounded">${formatVertexForm(a, d, e)}</span>.<br>Berechne die fehlende <span class="math">y</span>-Koordinate des Punktes <span class="math">P</span>.`,
+                        inputs: [
+                            { id: 'y', label: 'Fehlende Koordinate y =', type: 'number', placeholder: 'z.B. 4 oder -2,5' }
+                        ],
+                        hint: `Setze den gegebenen Wert <span class="math">x = ${fmt(xVal)}</span> in die Funktionsgleichung ein und berechne <span class="math">f(${fmt(xVal)})</span>. Beachte: Klammer zuerst, dann potenzieren, dann multiplizieren!`,
+                        solution: `
+                            <p>Wir setzen <span class="math">x = ${fmt(xVal)}</span> in die Funktionsgleichung ein:</p>
+                            <p><span class="math">y = f(${fmt(xVal)}) = ${fmt(a)} · (${fmt(xVal)} ${d >= 0 ? '− ' + fmt(d) : '+ ' + fmt(Math.abs(d))})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p><span class="math">y = ${fmt(a)} · (${fmt(xVal - d)})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))} = ${fmt(a)} · ${fmt(Math.pow(xVal - d, 2))} ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))} = <strong>${fmt(yVal)}</strong></span></p>
+                            <p>Der Punkt lautet also <span class="math">P(${fmt(xVal)} | ${fmt(yVal)})</span>.</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.y), yVal)
+                    };
+                } else {
+                    const n = randChoice([2, 3, 4, 5]);
+                    const factor = n * n;
+                    return {
+                        typeLabel: 'Änderungsverhalten',
+                        prompt: `Gegeben ist eine quadratische Funktion der Form <span class="math">f(x) = a · x²</span>.<br>Wenn man den <span class="math">x</span>-Wert ver-<strong>${n}</strong>-facht, mit welchem Faktor ändert sich dann der zugehörige Funktionswert <span class="math">f(x)</span>?`,
+                        inputs: [
+                            { id: 'fac', label: 'Der Funktionswert wird ver-___-facht:', type: 'number', placeholder: 'Zahl eingeben' }
+                        ],
+                        hint: `Setze <span class="math">${n}x</span> für <span class="math">x</span> ein: <span class="math">f(${n}x) = a · (${n}x)² = a · ${n}² · x²</span>.`,
+                        solution: `
+                            <p>Verdoppelt, verdreifacht oder allgemein ver-<span class="math">n</span>-facht man den <span class="math">x</span>-Wert, so wird der Funktionswert ver-<span class="math">n²</span>-facht:</p>
+                            <p><span class="math">f(${n}x) = a · (${n}x)² = a · ${n}² · x² = <strong>${factor}</strong> · (a · x²) = ${factor} · f(x)</span>.</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.fac), factor)
+                    };
+                }
+            }
+
+            if (catId === 2) {
+                const sub = randChoice(['read_vertex', 'build_vertex_eq']);
+                if (sub === 'read_vertex') {
+                    const a = randChoice([-3, -2, -0.5, 0.25, 0.5, 2, 3]);
+                    const d = randChoice([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
+                    const e = randChoice([-6, -4, -3, -1, 1, 2, 4, 6]);
+                    return {
+                        typeLabel: 'Scheitelpunkt ablesen (Vorzeichen beachten!)',
+                        prompt: `Lies aus der Scheitelpunktform <span class="font-bold bg-slate-100 px-2 py-0.5 rounded">${formatVertexForm(a, d, e)}</span> die Koordinaten des Scheitelpunktes <span class="math">S(d | e)</span> ab.`,
+                        inputs: [
+                            { id: 'd', label: 'x-Koordinate d =', type: 'number', placeholder: 'z.B. -3' },
+                            { id: 'e', label: 'y-Koordinate e =', type: 'number', placeholder: 'z.B. 2' }
+                        ],
+                        hint: `Vergleiche mit der allgemeinen Form <span class="math">f(x) = a(x − d)² + e</span>. Achte auf das Vorzeichen in der Klammer: Steht dort <span class="math">(x + 3)²</span>, ist <span class="math">d = −3</span>; steht dort <span class="math">(x − 3)²</span>, ist <span class="math">d = +3</span>!`,
+                        solution: `
+                            <p>Allgemeine Scheitelpunktform: <span class="math">f(x) = a(x − d)² + e</span> mit Scheitelpunkt <span class="math">S(d | e)</span>.</p>
+                            <p>• In der Klammer steht <span class="math">${d > 0 ? `(x − ${fmt(d)})` : `(x + ${fmt(Math.abs(d))})`}</span>, also ist <span class="math">d = <strong>${fmt(d)}</strong></span>.</p>
+                            <p>• Hinten steht <span class="math">${e >= 0 ? `+ ${fmt(e)}` : `− ${fmt(Math.abs(e))}`}</span>, also ist <span class="math">e = <strong>${fmt(e)}</strong></span>.</p>
+                            <p>Der Scheitelpunkt lautet: <span class="math"><strong>S(${fmt(d)} | ${fmt(e)})</strong></span>.</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.d), d) && approxEqual(parseNum(vals.e), e)
+                    };
+                } else {
+                    // Gleichung aus Scheitelpunkt S(d|e) und weiterem Punkt P(px|py) bestimmen
+                    const a = randChoice([-2, -1, -0.5, 0.5, 2, 3]);
+                    const d = randChoice([-3, -2, -1, 1, 2, 3]);
+                    const e = randChoice([-4, -2, -1, 1, 2, 4]);
+                    const dx = randChoice([-2, 2]);
+                    const px = d + dx;
+                    const py = a * dx * dx + e;
+                    return {
+                        typeLabel: 'Scheitelpunktform aufstellen',
+                        prompt: `Eine Parabel hat den Scheitelpunkt <span class="math">S(${fmt(d)} | ${fmt(e)})</span> und verläuft durch den Punkt <span class="math">P(${fmt(px)} | ${fmt(py)})</span>.<br>Bestimme die Parameter <span class="math">a</span>, <span class="math">d</span> und <span class="math">e</span> der Scheitelpunktform <span class="math">f(x) = a(x − d)² + e</span>.`,
+                        inputs: [
+                            { id: 'a', label: 'Streckfaktor a =', type: 'number', placeholder: 'z.B. 0,5' },
+                            { id: 'd', label: 'Parameter d =', type: 'number', placeholder: 'z.B. 2' },
+                            { id: 'e', label: 'Parameter e =', type: 'number', placeholder: 'z.B. -1' }
+                        ],
+                        hint: `Setze zuerst <span class="math">d = ${fmt(d)}</span> und <span class="math">e = ${fmt(e)}</span> in <span class="math">f(x) = a(x − d)² + e</span> ein. Setze danach die Koordinaten von <span class="math">P(${fmt(px)} | ${fmt(py)})</span> für <span class="math">x</span> und <span class="math">f(x)</span> ein und löse nach <span class="math">a</span> auf.`,
+                        solution: `
+                            <p>1. Scheitelpunkt <span class="math">S(${fmt(d)} | ${fmt(e)})</span> einsetzen: <span class="math">f(x) = a · (x ${d >= 0 ? '− ' + fmt(d) : '+ ' + fmt(Math.abs(d))})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span>.</p>
+                            <p>2. Punkt <span class="math">P(${fmt(px)} | ${fmt(py)})</span> einsetzen:</p>
+                            <p><span class="math">${fmt(py)} = a · (${fmt(px)} ${d >= 0 ? '− ' + fmt(d) : '+ ' + fmt(Math.abs(d))})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p><span class="math">${fmt(py)} = a · (${fmt(dx)})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}  ⇒  ${fmt(py)} = ${fmt(dx * dx)}a ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p>3. Nach <span class="math">a</span> auflösen: <span class="math">${fmt(py - e)} = ${fmt(dx * dx)}a  ⇒  a = <strong>${fmt(a)}</strong></span>.</p>
+                            <p>Gleichung: <strong>${formatVertexForm(a, d, e)}</strong></p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.a), a) && approxEqual(parseNum(vals.d), d) && approxEqual(parseNum(vals.e), e)
+                    };
+                }
+            }
+
+            if (catId === 3) {
+                const sub = randChoice(['vertex_to_standard', 'standard_to_vertex']);
+                if (sub === 'vertex_to_standard') {
+                    const a = randChoice([-2, -1, 1, 2, 3]);
+                    const d = randChoice([-4, -3, -2, -1, 1, 2, 3, 4]);
+                    const e = randChoice([-5, -3, -1, 1, 2, 4, 5]);
+                    const b = -2 * a * d;
+                    const c = a * d * d + e;
+                    return {
+                        typeLabel: 'Scheitelpunktform → Normalform',
+                        prompt: `Wandle die Scheitelpunktform <span class="font-bold bg-slate-100 px-2 py-0.5 rounded">${formatVertexForm(a, d, e)}</span> durch Ausmultiplizieren in die Normalform <span class="math">f(x) = a x² + b x + c</span> um.`,
+                        inputs: [
+                            { id: 'a', label: 'Parameter a =', type: 'number', placeholder: 'Zahl' },
+                            { id: 'b', label: 'Parameter b =', type: 'number', placeholder: 'Zahl' },
+                            { id: 'c', label: 'Parameter c =', type: 'number', placeholder: 'Zahl' }
+                        ],
+                        hint: `Löse zuerst die Klammer mit der 1. oder 2. binomischen Formel auf: <span class="math">(x − d)² = x² − 2dx + d²</span>. Multipliziere danach erst mit <span class="math">a = ${fmt(a)}</span> und fasse zum Schluss mit <span class="math">${fmt(e)}</span> zusammen.`,
+                        solution: `
+                            <p>1. Binomische Formel anwenden:</p>
+                            <p><span class="math">f(x) = ${a === 1 ? '' : (a === -1 ? '−' : fmt(a) + ' · ')}(x² ${-2*d >= 0 ? '+ ' + fmt(-2*d) : '− ' + fmt(Math.abs(-2*d))}x + ${fmt(d*d)}) ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p>2. Klammer ausmultiplizieren (mit <span class="math">${fmt(a)}</span>):</p>
+                            <p><span class="math">f(x) = ${fmt(a)}x² ${b >= 0 ? '+ ' + fmt(b) : '− ' + fmt(Math.abs(b))}x ${a*d*d >= 0 ? '+ ' + fmt(a*d*d) : '− ' + fmt(Math.abs(a*d*d))} ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p>3. Zusammenfassen: <strong>${formatStandardForm(a, b, c)}</strong> (also <span class="math">a = ${fmt(a)}</span>, <span class="math">b = ${fmt(b)}</span>, <span class="math">c = ${fmt(c)}</span>).</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.a), a) && approxEqual(parseNum(vals.b), b) && approxEqual(parseNum(vals.c), c)
+                    };
+                } else {
+                    // Normalform -> Scheitelpunktform (quadratische Ergänzung)
+                    const a = randChoice([1, 2, -1]);
+                    const d = randChoice([-3, -2, -1, 1, 2, 3]);
+                    const e = randChoice([-4, -2, -1, 1, 2, 3, 5]);
+                    const b = -2 * a * d;
+                    const c = a * d * d + e;
+                    const halfB = -2 * d; // Koeffizient vor x nach Ausklammern von a
+                    const comp = d * d;   // Quadratische Ergänzung (halfB / 2)²
+                    return {
+                        typeLabel: 'Normalform → Scheitelpunktform (Quadratische Ergänzung)',
+                        prompt: `Bestimme mithilfe der <strong>quadratischen Ergänzung</strong> die Scheitelpunktform von <span class="font-bold bg-slate-100 px-2 py-0.5 rounded">${formatStandardForm(a, b, c)}</span> und gib den Scheitelpunkt <span class="math">S(d | e)</span> an.`,
+                        inputs: [
+                            { id: 'd', label: 'Scheitelpunkt x-Koordinate d =', type: 'number', placeholder: 'Zahl' },
+                            { id: 'e', label: 'Scheitelpunkt y-Koordinate e =', type: 'number', placeholder: 'Zahl' }
+                        ],
+                        hint: a === 1
+                            ? `Halbiere die Zahl vor dem <span class="math">x</span> (${fmt(b)} : 2 = ${fmt(b/2)}) und quadriere sie: <span class="math">(${fmt(b/2)})² = ${fmt(comp)}</span>. Ergänze <span class="math">+ ${fmt(comp)} − ${fmt(comp)}</span>!`
+                            : `Klammere zuerst <span class="math">a = ${fmt(a)}</span> aus den ersten beiden Summanden aus: <span class="math">${fmt(a)} · (x² ${halfB >= 0 ? '+ ' + fmt(halfB) : '− ' + fmt(Math.abs(halfB))}x) ${c >= 0 ? '+ ' + fmt(c) : '− ' + fmt(Math.abs(c))}</span>. Ergänze danach in der Klammer.`,
+                        solution: a === 1 ? `
+                            <p>1. Quadratische Ergänzung mit <span class="math">(${fmt(b)} : 2)² = (${fmt(b/2)})² = ${fmt(comp)}</span>:</p>
+                            <p><span class="math">f(x) = x² ${b >= 0 ? '+ ' + fmt(b) : '− ' + fmt(Math.abs(b))}x <strong>+ ${fmt(comp)} − ${fmt(comp)}</strong> ${c >= 0 ? '+ ' + fmt(c) : '− ' + fmt(Math.abs(c))}</span></p>
+                            <p>2. Binomische Formel rückwärts anwenden:</p>
+                            <p><span class="math">f(x) = (x ${d > 0 ? '− ' + fmt(d) : '+ ' + fmt(Math.abs(d))})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p>3. Scheitelpunkt ablesen: <span class="math"><strong>S(${fmt(d)} | ${fmt(e)})</strong></span>.</p>
+                        ` : `
+                            <p>1. Faktor <span class="math">a = ${fmt(a)}</span> ausklammern:</p>
+                            <p><span class="math">f(x) = ${fmt(a)} · (x² ${halfB >= 0 ? '+ ' + fmt(halfB) : '− ' + fmt(Math.abs(halfB))}x) ${c >= 0 ? '+ ' + fmt(c) : '− ' + fmt(Math.abs(c))}</span></p>
+                            <p>2. Quadratische Ergänzung in der Klammer mit <span class="math">(${fmt(halfB)} : 2)² = ${fmt(comp)}</span>:</p>
+                            <p><span class="math">f(x) = ${fmt(a)} · (x² ${halfB >= 0 ? '+ ' + fmt(halfB) : '− ' + fmt(Math.abs(halfB))}x + ${fmt(comp)} − ${fmt(comp)}) ${c >= 0 ? '+ ' + fmt(c) : '− ' + fmt(Math.abs(c))}</span></p>
+                            <p>3. Binomische Formel &amp; ausmultiplizieren: <span class="math">f(x) = ${fmt(a)}(x ${d > 0 ? '− ' + fmt(d) : '+ ' + fmt(Math.abs(d))})² ${e >= 0 ? '+ ' + fmt(e) : '− ' + fmt(Math.abs(e))}</span></p>
+                            <p>Scheitelpunkt: <span class="math"><strong>S(${fmt(d)} | ${fmt(e)})</strong></span>.</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.d), d) && approxEqual(parseNum(vals.e), e)
+                    };
+                }
+            }
+
+            if (catId === 4) {
+                const sub = randChoice(['bridge', 'stone_throw', 'roots_tf']);
+                if (sub === 'bridge') {
+                    // Hängebrücke analog Buch Aufgabe 4 (Runde 1)
+                    const span = randChoice([80, 100, 120, 160, 200]); // Spannweite in m
+                    const halfSpan = span / 2;
+                    // Wähle sauberes a, sodass height = a * halfSpan^2 glatt ist
+                    const a = randChoice([0.005, 0.01, 0.012, 0.015, 0.02]);
+                    const height = Math.round(a * halfSpan * halfSpan * 100) / 100;
+                    return {
+                        typeLabel: 'Sachaufgabe: Hängebrücke modellieren',
+                        prompt: `Der Verlauf des Tragseils zwischen zwei Pylonen (Stützen) einer Hängebrücke wird durch eine Parabel beschrieben. Der Abstand zwischen den Stützen beträgt <strong>${span} m</strong>, die Höhe des Seils an den Stützen über dem tiefsten Punkt beträgt <strong>${fmt(height)} m</strong>.<br>Der Ursprung <span class="math">(0 | 0)</span> des Koordinatensystems wird in den <strong>tiefsten Punkt</strong> des Seils gelegt.<br>Bestimme den Parameter <span class="math">a</span> für die Funktionsgleichung <span class="math">f(x) = a · x²</span>.`,
+                        visualSvg: `
+                            <svg viewBox="0 0 360 155" class="w-full max-w-md h-auto">
+                                <!-- Wasser / Fahrbahn -->
+                                <line x1="15" y1="125" x2="345" y2="125" stroke="#64748b" stroke-width="2.5"/>
+                                <!-- Koordinatenachsen -->
+                                <line x1="180" y1="15" x2="180" y2="140" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+                                <!-- Pylonen -->
+                                <rect x="66" y="25" width="8" height="108" fill="#dc2626" rx="1"/>
+                                <rect x="286" y="25" width="8" height="108" fill="#dc2626" rx="1"/>
+                                <!-- Parabel-Seil -->
+                                <path d="M 70 35 Q 180 215 290 35" fill="none" stroke="#0284c7" stroke-width="3"/>
+                                <!-- Scheitelpunkt -->
+                                <circle cx="180" cy="125" r="4" fill="#e11d48"/>
+                                <text x="186" y="138" font-size="10" fill="#be123c" font-weight="bold">S(0|0)</text>
+                                <!-- Maßpfeile -->
+                                <line x1="70" y1="145" x2="290" y2="145" stroke="#334155" stroke-width="1.2"/>
+                                <text x="180" y="153" font-size="11" text-anchor="middle" fill="#0f172a" font-weight="bold">Spannweite: ${span} m</text>
+                                <line x1="255" y1="35" x2="255" y2="125" stroke="#334155" stroke-width="1.2" stroke-dasharray="2,2"/>
+                                <text x="250" y="82" font-size="11" text-anchor="end" fill="#0f172a" font-weight="bold">Höhe: ${fmt(height)} m</text>
+                            </svg>
+                        `,
+                        inputs: [
+                            { id: 'a', label: 'Streckfaktor a =', type: 'number', placeholder: 'z.B. 0,012' }
+                        ],
+                        hint: `Da der tiefste Punkt (Scheitelpunkt) im Ursprung <span class="math">S(0 | 0)</span> liegt, hat die Parabel die Form <span class="math">f(x) = a · x²</span>. Die rechte Stütze liegt bei der halben Spannweite <span class="math">x = ${halfSpan}</span> und hat die Höhe <span class="math">y = ${fmt(height)}</span>.`,
+                        solution: `
+                            <p>1. Scheitelpunkt im Ursprung <span class="math">S(0 | 0)  ⇒  f(x) = a · x²</span>.</p>
+                            <p>2. Koordinaten des rechten Aufhängepunktes bestimmen: Da die Gesamtspannweite ${span} m beträgt, liegt die rechte Stütze bei <span class="math">x = ${span} : 2 = ${halfSpan}</span>. Die Höhe ist <span class="math">y = ${fmt(height)}</span>, also <span class="math">P(${halfSpan} | ${fmt(height)})</span>.</p>
+                            <p>3. Punkt <span class="math">P</span> einsetzen: <span class="math">${fmt(height)} = a · ${halfSpan}² = a · ${halfSpan * halfSpan}</span>.</p>
+                            <p>4. Nach <span class="math">a</span> auflösen: <span class="math">a = ${fmt(height)} : ${halfSpan * halfSpan} = <strong>${fmt(a, 4)}</strong></span>.</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.a), a, 0.0005)
+                    };
+                } else if (sub === 'stone_throw') {
+                    // Steinwurf analog Buch Aufgabe 4 (Runde 2)
+                    const a = randChoice([-0.4, -0.5, -0.2]);
+                    const tMax = randChoice([2, 2.5, 3, 4]);
+                    const h0 = randChoice([1.2, 1.5, 1.8, 2.0]);
+                    const b = -2 * a * tMax;
+                    const hMax = Math.round((a * tMax * tMax + b * tMax + h0) * 100) / 100;
+                    return {
+                        typeLabel: 'Sachaufgabe: Wurfparabel (Extremwert)',
+                        prompt: `Vom Ufer eines Sees wird ein Stein ins Wasser geworfen. Die Höhe <span class="math">h(t)</span> in Metern wird durch <span class="font-bold bg-slate-100 px-2 py-0.5 rounded">${formatStandardForm(a, b, h0, 'h(t)').replace(/x/g, 't')}</span> beschrieben (<span class="math">t</span> = Zeit in Sekunden nach dem Abwurf).<br>Berechne, nach wie vielen Sekunden der Stein seine <strong>maximale Höhe</strong> erreicht und wie hoch er dann ist.`,
+                        inputs: [
+                            { id: 't', label: 'Zeitpunkt t (in Sekunden) =', type: 'number', placeholder: 'z.B. 2,5' },
+                            { id: 'h', label: 'Maximale Höhe h (in Metern) =', type: 'number', placeholder: 'z.B. 4' }
+                        ],
+                        hint: `Der höchste Punkt der Flugbahn ist der <strong>Scheitelpunkt</strong> der Parabel! Wandle die Normalform mithilfe der quadratischen Ergänzung in die Scheitelpunktform <span class="math">h(t) = a(t − d)² + e</span> um.`,
+                        solution: `
+                            <p>Gesucht ist der Scheitelpunkt <span class="math">S(t<sub>max</sub> | h<sub>max</sub>)</span> der Parabel:</p>
+                            <p>1. Faktor <span class="math">a = ${fmt(a)}</span> ausklammern: <span class="math">h(t) = ${fmt(a)} · (t² − ${fmt(2 * tMax)}t) + ${fmt(h0)}</span></p>
+                            <p>2. Quadratische Ergänzung mit <span class="math">(${fmt(tMax)})² = ${fmt(tMax * tMax)}</span>:</p>
+                            <p><span class="math">h(t) = ${fmt(a)} · (t² − ${fmt(2 * tMax)}t + ${fmt(tMax * tMax)} − ${fmt(tMax * tMax)}) + ${fmt(h0)}</span></p>
+                            <p><span class="math">h(t) = ${fmt(a)}(t − ${fmt(tMax)})² + ${fmt(-a * tMax * tMax + h0)}</span></p>
+                            <p>3. Ergebnis ablesen: Nach <strong><span class="math">t = ${fmt(tMax)}</span> Sekunden</strong> erreicht der Stein seine maximale Höhe von <strong><span class="math">${fmt(hMax)}</span> Metern</strong>.</p>
+                        `,
+                        check: (vals) => approxEqual(parseNum(vals.t), tMax) && approxEqual(parseNum(vals.h), hMax)
+                    };
+                } else {
+                    // Wahr/Falsch-Aussagen zu Nullstellen
+                    const scenarios = [
+                        {
+                            statement: 'Haben <span class="math">a</span> und <span class="math">c</span> in <span class="math">f(x) = ax² + bx + c</span> <strong>unterschiedliche Vorzeichen</strong>, so schneidet der Graph von <span class="math">f</span> die <span class="math">x</span>-Achse immer zweimal.',
+                            answer: 'wahr',
+                            reason: 'Ist <span class="math">a &gt; 0</span> (nach oben geöffnet) und <span class="math">c &lt; 0</span>, liegt der <span class="math">y</span>-Achsenabschnitt unterhalb der <span class="math">x</span>-Achse – die Parabel muss die <span class="math">x</span>-Achse also links und rechts zweimal schneiden. Dasselbe gilt umgekehrt für <span class="math">a &lt; 0</span> (nach unten geöffnet) und <span class="math">c &gt; 0</span>.'
+                        },
+                        {
+                            statement: 'Haben <span class="math">a</span> und <span class="math">c</span> in <span class="math">f(x) = ax² + bx + c</span> <strong>dasselbe Vorzeichen</strong> (z. B. <span class="math">a &gt; 0</span> und <span class="math">c &gt; 0</span>), so hat die Parabel <strong>niemals</strong> Nullstellen.',
+                            answer: 'falsch',
+                            reason: 'Die Aussage ist <strong>falsch</strong>! Beispiel: <span class="math">f(x) = (x − 2)² − 1 = x² − 4x + 3</span> hat <span class="math">a = 1 &gt; 0</span> und <span class="math">c = 3 &gt; 0</span>, aber ihr Scheitelpunkt liegt bei <span class="math">S(2 | −1)</span> unterhalb der <span class="math">x</span>-Achse, sodass sie zwei Nullstellen (<span class="math">x = 1</span> und <span class="math">x = 3</span>) besitzt.'
+                        },
+                        {
+                            statement: 'Liegt der Scheitelpunkt <span class="math">S(d | e)</span> einer nach oben geöffneten Parabel (<span class="math">a &gt; 0</span>) oberhalb der <span class="math">x</span>-Achse (<span class="math">e &gt; 0</span>), so besitzt die Funktion <strong>keine Nullstellen</strong>.',
+                            answer: 'wahr',
+                            reason: 'Da <span class="math">a &gt; 0</span> ist, ist der Scheitelpunkt <span class="math">S(d | e)</span> der tiefste Punkt der Parabel. Liegt bereits der tiefste Punkt über der <span class="math">x</span>-Achse (<span class="math">e &gt; 0</span>), verläuft die gesamte Parabel oberhalb der <span class="math">x</span>-Achse.'
+                        }
+                    ];
+                    const sc = randChoice(scenarios);
+                    return {
+                        typeLabel: 'Wahr oder falsch? (Nullstellen & Graphen)',
+                        prompt: `Beurteile, ob die folgende mathematische Aussage <strong>wahr</strong> oder <strong>falsch</strong> ist:<br><div class="mt-2 p-3.5 bg-slate-50 border-l-4 border-sky-600 rounded-r-xl text-slate-900">${sc.statement}</div>`,
+                        inputs: [
+                            { id: 'tf', label: 'Deine Entscheidung:', type: 'select', options: [
+                                { val: '', text: 'Bitte wählen...' },
+                                { val: 'wahr', text: 'Wahr (die Aussage stimmt immer)' },
+                                { val: 'falsch', text: 'Falsch (es gibt Gegenbeispiele)' }
+                            ]}
+                        ],
+                        hint: `Überlege dir anhand einer Skizze, wo der Scheitelpunkt bzw. der <span class="math">y</span>-Achsenabschnitt <span class="math">(0 | c)</span> liegt und in welche Richtung die Parabel geöffnet ist.`,
+                        solution: `<p><strong>Antwort: ${sc.answer.toUpperCase()}.</strong></p><p>${sc.reason}</p>`,
+                        check: (vals) => vals.tf === sc.answer
+                    };
+                }
+            }
+        }
+
+        function generateNewTask() {
+            taskSolved = false;
+            currentTask = generateTaskForCategory(activeCategory);
+
+            const catObj = CATEGORIES.find(c => c.id === activeCategory);
+            document.getElementById('task-badge').textContent = catObj.short;
+            document.getElementById('task-type-label').textContent = currentTask.typeLabel;
+            document.getElementById('task-prompt').innerHTML = currentTask.prompt;
+
+            // Optionale Visualisierung (z.B. Hängebrücke)
+            const visEl = document.getElementById('task-visual');
+            if (currentTask.visualSvg) {
+                visEl.innerHTML = currentTask.visualSvg;
+                visEl.classList.remove('hidden');
+            } else {
+                visEl.innerHTML = '';
+                visEl.classList.add('hidden');
+            }
+
+            // Eingabefelder rendern
+            const inputsContainer = document.getElementById('task-inputs');
+            inputsContainer.innerHTML = currentTask.inputs.map(inp => {
+                if (inp.type === 'select') {
+                    const opts = inp.options.map(o => `<option value="${o.val}">${o.text}</option>`).join('');
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <label for="inp-${inp.id}" class="font-semibold text-sm text-slate-700 sm:w-64">${inp.label}</label>
+                            <select id="inp-${inp.id}" class="flex-1 max-w-md px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                ${opts}
+                            </select>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <label for="inp-${inp.id}" class="font-semibold text-sm text-slate-700 sm:w-64">${inp.label}</label>
+                            <input type="text" inputmode="decimal" id="inp-${inp.id}" placeholder="${inp.placeholder || ''}" autocomplete="off"
+                                class="flex-1 max-w-xs px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-base focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // Feedback, Tipp und Lösung ausblenden
+            document.getElementById('task-feedback').classList.add('hidden');
+            document.getElementById('task-hint').classList.add('hidden');
+            document.getElementById('task-solution').classList.add('hidden');
+            document.getElementById('task-hint-content').innerHTML = currentTask.hint;
+            document.getElementById('task-solution-content').innerHTML = currentTask.solution;
+
+            const btnCheck = document.getElementById('btn-check');
+            btnCheck.disabled = false;
+            btnCheck.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function checkAnswer() {
+            if (!currentTask) return;
+
+            const values = {};
+            let missingInput = false;
+
+            currentTask.inputs.forEach(inp => {
+                const el = document.getElementById('inp-' + inp.id);
+                const val = el ? el.value.trim() : '';
+                values[inp.id] = val;
+                if (val === '') missingInput = true;
+            });
+
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900');
+
+            if (missingInput) {
+                fb.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+                fb.innerHTML = '⚠️ <strong>Bitte fülle zuerst alle Felder aus</strong>, bevor du deine Antwort prüfst.';
+                return;
+            }
+
+            const isCorrect = currentTask.check(values);
+
+            if (!taskSolved) {
+                stats[activeCategory].total++;
+                if (isCorrect) {
+                    stats[activeCategory].correct++;
+                    taskSolved = true;
+                }
+                renderCategoryCards();
+            }
+
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                fb.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>🎉 <strong>Super, alles richtig!</strong> Klicke auf „Neue Aufgabe“, um weiter zu üben.</div>
+                        <button type="button" onclick="generateNewTask()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Weiter →</button>
+                    </div>
+                `;
+                document.getElementById('task-solution').classList.remove('hidden');
+            } else {
+                fb.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                fb.innerHTML = '❌ <strong>Leider noch nicht ganz richtig.</strong> Überprüfe deine Rechnung (achte besonders auf Vorzeichen!) oder nutze den Tipp.';
+            }
+        }
+
+        function toggleHint() {
+            document.getElementById('task-hint').classList.toggle('hidden');
+        }
+
+        function toggleSolution() {
+            document.getElementById('task-solution').classList.toggle('hidden');
+        }
+
+        /* =====================================================================
+           INITIALISIERUNG
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadChecklist();
+            renderCategoryCards();
+            generateNewTask();
+            resizeCanvas();
+            updateExplorer();
+        });
+    </script>
+</body>
+</html>
