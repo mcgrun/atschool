@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Data Manager – mcgrun/data</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens & GitHub Dark / Slate Theme
+       ========================================================================== */
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c2128;
+      --bg-hover: #21262d;
+      --bg-active: #282e36;
+      --border-default: #30363d;
+      --border-muted: #21262d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent-blue: #58a6ff;
+      --accent-blue-bg: rgba(88, 166, 255, 0.14);
+      --accent-green: #2ea043;
+      --accent-green-hover: #3fb950;
+      --accent-green-bg: rgba(46, 160, 67, 0.16);
+      --accent-red: #f85149;
+      --accent-red-bg: rgba(248, 81, 73, 0.14);
+      --accent-yellow: #d29922;
+      --accent-yellow-bg: rgba(210, 153, 34, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       App Shell & Topbar
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .app-logo svg {
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .repo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--bg-hover);
+      border: 1px solid var(--border-default);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .status-btn.disconnected {
+      background-color: var(--accent-yellow-bg);
+      color: var(--accent-yellow);
+      border: 1px solid rgba(210, 153, 34, 0.4);
+    }
+
+    .status-btn.connected {
+      background-color: var(--accent-green-bg);
+      color: var(--accent-green-hover);
+      border: 1px solid rgba(46, 160, 67, 0.4);
+    }
+
+    .status-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    /* ==========================================================================
+       Buttons & Form Controls
+       ========================================================================== */
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--bg-active);
+      border-color: #484f58;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background-color: var(--accent-green);
+      border-color: rgba(240, 246, 252, 0.12);
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-green-hover);
+    }
+
+    button.btn-danger {
+      background-color: transparent;
+      border-color: rgba(248, 81, 73, 0.45);
+      color: var(--accent-red);
+    }
+
+    button.btn-danger:hover:not(:disabled) {
+      background-color: var(--accent-red-bg);
+      border-color: var(--accent-red);
+    }
+
+    button.btn-icon {
+      padding: 6px;
+      min-width: 30px;
+      min-height: 30px;
+    }
+
+    button.btn-ghost {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 5px;
+    }
+
+    button.btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-active);
+      color: var(--text-primary);
+      border-color: transparent;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    textarea {
+      font-family: inherit;
+      font-size: 13px;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.18);
+    }
+
+    .input-with-btn {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ==========================================================================
+       Dual-Pane Layout (Desktop > 820px: 50/50 | Mobile <= 820px: gestapelt)
+       ========================================================================== */
+    .panes-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background-color: var(--bg-canvas);
+      position: relative;
+    }
+
+    .pane:first-child {
+      border-right: 1px solid var(--border-default);
+    }
+
+    .pane-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      flex-shrink: 0;
+    }
+
+    .pane-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pane-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .breadcrumbs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .crumb-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-blue);
+      padding: 2px 5px;
+      font-size: 12px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .crumb-btn:hover {
+      background-color: var(--accent-blue-bg);
+      text-decoration: underline;
+    }
+
+    .crumb-current {
+      color: var(--text-primary);
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .search-input {
+      width: 165px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       File List & Rows
+       ========================================================================== */
+    .pane-body {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+      position: relative;
+    }
+
+    .file-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--border-muted);
+      transition: background-color 0.1s ease;
+      min-height: 40px;
+    }
+
+    .file-row:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .file-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .file-icon {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+    }
+
+    .file-icon.folder { color: var(--accent-blue); }
+    .file-icon.file   { color: var(--text-secondary); }
+    .file-icon.image  { color: #a371f7; }
+    .file-icon.code   { color: #3fb950; }
+
+    .file-name {
+      font-size: 13px;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-row.is-folder .file-name {
+      font-weight: 500;
+    }
+
+    .file-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .file-actions button {
+      padding: 5px;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .file-actions button.action-transfer:hover {
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-bg);
+    }
+
+    .file-actions button.action-delete:hover {
+      color: var(--accent-red);
+      background-color: var(--accent-red-bg);
+    }
+
+    /* ==========================================================================
+       Inline Auth Card (direkt im GitHub-Fenster)
+       ========================================================================== */
+    .auth-card-wrap {
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100%;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .auth-card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-blue-bg);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .auth-card-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .auth-card-header p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .auth-error-banner {
+      background-color: var(--accent-red-bg);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      color: #ff948f;
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .auth-row-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      accent-color: var(--accent-blue);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .perm-hint {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-muted);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .perm-hint code {
+      font-family: var(--font-mono);
+      background-color: var(--bg-hover);
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: var(--text-primary);
+    }
+
+    /* Empty / Loading States */
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      color: var(--text-secondary);
+      gap: 10px;
+      height: 100%;
+      min-height: 180px;
+    }
+
+    .state-box svg {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .state-box h3 {
+      font-size: 14px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .state-box p {
+      font-size: 12.5px;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid var(--border-default);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      position: absolute;
+      inset: 8px;
+      background-color: rgba(13, 17, 23, 0.9);
+      border: 2px dashed var(--accent-blue);
+      border-radius: var(--radius-md);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 20;
+      pointer-events: none;
+      color: var(--accent-blue);
+      font-weight: 600;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .pane.drag-over .drop-overlay {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       Modals
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(1, 4, 9, 0.75);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal.modal-lg {
+      max-width: 820px;
+      height: 82dvh;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-default);
+      background-color: var(--bg-elevated);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-default);
+      background-color: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .editor-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      resize: none;
+      tab-size: 2;
+    }
+
+    .preview-image-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      flex: 1;
+      overflow: auto;
+    }
+
+    .preview-image-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       Toast Notifications
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-left: 3px solid var(--accent-blue);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.2s ease-out;
+      max-width: 380px;
+    }
+
+    .toast.success { border-left-color: var(--accent-green-hover); }
+    .toast.error   { border-left-color: var(--accent-red); }
+    .toast.warning { border-left-color: var(--accent-yellow); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       Responsive: Mobile / Small Screens (<= 820px)
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .panes-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+
+      .pane:first-child {
+        border-right: none;
+        border-bottom: 2px solid var(--border-default);
+      }
+
+      .topbar {
+        padding: 8px 12px;
+      }
+
+      .repo-badge {
+        display: none;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+
+      .auth-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .file-row {
+        padding: 8px 12px;
+      }
+
+      .file-actions button {
+        min-width: 34px;
+        min-height: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== KOPFZEILE ==================== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="app-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+            <path d="M9 18c-4.51 2-5-2-7-2"/>
+          </svg>
+          <span>GitHub Data Manager</span>
+        </div>
+        <span id="repo-badge" class="repo-badge" title="Aktuelles Repository">mcgrun/data</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-status-auth" class="status-btn disconnected" title="GitHub-Token konfigurieren">
+          <span class="status-dot"></span>
+          <span id="status-auth-text">Token setzen</span>
+        </button>
+        <button id="btn-logout" class="btn-ghost" title="Token entfernen / Abmelden" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" x2="9" y1="12" y2="12"/>
+          </svg>
+          <span>Abmelden</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== DUAL-PANE HAUPTBEREICH ==================== -->
+    <main class="panes-container">
+      <!-- LINKES / OBERES FENSTER: GITHUB -->
+      <section class="pane" id="gh-pane" aria-label="GitHub Verzeichnis">
+        <div class="pane-header">
+          <div class="pane-title-row">
+            <div class="pane-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+              </svg>
+              <span id="gh-pane-title">GitHub: mcgrun/data</span>
+            </div>
+            <div class="pane-actions">
+              <button id="btn-gh-up" class="btn-icon" title="Eine Ebene höher (..)" disabled>..</button>
+              <button id="btn-gh-refresh" class="btn-icon" title="Aktualisieren">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                  <path d="M21 3v5h-5"/>
+                </svg>
+              </button>
+              <button id="btn-gh-new" class="btn-primary" title="Neue Textdatei auf GitHub anlegen">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                <span>Neue Datei</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pane-toolbar" id="gh-toolbar">
+            <nav id="gh-breadcrumbs" class="breadcrumbs" aria-label="GitHub Pfad"></nav>
+            <input type="search" id="gh-search" class="search-input" placeholder="GitHub filtern..." aria-label="GitHub Dateien filtern">
+          </div>
+        </div>
+
+        <div class="pane-body" id="gh-body">
+          <!-- Wird dynamisch mit Inline-Login oder Dateiliste befüllt -->
+        </div>
+
+        <div class="drop-overlay">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" x2="12" y1="3" y2="15"/>
+          </svg>
+          <span>Dateien hier ablegen zum direkten Upload nach GitHub</span>
+        </div>
+      </section>
+
+      <!-- RECHTES / UNTERES FENSTER: LOKAL -->
+      <section class="pane" id="local-pane" aria-label="Lokales Verzeichnis">
+        <div class="pane-header">
+          <div class="pane-title-row">
+            <div class="pane-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green-hover)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="3" rx="2"/>
+                <line x1="8" x2="16" y1="21" y2="21"/>
+                <line x1="12" x2="12" y1="17" y2="21"/>
+              </svg>
+              <span>Lokal</span>
+            </div>
+            <div class="pane-actions">
+              <button id="btn-local-docs" title="Lokalen Ordner 'Dokumente' öffnen">Dokumente</button>
+              <button id="btn-local-downloads" title="Lokalen Ordner 'Downloads' öffnen">Downloads</button>
+              <button id="btn-local-pick-files" title="Dateien manuell auswählen (Fallback)">Dateien wählen</button>
+              <button id="btn-local-up" class="btn-icon" title="Eine Ebene höher (..)" style="display:none;" disabled>..</button>
+              <button id="btn-local-refresh" class="btn-icon" title="Lokalen Ordner aktualisieren" style="display:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                  <path d="M21 3v5h-5"/>
+                </svg>
+              </button>
+              <input type="file" id="local-file-input" multiple style="display:none;">
+            </div>
+          </div>
+
+          <div class="pane-toolbar" id="local-toolbar" style="display:none;">
+            <nav id="local-breadcrumbs" class="breadcrumbs" aria-label="Lokaler Pfad"></nav>
+            <input type="search" id="local-search" class="search-input" placeholder="Lokal filtern..." aria-label="Lokale Dateien filtern">
+          </div>
+        </div>
+
+        <div class="pane-body" id="local-body">
+          <!-- Wird dynamisch befüllt -->
+        </div>
+
+        <div class="drop-overlay">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" x2="12" y1="3" y2="15"/>
+          </svg>
+          <span>Lokale Dateien hier ablegen</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: VORSCHAU & EDITOR ==================== -->
+  <div class="modal-backdrop" id="modal-preview" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="preview-title">Datei</div>
+        <button class="btn-ghost" data-close-modal="modal-preview" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body" id="preview-body"></div>
+      <div class="modal-footer" id="preview-footer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEUE DATEI ==================== -->
+  <div class="modal-backdrop" id="modal-new-file" role="dialog" aria-modal="true" aria-labelledby="new-file-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="new-file-title">Neue Datei auf GitHub erstellen</div>
+        <button class="btn-ghost" data-close-modal="modal-new-file" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="new-file-name">Dateiname (optional mit Unterordner, z. B. <code>notizen/todo.md</code>)</label>
+          <input type="text" id="new-file-name" placeholder="beispiel.json">
+        </div>
+        <div class="form-group">
+          <label for="new-file-content">Inhalt</label>
+          <textarea id="new-file-content" rows="8" style="font-family:var(--font-mono);" placeholder="Inhalt der neuen Datei..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="new-file-commit">Commit-Nachricht</label>
+          <input type="text" id="new-file-commit" placeholder="Neue Datei erstellt">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button data-close-modal="modal-new-file">Abbrechen</button>
+        <button id="btn-create-file" class="btn-primary">Erstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BESTÄTIGUNG ==================== -->
+  <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title">Bestätigen</div>
+        <button class="btn-ghost" id="btn-confirm-close" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="color:var(--text-primary); font-size:13.5px;"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel">Abbrechen</button>
+        <button id="btn-confirm-ok" class="btn-danger">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         Konfiguration & App-State
+         ======================================================================== */
+      const STORAGE_KEY = 'gh_data_manager_settings_v2';
+
+      const state = {
+        settings: {
+          repoFull: 'mcgrun/data',
+          branch: '', // Leer = automatischer Default-Branch von GitHub
+          token: '',
+          rememberToken: true
+        },
+        gh: {
+          connected: false,
+          path: '',
+          items: [],
+          filter: '',
+          loading: false
+        },
+        local: {
+          mode: 'none',       // 'none' | 'fsa' | 'fallback'
+          dirStack: [],       // Array von { name, handle }
+          items: [],
+          filter: '',
+          writable: false
+        }
+      };
+
+      /* ========================================================================
+         DOM-Referenzen
+         ======================================================================== */
+      const el = {
+        repoBadge: document.getElementById('repo-badge'),
+        btnStatusAuth: document.getElementById('btn-status-auth'),
+        statusAuthText: document.getElementById('status-auth-text'),
+        btnLogout: document.getElementById('btn-logout'),
+
+        // GitHub Pane
+        ghPane: document.getElementById('gh-pane'),
+        ghPaneTitle: document.getElementById('gh-pane-title'),
+        btnGhUp: document.getElementById('btn-gh-up'),
+        btnGhRefresh: document.getElementById('btn-gh-refresh'),
+        btnGhNew: document.getElementById('btn-gh-new'),
+        ghToolbar: document.getElementById('gh-toolbar'),
+        ghBreadcrumbs: document.getElementById('gh-breadcrumbs'),
+        ghSearch: document.getElementById('gh-search'),
+        ghBody: document.getElementById('gh-body'),
+
+        // Local Pane
+        localPane: document.getElementById('local-pane'),
+        btnLocalDocs: document.getElementById('btn-local-docs'),
+        btnLocalDownloads: document.getElementById('btn-local-downloads'),
+        btnLocalPickFiles: document.getElementById('btn-local-pick-files'),
+        btnLocalUp: document.getElementById('btn-local-up'),
+        btnLocalRefresh: document.getElementById('btn-local-refresh'),
+        localFileInput: document.getElementById('local-file-input'),
+        localToolbar: document.getElementById('local-toolbar'),
+        localBreadcrumbs: document.getElementById('local-breadcrumbs'),
+        localSearch: document.getElementById('local-search'),
+        localBody: document.getElementById('local-body'),
+
+        // Modals
+        modalPreview: document.getElementById('modal-preview'),
+        previewTitle: document.getElementById('preview-title'),
+        previewBody: document.getElementById('preview-body'),
+        previewFooter: document.getElementById('preview-footer'),
+
+        modalNewFile: document.getElementById('modal-new-file'),
+        newFileName: document.getElementById('new-file-name'),
+        newFileContent: document.getElementById('new-file-content'),
+        newFileCommit: document.getElementById('new-file-commit'),
+        btnCreateFile: document.getElementById('btn-create-file'),
+
+        modalConfirm: document.getElementById('modal-confirm'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmClose: document.getElementById('btn-confirm-close'),
+
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      /* ========================================================================
+         Inline-SVG Icons
+         ======================================================================== */
+      const ICONS = {
+        folder: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.9"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>`,
+        file: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+        image: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`,
+        code: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+        eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+        toLocal: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+        toGithub: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`,
+        trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+        key: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`
+      };
+
+      /* ========================================================================
+         Hilfsfunktionen (Formatierung, UTF-8 / Base64, Dateitypen)
+         ======================================================================== */
+      function formatBytes(bytes) {
+        if (bytes === undefined || bytes === null) return '';
+        if (bytes === 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(1024));
+        return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+      }
+
+      function getFileExtension(name) {
+        const idx = name.lastIndexOf('.');
+        return idx > 0 ? name.slice(idx + 1).toLowerCase() : '';
+      }
+
+      function isImageFile(name) {
+        return ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(getFileExtension(name));
+      }
+
+      function isTextFile(name) {
+        const ext = getFileExtension(name);
+        const textExts = [
+          'txt', 'md', 'markdown', 'json', 'csv', 'xml', 'yaml', 'yml', 'toml', 'ini', 'env',
+          'js', 'mjs', 'cjs', 'ts', 'jsx', 'tsx', 'html', 'htm', 'css', 'scss', 'less',
+          'py', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'sh', 'bash', 'sql', 'log', 'gitignore'
+        ];
+        return textExts.includes(ext) || !ext;
+      }
+
+      function getFileIcon(item) {
+        if (item.type === 'dir') return { html: ICONS.folder, cls: 'folder' };
+        if (isImageFile(item.name)) return { html: ICONS.image, cls: 'image' };
+        if (isTextFile(item.name)) return { html: ICONS.code, cls: 'code' };
+        return { html: ICONS.file, cls: 'file' };
+      }
+
+      function bytesToBase64(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const chunk = bytes.subarray(i, i + chunkSize);
+          binary += String.fromCharCode.apply(null, chunk);
+        }
+        return btoa(binary);
+      }
+
+      function utf8ToBase64(str) {
+        return bytesToBase64(new TextEncoder().encode(str));
+      }
+
+      function base64ToBytes(b64) {
+        const clean = b64.replace(/\s/g, '');
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function encodeGitHubPath(path) {
+        return path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function parseRepoFull() {
+        const clean = (state.settings.repoFull || 'mcgrun/data').trim().replace(/^\/+|\/+$/g, '');
+        const parts = clean.split('/');
+        return {
+          owner: parts[0] || 'mcgrun',
+          repo: parts[1] || 'data'
+        };
+      }
+
+      /* ========================================================================
+         Toast & Modal Steuerung
+         ======================================================================== */
+      function showToast(message, type = 'info', duration = 3800) {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, duration);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function showConfirm(title, message, okText = 'Bestätigen', isDanger = true) {
+        return new Promise((resolve) => {
+          el.confirmTitle.textContent = title;
+          el.confirmMessage.textContent = message;
+          el.btnConfirmOk.textContent = okText;
+          el.btnConfirmOk.className = isDanger ? 'btn-danger' : 'btn-primary';
+          openModal('modal-confirm');
+
+          const cleanup = (result) => {
+            closeModal('modal-confirm');
+            el.btnConfirmOk.onclick = null;
+            el.btnConfirmCancel.onclick = null;
+            el.btnConfirmClose.onclick = null;
+            resolve(result);
+          };
+
+          el.btnConfirmOk.onclick = () => cleanup(true);
+          el.btnConfirmCancel.onclick = () => cleanup(false);
+          el.btnConfirmClose.onclick = () => cleanup(false);
+        });
+      }
+
+      /* ========================================================================
+         Einstellungen & Status (localStorage sicher gekapselt)
+         ======================================================================== */
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.settings = { ...state.settings, ...parsed };
+          }
+        } catch (err) {
+          // Strenge Browser-Sandboxen / Private Mode abfangen
+          console.warn('localStorage nicht verfügbar:', err);
+        }
+        updateHeaderUI();
+      }
+
+      function persistSettings() {
+        try {
+          const toSave = {
+            repoFull: state.settings.repoFull,
+            branch: state.settings.branch,
+            rememberToken: state.settings.rememberToken,
+            token: state.settings.rememberToken ? state.settings.token : ''
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (err) {
+          console.warn('Einstellungen konnten nicht in localStorage gespeichert werden:', err);
+        }
+      }
+
+      function clearTokenAndLogout() {
+        state.settings.token = '';
+        state.gh.connected = false;
+        state.gh.items = [];
+        state.gh.path = '';
+        persistSettings();
+        updateHeaderUI();
+        renderInlineAuthCard('Du wurdest abgemeldet. Bitte gib einen GitHub Personal Access Token ein, um dich wieder zu verbinden.');
+        showToast('Token entfernt und abgemeldet.', 'info');
+      }
+
+      function updateHeaderUI() {
+        const { owner, repo } = parseRepoFull();
+        const branchLabel = state.settings.branch ? ` (${state.settings.branch})` : ' (Standard-Branch)';
+        el.repoBadge.textContent = `${owner}/${repo}${branchLabel}`;
+        el.ghPaneTitle.textContent = `GitHub: ${owner}/${repo}`;
+
+        if (state.gh.connected && state.settings.token) {
+          el.btnStatusAuth.className = 'status-btn connected';
+          el.statusAuthText.textContent = 'Verbunden';
+          el.btnLogout.style.display = 'inline-flex';
+        } else if (state.settings.token) {
+          el.btnStatusAuth.className = 'status-btn disconnected';
+          el.statusAuthText.textContent = 'Token prüfen';
+          el.btnLogout.style.display = 'inline-flex';
+        } else {
+          el.btnStatusAuth.className = 'status-btn disconnected';
+          el.statusAuthText.textContent = 'Token setzen';
+          el.btnLogout.style.display = 'none';
+        }
+      }
+
+      /* ========================================================================
+         Inline-Anmeldekarte (direkt im GitHub-Fenster)
+         ======================================================================== */
+      function renderInlineAuthCard(errorMessage = '') {
+        el.ghToolbar.style.display = 'none';
+        el.btnGhUp.disabled = true;
+
+        el.ghBody.innerHTML = `
+          <div class="auth-card-wrap">
+            <form class="auth-card" id="inline-auth-form">
+              <div class="auth-card-header">
+                <div class="auth-card-icon">${ICONS.key}</div>
+                <div>
+                  <h3>Mit GitHub verbinden</h3>
+                  <p>Für das Repository <strong>${escapeHtml(state.settings.repoFull)}</strong> wird ein Personal Access Token benötigt.</p>
+                </div>
+              </div>
+
+              ${errorMessage ? `<div class="auth-error-banner">${escapeHtml(errorMessage)}</div>` : ''}
+
+              <div class="form-group">
+                <label for="auth-token">GitHub Personal Access Token (PAT)</label>
+                <div class="input-with-btn">
+                  <input type="password" id="auth-token" placeholder="ghp_... oder github_pat_..." value="${escapeHtml(state.settings.token)}" autocomplete="off" required>
+                  <button type="button" id="btn-toggle-token" title="Token anzeigen/verbergen">Anzeigen</button>
+                </div>
+              </div>
+
+              <div class="auth-row-2">
+                <div class="form-group">
+                  <label for="auth-repo">Repository (owner/repo)</label>
+                  <input type="text" id="auth-repo" placeholder="mcgrun/data" value="${escapeHtml(state.settings.repoFull)}">
+                </div>
+                <div class="form-group">
+                  <label for="auth-branch">Branch (optional)</label>
+                  <input type="text" id="auth-branch" placeholder="Auto (Default)" value="${escapeHtml(state.settings.branch)}">
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="auth-remember" ${state.settings.rememberToken ? 'checked' : ''}>
+                <span>Token lokal im Browser speichern (localStorage)</span>
+              </label>
+
+              <button type="submit" class="btn-primary" style="width:100%; padding:9px;">
+                Verbinden &amp; Verzeichnis laden
+              </button>
+
+              <div class="perm-hint">
+                <strong>Benötigte Berechtigung:</strong><br>
+                • <strong>Fine-grained Token:</strong> Repository <code>mcgrun/data</code> &rarr; Permissions &rarr; <code>Contents: Read and write</code><br>
+                • <strong>Classic Token:</strong> Scope <code>repo</code>
+              </div>
+            </form>
+          </div>
+        `;
+
+        const form = document.getElementById('inline-auth-form');
+        const tokenInput = document.getElementById('auth-token');
+        const toggleBtn = document.getElementById('btn-toggle-token');
+
+        toggleBtn.onclick = () => {
+          const isPw = tokenInput.type === 'password';
+          tokenInput.type = isPw ? 'text' : 'password';
+          toggleBtn.textContent = isPw ? 'Verbergen' : 'Anzeigen';
+        };
+
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const newToken = tokenInput.value.trim();
+          const newRepo = document.getElementById('auth-repo').value.trim() || 'mcgrun/data';
+          const newBranch = document.getElementById('auth-branch').value.trim();
+          const remember = document.getElementById('auth-remember').checked;
+
+          state.settings.token = newToken;
+          state.settings.repoFull = newRepo;
+          state.settings.branch = newBranch;
+          state.settings.rememberToken = remember;
+          persistSettings();
+          updateHeaderUI();
+          loadGitHubDirectory('');
+        };
+      }
+
+      /* ========================================================================
+         GitHub REST API Client
+         ======================================================================== */
+      async function ghFetch(endpoint, options = {}) {
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(options.headers || {})
+        };
+        if (state.settings.token) {
+          headers['Authorization'] = `Bearer ${state.settings.token}`;
+        }
+
+        const res = await fetch(endpoint, {
+          ...options,
+          headers,
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          let apiMsg = '';
+          try {
+            const errJson = await res.json();
+            apiMsg = errJson.message || '';
+          } catch (_) {}
+
+          const remaining = res.headers.get('X-RateLimit-Remaining');
+          const err = new Error();
+          err.status = res.status;
+
+          if (res.status === 401) {
+            err.message = 'Token ungültig oder abgelaufen (401). Bitte prüfe deinen GitHub Personal Access Token.';
+          } else if (res.status === 403 && remaining === '0') {
+            err.message = 'GitHub API Rate-Limit erreicht (403). Bitte verbinde dich mit einem Personal Access Token.';
+          } else if (res.status === 403) {
+            err.message = `Zugriff verweigert (403): Fehlende Berechtigung für "${state.settings.repoFull}" (${apiMsg || 'Contents: Read and write erforderlich'}).`;
+          } else if (res.status === 404) {
+            err.message = state.settings.token
+              ? `Nicht gefunden (404): Repository "${state.settings.repoFull}", Branch oder Pfad existiert nicht – oder dem Token fehlt der Zugriff auf dieses private Repository.`
+              : `Nicht gefunden (404): "${state.settings.repoFull}" ist vermutlich ein privates Repository und benötigt einen Access Token.`;
+          } else {
+            err.message = `GitHub API Fehler (${res.status}): ${apiMsg || res.statusText}`;
+          }
+          throw err;
+        }
+
+        if (res.status === 204) return null;
+        return res.json();
+      }
+
+      function buildContentsUrl(path = '', withRef = true) {
+        const { owner, repo } = parseRepoFull();
+        const encoded = encodeGitHubPath(path);
+        const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents${encoded ? '/' + encoded : ''}`;
+        // Nur ?ref=... anhängen, wenn explizit ein Branch eingetragen wurde (sonst automatischer Default-Branch)
+        if (withRef && state.settings.branch) {
+          return `${base}?ref=${encodeURIComponent(state.settings.branch)}`;
+        }
+        return base;
+      }
+
+      async function loadGitHubDirectory(path = '') {
+        if (!state.settings.token) {
+          state.gh.connected = false;
+          updateHeaderUI();
+          renderInlineAuthCard();
+          return;
+        }
+
+        state.gh.path = path;
+        state.gh.loading = true;
+        el.ghToolbar.style.display = 'flex';
+        renderGitHubBreadcrumbs();
+        el.btnGhUp.disabled = !path;
+        el.ghBody.innerHTML = `<div class="state-box"><div class="spinner"></div><p>Lade GitHub-Verzeichnis...</p></div>`;
+
+        try {
+          const data = await ghFetch(buildContentsUrl(path, true));
+          const items = Array.isArray(data) ? data : [data];
+
+          items.sort((a, b) => {
+            if (a.type === 'dir' && b.type !== 'dir') return -1;
+            if (a.type !== 'dir' && b.type === 'dir') return 1;
+            return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+          });
+
+          state.gh.connected = true;
+          state.gh.items = items;
+          updateHeaderUI();
+          renderGitHubList();
+        } catch (err) {
+          state.gh.items = [];
+          if ([401, 403, 404].includes(err.status)) {
+            state.gh.connected = false;
+            updateHeaderUI();
+            renderInlineAuthCard(err.message);
+          } else {
+            el.ghBody.innerHTML = `
+              <div class="state-box">
+                <h3>Fehler beim Laden</h3>
+                <p>${escapeHtml(err.message)}</p>
+                <button id="btn-gh-retry">Erneut versuchen</button>
+              </div>
+            `;
+            const retryBtn = document.getElementById('btn-gh-retry');
+            if (retryBtn) retryBtn.onclick = () => loadGitHubDirectory(state.gh.path);
+          }
+        } finally {
+          state.gh.loading = false;
+        }
+      }
+
+      function renderGitHubBreadcrumbs() {
+        const { repo } = parseRepoFull();
+        const parts = state.gh.path.split('/').filter(Boolean);
+        let html = `<button class="crumb-btn" data-gh-path="">${escapeHtml(repo)}</button>`;
+        let acc = '';
+        parts.forEach((part, idx) => {
+          acc += (acc ? '/' : '') + part;
+          html += `<span class="crumb-sep">/</span>`;
+          if (idx === parts.length - 1) {
+            html += `<span class="crumb-current">${escapeHtml(part)}</span>`;
+          } else {
+            html += `<button class="crumb-btn" data-gh-path="${escapeHtml(acc)}">${escapeHtml(part)}</button>`;
+          }
+        });
+        el.ghBreadcrumbs.innerHTML = html;
+
+        el.ghBreadcrumbs.querySelectorAll('.crumb-btn').forEach((btn) => {
+          btn.onclick = () => loadGitHubDirectory(btn.dataset.ghPath);
+        });
+      }
+
+      function renderGitHubList() {
+        const filter = state.gh.filter.trim().toLowerCase();
+        const filtered = filter
+          ? state.gh.items.filter((it) => it.name.toLowerCase().includes(filter))
+          : state.gh.items;
+
+        if (filtered.length === 0) {
+          el.ghBody.innerHTML = `
+            <div class="state-box">
+              <h3>${filter ? 'Keine Treffer' : 'Verzeichnis ist leer'}</h3>
+              <p>${filter ? `Keine Dateien passend zu "${escapeHtml(filter)}".` : 'Lege eine neue Datei an oder ziehe Dateien per Drag & Drop hierher.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = 'file-list';
+
+        filtered.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = `file-row ${item.type === 'dir' ? 'is-folder' : 'is-file'}`;
+          const icon = getFileIcon(item);
+
+          const mainDiv = document.createElement('div');
+          mainDiv.className = 'file-main';
+          mainDiv.innerHTML = `
+            <span class="file-icon ${icon.cls}">${icon.html}</span>
+            <span class="file-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+          `;
+
+          mainDiv.onclick = item.type === 'dir'
+            ? () => loadGitHubDirectory(item.path)
+            : () => openGitHubPreview(item);
+
+          li.appendChild(mainDiv);
+
+          if (item.type !== 'dir') {
+            const meta = document.createElement('span');
+            meta.className = 'file-meta';
+            meta.textContent = formatBytes(item.size);
+            li.appendChild(meta);
+
+            const actions = document.createElement('div');
+            actions.className = 'file-actions';
+
+            const btnView = document.createElement('button');
+            btnView.className = 'btn-ghost';
+            btnView.title = 'Ansehen / Bearbeiten';
+            btnView.innerHTML = ICONS.eye;
+            btnView.onclick = () => openGitHubPreview(item);
+
+            const btnCopy = document.createElement('button');
+            btnCopy.className = 'btn-ghost action-transfer';
+            btnCopy.title = state.local.mode === 'fsa' && state.local.writable
+              ? 'Direkt in den geöffneten lokalen Ordner kopieren'
+              : 'Herunterladen';
+            btnCopy.innerHTML = ICONS.toLocal;
+            btnCopy.onclick = () => downloadGitHubFile(item);
+
+            const btnDel = document.createElement('button');
+            btnDel.className = 'btn-ghost action-delete';
+            btnDel.title = 'Auf GitHub löschen';
+            btnDel.innerHTML = ICONS.trash;
+            btnDel.onclick = () => deleteGitHubFile(item);
+
+            actions.append(btnView, btnCopy, btnDel);
+            li.appendChild(actions);
+          }
+
+          ul.appendChild(li);
+        });
+
+        el.ghBody.innerHTML = '';
+        el.ghBody.appendChild(ul);
+      }
+
+      /* ========================================================================
+         GitHub Datei-Aktionen (Vorschau, Bearbeiten, Download, Löschen, Neu)
+         ======================================================================== */
+      async function fetchGitHubFileBytes(item) {
+        const data = await ghFetch(buildContentsUrl(item.path, true));
+        if (data.content) {
+          return { bytes: base64ToBytes(data.content), sha: data.sha, data };
+        }
+        if (data.download_url) {
+          const res = await fetch(data.download_url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Datei konnte nicht heruntergeladen werden.');
+          const buf = await res.arrayBuffer();
+          return { bytes: new Uint8Array(buf), sha: data.sha, data };
+        }
+        throw new Error('Dateiinhalt konnte nicht gelesen werden.');
+      }
+
+      async function openGitHubPreview(item) {
+        el.previewTitle.textContent = `GitHub: ${item.path}`;
+        el.previewBody.innerHTML = `<div class="state-box"><div class="spinner"></div><p>Lade Datei...</p></div>`;
+        el.previewFooter.innerHTML = `<button data-close-modal="modal-preview">Schließen</button>`;
+        openModal('modal-preview');
+
+        try {
+          const { bytes, sha } = await fetchGitHubFileBytes(item);
+
+          if (isImageFile(item.name)) {
+            const url = URL.createObjectURL(new Blob([bytes]));
+            el.previewBody.innerHTML = `<div class="preview-image-wrap"><img src="${url}" alt="${escapeHtml(item.name)}"></div>`;
+            return;
+          }
+
+          if (isTextFile(item.name)) {
+            const text = new TextDecoder('utf-8').decode(bytes);
+            const textarea = document.createElement('textarea');
+            textarea.className = 'editor-textarea';
+            textarea.value = text;
+            textarea.spellcheck = false;
+            el.previewBody.innerHTML = '';
+            el.previewBody.appendChild(textarea);
+
+            const commitInput = document.createElement('input');
+            commitInput.type = 'text';
+            commitInput.placeholder = `Update ${item.name}`;
+            commitInput.value = `Update ${item.name}`;
+            commitInput.style.flex = '1';
+            commitInput.style.minWidth = '180px';
+
+            const btnSave = document.createElement('button');
+            btnSave.className = 'btn-primary';
+            btnSave.textContent = 'Auf GitHub speichern';
+            btnSave.onclick = async () => {
+              btnSave.disabled = true;
+              btnSave.textContent = 'Speichere...';
+              try {
+                const payload = {
+                  message: commitInput.value.trim() || `Update ${item.name}`,
+                  content: utf8ToBase64(textarea.value),
+                  sha
+                };
+                if (state.settings.branch) payload.branch = state.settings.branch;
+
+                await ghFetch(buildContentsUrl(item.path, false), {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+                showToast(`"${item.name}" erfolgreich gespeichert.`, 'success');
+                closeModal('modal-preview');
+                loadGitHubDirectory(state.gh.path);
+              } catch (err) {
+                showToast(err.message, 'error', 5000);
+                btnSave.disabled = false;
+                btnSave.textContent = 'Auf GitHub speichern';
+              }
+            };
+
+            const btnClose = document.createElement('button');
+            btnClose.textContent = 'Schließen';
+            btnClose.onclick = () => closeModal('modal-preview');
+
+            el.previewFooter.innerHTML = '';
+            el.previewFooter.append(commitInput, btnClose, btnSave);
+          } else {
+            el.previewBody.innerHTML = `
+              <div class="state-box">
+                <h3>Binärdatei (${formatBytes(bytes.length)})</h3>
+                <p>Für diesen Dateityp ist keine Text- oder Bildvorschau verfügbar.</p>
+              </div>
+            `;
+          }
+        } catch (err) {
+          el.previewBody.innerHTML = `<div class="state-box"><h3>Fehler</h3><p>${escapeHtml(err.message)}</p></div>`;
+        }
+      }
+
+      async function downloadGitHubFile(item) {
+        try {
+          showToast(`Lade "${item.name}"...`, 'info', 1800);
+          const { bytes } = await fetchGitHubFileBytes(item);
+
+          if (state.local.mode === 'fsa' && state.local.writable && state.local.dirStack.length > 0) {
+            const currentDirHandle = state.local.dirStack[state.local.dirStack.length - 1].handle;
+            const fileHandle = await currentDirHandle.getFileHandle(item.name, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(bytes);
+            await writable.close();
+            showToast(`"${item.name}" direkt in den lokalen Ordner kopiert.`, 'success');
+            await loadLocalDirectory();
+            return;
+          }
+
+          const url = URL.createObjectURL(new Blob([bytes]));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = item.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast(`Download für "${item.name}" gestartet.`, 'success');
+        } catch (err) {
+          showToast(`Kopieren fehlgeschlagen: ${err.message}`, 'error', 5000);
+        }
+      }
+
+      async function deleteGitHubFile(item) {
+        const ok = await showConfirm(
+          'Datei auf GitHub löschen',
+          `Möchtest du "${item.path}" wirklich unwiderruflich aus "${state.settings.repoFull}" löschen?`,
+          'Löschen',
+          true
+        );
+        if (!ok) return;
+
+        try {
+          const payload = {
+            message: `Delete ${item.name}`,
+            sha: item.sha
+          };
+          if (state.settings.branch) payload.branch = state.settings.branch;
+
+          await ghFetch(buildContentsUrl(item.path, false), {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          showToast(`"${item.name}" gelöscht.`, 'success');
+          loadGitHubDirectory(state.gh.path);
+        } catch (err) {
+          showToast(err.message, 'error', 5000);
+        }
+      }
+
+      async function createNewGitHubFile() {
+        const rawName = el.newFileName.value.trim().replace(/^\/+/, '');
+        if (!rawName) {
+          showToast('Bitte gib einen Dateinamen ein.', 'warning');
+          return;
+        }
+
+        const targetPath = state.gh.path ? `${state.gh.path}/${rawName}` : rawName;
+        const payload = {
+          message: el.newFileCommit.value.trim() || `Create ${rawName}`,
+          content: utf8ToBase64(el.newFileContent.value)
+        };
+        if (state.settings.branch) payload.branch = state.settings.branch;
+
+        el.btnCreateFile.disabled = true;
+        try {
+          await ghFetch(buildContentsUrl(targetPath, false), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          showToast(`"${rawName}" erfolgreich erstellt.`, 'success');
+          closeModal('modal-new-file');
+          el.newFileName.value = '';
+          el.newFileContent.value = '';
+          el.newFileCommit.value = '';
+          loadGitHubDirectory(state.gh.path);
+        } catch (err) {
+          showToast(err.message, 'error', 5000);
+        } finally {
+          el.btnCreateFile.disabled = false;
+        }
+      }
+
+      async function uploadFileObjectToGitHub(file) {
+        if (!state.settings.token) {
+          showToast('Bitte verbinde dich zuerst mit deinem GitHub-Token.', 'warning', 4000);
+          renderInlineAuthCard();
+          return;
+        }
+
+        const targetPath = state.gh.path ? `${state.gh.path}/${file.name}` : file.name;
+        let existingSha = null;
+
+        try {
+          const existing = await ghFetch(buildContentsUrl(targetPath, true));
+          if (existing && existing.sha) existingSha = existing.sha;
+        } catch (_) {}
+
+        if (existingSha) {
+          const overwrite = await showConfirm(
+            'Datei überschreiben?',
+            `"${targetPath}" existiert bereits auf GitHub. Möchtest du die Datei überschreiben?`,
+            'Überschreiben',
+            false
+          );
+          if (!overwrite) return;
+        }
+
+        showToast(`Lade "${file.name}" auf GitHub hoch...`, 'info', 2000);
+        const buf = await file.arrayBuffer();
+        const payload = {
+          message: existingSha ? `Update ${file.name}` : `Upload ${file.name}`,
+          content: bytesToBase64(new Uint8Array(buf))
+        };
+        if (existingSha) payload.sha = existingSha;
+        if (state.settings.branch) payload.branch = state.settings.branch;
+
+        await ghFetch(buildContentsUrl(targetPath, false), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        showToast(`"${file.name}" erfolgreich hochgeladen.`, 'success');
+      }
+
+      /* ========================================================================
+         Lokales Verzeichnis (File System Access API + Fallback)
+         ======================================================================== */
+      async function openLocalDirectoryPicker(id, startIn) {
+        if (!('showDirectoryPicker' in window)) {
+          showToast('Direkter Ordnerzugriff wird von diesem Browser nicht unterstützt. Nutze "Dateien wählen".', 'warning', 5000);
+          el.localFileInput.click();
+          return;
+        }
+
+        try {
+          const handle = await window.showDirectoryPicker({
+            id,
+            startIn,
+            mode: 'readwrite'
+          });
+          state.local.mode = 'fsa';
+          state.local.writable = true;
+          state.local.dirStack = [{ name: handle.name, handle }];
+          state.local.filter = '';
+          el.localSearch.value = '';
+          await loadLocalDirectory();
+          if (state.gh.connected) renderGitHubList();
+        } catch (err) {
+          if (err.name === 'SecurityError') {
+            showToast('Ordnerzugriff im eingebetteten Frame blockiert – wechsle zu "Dateien wählen".', 'warning', 4500);
+            el.localFileInput.click();
+          } else if (err.name !== 'AbortError') {
+            showToast(`Ordner konnte nicht geöffnet werden: ${err.message}`, 'error');
+          }
+        }
+      }
+
+      async function loadLocalDirectory() {
+        if (state.local.mode !== 'fsa' || state.local.dirStack.length === 0) {
+          renderLocalEmptyState();
+          return;
+        }
+
+        const currentDir = state.local.dirStack[state.local.dirStack.length - 1].handle;
+        el.localToolbar.style.display = 'flex';
+        el.btnLocalRefresh.style.display = 'inline-flex';
+        el.btnLocalUp.style.display = 'inline-flex';
+        el.btnLocalUp.disabled = state.local.dirStack.length <= 1;
+        renderLocalBreadcrumbs();
+
+        try {
+          const items = [];
+          for await (const [name, handle] of currentDir.entries()) {
+            let size = null;
+            if (handle.kind === 'file') {
+              try {
+                const f = await handle.getFile();
+                size = f.size;
+              } catch (_) {}
+            }
+            items.push({
+              name,
+              type: handle.kind === 'directory' ? 'dir' : 'file',
+              size,
+              handle
+            });
+          }
+
+          items.sort((a, b) => {
+            if (a.type === 'dir' && b.type !== 'dir') return -1;
+            if (a.type !== 'dir' && b.type === 'dir') return 1;
+            return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+          });
+
+          state.local.items = items;
+          renderLocalList();
+        } catch (err) {
+          showToast(`Fehler beim Lesen des lokalen Ordners: ${err.message}`, 'error');
+        }
+      }
+
+      function renderLocalBreadcrumbs() {
+        let html = '';
+        state.local.dirStack.forEach((entry, idx) => {
+          if (idx > 0) html += `<span class="crumb-sep">/</span>`;
+          if (idx === state.local.dirStack.length - 1) {
+            html += `<span class="crumb-current">${escapeHtml(entry.name)}</span>`;
+          } else {
+            html += `<button class="crumb-btn" data-local-idx="${idx}">${escapeHtml(entry.name)}</button>`;
+          }
+        });
+        el.localBreadcrumbs.innerHTML = html;
+
+        el.localBreadcrumbs.querySelectorAll('.crumb-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.localIdx);
+            state.local.dirStack = state.local.dirStack.slice(0, idx + 1);
+            loadLocalDirectory();
+          };
+        });
+      }
+
+      function renderLocalEmptyState() {
+        el.localToolbar.style.display = 'none';
+        el.btnLocalRefresh.style.display = 'none';
+        el.btnLocalUp.style.display = 'none';
+        el.localBody.innerHTML = `
+          <div class="state-box">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+            </svg>
+            <h3>Kein lokales Verzeichnis verbunden</h3>
+            <p>
+              Wähle oben <strong>Dokumente</strong>, <strong>Downloads</strong> oder <strong>Dateien wählen</strong> – oder ziehe Dateien per <strong>Drag &amp; Drop</strong> direkt hierher.
+            </p>
+          </div>
+        `;
+      }
+
+      function renderLocalList() {
+        const filter = state.local.filter.trim().toLowerCase();
+        const filtered = filter
+          ? state.local.items.filter((it) => it.name.toLowerCase().includes(filter))
+          : state.local.items;
+
+        if (filtered.length === 0) {
+          el.localBody.innerHTML = `
+            <div class="state-box">
+              <h3>${filter ? 'Keine Treffer' : 'Ordner ist leer'}</h3>
+              <p>${filter ? `Keine Dateien passend zu "${escapeHtml(filter)}".` : 'Kopiere Dateien von GitHub hierher oder lege lokale Dateien per Drag & Drop ab.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = 'file-list';
+
+        filtered.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = `file-row ${item.type === 'dir' ? 'is-folder' : 'is-file'}`;
+          const icon = getFileIcon(item);
+
+          const mainDiv = document.createElement('div');
+          mainDiv.className = 'file-main';
+          mainDiv.innerHTML = `
+            <span class="file-icon ${icon.cls}">${icon.html}</span>
+            <span class="file-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+          `;
+
+          if (item.type === 'dir') {
+            mainDiv.onclick = () => {
+              state.local.dirStack.push({ name: item.name, handle: item.handle });
+              loadLocalDirectory();
+            };
+          } else {
+            mainDiv.onclick = () => openLocalPreview(item);
+          }
+
+          li.appendChild(mainDiv);
+
+          if (item.type !== 'dir') {
+            const meta = document.createElement('span');
+            meta.className = 'file-meta';
+            meta.textContent = formatBytes(item.size);
+            li.appendChild(meta);
+
+            const actions = document.createElement('div');
+            actions.className = 'file-actions';
+
+            const btnUpload = document.createElement('button');
+            btnUpload.className = 'btn-ghost action-transfer';
+            btnUpload.title = 'In aktuelles GitHub-Verzeichnis hochladen';
+            btnUpload.innerHTML = ICONS.toGithub;
+            btnUpload.onclick = async () => {
+              try {
+                const file = await getLocalFileObject(item);
+                await uploadFileObjectToGitHub(file);
+                loadGitHubDirectory(state.gh.path);
+              } catch (err) {
+                showToast(`Upload fehlgeschlagen: ${err.message}`, 'error', 5000);
+              }
+            };
+
+            const btnView = document.createElement('button');
+            btnView.className = 'btn-ghost';
+            btnView.title = 'Vorschau anzeigen';
+            btnView.innerHTML = ICONS.eye;
+            btnView.onclick = () => openLocalPreview(item);
+
+            actions.append(btnUpload, btnView);
+
+            if (state.local.mode === 'fsa' && state.local.writable) {
+              const btnDel = document.createElement('button');
+              btnDel.className = 'btn-ghost action-delete';
+              btnDel.title = 'Lokal löschen';
+              btnDel.innerHTML = ICONS.trash;
+              btnDel.onclick = () => deleteLocalFile(item);
+              actions.appendChild(btnDel);
+            }
+
+            li.appendChild(actions);
+          }
+
+          ul.appendChild(li);
+        });
+
+        el.localBody.innerHTML = '';
+        el.localBody.appendChild(ul);
+      }
+
+      async function getLocalFileObject(item) {
+        if (item.file) return item.file;
+        if (item.handle) return item.handle.getFile();
+        throw new Error('Datei konnte nicht gelesen werden.');
+      }
+
+      async function openLocalPreview(item) {
+        el.previewTitle.textContent = `Lokal: ${item.name}`;
+        el.previewBody.innerHTML = `<div class="state-box"><div class="spinner"></div><p>Lade Vorschau...</p></div>`;
+        el.previewFooter.innerHTML = `<button data-close-modal="modal-preview">Schließen</button>`;
+        openModal('modal-preview');
+
+        try {
+          const file = await getLocalFileObject(item);
+          if (isImageFile(item.name)) {
+            const url = URL.createObjectURL(file);
+            el.previewBody.innerHTML = `<div class="preview-image-wrap"><img src="${url}" alt="${escapeHtml(item.name)}"></div>`;
+          } else if (isTextFile(item.name)) {
+            const text = await file.text();
+            const textarea = document.createElement('textarea');
+            textarea.className = 'editor-textarea';
+            textarea.value = text;
+            textarea.readOnly = true;
+            el.previewBody.innerHTML = '';
+            el.previewBody.appendChild(textarea);
+          } else {
+            el.previewBody.innerHTML = `
+              <div class="state-box">
+                <h3>Binärdatei (${formatBytes(file.size)})</h3>
+                <p>Keine direkte Vorschau für diesen Dateityp verfügbar.</p>
+              </div>
+            `;
+          }
+        } catch (err) {
+          el.previewBody.innerHTML = `<div class="state-box"><h3>Fehler</h3><p>${escapeHtml(err.message)}</p></div>`;
+        }
+      }
+
+      async function deleteLocalFile(item) {
+        const ok = await showConfirm(
+          'Lokale Datei löschen',
+          `Möchtest du "${item.name}" wirklich aus deinem lokalen Ordner löschen?`,
+          'Lokal löschen',
+          true
+        );
+        if (!ok) return;
+
+        try {
+          const currentDir = state.local.dirStack[state.local.dirStack.length - 1].handle;
+          await currentDir.removeEntry(item.name);
+          showToast(`"${item.name}" lokal gelöscht.`, 'success');
+          await loadLocalDirectory();
+        } catch (err) {
+          showToast(`Löschen fehlgeschlagen: ${err.message}`, 'error');
+        }
+      }
+
+      async function handleAddedLocalFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        if (state.local.mode === 'fsa' && state.local.writable && state.local.dirStack.length > 0) {
+          const currentDir = state.local.dirStack[state.local.dirStack.length - 1].handle;
+          for (const file of files) {
+            const fh = await currentDir.getFileHandle(file.name, { create: true });
+            const writable = await fh.createWritable();
+            await writable.write(await file.arrayBuffer());
+            await writable.close();
+          }
+          showToast(`${files.length} Datei(en) in den lokalen Ordner kopiert.`, 'success');
+          await loadLocalDirectory();
+          return;
+        }
+
+        state.local.mode = 'fallback';
+        state.local.writable = false;
+        el.localToolbar.style.display = 'flex';
+        el.localBreadcrumbs.innerHTML = `<span class="crumb-current">Ausgewählte Dateien</span>`;
+        el.btnLocalRefresh.style.display = 'none';
+        el.btnLocalUp.style.display = 'none';
+
+        files.forEach((f) => {
+          const idx = state.local.items.findIndex((it) => it.name === f.name);
+          const entry = { name: f.name, type: 'file', size: f.size, file: f };
+          if (idx >= 0) state.local.items[idx] = entry;
+          else state.local.items.push(entry);
+        });
+
+        state.local.items.sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
+        renderLocalList();
+        showToast(`${files.length} Datei(en) bereit zum Hochladen.`, 'success');
+      }
+
+      /* ========================================================================
+         Drag & Drop Helper
+         ======================================================================== */
+      function bindDropZone(paneEl, onFilesDropped) {
+        let dragCounter = 0;
+        paneEl.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          dragCounter++;
+          paneEl.classList.add('drag-over');
+        });
+        paneEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        paneEl.addEventListener('dragleave', () => {
+          dragCounter--;
+          if (dragCounter <= 0) {
+            dragCounter = 0;
+            paneEl.classList.remove('drag-over');
+          }
+        });
+        paneEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dragCounter = 0;
+          paneEl.classList.remove('drag-over');
+          if (e.dataTransfer?.files?.length) {
+            onFilesDropped(e.dataTransfer.files);
+          }
+        });
+      }
+
+      /* ========================================================================
+         Event-Listener & Initialisierung
+         ======================================================================== */
+      function initEvents() {
+        // Status-Button öffnet direkt die Inline-Anmeldekarte im GitHub-Fenster
+        el.btnStatusAuth.onclick = () => renderInlineAuthCard();
+        el.btnLogout.onclick = clearTokenAndLogout;
+
+        // Modals schließen
+        document.addEventListener('click', (e) => {
+          const closeId = e.target.closest('[data-close-modal]')?.dataset.closeModal;
+          if (closeId) closeModal(closeId);
+          if (e.target.classList.contains('modal-backdrop') && e.target.id !== 'modal-confirm') {
+            closeModal(e.target.id);
+          }
+        });
+
+        // GitHub Controls
+        el.btnGhUp.onclick = () => {
+          const parts = state.gh.path.split('/').filter(Boolean);
+          parts.pop();
+          loadGitHubDirectory(parts.join('/'));
+        };
+        el.btnGhRefresh.onclick = () => loadGitHubDirectory(state.gh.path);
+        el.ghSearch.oninput = (e) => {
+          state.gh.filter = e.target.value;
+          renderGitHubList();
+        };
+        el.btnGhNew.onclick = () => {
+          if (!state.settings.token) {
+            showToast('Bitte verbinde dich zuerst mit deinem GitHub-Token.', 'warning');
+            renderInlineAuthCard();
+            return;
+          }
+          openModal('modal-new-file');
+          el.newFileName.focus();
+        };
+        el.btnCreateFile.onclick = createNewGitHubFile;
+
+        // Lokale Controls
+        el.btnLocalDocs.onclick = () => openLocalDirectoryPicker('docs', 'documents');
+        el.btnLocalDownloads.onclick = () => openLocalDirectoryPicker('downloads', 'downloads');
+        el.btnLocalPickFiles.onclick = () => el.localFileInput.click();
+        el.btnLocalUp.onclick = () => {
+          if (state.local.dirStack.length > 1) {
+            state.local.dirStack.pop();
+            loadLocalDirectory();
+          }
+        };
+        el.btnLocalRefresh.onclick = () => loadLocalDirectory();
+        el.localSearch.oninput = (e) => {
+          state.local.filter = e.target.value;
+          renderLocalList();
+        };
+        el.localFileInput.onchange = (e) => {
+          handleAddedLocalFiles(e.target.files);
+          e.target.value = '';
+        };
+
+        // Drag & Drop auf GitHub-Fenster (direkter Upload)
+        bindDropZone(el.ghPane, async (fileList) => {
+          const files = Array.from(fileList);
+          for (const file of files) {
+            try {
+              await uploadFileObjectToGitHub(file);
+            } catch (err) {
+              showToast(`Upload von "${file.name}" fehlgeschlagen: ${err.message}`, 'error', 5000);
+            }
+          }
+          if (state.settings.token) loadGitHubDirectory(state.gh.path);
+        });
+
+        // Drag & Drop auf lokales Fenster
+        bindDropZone(el.localPane, handleAddedLocalFiles);
+      }
+
+      // Start
+      loadSettings();
+      initEvents();
+      renderLocalEmptyState();
+      loadGitHubDirectory('');
+    })();
+  </script>
+</body>
+</html>
