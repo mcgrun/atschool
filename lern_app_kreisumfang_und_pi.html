@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kreisumfang & die Zahl π – Interaktive Lern-App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Sanfte Übergänge und Custom Range Slider */
+        .tab-content { display: none; animation: fadeIn 0.25s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(79,70,229,0.4);
+            border: 2px solid #fff;
+        }
+        .math-font { font-family: 'Georgia', 'Times New Roman', serif; font-style: italic; }
+        .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.9em; }
+        .fraction .num { border-bottom: 1.5px solid currentColor; padding: 0 4px; line-height: 1.1; }
+        .fraction .den { padding: 0 4px; line-height: 1.1; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/20 text-xl font-bold math-font">π</span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Der Umfang des Kreises</h1>
+                    </div>
+                    <p class="text-indigo-100 text-xs sm:text-sm mt-0.5">Interaktive Lern-App • Mathematik Klasse 9a</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs bg-white/15 px-3 py-1.5 rounded-full self-start sm:self-auto">
+                    <span>Quiz-Punkte:</span>
+                    <strong id="header-score" class="text-amber-300 text-sm">0</strong>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <nav class="flex gap-1 sm:gap-2 mt-4 -mb-4 overflow-x-auto pb-1" role="tablist">
+                <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-sm transition-all whitespace-nowrap bg-slate-50 text-indigo-700 shadow-sm">
+                    1. Entdecken & Labor
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-sm transition-all whitespace-nowrap bg-indigo-800/40 text-indigo-100 hover:bg-indigo-800/60">
+                    2. Üben & Anwenden
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-sm transition-all whitespace-nowrap bg-indigo-800/40 text-indigo-100 hover:bg-indigo-800/60">
+                    3. Lerncheck & Exit-Ticket
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hauptinhalt -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+        <!-- ========================================= -->
+        <!-- TAB 1: ENTDECKEN & EXPERIMENT             -->
+        <!-- ========================================= -->
+        <section id="tab1" class="tab-content active space-y-6">
+
+            <!-- Interaktives Labor: Abroll-Animation -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">Interaktives Labor: Wie oft passt <span class="math-font text-indigo-600">d</span> um <span class="math-font text-indigo-600">u</span>?</h2>
+                        <p class="text-sm text-slate-500">Verändere den Durchmesser mit dem Schieberegler und beobachte die abgerollte Kreislinie.</p>
+                    </div>
+                    <button onclick="animateUnroll()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2">
+                        <span>▶</span> Abrollen animieren
+                    </button>
+                </div>
+
+                <!-- Slider -->
+                <div class="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="diameterSlider" class="text-sm font-semibold text-slate-700">Durchmesser <span class="math-font">d</span>:</label>
+                        <span class="text-lg font-bold text-indigo-700 bg-indigo-50 px-3 py-0.5 rounded-lg"><span id="dValue">10</span> cm</span>
+                    </div>
+                    <input type="range" id="diameterSlider" min="2" max="30" step="0.5" value="10" class="w-full h-2.5 bg-indigo-200 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>2 cm</span>
+                        <span>16 cm</span>
+                        <span>30 cm</span>
+                    </div>
+                </div>
+
+                <!-- Canvas Visualisierung -->
+                <div class="w-full bg-slate-900 rounded-2xl p-3 sm:p-4 overflow-hidden shadow-inner">
+                    <canvas id="piCanvas" class="w-full block"></canvas>
+                </div>
+
+                <!-- Live-Kennzahlen -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-center">
+                        <div class="text-xs text-blue-600 font-medium">Durchmesser (<span class="math-font">d</span>)</div>
+                        <div id="stat-d" class="text-lg font-bold text-blue-900">10,0 cm</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center">
+                        <div class="text-xs text-emerald-600 font-medium">Radius (<span class="math-font">r = d : 2</span>)</div>
+                        <div id="stat-r" class="text-lg font-bold text-emerald-900">5,0 cm</div>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-center">
+                        <div class="text-xs text-indigo-600 font-medium">Umfang (<span class="math-font">u = π · d</span>)</div>
+                        <div id="stat-u" class="text-lg font-bold text-indigo-900">31,42 cm</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 rounded-xl p-3 text-center">
+                        <div class="text-xs text-amber-700 font-medium">Verhältnis (<span class="math-font">u : d</span>)</div>
+                        <div class="text-lg font-bold text-amber-900">≈ 3,14</div>
+                    </div>
+                </div>
+
+                <!-- Farblegende -->
+                <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> 1. Durchmesser</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 2. Durchmesser</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> 3. Durchmesser</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Reststück (≈ 0,14 · d)</span>
+                </div>
+            </div>
+
+            <!-- Interaktive Messtabelle (Aufgabe 1 vom Arbeitsblatt) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Digitale Messtabelle (Experiment)</h2>
+                        <p class="text-sm text-slate-500">Trage 4 gemessene Alltagsgegenstände ein. Die App berechnet automatisch <span class="math-font">u : d</span> und den Mittelwert.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="loadExampleMeasurements()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition">
+                            Beispielwerte laden
+                        </button>
+                        <button onclick="clearMeasurements()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">
+                            Leeren
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse min-w-[520px]">
+                        <thead>
+                            <tr class="bg-indigo-50 text-indigo-900">
+                                <th class="p-3 text-left rounded-tl-xl font-semibold">Nr.</th>
+                                <th class="p-3 text-left font-semibold">Gegenstand</th>
+                                <th class="p-3 text-left font-semibold">Umfang <span class="math-font">u</span> (cm)</th>
+                                <th class="p-3 text-left font-semibold">Durchmesser <span class="math-font">d</span> (cm)</th>
+                                <th class="p-3 text-center rounded-tr-xl font-semibold">Verhältnis <span class="math-font">u : d</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="measurementTableBody" class="divide-y divide-slate-100">
+                            <!-- Zeilen werden per JS generiert -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mittelwert & Vergleich mit Pi -->
+                <div class="mt-4 bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Dein Mittelwert (u : d)</div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="avgQuotient" class="text-2xl font-extrabold text-indigo-700">—</span>
+                            <span id="avgDiff" class="text-xs font-medium text-slate-500"></span>
+                        </div>
+                    </div>
+                    <div class="sm:text-right">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exakter Wert von π</div>
+                        <div class="text-2xl font-extrabold text-emerald-600 mt-1">3,14159…</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Merksatz-Kasten -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-amber-800 font-bold text-base mb-2">
+                    <span class="text-xl">💡</span> Merke: Die Kreiszahl Pi (π)
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                    Egal wie groß oder klein ein Kreis ist, das Verhältnis von Umfang <span class="math-font font-semibold">u</span> zu Durchmesser <span class="math-font font-semibold">d</span> ist immer konstant. Diese besondere Zahl nennt man die <strong>Kreiszahl Pi</strong>:
+                    <span class="font-semibold text-amber-900">π ≈ 3,14159…</span> (unendlich viele, nicht-periodische Nachkommastellen).
+                </p>
+                <div class="mt-3 bg-white/80 rounded-xl p-3 text-center text-lg font-bold text-indigo-900 border border-amber-200/70">
+                    <span class="math-font">u = π · d</span> &nbsp;&nbsp;<span class="text-slate-400 font-normal text-sm">bzw.</span>&nbsp;&nbsp; <span class="math-font">u = 2 · π · r</span>
+                    <span class="block text-xs font-normal text-slate-500 mt-1">Rückwärtsrechnen: <span class="math-font">d = </span><span class="fraction"><span class="num math-font">u</span><span class="den math-font">π</span></span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 2: ÜBEN & ANWENDEN                    -->
+        <!-- ========================================= -->
+        <section id="tab2" class="tab-content space-y-6">
+
+            <!-- Lückentext (Exit-Ticket) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-1">Aufgabe 0: Lückentext – Das Geheimnis der Zahl π</h2>
+                <p class="text-sm text-slate-500 mb-4">Wähle die passenden Wörter für jede Lücke aus.</p>
+
+                <div class="bg-slate-50 rounded-xl p-4 leading-loose text-sm sm:text-base border border-slate-200">
+                    Egal wie groß oder klein ein Kreis ist: Wenn man den
+                    <select id="gap1" class="mx-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-medium text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">[ wählen ]</option>
+                        <option value="Umfang">Umfang</option>
+                        <option value="Durchmesser">Durchmesser</option>
+                        <option value="konstant">konstant</option>
+                        <option value="Pi">Pi</option>
+                        <option value="3,14">3,14</option>
+                    </select>
+                    <span class="math-font font-semibold">u</span> durch den
+                    <select id="gap2" class="mx-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-medium text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">[ wählen ]</option>
+                        <option value="Umfang">Umfang</option>
+                        <option value="Durchmesser">Durchmesser</option>
+                        <option value="konstant">konstant</option>
+                        <option value="Pi">Pi</option>
+                        <option value="3,14">3,14</option>
+                    </select>
+                    <span class="math-font font-semibold">d</span> teilt, erhält man immer ein
+                    <select id="gap3" class="mx-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-medium text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">[ wählen ]</option>
+                        <option value="Umfang">Umfang</option>
+                        <option value="Durchmesser">Durchmesser</option>
+                        <option value="konstant">konstant</option>
+                        <option value="Pi">Pi</option>
+                        <option value="3,14">3,14</option>
+                    </select>es Verhältnis. Diese besondere Zahl heißt Kreiszahl
+                    <select id="gap4" class="mx-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-medium text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">[ wählen ]</option>
+                        <option value="Umfang">Umfang</option>
+                        <option value="Durchmesser">Durchmesser</option>
+                        <option value="konstant">konstant</option>
+                        <option value="Pi">Pi</option>
+                        <option value="3,14">3,14</option>
+                    </select>
+                    (π) und beträgt gerundet ungefähr
+                    <select id="gap5" class="mx-1 px-2 py-1 rounded-lg border border-slate-300 bg-white font-medium text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">[ wählen ]</option>
+                        <option value="Umfang">Umfang</option>
+                        <option value="Durchmesser">Durchmesser</option>
+                        <option value="konstant">konstant</option>
+                        <option value="Pi">Pi</option>
+                        <option value="3,14">3,14</option>
+                    </select>.
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-3">
+                    <button onclick="checkGaps()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Überprüfen</button>
+                    <span id="gap-feedback" class="text-sm font-medium"></span>
+                </div>
+            </div>
+
+            <!-- Aufgabe 1: Fahrradreifen -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <h2 class="text-lg font-bold text-slate-800">Aufgabe 1: Fahrradreifen <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-1">Anwendung</span></h2>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">Ein Fahrradreifen hat einen Durchmesser von <strong>d = 66 cm</strong>.</p>
+
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <label class="text-sm text-slate-700 sm:w-2/3"><strong>a)</strong> Strecke bei einer vollen Radumdrehung (in <strong>cm</strong>):</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="ex1a" placeholder="z.B. 207,3" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <span class="text-sm font-semibold text-slate-500">cm</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <label class="text-sm text-slate-700 sm:w-2/3"><strong>b)</strong> Wie oft dreht sich das Rad auf <strong>1 km</strong> (1000 m)? (ganze Zahl)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="ex1b" placeholder="z.B. 482" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <span class="text-sm font-semibold text-slate-500">mal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="checkEx1()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Prüfen</button>
+                    <button onclick="toggleBox('tip1')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-semibold transition">💡 Tipp</button>
+                    <button onclick="toggleBox('sol1')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Musterlösung</button>
+                </div>
+                <div id="ex1-feedback" class="mt-3 text-sm font-medium"></div>
+                <div id="tip1" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                    <strong>Tipp:</strong> Eine volle Umdrehung entspricht genau dem Umfang <span class="math-font">u = π · d</span>. Für Teil b) teilst du 1000 m (bzw. 100 000 cm) durch den Umfang in derselben Einheit!
+                </div>
+                <div id="sol1" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 space-y-1">
+                    <p><strong>a)</strong> <span class="math-font">u = π · 66 cm ≈ 207,35 cm ≈ 2,07 m</span></p>
+                    <p><strong>b)</strong> <span class="math-font">n = 100 000 cm : 207,35 cm ≈ 482,28 ≈ <strong>482 Umdrehungen</strong></span> (mit 2,07 m gerechnet: ≈ 483).</p>
+                </div>
+            </div>
+
+            <!-- Aufgabe 2: Eiche (Rückwärtsrechnen) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-2">Aufgabe 2: Die dicke Eiche <span class="text-xs font-semibold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full ml-1">Rückwärtsrechnen</span></h2>
+                <p class="text-sm text-slate-600 mb-4">Ein Förster misst den Stammumfang einer Eiche: <strong>u = 2,83 m</strong>. Berechne Durchmesser und Radius in Metern.</p>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-medium text-slate-700 w-36">Durchmesser <span class="math-font">d</span>:</label>
+                        <input type="text" id="ex2d" placeholder="z.B. 0,90" class="w-28 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <span class="text-sm font-semibold text-slate-500">m</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-medium text-slate-700 w-36">Radius <span class="math-font">r</span>:</label>
+                        <input type="text" id="ex2r" placeholder="z.B. 0,45" class="w-28 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <span class="text-sm font-semibold text-slate-500">m</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="checkEx2()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Prüfen</button>
+                    <button onclick="toggleBox('tip2')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-semibold transition">💡 Tipp</button>
+                    <button onclick="toggleBox('sol2')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Musterlösung</button>
+                </div>
+                <div id="ex2-feedback" class="mt-3 text-sm font-medium"></div>
+                <div id="tip2" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                    <strong>Tipp:</strong> Stelle die Formel um: <span class="math-font">d = u : π</span>. Danach gilt für den Radius <span class="math-font">r = d : 2</span>.
+                </div>
+                <div id="sol2" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900">
+                    <span class="math-font">d = 2,83 m : π ≈ <strong>0,90 m</strong></span> (90 cm) &nbsp;|&nbsp; <span class="math-font">r = 0,90 m : 2 = <strong>0,45 m</strong></span> (45 cm).
+                </div>
+            </div>
+
+            <!-- Aufgabe 3: Mias Aussage -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-2">Aufgabe 3: Mias Aussage beurteilen <span class="text-xs font-semibold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full ml-1">Problemlösen</span></h2>
+                <blockquote class="bg-slate-50 border-l-4 border-indigo-400 p-3 rounded-r-xl text-sm italic text-slate-700 mb-4">
+                    „Wenn ich den Durchmesser eines Kreises verdopple, dann verdoppelt sich auch sein Umfang. Bei einer Verdreifachung verneunfacht sich der Umfang.“
+                </blockquote>
+
+                <div class="space-y-2 mb-4">
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                        <input type="radio" name="mia" value="all_true" class="text-indigo-600 focus:ring-indigo-500">
+                        <span>Beide Sätze von Mia sind richtig.</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                        <input type="radio" name="mia" value="first_only" class="text-indigo-600 focus:ring-indigo-500">
+                        <span>Nur der erste Satz ist richtig, der zweite Satz ist falsch.</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                        <input type="radio" name="mia" value="all_false" class="text-indigo-600 focus:ring-indigo-500">
+                        <span>Beide Sätze von Mia sind falsch.</span>
+                    </label>
+                </div>
+
+                <label class="block text-sm font-medium text-slate-700 mb-1">Deine kurze Begründung (optional):</label>
+                <textarea rows="2" placeholder="Weil der Umfang direkt proportional zum Durchmesser ist..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="checkEx3()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Prüfen</button>
+                    <button onclick="toggleBox('sol3')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Musterlösung</button>
+                </div>
+                <div id="ex3-feedback" class="mt-3 text-sm font-medium"></div>
+                <div id="sol3" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900">
+                    <strong>Richtig ist:</strong> Nur der erste Satz stimmt! Da <span class="math-font">u = π · d</span> direkt proportional zu <span class="math-font">d</span> ist, <strong>verdreifacht</strong> sich der Umfang bei einer Verdreifachung des Durchmessers (er verneunfacht sich nicht!).<br>
+                    <em>Beispiel:</em> Bei <span class="math-font">d = 2 cm</span> ist <span class="math-font">u ≈ 6,28 cm</span>. Bei <span class="math-font">d = 6 cm</span> ist <span class="math-font">u ≈ 18,85 cm = 3 · 6,28 cm</span>.
+                </div>
+            </div>
+
+            <!-- Aufgabe 4: Blumenbeet (Exit-Ticket) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-2">Aufgabe 4: Rundes Blumenbeet <span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ml-1">Exit-Ticket</span></h2>
+                <p class="text-sm text-slate-600 mb-4">Ein rundes Blumenbeet hat einen Durchmesser von <strong>d = 2 m</strong>. Wie viele Meter Zaun musst du mindestens kaufen, um einmal komplett herumzugehen?</p>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <input type="text" id="ex4" placeholder="z.B. 6,28" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <span class="text-sm font-semibold text-slate-500">m Zaun</span>
+                    <button onclick="checkEx4()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Prüfen</button>
+                </div>
+                <div id="ex4-feedback" class="mt-3 text-sm font-medium"></div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 3: LERNCHECK & EXIT-TICKET            -->
+        <!-- ========================================= -->
+        <section id="tab3" class="tab-content space-y-6">
+
+            <!-- Zufallsgenerator Quiz -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">Zufalls-Lerncheck (Training)</h2>
+                        <p class="text-sm text-slate-500">Berechne die gesuchte Größe und runde auf <strong>eine Nachkommastelle</strong>.</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm">
+                        <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full font-semibold">Richtig: <span id="quiz-correct">0</span></span>
+                        <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-semibold">Gesamt: <span id="quiz-total">0</span></span>
+                        <button onclick="resetQuizStats()" class="text-xs text-slate-400 hover:text-rose-600 underline" title="Statistik zurücksetzen">Reset</button>
+                    </div>
+                </div>
+
+                <div id="quiz-card" class="bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl p-6 text-center">
+                    <div id="quiz-badge" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-200/70 text-indigo-800 mb-3">Umfang gesucht</div>
+                    <p id="quiz-question" class="text-lg sm:text-xl font-bold text-slate-800 mb-5">Gegeben: d = 12 cm. Berechne den Umfang u.</p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-var-label" class="font-bold math-font text-lg text-indigo-700">u =</span>
+                            <input type="text" id="quiz-input" placeholder="0,0" class="w-32 px-3 py-2.5 rounded-xl border border-indigo-300 bg-white text-center font-bold text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') checkQuizAnswer()">
+                            <span id="quiz-unit" class="font-semibold text-slate-600">cm</span>
+                        </div>
+                        <button onclick="checkQuizAnswer()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow transition">Prüfen</button>
+                        <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold transition">Nächste Aufgabe →</button>
+                    </div>
+
+                    <div id="quiz-feedback" class="mt-4 text-sm font-semibold min-h-[1.5rem]"></div>
+                </div>
+            </div>
+
+            <!-- Selbstreflexion (wie im Exit-Ticket) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-1">Selbstreflexion: Wie sicher fühlst du dich heute?</h2>
+                <p class="text-sm text-slate-500 mb-4">Klicke ehrlich an. Deine Einschätzung wird automatisch in deinem Browser gespeichert.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse min-w-[480px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700">
+                                <th class="p-3 text-left rounded-tl-xl font-semibold">Das kann ich jetzt …</th>
+                                <th class="p-3 text-center font-semibold w-28">👍 Sicher</th>
+                                <th class="p-3 text-center font-semibold w-28">👌 Teilweise</th>
+                                <th class="p-3 text-center rounded-tr-xl font-semibold w-32">❓ Noch unsicher</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reflectionBody" class="divide-y divide-slate-100">
+                            <!-- Per JS generiert -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200 bg-white">
+        Lern-App „Kreisumfang &amp; die Zahl π“ • Klasse 9a • Alle Fortschritte werden lokal im Browser gespeichert.
+    </footer>
+
+    <script>
+        /* =====================================================
+           1. TAB-NAVIGATION
+        ===================================================== */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-sm transition-all whitespace-nowrap bg-indigo-800/40 text-indigo-100 hover:bg-indigo-800/60';
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).className = 'tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-sm transition-all whitespace-nowrap bg-slate-50 text-indigo-700 shadow-sm';
+            if (tabId === 'tab1') {
+                setTimeout(drawPiCanvas, 50);
+            }
+        }
+
+        /* Hilfsfunktion: deutsches Komma in JS-Float umwandeln */
+        function parseDE(val) {
+            if (!val) return NaN;
+            return parseFloat(String(val).trim().replace(/\s/g, '').replace(',', '.'));
+        }
+        function formatDE(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+        function toggleBox(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        /* =====================================================
+           2. TAB 1: CANVAS ABROLL-ANIMATION
+        ===================================================== */
+        let currentProgress = 1; // 0 bis 1 (voll abgerollt)
+        let animFrameId = null;
+
+        function getDiameter() {
+            return parseFloat(document.getElementById('diameterSlider').value);
+        }
+
+        function drawPiCanvas() {
+            const canvas = document.getElementById('piCanvas');
+            if (!canvas) return;
+            const parentWidth = canvas.parentElement.clientWidth - 24;
+            const w = Math.max(300, parentWidth);
+            const h = w < 500 ? 220 : 240;
+
+            // High-DPI Unterstützung
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const dCm = getDiameter();
+            const uCm = Math.PI * dCm;
+
+            // Skalierung: 3.14 * d soll bequem in die Breite passen
+            const padding = 28;
+            const maxLineWidth = w - padding * 2;
+            // Referenz: 100% der Breite entspricht ~3.45 * d (oder skaliert mit d)
+            const pxPerCm = Math.min(maxLineWidth / (Math.PI * 30 * 1.05), maxLineWidth / (uCm * 1.08));
+            const maxDiameterPx = Math.min(h - 95, maxLineWidth / 3.4);
+            const dPx = Math.min(maxDiameterPx, Math.max(38, (dCm / 30) * maxDiameterPx * 0.9 + 20));
+            const rPx = dPx / 2;
+            const totalLinePx = Math.PI * dPx;
+
+            const startX = (w - totalLinePx) / 2;
+            const groundY = h - 52;
+            const currentRollPx = totalLinePx * currentProgress;
+            const circleX = startX + currentRollPx;
+            const circleY = groundY - rPx;
+
+            // Bodenlinie (Hilfslinie)
+            ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding / 2, groundY);
+            ctx.lineTo(w - padding / 2, groundY);
+            ctx.stroke();
+
+            // Abgerollte Farbsegmente (1.d, 2.d, 3.d, Rest 0.14d)
+            const segColors = ['#f43f5e', '#fbbf24', '#10b981', '#38bdf8'];
+            const segLengths = [dPx, dPx, dPx, totalLinePx - 3 * dPx];
+            const segLabels = ['1·d', '2·d', '3·d', '≈0,14·d'];
+
+            let cursorX = startX;
+            let remainingRoll = currentRollPx;
+
+            for (let i = 0; i < 4; i++) {
+                const segLen = segLengths[i];
+                const drawLen = Math.max(0, Math.min(segLen, remainingRoll));
+                if (drawLen > 0) {
+                    ctx.strokeStyle = segColors[i];
+                    ctx.lineWidth = 8;
+                    ctx.lineCap = 'butt';
+                    ctx.beginPath();
+                    ctx.moveTo(cursorX, groundY);
+                    ctx.lineTo(cursorX + drawLen, groundY);
+                    ctx.stroke();
+
+                    // Trennstrich am Segmentende
+                    if (drawLen === segLen) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(cursorX + segLen, groundY - 8);
+                        ctx.lineTo(cursorX + segLen, groundY + 8);
+                        ctx.stroke();
+                    }
+
+                    // Beschriftung unter dem Segment
+                    if (drawLen > 18) {
+                        ctx.fillStyle = segColors[i];
+                        ctx.font = 'bold 12px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(segLabels[i], cursorX + drawLen / 2, groundY + 24);
+                    }
+                }
+                cursorX += segLen;
+                remainingRoll -= segLen;
+            }
+
+            // Start-Marker
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(startX, groundY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rollender Kreis
+            const angle = (currentRollPx / totalLinePx) * Math.PI * 2;
+            ctx.save();
+            ctx.translate(circleX, circleY);
+            ctx.rotate(angle);
+
+            // Kreisfläche
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
+            ctx.strokeStyle = '#818cf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Durchmesser-Linie im Kreis
+            ctx.strokeStyle = '#f8fafc';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -rPx);
+            ctx.lineTo(0, rPx);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Kontaktpunkt (unten bei Start)
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(0, rPx, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Text "u ≈ 3,14 · d"
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Abgerollter Umfang u ≈ ${formatDE(uCm)} cm  (≈ 3,14 × ${formatDE(dCm, 1)} cm)`, w / 2, groundY + 44);
+        }
+
+        function updateStats() {
+            const d = getDiameter();
+            const r = d / 2;
+            const u = Math.PI * d;
+            document.getElementById('dValue').textContent = formatDE(d, d % 1 === 0 ? 0 : 1);
+            document.getElementById('stat-d').textContent = formatDE(d, 1) + ' cm';
+            document.getElementById('stat-r').textContent = formatDE(r, 1) + ' cm';
+            document.getElementById('stat-u').textContent = formatDE(u, 2) + ' cm';
+            drawPiCanvas();
+        }
+
+        function animateUnroll() {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            currentProgress = 0;
+            const duration = 2200; // ms
+            const startTime = performance.now();
+
+            function step(now) {
+                const t = Math.min(1, (now - startTime) / duration);
+                // Ease-in-out
+                currentProgress = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                drawPiCanvas();
+                if (t < 1) {
+                    animFrameId = requestAnimationFrame(step);
+                }
+            }
+            animFrameId = requestAnimationFrame(step);
+        }
+
+        document.getElementById('diameterSlider').addEventListener('input', () => {
+            currentProgress = 1;
+            updateStats();
+        });
+        window.addEventListener('resize', drawPiCanvas);
+
+        /* =====================================================
+           3. TAB 1: DIGITALE MESSTABELLE
+        ===================================================== */
+        let measurements = JSON.parse(localStorage.getItem('piApp_measurements')) || [
+            { name: '', u: '', d: '' },
+            { name: '', u: '', d: '' },
+            { name: '', u: '', d: '' },
+            { name: '', u: '', d: '' }
+        ];
+
+        function renderMeasurements() {
+            const tbody = document.getElementById('measurementTableBody');
+            tbody.innerHTML = '';
+            let sum = 0;
+            let count = 0;
+
+            measurements.forEach((row, idx) => {
+                const u = parseDE(row.u);
+                const d = parseDE(row.d);
+                let ratioText = '—';
+                let ratioClass = 'text-slate-400';
+                if (!isNaN(u) && !isNaN(d) && d > 0) {
+                    const q = u / d;
+                    sum += q;
+                    count++;
+                    ratioText = formatDE(q, 2);
+                    ratioClass = Math.abs(q - Math.PI) < 0.15 ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold';
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2.5 text-slate-500 font-semibold">${idx + 1}</td>
+                    <td class="p-2"><input type="text" value="${row.name}" onchange="updateMeasurement(${idx}, 'name', this.value)" placeholder="z.B. Dose" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"></td>
+                    <td class="p-2"><input type="text" value="${row.u}" oninput="updateMeasurement(${idx}, 'u', this.value)" placeholder="z.B. 20,7" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"></td>
+                    <td class="p-2"><input type="text" value="${row.d}" oninput="updateMeasurement(${idx}, 'd', this.value)" placeholder="z.B. 6,6" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"></td>
+                    <td class="p-2.5 text-center ${ratioClass}">${ratioText}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const avgEl = document.getElementById('avgQuotient');
+            const diffEl = document.getElementById('avgDiff');
+            if (count > 0) {
+                const avg = sum / count;
+                avgEl.textContent = formatDE(avg, 3);
+                const diff = Math.abs(avg - Math.PI);
+                diffEl.textContent = `(Abweichung zu π: ${formatDE(diff, 3)})`;
+            } else {
+                avgEl.textContent = '—';
+                diffEl.textContent = 'Trage mindestens ein Wertepaar ein.';
+            }
+        }
+
+        function updateMeasurement(idx, field, value) {
+            measurements[idx][field] = value;
+            localStorage.setItem('piApp_measurements', JSON.stringify(measurements));
+            if (field !== 'name') {
+                // Fokus erhalten: nur Verhältnis & Mittelwert neu berechnen
+                renderMeasurementsSummaryOnly();
+            }
+        }
+
+        function renderMeasurementsSummaryOnly() {
+            const tbody = document.getElementById('measurementTableBody');
+            let sum = 0; let count = 0;
+            measurements.forEach((row, idx) => {
+                const u = parseDE(row.u);
+                const d = parseDE(row.d);
+                const cell = tbody.children[idx].children[4];
+                if (!isNaN(u) && !isNaN(d) && d > 0) {
+                    const q = u / d;
+                    sum += q; count++;
+                    cell.textContent = formatDE(q, 2);
+                    cell.className = 'p-2.5 text-center ' + (Math.abs(q - Math.PI) < 0.15 ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold');
+                } else {
+                    cell.textContent = '—';
+                    cell.className = 'p-2.5 text-center text-slate-400';
+                }
+            });
+            const avgEl = document.getElementById('avgQuotient');
+            const diffEl = document.getElementById('avgDiff');
+            if (count > 0) {
+                const avg = sum / count;
+                avgEl.textContent = formatDE(avg, 3);
+                diffEl.textContent = `(Abweichung zu π: ${formatDE(Math.abs(avg - Math.PI), 3)})`;
+            } else {
+                avgEl.textContent = '—';
+                diffEl.textContent = 'Trage mindestens ein Wertepaar ein.';
+            }
+        }
+
+        function loadExampleMeasurements() {
+            measurements = [
+                { name: 'Konservendose', u: '22,9', d: '7,3' },
+                { name: 'Flaschendeckel', u: '9,4', d: '3,0' },
+                { name: 'Essteller', u: '81,7', d: '26,0' },
+                { name: 'Kaffeetasse', u: '25,8', d: '8,2' }
+            ];
+            localStorage.setItem('piApp_measurements', JSON.stringify(measurements));
+            renderMeasurements();
+        }
+
+        function clearMeasurements() {
+            measurements = [
+                { name: '', u: '', d: '' },
+                { name: '', u: '', d: '' },
+                { name: '', u: '', d: '' },
+                { name: '', u: '', d: '' }
+            ];
+            localStorage.setItem('piApp_measurements', JSON.stringify(measurements));
+            renderMeasurements();
+        }
+
+        /* =====================================================
+           4. TAB 2: ÜBUNGEN & FEEDBACK
+        ===================================================== */
+        function checkGaps() {
+            const solutions = { gap1: 'Umfang', gap2: 'Durchmesser', gap3: 'konstant', gap4: 'Pi', gap5: '3,14' };
+            let correct = 0;
+            Object.entries(solutions).forEach(([id, expected]) => {
+                const el = document.getElementById(id);
+                if (el.value === expected) {
+                    correct++;
+                    el.className = 'mx-1 px-2 py-1 rounded-lg border-2 border-emerald-500 bg-emerald-50 font-medium text-emerald-800';
+                } else {
+                    el.className = 'mx-1 px-2 py-1 rounded-lg border-2 border-rose-400 bg-rose-50 font-medium text-rose-800';
+                }
+            });
+            const fb = document.getElementById('gap-feedback');
+            if (correct === 5) {
+                fb.innerHTML = '<span class="text-emerald-600">✓ Perfekt! Alle 5 Lücken sind richtig.</span>';
+            } else {
+                fb.innerHTML = `<span class="text-rose-600">${correct} von 5 richtig – überprüfe die rot markierten Felder.</span>`;
+            }
+        }
+
+        function checkEx1() {
+            const a = parseDE(document.getElementById('ex1a').value);
+            const b = parseDE(document.getElementById('ex1b').value);
+            const fb = document.getElementById('ex1-feedback');
+            const okA = !isNaN(a) && Math.abs(a - 207.35) <= 1.2;
+            const okB = !isNaN(b) && Math.abs(b - 482) <= 2;
+
+            if (okA && okB) {
+                fb.innerHTML = '<span class="text-emerald-600">✓ Super! Beide Teilaufgaben sind korrekt gelöst.</span>';
+            } else {
+                let msg = [];
+                if (!okA) msg.push('a) noch nicht ganz richtig (Tipp: π · 66)');
+                if (!okB) msg.push('b) noch nicht ganz richtig (Tipp: 100 000 : u)');
+                fb.innerHTML = `<span class="text-rose-600">✗ ${msg.join(' | ')}</span>`;
+            }
+        }
+
+        function checkEx2() {
+            const d = parseDE(document.getElementById('ex2d').value);
+            const r = parseDE(document.getElementById('ex2r').value);
+            const fb = document.getElementById('ex2-feedback');
+            const okD = !isNaN(d) && Math.abs(d - 0.90) <= 0.02;
+            const okR = !isNaN(r) && Math.abs(r - 0.45) <= 0.02;
+
+            if (okD && okR) {
+                fb.innerHTML = '<span class="text-emerald-600">✓ Richtig! d ≈ 0,90 m und r ≈ 0,45 m.</span>';
+            } else {
+                fb.innerHTML = '<span class="text-rose-600">✗ Noch nicht ganz. Überprüfe d = 2,83 : π und r = d : 2.</span>';
+            }
+        }
+
+        function checkEx3() {
+            const selected = document.querySelector('input[name="mia"]:checked');
+            const fb = document.getElementById('ex3-feedback');
+            if (!selected) {
+                fb.innerHTML = '<span class="text-amber-600">Bitte wähle zuerst eine Antwort aus.</span>';
+                return;
+            }
+            if (selected.value === 'first_only') {
+                fb.innerHTML = '<span class="text-emerald-600">✓ Richtig! Bei Verdreifachung von d verdreifacht sich u nur.</span>';
+            } else {
+                fb.innerHTML = '<span class="text-rose-600">✗ Nicht ganz. Teste es doch mal mit d = 2 cm und d = 6 cm!</span>';
+            }
+        }
+
+        function checkEx4() {
+            const val = parseDE(document.getElementById('ex4').value);
+            const fb = document.getElementById('ex4-feedback');
+            if (!isNaN(val) && val >= 6.2 && val <= 7.0) {
+                fb.innerHTML = '<span class="text-emerald-600">✓ Richtig! u = π · 2 m ≈ 6,28 m (aufgerundet 6,3 m oder 7 m Zaun).</span>';
+            } else {
+                fb.innerHTML = '<span class="text-rose-600">✗ Nicht ganz. Berechne u = π · 2 m.</span>';
+            }
+        }
+
+        /* =====================================================
+           5. TAB 3: ZUFALLS-QUIZ & SELBSTREFLEXION
+        ===================================================== */
+        let quizStats = JSON.parse(localStorage.getItem('piApp_quizStats')) || { correct: 0, total: 0 };
+        let currentQuiz = null;
+
+        function updateQuizStatsUI() {
+            document.getElementById('quiz-correct').textContent = quizStats.correct;
+            document.getElementById('quiz-total').textContent = quizStats.total;
+            document.getElementById('header-score').textContent = quizStats.correct;
+        }
+
+        function resetQuizStats() {
+            quizStats = { correct: 0, total: 0 };
+            localStorage.setItem('piApp_quizStats', JSON.stringify(quizStats));
+            updateQuizStatsUI();
+        }
+
+        function nextQuizQuestion() {
+            const types = ['d_to_u', 'r_to_u', 'u_to_d'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            document.getElementById('quiz-input').value = '';
+            document.getElementById('quiz-feedback').textContent = '';
+
+            if (type === 'd_to_u') {
+                const d = Math.floor(Math.random() * 25) + 4;
+                currentQuiz = { answer: Math.PI * d, label: 'u =' };
+                document.getElementById('quiz-badge').textContent = 'Umfang gesucht (d gegeben)';
+                document.getElementById('quiz-question').textContent = `Gegeben: d = ${d} cm. Berechne den Umfang u.`;
+            } else if (type === 'r_to_u') {
+                const r = Math.floor(Math.random() * 14) + 2;
+                currentQuiz = { answer: 2 * Math.PI * r, label: 'u =' };
+                document.getElementById('quiz-badge').textContent = 'Umfang gesucht (r gegeben)';
+                document.getElementById('quiz-question').textContent = `Gegeben: r = ${r} cm. Berechne den Umfang u.`;
+            } else {
+                const dTarget = Math.floor(Math.random() * 18) + 3;
+                const u = Math.round(Math.PI * dTarget * 10) / 10;
+                currentQuiz = { answer: u / Math.PI, label: 'd =' };
+                document.getElementById('quiz-badge').textContent = 'Rückwärtsrechnen (u gegeben)';
+                document.getElementById('quiz-question').textContent = `Gegeben: u = ${formatDE(u, 1)} cm. Berechne den Durchmesser d.`;
+            }
+            document.getElementById('quiz-var-label').textContent = currentQuiz.label;
+        }
+
+        function checkQuizAnswer() {
+            if (!currentQuiz) return;
+            const userVal = parseDE(document.getElementById('quiz-input').value);
+            const fb = document.getElementById('quiz-feedback');
+            if (isNaN(userVal)) {
+                fb.innerHTML = '<span class="text-amber-600">Bitte gib eine Zahl ein.</span>';
+                return;
+            }
+            quizStats.total++;
+            if (Math.abs(userVal - currentQuiz.answer) <= 0.25) {
+                quizStats.correct++;
+                fb.innerHTML = `<span class="text-emerald-600">✓ Super! Exakt gerundet: ${formatDE(currentQuiz.answer, 1)} cm.</span>`;
+            } else {
+                fb.innerHTML = `<span class="text-rose-600">✗ Knapp daneben. Richtig wäre ≈ ${formatDE(currentQuiz.answer, 1)} cm.</span>`;
+            }
+            localStorage.setItem('piApp_quizStats', JSON.stringify(quizStats));
+            updateQuizStatsUI();
+        }
+
+        // Selbstreflexion
+        const reflectionGoals = [
+            '... Umfang u und Durchmesser d genau messen.',
+            '... erklären, was die Zahl π ≈ 3,14 bedeutet.',
+            '... den Kreisumfang mit der Formel u = π · d berechnen.'
+        ];
+        let reflectionState = JSON.parse(localStorage.getItem('piApp_reflection')) || {};
+
+        function renderReflection() {
+            const tbody = document.getElementById('reflectionBody');
+            tbody.innerHTML = '';
+            reflectionGoals.forEach((goal, idx) => {
+                const val = reflectionState[idx] || '';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-3 text-slate-700 font-medium">${goal}</td>
+                    ${['sicher', 'teilweise', 'unsicher'].map(opt => {
+                        const active = val === opt;
+                        const label = opt === 'sicher' ? '👍' : opt === 'teilweise' ? '👌' : '❓';
+                        const cls = active
+                            ? 'bg-indigo-600 text-white shadow-sm scale-105'
+                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200';
+                        return `<td class="p-2 text-center"><button onclick="setReflection(${idx}, '${opt}')" class="px-4 py-1.5 rounded-xl text-base transition ${cls}">${label}</button></td>`;
+                    }).join('')}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function setReflection(idx, opt) {
+            reflectionState[idx] = opt;
+            localStorage.setItem('piApp_reflection', JSON.stringify(reflectionState));
+            renderReflection();
+        }
+
+        /* =====================================================
+           6. INITIALISIERUNG
+        ===================================================== */
+        window.onload = function () {
+            updateStats();
+            renderMeasurements();
+            updateQuizStatsUI();
+            nextQuizQuestion();
+            renderReflection();
+        };
+    </script>
+</body>
+</html>
