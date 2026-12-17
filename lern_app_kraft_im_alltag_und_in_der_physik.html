@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kraft im Alltag und in der Physik – Lern-App</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --primary-soft: #eff6ff;
+            --accent-amber-bg: #fffbeb;
+            --accent-amber-border: #f59e0b;
+            --accent-amber-text: #92400e;
+            --accent-info-bg: #f0f9ff;
+            --accent-info-border: #0284c7;
+            --accent-info-text: #075985;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            color: #fff;
+            padding: 1.25rem 1rem 0;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-inner {
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.25rem;
+            font-style: italic;
+            font-family: Georgia, serif;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: #bfdbfe;
+        }
+
+        .progress-widget {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 0.5rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+        }
+
+        .progress-bar-wrap {
+            width: 90px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #34d399;
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+
+        .btn-reset-header {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-reset-header:hover {
+            background: rgba(239, 68, 68, 0.8);
+            border-color: rgba(239, 68, 68, 1);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.4rem;
+            overflow-x: auto;
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            appearance: none;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.72rem 1.15rem;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        /* Main Layout */
+        main {
+            max-width: 1060px;
+            width: 100%;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+            flex: 1;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 1.18rem;
+            color: var(--text);
+            margin-bottom: 0.35rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card .subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 99px;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .badge-amber {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Info & Merke Boxes */
+        .callout {
+            border-radius: 14px;
+            padding: 1.15rem 1.25rem;
+            margin-bottom: 1.1rem;
+            border-left: 5px solid;
+        }
+
+        .callout-info {
+            background: var(--accent-info-bg);
+            border-color: var(--accent-info-border);
+        }
+
+        .callout-info .callout-title {
+            color: var(--accent-info-text);
+        }
+
+        .callout-merke {
+            background: var(--accent-amber-bg);
+            border-color: var(--accent-amber-border);
+        }
+
+        .callout-merke .callout-title {
+            color: var(--accent-amber-text);
+        }
+
+        .callout-title {
+            font-weight: 700;
+            font-size: 0.98rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .callout p, .callout li {
+            font-size: 0.92rem;
+            color: #1e293b;
+        }
+
+        .callout ol {
+            padding-left: 1.3rem;
+            margin-top: 0.4rem;
+        }
+
+        .callout li + li {
+            margin-top: 0.35rem;
+        }
+
+        .vec {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-weight: 700;
+            position: relative;
+            display: inline-block;
+            padding-top: 2px;
+        }
+
+        .vec::before {
+            content: "→";
+            position: absolute;
+            top: -0.62em;
+            left: 0.05em;
+            font-size: 0.7em;
+            font-style: normal;
+        }
+
+        /* Interactive SVG Simulation */
+        .sim-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .sim-btn {
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            padding: 0.55rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .sim-btn:hover {
+            border-color: var(--primary-light);
+            background: var(--primary-soft);
+        }
+
+        .sim-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(30, 64, 175, 0.25);
+        }
+
+        .sim-stage {
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #f8fafc;
+        }
+
+        .sim-stage svg {
+            width: 100%;
+            max-width: 680px;
+            height: 200px;
+            display: block;
+        }
+
+        .sim-caption {
+            margin-top: 0.75rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            max-width: 680px;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+            font-size: 0.86rem;
+        }
+
+        thead th {
+            background: var(--surface-soft);
+            color: #1e293b;
+            font-weight: 700;
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        tbody td {
+            padding: 0.7rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        select, input[type="text"], textarea {
+            font-family: inherit;
+            font-size: 0.85rem;
+            padding: 0.45rem 0.6rem;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            color: var(--text);
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+        }
+
+        select.correct, input.correct {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        select.wrong, input.wrong {
+            border-color: var(--danger);
+            background-color: var(--danger-bg);
+            color: #991b1b;
+        }
+
+        /* Wordbank & Cloze */
+        .wordbank {
+            background: var(--surface-soft);
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            align-items: center;
+        }
+
+        .wordbank-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+        }
+
+        .chip {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.65rem;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip:hover {
+            background: #dbeafe;
+            transform: translateY(-1px);
+        }
+
+        .chip.selected {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .cloze-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .cloze-item {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            font-size: 0.92rem;
+            line-height: 2;
+        }
+
+        .gap-slot {
+            display: inline-flex;
+            align-items: center;
+            min-width: 140px;
+            padding: 0.15rem 0.6rem;
+            margin: 0 0.2rem;
+            border-radius: 8px;
+            border: 1.5px dashed #94a3b8;
+            background: #fff;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.86rem;
+            line-height: 1.5;
+            cursor: pointer;
+            vertical-align: middle;
+            transition: all 0.15s;
+        }
+
+        .gap-slot.active-slot {
+            border-color: var(--primary);
+            border-style: solid;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .gap-slot.correct {
+            border: 1.5px solid var(--success);
+            background: var(--success-bg);
+            color: #065f46;
+        }
+
+        .gap-slot.wrong {
+            border: 1.5px solid var(--danger);
+            background: var(--danger-bg);
+            color: #991b1b;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 0.6rem 1.05rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1e3a8a;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-amber {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-amber:hover {
+            background: #fde68a;
+        }
+
+        .feedback-msg {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-top: 0.7rem;
+        }
+
+        .feedback-msg.ok { color: var(--success); }
+        .feedback-msg.err { color: var(--danger); }
+
+        .solution-box {
+            display: none;
+            margin-top: 0.9rem;
+            background: var(--success-bg);
+            border: 1px solid #a7f3d0;
+            border-radius: 12px;
+            padding: 0.95rem 1.1rem;
+            font-size: 0.88rem;
+            color: #064e3b;
+        }
+
+        .solution-box.open {
+            display: block;
+        }
+
+        .tip-box {
+            display: none;
+            margin-top: 0.9rem;
+            background: var(--accent-amber-bg);
+            border: 1px solid #fcd34d;
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            font-size: 0.88rem;
+            color: var(--accent-amber-text);
+        }
+
+        .tip-box.open {
+            display: block;
+        }
+
+        /* Radio Choices */
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 0.9rem 0 1.1rem;
+        }
+
+        .choice-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+
+        .choice-item:hover {
+            border-color: var(--primary-light);
+            background: var(--primary-soft);
+        }
+
+        /* Reflection Table */
+        .ref-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .ref-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.8rem 1rem;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .ref-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .ref-btns {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .ref-btn {
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            color: var(--text-muted);
+            padding: 0.4rem 0.75rem;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .ref-btn.active-sicher {
+            background: #059669;
+            border-color: #059669;
+            color: #fff;
+        }
+
+        .ref-btn.active-teilweise {
+            background: #d97706;
+            border-color: #d97706;
+            color: #fff;
+        }
+
+        .ref-btn.active-unsicher {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #fff;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 1.25rem 1rem;
+            border-top: 1px solid var(--border);
+            background: #fff;
+            margin-top: 2rem;
+        }
+
+        /* Animations for SVG */
+        @keyframes stretchSpring {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(1.32); }
+        }
+        @keyframes squashBall {
+            0%, 100% { transform: scale(1, 1) translateY(0); }
+            45% { transform: scale(1, 1) translateY(48px); }
+            65% { transform: scale(1.38, 0.58) translateY(96px); }
+            85% { transform: scale(1.38, 0.58) translateY(96px); }
+        }
+        @keyframes accelBall {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(300px); }
+        }
+        @keyframes decelBall {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(260px); }
+        }
+        @keyframes curveBall {
+            0% { offset-distance: 0%; }
+            100% { offset-distance: 100%; }
+        }
+        .anim-spring { transform-origin: 120px 100px; animation: stretchSpring 2.2s ease-in-out infinite; }
+        .anim-squash { transform-origin: 340px 55px; animation: squashBall 2.8s ease-in-out infinite; }
+        .anim-accel { animation: accelBall 1.9s cubic-bezier(0.55, 0.055, 0.675, 0.19) infinite; }
+        .anim-decel { animation: decelBall 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-inner">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-badge">F</div>
+                    <div>
+                        <h1>Kraft im Alltag und in der Physik</h1>
+                        <p>Wechselwirkung und Kraftwirkungen • Physik Sekundarstufe I</p>
+                    </div>
+                </div>
+                <div class="progress-widget">
+                    <div>
+                        <div style="font-weight:700;">Punkte: <span id="score-text">0</span> / <span id="score-max">24</span></div>
+                        <div class="progress-bar-wrap" style="margin-top:3px;">
+                            <div id="progress-fill" class="progress-bar-fill"></div>
+                        </div>
+                    </div>
+                    <button class="btn-reset-header" onclick="resetAllProgress()" title="Alle gespeicherten Eingaben löschen">Zurücksetzen</button>
+                </div>
+            </div>
+
+            <nav class="tabs" role="tablist">
+                <button class="tab-btn active" id="btn-tab1" onclick="switchTab('tab1')">1. Grundlagen &amp; Entdecken</button>
+                <button class="tab-btn" id="btn-tab2" onclick="switchTab('tab2')">2. Stationen &amp; Elfmeter</button>
+                <button class="tab-btn" id="btn-tab3" onclick="switchTab('tab3')">3. Fehlvorstellungen &amp; Selbstcheck</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== TAB 1 ==================== -->
+        <section id="tab1" class="tab-panel active">
+            <div class="card">
+                <div class="callout callout-info">
+                    <div class="callout-title">ℹ️ „Das Auto hat 150 PS und viel Kraft!“ – Wirklich?</div>
+                    <p>
+                        Im Alltag nutzen wir das Wort <em>Kraft</em> oft so, als wäre sie ein unsichtbarer Vorrat in einem Körper (z.&nbsp;B. Muskelkraft, Willenskraft oder Motorkraft). In der Physik gilt jedoch: <strong>Kein Körper besitzt eine Kraft.</strong> Eine physikalische Kraft <span class="vec">F</span> (von engl. <em>force</em>) beschreibt immer eine <strong>Wechselwirkung zwischen mindestens zwei Körpern</strong> (Körper A wirkt auf Körper B). Da Kräfte selbst unsichtbar sind, erkennen wir sie allein an ihren Wirkungen!
+                    </p>
+                </div>
+
+                <div class="callout callout-merke">
+                    <div class="callout-title">📌 Definition der physikalischen Kraft</div>
+                    <p>Wirkt auf einen Körper eine <strong>Kraft</strong> <span class="vec">F</span>, so erkennt man dies an genau zwei möglichen <strong>Kraftwirkungen</strong>:</p>
+                    <ol>
+                        <li><strong>Verformung:</strong> Der Körper ändert seine Form (elastisch oder plastisch).</li>
+                        <li><strong>Änderung des Bewegungszustands:</strong> Der Körper wird aus der Ruhe in Bewegung gesetzt bzw. <strong>schneller</strong> (Beschleunigung), <strong>langsamer</strong> bzw. gestoppt (Abbremsen) oder aus seiner Bahn gelenkt (<strong>Richtungsänderung</strong>).</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Interaktive Kraftwirkungs-Simulation <span class="badge">Klicke zum Entdecken</span></h2>
+                <p class="subtitle">Wähle eine Kraftwirkung aus, um die animierte Darstellung mit dem Kraftpfeil <span class="vec">F</span> und einer kurzen Erklärung zu sehen.</p>
+
+                <div class="sim-buttons">
+                    <button class="sim-btn active" onclick="showSim('elastisch', this)">Elastische Verformung</button>
+                    <button class="sim-btn" onclick="showSim('plastisch', this)">Plastische Verformung</button>
+                    <button class="sim-btn" onclick="showSim('beschleunigen', this)">Beschleunigung</button>
+                    <button class="sim-btn" onclick="showSim('abbremsen', this)">Abbremsen</button>
+                    <button class="sim-btn" onclick="showSim('richtung', this)">Richtungsänderung</button>
+                </div>
+
+                <div class="sim-stage">
+                    <svg id="sim-svg" viewBox="0 0 680 200" aria-label="Animation der Kraftwirkung"></svg>
+                    <p id="sim-caption" class="sim-caption"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2 ==================== -->
+        <section id="tab2" class="tab-panel">
+            <!-- Aufgabe 1 -->
+            <div class="card">
+                <h2>Aufgabe 1: Experimentelle Kurzstationen auswerten <span class="badge">AFB I / II</span></h2>
+                <p class="subtitle">Wähle für jede Station aus, welcher Körper die Kraft ausübt, auf welchen sie wirkt und welche Kraftwirkung(en) zu beobachten sind.</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 28%;">Station / Phänomen</th>
+                                <th style="width: 22%;">Welcher Körper übt die Kraft aus?</th>
+                                <th style="width: 22%;">Auf welchen Körper wirkt die Kraft?</th>
+                                <th style="width: 28%;">Beobachtbare Kraftwirkung(en)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stations-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkStations()">Lösungen prüfen</button>
+                    <button class="btn btn-secondary" onclick="toggleSolution('sol-stations')">Musterlösung anzeigen</button>
+                </div>
+                <div id="feedback-stations" class="feedback-msg"></div>
+                <div id="sol-stations" class="solution-box">
+                    <strong>Musterlösung (Aufgabe 1):</strong><br>
+                    1. <strong>Schraubenfeder:</strong> Hand → Schraubenfeder → Elastische Verformung (Dehnung)<br>
+                    2. <strong>Kugelstoß:</strong> Rollende Stahlkugel → Ruhende Stahlkugel → Beschleunigung (und Abbremsen der stoßenden Kugel)<br>
+                    3. <strong>Magnete:</strong> Stabmagnet → Rollende Stahlkugel → Richtungsänderung (und Beschleunigung)<br>
+                    4. <strong>Fallender Knetball:</strong> Tischplatte → Knetkugel → Abbremsen bis zum Stillstand und plastische Verformung<br>
+                    5. <strong>Kurvenfahrt:</strong> Gebogene Führungsschiene → Rollende Kugel → Richtungsänderung
+                </div>
+            </div>
+
+            <!-- Aufgabe 2 -->
+            <div class="card">
+                <h2>Aufgabe 2: Transfer – Analyse eines Elfmeters <span class="badge">AFB II</span></h2>
+                <p class="subtitle">Klicke zuerst einen Baustein in der Wortbank an und danach die passende Lücke (oder klicke eine Lücke an, um sie zu leeren).</p>
+
+                <div class="wordbank" id="wordbank">
+                    <span class="wordbank-label">Wortbank:</span>
+                </div>
+
+                <div class="cloze-list">
+                    <div class="cloze-item">
+                        <strong>1. Abschuss:</strong> Der
+                        <span class="gap-slot" data-gap="g1" onclick="clickGap('g1')">___</span>
+                        übt eine Kraft auf den
+                        <span class="gap-slot" data-gap="g2" onclick="clickGap('g2')">___</span>
+                        aus. Wirkung:
+                        <span class="gap-slot" data-gap="g3" onclick="clickGap('g3')">___</span>.
+                    </div>
+                    <div class="cloze-item">
+                        <strong>2. Flugbahn (ohne Luftwiderstand):</strong> Die
+                        <span class="gap-slot" data-gap="g4" onclick="clickGap('g4')">___</span>
+                        übt über die Schwerkraft eine Kraft auf den
+                        <span class="gap-slot" data-gap="g5" onclick="clickGap('g5')">___</span>
+                        aus. Wirkung:
+                        <span class="gap-slot" data-gap="g6" onclick="clickGap('g6')">___</span>.
+                    </div>
+                    <div class="cloze-item">
+                        <strong>3. Fangen:</strong> Die
+                        <span class="gap-slot" data-gap="g7" onclick="clickGap('g7')">___</span>
+                        üben eine Kraft auf den
+                        <span class="gap-slot" data-gap="g8" onclick="clickGap('g8')">___</span>
+                        aus. Wirkung:
+                        <span class="gap-slot" data-gap="g9" onclick="clickGap('g9')">___</span>.
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkElfmeter()">Prüfen</button>
+                    <button class="btn btn-secondary" onclick="toggleSolution('sol-elfmeter')">Musterlösung anzeigen</button>
+                    <button class="btn btn-secondary" onclick="clearElfmeter()">Lücken leeren</button>
+                </div>
+                <div id="feedback-elfmeter" class="feedback-msg"></div>
+                <div id="sol-elfmeter" class="solution-box">
+                    <strong>Musterlösung (Aufgabe 2):</strong><br>
+                    1. <strong>Abschuss:</strong> <em>Fuß des Schützen</em> → <em>Fußball</em> → <em>Beschleunigung und kurzzeitige Verformung</em><br>
+                    2. <strong>Flugbahn:</strong> <em>Erde</em> → <em>Fußball</em> → <em>Richtungsänderung (gebogene Flugbahn)</em><br>
+                    3. <strong>Fangen:</strong> <em>Hände des Torwarts</em> → <em>Fußball</em> → <em>Abbremsen bis zum Stillstand (und Verformung)</em>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3 ==================== -->
+        <section id="tab3" class="tab-panel">
+            <!-- Aufgabe 3 -->
+            <div class="card">
+                <h2>Aufgabe 3: Fehlvorstellungen auf dem Prüfstand <span class="badge badge-amber">AFB III</span></h2>
+                <p class="subtitle">Nach einem kräftigen Stoß gleitet ein Eishockey-Puck nahezu reibungsfrei mit konstanter Geschwindigkeit geradeaus über das Eis.</p>
+
+                <div class="callout callout-info" style="margin-bottom: 1rem;">
+                    <div class="callout-title">💬 Schüler-Aussage</div>
+                    <p><em>„Der Puck bewegt sich nur deshalb weiter, weil er die Kraft vom Schläger in sich gespeichert hat und mitnimmt.“</em></p>
+                </div>
+
+                <p style="font-size: 0.92rem; font-weight: 600;">Stimmt diese Aussage aus physikalischer Sicht?</p>
+                <div class="choice-list">
+                    <label class="choice-item">
+                        <input type="radio" name="puck-choice" value="richtig" onchange="savePuckChoice(this.value)">
+                        <span>Richtig</span>
+                    </label>
+                    <label class="choice-item">
+                        <input type="radio" name="puck-choice" value="falsch" onchange="savePuckChoice(this.value)">
+                        <span>Falsch</span>
+                    </label>
+                    <label class="choice-item">
+                        <input type="radio" name="puck-choice" value="teilweise" onchange="savePuckChoice(this.value)">
+                        <span>Teilweise richtig</span>
+                    </label>
+                </div>
+
+                <label for="puck-reason" style="display:block; font-size:0.9rem; font-weight:600; margin-bottom:0.4rem;">
+                    Deine physikalische Begründung (wird automatisch gespeichert):
+                </label>
+                <textarea id="puck-reason" rows="4" placeholder="Begründe mithilfe der Definition aus dem Merkkasten..." oninput="savePuckReason(this.value)"></textarea>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkPuck()">Einschätzung prüfen</button>
+                    <button class="btn btn-amber" onclick="toggleSolution('tip-puck')">💡 Tipp anzeigen</button>
+                    <button class="btn btn-secondary" onclick="toggleSolution('sol-puck')">Musterlösung anzeigen</button>
+                </div>
+                <div id="feedback-puck" class="feedback-msg"></div>
+                <div id="tip-puck" class="tip-box">
+                    <strong>Tipp:</strong> Schau noch einmal in den Merkkasten in Tab 1: Kann ein Körper eine Kraft speichern? Und ändert der Puck bei <em>konstanter Geschwindigkeit geradeaus</em> seinen Bewegungszustand oder seine Form?
+                </div>
+                <div id="sol-puck" class="solution-box">
+                    <strong>Musterlösung (Auflösung der Impetus-Vorstellung):</strong><br>
+                    Die Aussage des Schülers ist aus physikalischer Sicht <strong>falsch</strong>. Eine Kraft ist keine Eigenschaft oder Energie, die ein Körper speichern und mitnehmen kann, sondern besteht nur während der direkten Wechselwirkung zwischen Schläger und Puck. Da sich der Puck danach geradlinig mit konstanter Geschwindigkeit bewegt, ändert er seinen Bewegungszustand <strong>nicht</strong> und wird auch nicht verformt – auf ihn wirkt in Bewegungsrichtung also keine Kraft mehr (Trägheitsprinzip).
+                </div>
+            </div>
+
+            <!-- Selbstreflexion -->
+            <div class="card">
+                <h2>Selbstreflexion / Lerncheck <span class="badge">Selbsteinschätzung</span></h2>
+                <p class="subtitle">Schätze ehrlich ein, wie sicher du dich bei den drei Kernkompetenzen fühlst.</p>
+                <div id="reflection-list" class="ref-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Digitale Arbeitsmappe „Kraft im Alltag und in der Physik“ • Alle Fortschritte werden lokal in deinem Browser gespeichert (localStorage).
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'kraft_lernapp_v1';
+
+        /* =========================================================
+           1. STATE & LOCAL STORAGE
+        ========================================================= */
+        const defaultState = {
+            activeTab: 'tab1',
+            stations: {},
+            elfmeter: {},
+            puckChoice: '',
+            puckReason: '',
+            reflection: {}
+        };
+
+        let state = loadState();
+        let selectedWord = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : JSON.parse(JSON.stringify(defaultState));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            updateScoreUI();
+        }
+
+        function resetAllProgress() {
+            if (!confirm('Möchtest du wirklich alle gespeicherten Eingaben und Punkte zurücksetzen?')) return;
+            state = JSON.parse(JSON.stringify(defaultState));
+            localStorage.removeItem(STORAGE_KEY);
+            renderStations();
+            renderWordbank();
+            renderElfmeterSlots();
+            document.querySelectorAll('input[name="puck-choice"]').forEach(r => r.checked = false);
+            document.getElementById('puck-reason').value = '';
+            document.getElementById('feedback-stations').textContent = '';
+            document.getElementById('feedback-elfmeter').textContent = '';
+            document.getElementById('feedback-puck').textContent = '';
+            renderReflection();
+            updateScoreUI();
+        }
+
+        /* =========================================================
+           2. TABS
+        ========================================================= */
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+            saveState();
+        }
+
+        function toggleSolution(id) {
+            document.getElementById(id).classList.toggle('open');
+        }
+
+        /* =========================================================
+           3. TAB 1: INTERAKTIVE SVG-SIMULATION
+        ========================================================= */
+        const simData = {
+            elastisch: {
+                caption: 'Elastische Verformung: Eine Hand zieht an der Schraubenfeder. Nach Wegfall der Kraft F kehrt die Feder wieder in ihre ursprüngliche Form zurück.',
+                svg: `
+                    <rect x="40" y="50" width="24" height="100" rx="4" fill="#475569"/>
+                    <line x1="64" y1="100" x2="120" y2="100" stroke="#94a3b8" stroke-width="5"/>
+                    <g class="anim-spring">
+                        <polyline points="120,100 140,70 165,130 190,70 215,130 240,70 265,130 290,70 315,130 335,100" fill="none" stroke="#60a5fa" stroke-width="5" stroke-linejoin="round"/>
+                        <circle cx="345" cy="100" r="10" fill="#e2e8f0"/>
+                    </g>
+                    <line x1="400" y1="100" x2="515" y2="100" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+                    <polygon points="515,87 545,100 515,113" fill="#f59e0b"/>
+                    <text x="468" y="82" fill="#fcd34d" font-size="22" font-weight="bold" font-style="italic" font-family="Georgia, serif">F</text>
+                    <text x="560" y="106" fill="#cbd5e1" font-size="14">Hand zieht</text>
+                `
+            },
+            plastisch: {
+                caption: 'Plastische Verformung: Ein Knetball fällt auf die Tischplatte. Die Kraft F der Tischplatte bremst ihn ab und verformt ihn dauerhaft.',
+                svg: `
+                    <rect x="140" y="158" width="400" height="16" rx="4" fill="#64748b"/>
+                    <g class="anim-squash">
+                        <ellipse cx="340" cy="40" rx="34" ry="34" fill="#f97316"/>
+                    </g>
+                    <line x1="340" y1="154" x2="340" y2="112" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+                    <polygon points="328,118 340,94 352,118" fill="#f59e0b"/>
+                    <text x="360" y="128" fill="#fcd34d" font-size="22" font-weight="bold" font-style="italic" font-family="Georgia, serif">F</text>
+                    <text x="150" y="190" fill="#94a3b8" font-size="13">Tischplatte wirkt auf Knetball (bleibende Verformung)</text>
+                `
+            },
+            beschleunigen: {
+                caption: 'Beschleunigung: Eine Kraft F wirkt in Bewegungsrichtung auf die Kugel. Sie wird aus der Ruhe in Bewegung gesetzt und immer schneller.',
+                svg: `
+                    <line x1="70" y1="145" x2="610" y2="145" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                    <g class="anim-accel">
+                        <circle cx="140" cy="118" r="24" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
+                        <line x1="170" y1="118" x2="235" y2="118" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+                        <polygon points="232,107 256,118 232,129" fill="#f59e0b"/>
+                        <text x="200" y="102" fill="#fcd34d" font-size="20" font-weight="bold" font-style="italic" font-family="Georgia, serif">F</text>
+                    </g>
+                    <text x="340" y="178" fill="#94a3b8" font-size="13" text-anchor="middle">Kraft F zeigt in Bewegungsrichtung → Kugel wird schneller</text>
+                `
+            },
+            abbremsen: {
+                caption: 'Abbremsen: Die Kraft F wirkt entgegen der Bewegungsrichtung. Die Kugel wird langsamer und kommt schließlich zum Stillstand.',
+                svg: `
+                    <line x1="70" y1="145" x2="610" y2="145" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                    <g class="anim-decel">
+                        <circle cx="160" cy="118" r="24" fill="#a78bfa" stroke="#ede9fe" stroke-width="3"/>
+                        <line x1="130" y1="118" x2="68" y2="118" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+                        <polygon points="72,107 48,118 72,129" fill="#ef4444"/>
+                        <text x="95" y="102" fill="#fca5a5" font-size="20" font-weight="bold" font-style="italic" font-family="Georgia, serif">F</text>
+                    </g>
+                    <text x="340" y="178" fill="#94a3b8" font-size="13" text-anchor="middle">Kraft F zeigt entgegen der Bewegung → Kugel wird gebremst</text>
+                `
+            },
+            richtung: {
+                caption: 'Richtungsänderung: Ein Stabmagnet zieht seitlich an der rollenden Stahlkugel. Die seitliche Kraft F lenkt sie von ihrer geraden Bahn ab.',
+                svg: `
+                    <line x1="80" y1="65" x2="560" y2="65" stroke="#334155" stroke-width="3" stroke-dasharray="8 6"/>
+                    <path d="M 80 65 Q 320 65 560 145" fill="none" stroke="#38bdf8" stroke-width="4"/>
+                    <rect x="295" y="142" width="44" height="32" rx="4" fill="#ef4444"/>
+                    <rect x="339" y="142" width="44" height="32" rx="4" fill="#10b981"/>
+                    <text x="317" y="163" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">N</text>
+                    <text x="361" y="163" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">S</text>
+                    <circle cx="338" cy="86" r="18" fill="#cbd5e1" stroke="#fff" stroke-width="2"/>
+                    <line x1="338" y1="104" x2="338" y2="132" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                    <polygon points="329,126 338,142 347,126" fill="#f59e0b"/>
+                    <text x="358" y="128" fill="#fcd34d" font-size="19" font-weight="bold" font-style="italic" font-family="Georgia, serif">F</text>
+                    <text x="120" y="50" fill="#94a3b8" font-size="12">ursprüngliche Bahn</text>
+                `
+            }
+        };
+
+        function showSim(key, btn) {
+            document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('sim-svg').innerHTML = simData[key].svg;
+            document.getElementById('sim-caption').textContent = simData[key].caption;
+        }
+
+        /* =========================================================
+           4. TAB 2, AUFGABE 1: KURZSTATIONEN
+        ========================================================= */
+        const stationRows = [
+            {
+                id: 's1',
+                title: '1. Schraubenfeder',
+                desc: 'Eine Feder wird mit der Hand auseinandergezogen.',
+                actorAns: 'Hand',
+                targetAns: 'Schraubenfeder',
+                effectAns: 'Elastische Verformung'
+            },
+            {
+                id: 's2',
+                title: '2. Kugelstoß',
+                desc: 'Eine rollende Stahlkugel prallt auf eine ruhende Kugel.',
+                actorAns: 'Rollende Stahlkugel',
+                targetAns: 'Ruhende Stahlkugel',
+                effectAns: 'Beschleunigung (und Abbremsen)'
+            },
+            {
+                id: 's3',
+                title: '3. Magnete',
+                desc: 'Ein Stabmagnet nähert sich einer rollenden Stahlkugel von der Seite.',
+                actorAns: 'Stabmagnet',
+                targetAns: 'Rollende Stahlkugel',
+                effectAns: 'Richtungsänderung'
+            },
+            {
+                id: 's4',
+                title: '4. Fallender Knetball',
+                desc: 'Eine Knetkugel fällt aus 1 m Höhe auf die Tischplatte.',
+                actorAns: 'Tischplatte',
+                targetAns: 'Knetkugel',
+                effectAns: 'Abbremsen & plastische Verformung'
+            },
+            {
+                id: 's5',
+                title: '5. Kurvenfahrt',
+                desc: 'Eine Kugel rollt durch eine gebogene Führungsschiene.',
+                actorAns: 'Führungsschiene',
+                targetAns: 'Rollende Kugel',
+                effectAns: 'Richtungsänderung'
+            }
+        ];
+
+        const actorOptions = ['Hand', 'Rollende Stahlkugel', 'Stabmagnet', 'Tischplatte', 'Führungsschiene'];
+        const targetOptions = ['Schraubenfeder', 'Ruhende Stahlkugel', 'Rollende Stahlkugel', 'Knetkugel', 'Rollende Kugel'];
+        const effectOptions = [
+            'Elastische Verformung',
+            'Beschleunigung (und Abbremsen)',
+            'Richtungsänderung',
+            'Abbremsen & plastische Verformung'
+        ];
+
+        function buildSelect(id, options, savedVal) {
+            const opts = options.map(o => `<option value="${o}" ${savedVal === o ? 'selected' : ''}>${o}</option>`).join('');
+            return `<select id="${id}" onchange="saveStation('${id}', this.value)"><option value="">-- wählen --</option>${opts}</select>`;
+        }
+
+        function renderStations() {
+            const tbody = document.getElementById('stations-tbody');
+            tbody.innerHTML = stationRows.map(r => `
+                <tr>
+                    <td><strong>${r.title}</strong><br><span style="color:#64748b;font-size:0.8rem;">${r.desc}</span></td>
+                    <td>${buildSelect(r.id + '_a', actorOptions, state.stations[r.id + '_a'] || '')}</td>
+                    <td>${buildSelect(r.id + '_t', targetOptions, state.stations[r.id + '_t'] || '')}</td>
+                    <td>${buildSelect(r.id + '_e', effectOptions, state.stations[r.id + '_e'] || '')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function saveStation(fieldId, val) {
+            state.stations[fieldId] = val;
+            saveState();
+        }
+
+        function checkStations() {
+            let correct = 0;
+            stationRows.forEach(r => {
+                const checks = [
+                    { id: r.id + '_a', ans: r.actorAns },
+                    { id: r.id + '_t', ans: r.targetAns },
+                    { id: r.id + '_e', ans: r.effectAns }
+                ];
+                checks.forEach(c => {
+                    const el = document.getElementById(c.id);
+                    el.classList.remove('correct', 'wrong');
+                    if (el.value === c.ans) {
+                        el.classList.add('correct');
+                        correct++;
+                    } else {
+                        el.classList.add('wrong');
+                    }
+                });
+            });
+            const fb = document.getElementById('feedback-stations');
+            if (correct === 15) {
+                fb.className = 'feedback-msg ok';
+                fb.textContent = 'Super! Alle 15 Zuordnungen sind richtig.';
+            } else {
+                fb.className = 'feedback-msg err';
+                fb.textContent = `${correct} von 15 Feldern sind richtig. Überprüfe die rot markierten Felder.`;
+            }
+            updateScoreUI();
+        }
+
+        /* =========================================================
+           5. TAB 2, AUFGABE 2: ELFMETER-LÜCKENTEXT
+        ========================================================= */
+        const elfmeterAnswers = {
+            g1: 'Fuß des Schützen',
+            g2: 'Fußball',
+            g3: 'Beschleunigung und kurzzeitige Verformung',
+            g4: 'Erde',
+            g5: 'Fußball',
+            g6: 'Richtungsänderung (gebogene Flugbahn)',
+            g7: 'Hände des Torwarts',
+            g8: 'Fußball',
+            g9: 'Abbremsen bis zum Stillstand (und Verformung)'
+        };
+
+        const wordbankItems = [
+            'Fuß des Schützen',
+            'Erde',
+            'Hände des Torwarts',
+            'Fußball',
+            'Beschleunigung und kurzzeitige Verformung',
+            'Richtungsänderung (gebogene Flugbahn)',
+            'Abbremsen bis zum Stillstand (und Verformung)'
+        ];
+
+        function renderWordbank() {
+            const wb = document.getElementById('wordbank');
+            wb.innerHTML = '<span class="wordbank-label">Wortbank:</span>';
+            wordbankItems.forEach(word => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chip' + (selectedWord === word ? ' selected' : '');
+                btn.textContent = word;
+                btn.onclick = () => {
+                    selectedWord = (selectedWord === word) ? null : word;
+                    renderWordbank();
+                };
+                wb.appendChild(btn);
+            });
+        }
+
+        function renderElfmeterSlots() {
+            document.querySelectorAll('.gap-slot').forEach(slot => {
+                const key = slot.dataset.gap;
+                const val = state.elfmeter[key];
+                slot.textContent = val ? val : '___';
+                slot.classList.remove('correct', 'wrong');
+            });
+        }
+
+        function clickGap(key) {
+            if (selectedWord) {
+                state.elfmeter[key] = selectedWord;
+                saveState();
+                renderElfmeterSlots();
+            } else if (state.elfmeter[key]) {
+                delete state.elfmeter[key];
+                saveState();
+                renderElfmeterSlots();
+            }
+        }
+
+        function clearElfmeter() {
+            state.elfmeter = {};
+            saveState();
+            renderElfmeterSlots();
+            document.getElementById('feedback-elfmeter').textContent = '';
+        }
+
+        function checkElfmeter() {
+            let correct = 0;
+            Object.keys(elfmeterAnswers).forEach(key => {
+                const slot = document.querySelector(`.gap-slot[data-gap="${key}"]`);
+                slot.classList.remove('correct', 'wrong');
+                if (state.elfmeter[key] === elfmeterAnswers[key]) {
+                    slot.classList.add('correct');
+                    correct++;
+                } else {
+                    slot.classList.add('wrong');
+                }
+            });
+            const fb = document.getElementById('feedback-elfmeter');
+            if (correct === 9) {
+                fb.className = 'feedback-msg ok';
+                fb.textContent = 'Perfekt! Alle 9 Lücken beim Elfmeter sind richtig.';
+            } else {
+                fb.className = 'feedback-msg err';
+                fb.textContent = `${correct} von 9 Lücken sind richtig. Tipp: „Fußball“ kommt dreimal vor!`;
+            }
+            updateScoreUI();
+        }
+
+        /* =========================================================
+           6. TAB 3: EISHOCKEY-PUCK & SELBSTREFLEXION
+        ========================================================= */
+        function savePuckChoice(val) {
+            state.puckChoice = val;
+            saveState();
+        }
+
+        function savePuckReason(val) {
+            state.puckReason = val;
+            saveState();
+        }
+
+        function checkPuck() {
+            const fb = document.getElementById('feedback-puck');
+            if (!state.puckChoice) {
+                fb.className = 'feedback-msg err';
+                fb.textContent = 'Bitte wähle zuerst eine Einschätzung (Richtig / Falsch / Teilweise richtig) aus.';
+                return;
+            }
+            if (state.puckChoice === 'falsch') {
+                fb.className = 'feedback-msg ok';
+                fb.textContent = 'Richtig erkannt! Die Aussage ist physikalisch falsch. Vergleiche nun deine Begründung mit der Musterlösung.';
+            } else {
+                fb.className = 'feedback-msg err';
+                fb.textContent = 'Noch nicht ganz. Schau dir den Tipp oder die Musterlösung an!';
+            }
+        }
+
+        const reflectionItems = [
+            'Ich kann Alltagssprache und physikalischen Kraftbegriff unterscheiden.',
+            'Ich kann bei einem Vorgang angeben, welcher Körper auf welchen eine Kraft ausübt.',
+            'Ich kann alle Kraftwirkungen (Verformung & Bewegungsänderung) sicher erkennen.'
+        ];
+
+        function renderReflection() {
+            const container = document.getElementById('reflection-list');
+            container.innerHTML = reflectionItems.map((text, i) => {
+                const cur = state.reflection[i] || '';
+                return `
+                    <div class="ref-row">
+                        <div class="ref-label">${i + 1}. ${text}</div>
+                        <div class="ref-btns">
+                            <button type="button" class="ref-btn ${cur === 'sicher' ? 'active-sicher' : ''}" onclick="setReflection(${i}, 'sicher')">Sicher</button>
+                            <button type="button" class="ref-btn ${cur === 'teilweise' ? 'active-teilweise' : ''}" onclick="setReflection(${i}, 'teilweise')">Teilweise</button>
+                            <button type="button" class="ref-btn ${cur === 'unsicher' ? 'active-unsicher' : ''}" onclick="setReflection(${i}, 'unsicher')">Noch unsicher</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setReflection(idx, val) {
+            state.reflection[idx] = val;
+            saveState();
+            renderReflection();
+        }
+
+        /* =========================================================
+           7. SCORE / FORTSCHRITTSBALKEN
+        ========================================================= */
+        function updateScoreUI() {
+            let pts = 0;
+            // Stationen (15 Punkte)
+            stationRows.forEach(r => {
+                if (state.stations[r.id + '_a'] === r.actorAns) pts++;
+                if (state.stations[r.id + '_t'] === r.targetAns) pts++;
+                if (state.stations[r.id + '_e'] === r.effectAns) pts++;
+            });
+            // Elfmeter (9 Punkte)
+            Object.keys(elfmeterAnswers).forEach(k => {
+                if (state.elfmeter[k] === elfmeterAnswers[k]) pts++;
+            });
+            // Puck-Einschätzung (+1 wäre 25, wir bleiben sauber bei 24 Aufgabenpunkten)
+            const maxPts = 24;
+            document.getElementById('score-text').textContent = pts;
+            document.getElementById('score-max').textContent = maxPts;
+            document.getElementById('progress-fill').style.width = Math.round((pts / maxPts) * 100) + '%';
+        }
+
+        /* =========================================================
+           8. INITIALISIERUNG
+        ========================================================= */
+        window.onload = function () {
+            switchTab(state.activeTab || 'tab1');
+            showSim('elastisch', document.querySelector('.sim-btn'));
+            renderStations();
+            renderWordbank();
+            renderElfmeterSlots();
+            if (state.puckChoice) {
+                const radio = document.querySelector(`input[name="puck-choice"][value="${state.puckChoice}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('puck-reason').value = state.puckReason || '';
+            renderReflection();
+            updateScoreUI();
+        };
+    </script>
+</body>
+</html>
