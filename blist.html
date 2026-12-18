@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BList – Bucketlist</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --text: #0f172a;
+      --text-muted: #5b677a;
+      --border: #dfe5ee;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #151e31;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #28354d;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --success: #22c55e;
+      --danger: #f87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 14px 10px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .board-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Overall Progress */
+    .overall-progress {
+      margin-top: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .source-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Search & Status Filter */
+    .search-wrap {
+      margin-top: 10px;
+      display: none;
+      gap: 8px;
+    }
+
+    .search-wrap.open {
+      display: flex;
+    }
+
+    .search-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .status-filters {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .status-filters::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Category Tabs */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 14px 6px 14px;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+
+    .cat-bar::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      scroll-snap-align: start;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .cat-tab:active { transform: scale(0.96); }
+
+    .cat-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
+
+    .cat-count {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 8px 14px calc(92px + var(--safe-bottom)) 14px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 2px 8px 2px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border-left: 5px solid var(--col-accent, var(--accent));
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .section-stats {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--col-accent, var(--accent));
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .card.done {
+      opacity: 0.72;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-top: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn.partial {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 0.65rem;
+    }
+
+    .check-btn.checked {
+      border-color: var(--success);
+      background: var(--success);
+      color: #fff;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .card-text {
+      font-size: 0.94rem;
+      word-wrap: break-word;
+    }
+
+    .card-text strong {
+      font-weight: 700;
+    }
+
+    .card.done .card-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .card-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .card-progress-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-progress-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .card-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .card.done .card-progress-fill {
+      background: var(--success);
+    }
+
+    .card-progress-pct {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Floating Action Buttons */
+    .fab-group {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + var(--safe-bottom));
+      z-index: 45;
+      display: flex;
+      gap: 10px;
+    }
+
+    .fab {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      height: 52px;
+      padding: 0 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+      transition: transform 0.12s ease;
+    }
+
+    .fab:active { transform: scale(0.94); }
+
+    .fab-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .fab-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px calc(22px + var(--safe-bottom)) 18px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 0 auto 14px auto;
+    }
+
+    .sheet-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+
+    textarea.form-control {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .step-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+      flex: 0 0 auto;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-item small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-badge">BList</span>
+        <h1 class="board-title" id="boardTitle">Lade Liste…</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnSearchToggle" title="Suchen" aria-label="Suchen">🔍</button>
+        <button class="icon-btn" id="btnTheme" title="Design wechseln" aria-label="Design wechseln">🌓</button>
+        <button class="icon-btn" id="btnMenu" title="Menü & JSON" aria-label="Menü">☰</button>
+      </div>
+    </div>
+
+    <div class="overall-progress">
+      <div class="progress-meta">
+        <span id="progressSummary">0 / 0 erledigt (0%)</span>
+        <span class="source-pill" id="sourcePill">blist.json</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="overallFill"></div>
+      </div>
+    </div>
+
+    <div class="search-wrap" id="searchWrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="Abenteuer durchsuchen…" autocomplete="off" />
+    </div>
+
+    <div class="status-filters" id="statusFilters">
+      <button class="filter-chip active" data-filter="all">Alle</button>
+      <button class="filter-chip" data-filter="open">Offen</button>
+      <button class="filter-chip" data-filter="progress">In Arbeit</button>
+      <button class="filter-chip" data-filter="done">Erledigt</button>
+    </div>
+  </header>
+
+  <nav class="cat-bar" id="catBar" aria-label="Kategorien"></nav>
+
+  <main class="main" id="mainContent"></main>
+
+  <div class="fab-group">
+    <button class="fab fab-secondary" id="btnRandom" title="Zufälliges Abenteuer">🎲 Zufall</button>
+    <button class="fab fab-primary" id="btnAdd" title="Neues Abenteuer">＋ Neu</button>
+  </div>
+
+  <!-- Card Edit / Detail Sheet -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span id="cardModalHeading">Abenteuer bearbeiten</span>
+        <button class="icon-btn" id="btnCloseCardModal" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cardColSelect">Kategorie</label>
+        <select id="cardColSelect" class="form-control"></select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cardTextInput">Text (Markdown: **fett**, *kursiv*)</label>
+        <textarea id="cardTextInput" class="form-control" placeholder="**Titel**&#10;&#10;Beschreibung…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Fortschritt: <span id="progressLabelVal">0%</span></label>
+        <input type="range" id="cardProgressRange" min="0" max="100" step="5" value="0" style="width:100%;" />
+        <div class="progress-steps" id="progressSteps">
+          <button type="button" class="step-btn" data-val="0">0%</button>
+          <button type="button" class="step-btn" data-val="25">25%</button>
+          <button type="button" class="step-btn" data-val="50">50%</button>
+          <button type="button" class="step-btn" data-val="75">75%</button>
+          <button type="button" class="step-btn" data-val="100">100%</button>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-danger" id="btnDeleteCard" style="display:none;">🗑️</button>
+        <button type="button" class="btn" id="btnCancelCard">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="btnSaveCard">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Random Adventure Sheet -->
+  <div class="modal-backdrop" id="randomModal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>🎲 Dein nächstes Abenteuer</span>
+        <button class="icon-btn" id="btnCloseRandomModal" aria-label="Schließen">✕</button>
+      </div>
+      <div id="randomCardPreview"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="btnReroll">Nochmal würfeln</button>
+        <button type="button" class="btn btn-primary" id="btnRandomOpen">Öffnen / Bearbeiten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu & JSON Sheet -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Menü &amp; blist.json</span>
+        <button class="icon-btn" id="btnCloseMenuModal" aria-label="Schließen">✕</button>
+      </div>
+      <div class="menu-list">
+        <button class="menu-item" id="btnExportJson">
+          <div>
+            💾 Als <code>blist.json</code> speichern
+            <small>Lädt die aktuelle Liste (inkl. Fortschritt) im Pinnwand-Format herunter</small>
+          </div>
+          <span>↓</span>
+        </button>
+        <button class="menu-item" id="btnImportJson">
+          <div>
+            📂 JSON-Datei laden
+            <small>Importiert eine lokale <code>blist.json</code> oder Pinnwand-JSON</small>
+          </div>
+          <span>↑</span>
+        </button>
+        <button class="menu-item" id="btnReloadFile">
+          <div>
+            🔄 Aus <code>./blist.json</code> neu laden
+            <small>Liest die JSON-Datei im selben Verzeichnis frisch ein (behält Fortschritt)</small>
+          </div>
+          <span>↻</span>
+        </button>
+        <button class="menu-item" id="btnResetLocal">
+          <div>
+            🧹 Lokalen Zwischenspeicher leeren
+            <small>Verwirft lokale Änderungen und lädt den Stand aus <code>blist.json</code></small>
+          </div>
+          <span>!</span>
+        </button>
+      </div>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none;" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // Name der JSON-Datei im selben Verzeichnis (per ?file=andere.json überschreibbar)
+      const params = new URLSearchParams(window.location.search);
+      const JSON_FILENAME = params.get("file") || "blist.json";
+      const STORAGE_KEY = "blist_state_" + JSON_FILENAME;
+      const THEME_KEY = "blist_theme";
+
+      // Eingebetteter Fallback (falls direkt per file:// geöffnet und fetch blockiert ist)
+      const FALLBACK_DATA = {"title": "50 Dinge für mein Sabbatjahr", "columns": [{"id": "col-1", "title": "Wilde Expeditionen & Asphalt-Flucht", "color": "#e3fcef", "cards": [{"id": "card-1765810000001", "text": "**1. Die Münzwurf-Etappe**\n\nEinen ganzen Tag unterwegs oder auf dem Rad an jeder großen Kreuzung eine Münze werfen – Kopf links, Zahl rechts. Übernachtet wird dort, wo das Schicksal dich abends ausspuckt.", "isTodo": true, "progress": 0}, {"id": "card-1765810000002", "text": "**2. Schlafen unter freiem Himmel**\n\nEine Nacht ohne Zelt und ohne Dach – nur Isomatte, Schlafsack und der pure Sternenhimmel, weit weg von jeder Straßenlaterne.", "isTodo": true, "progress": 0}, {"id": "card-1765810000003", "text": "**3. Sonnenaufgang auf dem Gipfel**\n\nIm Stockdunkeln mit Stirnlampe loswandern und oben genau dann ankommen, wenn die ersten Sonnenstrahlen den Kaffee aus der Thermoskanne beleuchten.", "isTodo": true, "progress": 0}, {"id": "card-1765810000004", "text": "**4. Unbekanntes Gewässer erobern**\n\nMit dem SUP-Board einen abgelegenen See, Fjord oder Flussarm erkunden – inklusive kleinem Picknick mitten auf dem Wasser.", "isTodo": true, "progress": 0}, {"id": "card-1765810000005", "text": "**5. Nur mit Papierkarte und Kompass**\n\nDas Smartphone tief im Rucksack vergraben und eine komplette Tour ganz klassisch nach alter Schule navigieren.", "isTodo": true, "progress": 0}, {"id": "card-1765810000006", "text": "**6. Nachtwanderung ohne Taschenlampe**\n\nWarten, bis sich die Augen an die Dunkelheit gewöhnt haben, und erleben, wie viel man nachts plötzlich hört und sieht.", "isTodo": true, "progress": 0}, {"id": "card-1765810000007", "text": "**7. Eine Höhle erkunden oder auf Fossilienjagd gehen**\n\nStirnlampe an, Augen auf den Fels und wie ein echter Archäologe nach Spuren aus der Urzeit suchen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000008", "text": "**8. Eine Tour ohne Ziel bis zum letzten Licht**\n\nMorgens aufs Rad steigen, einfach dem schönsten Weg folgen und erst umdrehen, wenn die Sonne tief steht.", "isTodo": true, "progress": 0}]}, {"id": "col-2", "title": "Körper, Geist & Elemente", "color": "#deebff", "cards": [{"id": "card-1765810000009", "text": "**9. Die Eisbad-Challenge**\n\nIn einem eiskalten Bergsee oder im rauen Meer mindestens zwei Minuten drinbleiben – und danach das Gefühl genießen, absolut unbesiegbar zu sein.", "isTodo": true, "progress": 0}, {"id": "card-1765810000010", "text": "**10. Yoga an einem epischen Ort**\n\nDie Matte dort ausrollen, wo sonst niemand den herabschauenden Hund macht – auf einer einsamen Klippe oder auf einem Steg im Morgennebel.", "isTodo": true, "progress": 0}, {"id": "card-1765810000011", "text": "**11. 24 Stunden komplette Funkstille**\n\nHandy aus, keine Uhr, kein GPS, keine Nachrichten. Nur du, dein Kopf und das, was gerade direkt vor deiner Nase passiert.", "isTodo": true, "progress": 0}, {"id": "card-1765810000012", "text": "**12. Eine völlig neue Sportart testen**\n\nEtwas ausprobieren, bei dem du erstmal herrlich unkoordiniert aussiehst – ob Wellenreiten, Wildwasser-Kajak oder Klettern am echten Fels.", "isTodo": true, "progress": 0}, {"id": "card-1765810000013", "text": "**13. Einen Kilometer komplett barfuß laufen**\n\nAm Strand, über feuchtes Moos oder einen Waldweg – den Boden mal wieder direkt spüren statt nur durch die Sohle.", "isTodo": true, "progress": 0}, {"id": "card-1765810000014", "text": "**14. Eine halbe Stunde nur in die Wolken starren**\n\nOhne Podcast, ohne Buch, ohne schlechtes Gewissen – einfach auf dem Rücken liegen und Figuren in den Himmel deuten.", "isTodo": true, "progress": 0}, {"id": "card-1765810000015", "text": "**15. Im strömenden Regen rausgehen**\n\nNicht unterstellen, sondern absichtlich spazieren gehen, bis auf die Haut nass werden und das Wetter einfach feiern.", "isTodo": true, "progress": 0}]}, {"id": "col-3", "title": "Kulinarische Beutezüge", "color": "#fffae6", "cards": [{"id": "card-1765810000016", "text": "**16. Das blinde Fischmarkt-Abenteuer**\n\nAuf einem fremden Markt den Händler bitten, dir seinen besten, dir völlig unbekannten Fisch einzupacken – und daraus abends ein Festmahl improvisieren.", "isTodo": true, "progress": 0}, {"id": "card-1765810000017", "text": "**17. Streetfood-Roulette**\n\nAn einem gut besuchten Straßenstand einfach auf das zeigen, was der Einheimische vor dir bestellt hat – natürlich in der Veggie- oder Fisch-Variante.", "isTodo": true, "progress": 0}, {"id": "card-1765810000018", "text": "**18. Brotbacken am Ende der Welt**\n\nMitten im Nirgendwo über offenem Feuer oder im Camper ein eigenes frisches Brot backen – der Duft macht dich zum Helden des ganzen Platzes.", "isTodo": true, "progress": 0}, {"id": "card-1765810000019", "text": "**19. Lokaler Kochkurs mit echten Profis**\n\nDich in einer fremden Küche in die Geheimnisse regionaler Gewürze einweihen lassen – Schärfegrad: „Abenteurer“.", "isTodo": true, "progress": 0}, {"id": "card-1765810000020", "text": "**20. Wilde Beeren oder Kräuter sammeln**\n\nUnterwegs am Wegesrand Proviant sammeln und noch am selben Abend ins Essen oder in den Tee werfen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000021", "text": "**21. Ein komplettes Picknick aus einem Dorfladen**\n\nIn einem winzigen Ort anhalten, nur lokale Spezialitäten einpacken und an der nächsten großen Aussicht speisen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000022", "text": "**22. Kochen über echtem Lagerfeuer**\n\nEin ganzes Abendessen ohne Herd und Strom zubereiten – inklusive Rauchgeruch in der Jacke als Ehrenabzeichen.", "isTodo": true, "progress": 0}]}, {"id": "col-4", "title": "Verbotene Kammern & heiße Spuren", "color": "#ffebe6", "cards": [{"id": "card-1765810000023", "text": "**23. Das „Kein Plan, keine Kleidung“-Wochenende**\n\nEinen ganzen Tag lang die Welt draußen aussperren, alle Uhren verbannen und jede Alltagsregel genüsslich über Bord werfen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000024", "text": "**24. Die Schatzkarte der Fantasien**\n\nBeide schreiben unabhängig voneinander drei sinnliche Wünsche in Umschläge und ziehen immer dann einen, wenn der Moment perfekt ist.", "isTodo": true, "progress": 0}, {"id": "card-1765810000025", "text": "**25. Mitternachts-Rendezvous im Freien**\n\nEin heimliches, prickelndes Abenteuer an einem absolut abgelegenen Naturort – am menschenleeren Strand oder unter klarem Sternenhimmel.", "isTodo": true, "progress": 0}, {"id": "card-1765810000026", "text": "**26. Fremde an der Hotelbar**\n\nSo tun, als würdet ihr euch in einer fremden Stadt zum allerersten Mal begegnen – inklusive falscher Namen, wilder Geschichten und Flirten wie beim ersten Date.", "isTodo": true, "progress": 0}, {"id": "card-1765810000027", "text": "**27. Die geheime Expeditions-Tasche**\n\nJeder packt vor einer Etappe heimlich zwei bis drei sinnliche Überraschungen ein – abends wird ausgepackt und alles ausprobiert.", "isTodo": true, "progress": 0}, {"id": "card-1765810000028", "text": "**28. Die „Kein Finale“-Challenge**\n\nEine ganze Stunde lang ist alles erlaubt – küssen, necken, streicheln – nur das eigentliche Ziel bleibt verboten. Wer zuerst aufgibt, schuldet einen geheimen Wunsch.", "isTodo": true, "progress": 0}, {"id": "card-1765810000029", "text": "**29. Blindflug für die Sinne**\n\nAugenbinde auf, Musik an – und einer übernimmt komplett die Regie mit Temperaturspielen, wechselndem Tempo und Überraschungen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000030", "text": "**30. Das geheime Signal in der Öffentlichkeit**\n\nFür einen Ausflugstag ein unauffälliges Codewort vereinbaren. Sobald es fällt, wird dem anderen ins Ohr geflüstert, was später hinter verschlossenen Türen passiert.", "isTodo": true, "progress": 0}, {"id": "card-1765810000031", "text": "**31. Spontaner Überfall mit Aussicht**\n\nAbseits der ausgetretenen Pfade am helllichten Tag die Gelegenheit nutzen – in einer einsamen Bucht, auf einer Lichtung oder im Camper mit weitem Blick.", "isTodo": true, "progress": 0}]}, {"id": "col-5", "title": "Kleine Abenteuer & Spieltrieb", "color": "#e6fcff", "cards": [{"id": "card-1765810000032", "text": "**32. Einen Stein mindestens fünfmal übers Wasser flitschen**\n\nNicht aufgeben, bis der perfekte flache Stein gefunden ist und die Technik sitzt.", "isTodo": true, "progress": 0}, {"id": "card-1765810000033", "text": "**33. Ein echtes „Pooh-Sticks“-Turnier ausrufen**\n\nAuf einer alten Brücke Stöckchen ins Wasser werfen, auf die andere Seite rennen und ernsthaft um den nächsten Kaffee fiebern.", "isTodo": true, "progress": 0}, {"id": "card-1765810000034", "text": "**34. Einen Bach stauen**\n\nEinfach mal wieder mit Steinen und Ästen Ingenieur spielen – völlig zweckfrei, Hauptsache das Wasser sucht sich einen neuen Weg.", "isTodo": true, "progress": 0}, {"id": "card-1765810000035", "text": "**35. Einen riesigen Drachen steigen lassen**\n\nBei ordentlichem Wind an der Küste oder auf einem Hügel gegen die Böen ankämpfen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000036", "text": "**36. Einen eigenen Schatz verstecken**\n\nEine kleine, wetterfeste Schatzkiste mit Logbuch und Rätsel an einem besonderen Ort verstecken (z. B. als Geocache) und verfolgen, wer sie findet.", "isTodo": true, "progress": 0}, {"id": "card-1765810000037", "text": "**37. Wilde Natur-Kunst erschaffen**\n\nAus Treibholz, Steinen oder Blättern ein kleines Kunstwerk am Strand oder Wegesrand bauen und für den nächsten Wanderer zurücklassen.", "isTodo": true, "progress": 0}]}, {"id": "col-6", "title": "Absurde Mutproben („Warum eigentlich nicht?“)", "color": "#eae6ff", "cards": [{"id": "card-1765810000038", "text": "**38. Der „Ja-Sager“-Tag**\n\nEinen ganzen Tag lang zu jeder spontanen, harmlosen Gelegenheit unterwegs konsequent „Ja“ sagen – egal wie schräg der Umweg oder die Einladung klingt.", "isTodo": true, "progress": 0}, {"id": "card-1765810000039", "text": "**39. Die beste Geschichte der Stadt**\n\nIn einer fremden Stadt in die urigste Kneipe gehen, dich zu Einheimischen setzen, eine Runde ausgeben und dir die verrückteste lokale Anekdote erzählen lassen.", "isTodo": true, "progress": 0}, {"id": "card-1765810000040", "text": "**40. Das hässlichste Souvenir der Welt**\n\nAuf jeder großen Etappe gezielt das kitschigste oder absurdeste Souvenir suchen – am Ende des Jahres wird der Gesamtsieger gekürt.", "isTodo": true, "progress": 0}, {"id": "card-1765810000041", "text": "**41. Karaoke ohne Gnade**\n\nIn einer fremden Bar auf die Bühne gehen und einen Rock- oder Metal-Klassiker schmettern, als gäbe es kein Morgen – volle Lautstärke, null Scham.", "isTodo": true, "progress": 0}, {"id": "card-1765810000042", "text": "**42. Das Tausch-Experiment**\n\nMit einem winzigen Gegenstand (wie einer Büroklammer oder einem 1-Euro-Flohmarktfund) starten und schauen, wie weit du dich unterwegs durch Tauschen hochhandeln kannst.", "isTodo": true, "progress": 0}, {"id": "card-1765810000043", "text": "**43. Einen Tag lang als Komparse ans Filmset**\n\nDich spontan als Statist bewerben, im Kostüm Kaffee trinken und eine Geschichte mitnehmen, die später niemand toppen kann.", "isTodo": true, "progress": 0}]}, {"id": "col-7", "title": "Wildcards & Spuren hinterlassen", "color": "#fff0f6", "cards": [{"id": "card-1765810000044", "text": "**44. Die Zeitkapsel an dein Zukunfts-Ich**\n\nAm ersten Tag des Sabbatjahres eine zehnminütige Sprachnachricht an dich selbst aufnehmen – und erst am allerletzten Tag wieder anhören.", "isTodo": true, "progress": 0}, {"id": "card-1765810000045", "text": "**45. Eine Nacht im völlig absurden Quartier**\n\nSchlafen in einem alten Leuchtturm, einem ausrangierten Eisenbahnwaggon, einem Baumhaus oder einer einsamen Jurte.", "isTodo": true, "progress": 0}, {"id": "card-1765810000046", "text": "**46. Der blinde Analog-Film**\n\nEine einfache Einwegkamera mit 27 Bildern mitnehmen, nur skurrile Momente knipsen und den Film erst entwickeln, wenn der Alltag wieder da ist.", "isTodo": true, "progress": 0}, {"id": "card-1765810000047", "text": "**47. Für einen Tag die Seiten wechseln**\n\nSpontan für ein paar Stunden in einer fremden Welt mit anpacken – morgens um vier in einer Bäckerei, an einem Marktstand oder beim Festival-Aufbau.", "isTodo": true, "progress": 0}, {"id": "card-1765810000048", "text": "**48. Die Flaschenpost im Bücherregal**\n\nEin ausgelesenes Buch mit augenzwinkernder Widmung und Kontaktadresse in einem Café oder Zug aussetzen und warten, ob sich Monate später jemand meldet.", "isTodo": true, "progress": 0}, {"id": "card-1765810000049", "text": "**49. Eine völlig unnütze Fähigkeit meistern**\n\nDir einen herrlich absurden Skill aussuchen – mit drei Zitronen jonglieren, ein echter Zaubertrick oder ein Riff auf der Mundharmonika – und bis zum Jahresende perfektionieren.", "isTodo": true, "progress": 0}, {"id": "card-1765810000050", "text": "**50. Der persönliche Abenteuer-Soundtrack**\n\nFür jede prägende Etappe genau *einen* Song festlegen – am Ende des Jahres hast du die ultimative Sabbatjahr-Playlist.", "isTodo": true, "progress": 0}]}]};
+
+      let board = null;
+      let activeColId = "all";
+      let statusFilter = "all";
+      let searchQuery = "";
+      let editingRef = null; // { colId, cardId } or null for new
+      let currentRandomRef = null;
+
+      // DOM refs
+      const $ = (id) => document.getElementById(id);
+      const boardTitleEl = $("boardTitle");
+      const progressSummaryEl = $("progressSummary");
+      const overallFillEl = $("overallFill");
+      const sourcePillEl = $("sourcePill");
+      const catBarEl = $("catBar");
+      const mainContentEl = $("mainContent");
+      const searchWrapEl = $("searchWrap");
+      const searchInputEl = $("searchInput");
+      const toastEl = $("toast");
+
+      // Theme init
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme) {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      // Darken pastel column color slightly for crisp left border
+      function accentFromPastel(hex) {
+        if (!hex || !hex.startsWith("#") || hex.length !== 7) return "#2563eb";
+        const r = Math.max(0, parseInt(hex.slice(1, 3), 16) - 65);
+        const g = Math.max(0, parseInt(hex.slice(3, 5), 16) - 65);
+        const b = Math.max(0, parseInt(hex.slice(5, 7), 16) - 65);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderMarkdown(text) {
+        let html = escapeHtml(text || "");
+        html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
+        html = html.replace(/`(.+?)`/g, "<code>$1</code>");
+        html = html.replace(/\n/g, "<br>");
+        return html;
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+        } catch (e) {
+          console.warn("localStorage error:", e);
+        }
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      // Merge fresh JSON file with locally saved progress (by card id)
+      function mergeProgress(freshBoard, localBoard) {
+        if (!localBoard || !Array.isArray(localBoard.columns)) return freshBoard;
+        const progressMap = new Map();
+        for (const col of localBoard.columns) {
+          for (const card of (col.cards || [])) {
+            if (typeof card.progress === "number" && card.progress > 0) {
+              progressMap.set(card.id, card.progress);
+            }
+          }
+        }
+        for (const col of (freshBoard.columns || [])) {
+          for (const card of (col.cards || [])) {
+            if ((!card.progress || card.progress === 0) && progressMap.has(card.id)) {
+              card.progress = progressMap.get(card.id);
+            }
+          }
+        }
+        return freshBoard;
+      }
+
+      async function loadFromSameDir(preferLocal = true) {
+        const localData = loadLocal();
+        try {
+          const res = await fetch(`./${JSON_FILENAME}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          if (!json || !Array.isArray(json.columns)) throw new Error("Ungültiges JSON-Format");
+          board = preferLocal && localData ? mergeProgress(json, localData) : json;
+          sourcePillEl.textContent = JSON_FILENAME;
+          saveLocal();
+          render();
+          return true;
+        } catch (err) {
+          if (localData && Array.isArray(localData.columns)) {
+            board = localData;
+            sourcePillEl.textContent = "Lokal gespeichert";
+          } else {
+            board = JSON.parse(JSON.stringify(FALLBACK_DATA));
+            sourcePillEl.textContent = "Fallback-Daten";
+          }
+          render();
+          return false;
+        }
+      }
+
+      function getCardStats(cards) {
+        const total = cards.length;
+        const done = cards.filter(c => (c.progress || 0) >= 100).length;
+        return { total, done };
+      }
+
+      function matchesFilters(card) {
+        const p = Number(card.progress) || 0;
+        if (statusFilter === "open" && p > 0) return false;
+        if (statusFilter === "progress" && (p <= 0 || p >= 100)) return false;
+        if (statusFilter === "done" && p < 100) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!(card.text || "").toLowerCase().includes(q)) return false;
+        }
+        return true;
+      }
+
+      function render() {
+        if (!board) return;
+        boardTitleEl.textContent = board.title || "Meine Bucketlist";
+
+        // Overall stats
+        let totalCards = 0;
+        let doneCards = 0;
+        for (const col of board.columns) {
+          const st = getCardStats(col.cards || []);
+          totalCards += st.total;
+          doneCards += st.done;
+        }
+        const pct = totalCards ? Math.round((doneCards / totalCards) * 100) : 0;
+        progressSummaryEl.textContent = `${doneCards} / ${totalCards} erledigt (${pct}%)`;
+        overallFillEl.style.width = `${pct}%`;
+
+        // Category tabs
+        catBarEl.innerHTML = "";
+        const allTab = document.createElement("button");
+        allTab.className = "cat-tab" + (activeColId === "all" ? " active" : "");
+        allTab.innerHTML = `<span>Alle</span><span class="cat-count">${doneCards}/${totalCards}</span>`;
+        allTab.onclick = () => { activeColId = "all"; render(); };
+        catBarEl.appendChild(allTab);
+
+        for (const col of board.columns) {
+          const st = getCardStats(col.cards || []);
+          const tab = document.createElement("button");
+          tab.className = "cat-tab" + (activeColId === col.id ? " active" : "");
+          tab.innerHTML = `<span class="cat-dot" style="background:${col.color || '#e3fcef'}"></span><span>${escapeHtml(col.title)}</span><span class="cat-count">${st.done}/${st.total}</span>`;
+          tab.onclick = () => { activeColId = col.id; render(); };
+          catBarEl.appendChild(tab);
+        }
+
+        // Main cards
+        mainContentEl.innerHTML = "";
+        const visibleCols = activeColId === "all"
+          ? board.columns
+          : board.columns.filter(c => c.id === activeColId);
+
+        let renderedAny = false;
+
+        for (const col of visibleCols) {
+          const filteredCards = (col.cards || []).filter(matchesFilters);
+          if (filteredCards.length === 0 && (searchQuery || statusFilter !== "all")) continue;
+
+          renderedAny = true;
+          const accent = accentFromPastel(col.color);
+          const st = getCardStats(col.cards || []);
+
+          const secHeader = document.createElement("div");
+          secHeader.className = "section-header";
+          secHeader.style.setProperty("--col-accent", accent);
+          secHeader.innerHTML = `<h2 class="section-title">${escapeHtml(col.title)}</h2><span class="section-stats">${st.done} / ${st.total}</span>`;
+          mainContentEl.appendChild(secHeader);
+
+          const listEl = document.createElement("div");
+          listEl.className = "cards-list";
+
+          if (filteredCards.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "Noch keine Abenteuer in dieser Kategorie.";
+            listEl.appendChild(empty);
+          } else {
+            for (const card of filteredCards) {
+              listEl.appendChild(createCardElement(col, card, accent));
+            }
+          }
+          mainContentEl.appendChild(listEl);
+        }
+
+        if (!renderedAny) {
+          mainContentEl.innerHTML = `<div class="empty-state">Keine passenden Abenteuer gefunden.</div>`;
+        }
+      }
+
+      function createCardElement(col, card, accent) {
+        const p = Number(card.progress) || 0;
+        const isDone = p >= 100;
+        const isPartial = p > 0 && p < 100;
+
+        const el = document.createElement("article");
+        el.className = "card" + (isDone ? " done" : "");
+        el.style.setProperty("--col-accent", accent);
+
+        const row = document.createElement("div");
+        row.className = "card-row";
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "check-btn" + (isDone ? " checked" : isPartial ? " partial" : "");
+        checkBtn.setAttribute("aria-label", isDone ? "Als offen markieren" : "Als erledigt markieren");
+        checkBtn.textContent = isDone ? "✓" : isPartial ? `${p}` : "";
+        checkBtn.onclick = (e) => {
+          e.stopPropagation();
+          card.progress = isDone ? 0 : 100;
+          saveLocal();
+          render();
+          if (card.progress === 100) showToast("Abenteuer abgehakt! 🎉");
+        };
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        body.onclick = () => openCardModal(col.id, card.id);
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "card-text";
+        textDiv.innerHTML = renderMarkdown(card.text);
+        body.appendChild(textDiv);
+
+        if (card.image) {
+          const img = document.createElement("img");
+          img.className = "card-img";
+          img.src = card.image;
+          img.alt = "Kartenbild";
+          body.appendChild(img);
+        }
+
+        if (card.isTodo !== false) {
+          const progWrap = document.createElement("div");
+          progWrap.className = "card-progress-wrap";
+          progWrap.innerHTML = `
+            <div class="card-progress-bar">
+              <div class="card-progress-fill" style="width:${p}%"></div>
+            </div>
+            <span class="card-progress-pct">${p}%</span>
+          `;
+          body.appendChild(progWrap);
+        }
+
+        row.appendChild(checkBtn);
+        row.appendChild(body);
+        el.appendChild(row);
+        return el;
+      }
+
+      // Modals
+      function openModal(id) { $(id).classList.add("open"); }
+      function closeModal(id) { $(id).classList.remove("open"); }
+
+      function setProgressUI(val) {
+        const v = Number(val) || 0;
+        $("cardProgressRange").value = v;
+        $("progressLabelVal").textContent = v + "%";
+        document.querySelectorAll("#progressSteps .step-btn").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.val) === v);
+        });
+      }
+
+      function openCardModal(colId = null, cardId = null) {
+        const sel = $("cardColSelect");
+        sel.innerHTML = "";
+        for (const col of board.columns) {
+          const opt = document.createElement("option");
+          opt.value = col.id;
+          opt.textContent = col.title;
+          sel.appendChild(opt);
+        }
+
+        if (colId && cardId) {
+          editingRef = { colId, cardId };
+          const col = board.columns.find(c => c.id === colId);
+          const card = col?.cards.find(c => c.id === cardId);
+          $("cardModalHeading").textContent = "Abenteuer bearbeiten";
+          sel.value = colId;
+          $("cardTextInput").value = card?.text || "";
+          setProgressUI(card?.progress || 0);
+          $("btnDeleteCard").style.display = "inline-block";
+        } else {
+          editingRef = null;
+          $("cardModalHeading").textContent = "Neues Abenteuer";
+          sel.value = activeColId !== "all" ? activeColId : (board.columns[0]?.id || "");
+          $("cardTextInput").value = "";
+          setProgressUI(0);
+          $("btnDeleteCard").style.display = "none";
+        }
+        openModal("cardModal");
+      }
+
+      function saveCardFromModal() {
+        const targetColId = $("cardColSelect").value;
+        const text = $("cardTextInput").value.trim();
+        const progress = Number($("cardProgressRange").value) || 0;
+        if (!text) {
+          showToast("Bitte gib einen Text ein.");
+          return;
+        }
+
+        const targetCol = board.columns.find(c => c.id === targetColId);
+        if (!targetCol) return;
+
+        if (editingRef) {
+          const oldCol = board.columns.find(c => c.id === editingRef.colId);
+          const idx = oldCol.cards.findIndex(c => c.id === editingRef.cardId);
+          if (idx > -1) {
+            const [card] = oldCol.cards.splice(idx, 1);
+            card.text = text;
+            card.progress = progress;
+            card.isTodo = true;
+            if (oldCol.id === targetCol.id) {
+              oldCol.cards.splice(idx, 0, card);
+            } else {
+              targetCol.cards.push(card);
+            }
+          }
+          showToast("Gespeichert");
+        } else {
+          targetCol.cards.push({
+            id: "card-" + Date.now(),
+            text,
+            isTodo: true,
+            progress
+          });
+          showToast("Neues Abenteuer hinzugefügt!");
+        }
+
+        saveLocal();
+        closeModal("cardModal");
+        render();
+      }
+
+      function deleteCardFromModal() {
+        if (!editingRef) return;
+        const col = board.columns.find(c => c.id === editingRef.colId);
+        if (!col) return;
+        if (!confirm("Dieses Abenteuer wirklich löschen?")) return;
+        col.cards = col.cards.filter(c => c.id !== editingRef.cardId);
+        saveLocal();
+        closeModal("cardModal");
+        render();
+        showToast("Abenteuer gelöscht");
+      }
+
+      function pickRandomAdventure() {
+        const candidates = [];
+        for (const col of board.columns) {
+          for (const card of (col.cards || [])) {
+            if ((card.progress || 0) < 100) {
+              candidates.push({ col, card });
+            }
+          }
+        }
+        if (candidates.length === 0) {
+          showToast("Alle Abenteuer erledigt! 🏆");
+          return;
+        }
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        currentRandomRef = { colId: pick.col.id, cardId: pick.card.id };
+        const accent = accentFromPastel(pick.col.color);
+        $("randomCardPreview").innerHTML = `
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
+            ${escapeHtml(pick.col.title)}
+          </div>
+          <div class="card" style="--col-accent:${accent};margin-bottom:6px;">
+            <div class="card-text">${renderMarkdown(pick.card.text)}</div>
+          </div>
+        `;
+        openModal("randomModal");
+      }
+
+      function exportJson() {
+        const blob = new Blob([JSON.stringify(board, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = JSON_FILENAME;
+        a.click();
+        URL.revokeObjectURL(url);
+        closeModal("menuModal");
+        showToast(`${JSON_FILENAME} heruntergeladen`);
+      }
+
+      // Events
+      $("btnSearchToggle").onclick = () => {
+        searchWrapEl.classList.toggle("open");
+        if (searchWrapEl.classList.contains("open")) {
+          searchInputEl.focus();
+        } else {
+          searchInputEl.value = "";
+          searchQuery = "";
+          render();
+        }
+      };
+
+      searchInputEl.oninput = (e) => {
+        searchQuery = e.target.value.trim();
+        render();
+      };
+
+      $("btnTheme").onclick = () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const next = isDark ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+      };
+
+      document.querySelectorAll("#statusFilters .filter-chip").forEach(chip => {
+        chip.onclick = () => {
+          document.querySelectorAll("#statusFilters .filter-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          statusFilter = chip.dataset.filter;
+          render();
+        };
+      });
+
+      $("btnAdd").onclick = () => openCardModal();
+      $("btnRandom").onclick = pickRandomAdventure;
+      $("btnReroll").onclick = pickRandomAdventure;
+      $("btnRandomOpen").onclick = () => {
+        closeModal("randomModal");
+        if (currentRandomRef) openCardModal(currentRandomRef.colId, currentRandomRef.cardId);
+      };
+
+      $("btnMenu").onclick = () => openModal("menuModal");
+      $("btnCloseCardModal").onclick = () => closeModal("cardModal");
+      $("btnCancelCard").onclick = () => closeModal("cardModal");
+      $("btnCloseRandomModal").onclick = () => closeModal("randomModal");
+      $("btnCloseMenuModal").onclick = () => closeModal("menuModal");
+
+      $("btnSaveCard").onclick = saveCardFromModal;
+      $("btnDeleteCard").onclick = deleteCardFromModal;
+
+      $("cardProgressRange").oninput = (e) => setProgressUI(e.target.value);
+      document.querySelectorAll("#progressSteps .step-btn").forEach(btn => {
+        btn.onclick = () => setProgressUI(btn.dataset.val);
+      });
+
+      $("btnExportJson").onclick = exportJson;
+      $("btnImportJson").onclick = () => $("fileInput").click();
+      $("fileInput").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.columns)) throw new Error();
+            board = parsed;
+            activeColId = "all";
+            sourcePillEl.textContent = file.name;
+            saveLocal();
+            closeModal("menuModal");
+            render();
+            showToast(`${file.name} geladen!`);
+          } catch {
+            showToast("Ungültige JSON-Datei");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      $("btnReloadFile").onclick = async () => {
+        closeModal("menuModal");
+        const ok = await loadFromSameDir(true);
+        showToast(ok ? `${JSON_FILENAME} aktualisiert` : `Konnte ./${JSON_FILENAME} nicht laden`);
+      };
+
+      $("btnResetLocal").onclick = async () => {
+        if (!confirm("Lokale Änderungen verwerfen und frisch aus blist.json laden?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        closeModal("menuModal");
+        const ok = await loadFromSameDir(false);
+        showToast(ok ? "Zurückgesetzt auf blist.json" : "Auf Standardliste zurückgesetzt");
+      };
+
+      // Close modals on backdrop tap
+      ["cardModal", "randomModal", "menuModal"].forEach(id => {
+        $(id).onclick = (e) => {
+          if (e.target.id === id) closeModal(id);
+        };
+      });
+
+      // Start
+      loadFromSameDir(true);
+    })();
+  </script>
+</body>
+</html>
