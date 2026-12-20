@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="de" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notizen</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind-Konfiguration für Dark-Mode-Steuerung und Inter-Schriftart
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Sanfte Scrollbars und Übergänge */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-sync {
+      animation: spinSlow 0.9s linear infinite;
+    }
+  </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased overflow-hidden selection:bg-indigo-200 dark:selection:bg-indigo-900">
+
+  <!-- Hauptcontainer der App -->
+  <div id="app" class="flex flex-col h-full w-full max-w-full overflow-hidden">
+
+    <!-- Obere Navigationsleiste -->
+    <header class="shrink-0 h-14 px-3 sm:px-5 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur flex items-center justify-between gap-2 z-20">
+      <!-- Links: App-Logo & Name -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Notiz-Icon (Inline SVG) -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 7.125L16.875 4.5M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate leading-tight">Notizen</h1>
+          <p class="hidden sm:block text-[11px] text-slate-400 dark:text-slate-500 truncate leading-tight">mcgrun/data · notes.json</p>
+        </div>
+      </div>
+
+      <!-- Rechts: Sync-Status & Aktionen -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Sync-Status-Badge -->
+        <button
+          id="syncStatusBtn"
+          type="button"
+          title="Jetzt mit GitHub synchronisieren"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border transition-colors bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <span id="syncStatusText" class="max-w-[125px] sm:max-w-[200px] truncate">Bereit</span>
+          <svg id="syncIcon" class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+
+        <!-- Theme-Umschalter -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          title="Hell-/Dunkelmodus umschalten"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
+          aria-label="Design umschalten"
+        >
+          <svg id="themeIconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="themeIconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+
+        <!-- Einstellungen-Button (GitHub-Token) -->
+        <button
+          id="settingsBtn"
+          type="button"
+          title="GitHub-Token & Einstellungen"
+          class="relative p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
+          aria-label="Einstellungen öffnen"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <!-- Hinweis-Punkt, falls kein Token hinterlegt ist -->
+          <span id="tokenMissingDot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hauptbereich: Sidebar (Liste) + Editor -->
+    <div class="flex-1 flex min-h-0 overflow-hidden relative">
+
+      <!-- Linke Spalte: Notizen-Liste -->
+      <aside
+        id="sidebarPanel"
+        class="w-full md:w-80 lg:w-96 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col min-h-0"
+      >
+        <!-- Token-Hinweisbanner (wird nur angezeigt, wenn kein Token gespeichert ist) -->
+        <div id="noTokenBanner" class="hidden m-3 mb-0 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200 flex items-start justify-between gap-2">
+          <div>
+            <p class="font-semibold">GitHub-Sync noch nicht aktiv</p>
+            <p class="mt-0.5 opacity-90">Hinterlege dein GitHub-Token lokal auf diesem Gerät, um automatisch mit <span class="font-mono">mcgrun/data</span> zu synchronisieren.</p>
+          </div>
+          <button id="bannerOpenSettingsBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium transition-colors">
+            Einrichten
+          </button>
+        </div>
+
+        <!-- Suchfeld & Neue Notiz -->
+        <div class="p-3 border-b border-slate-100 dark:border-slate-800/80 space-y-2.5 shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Notizen durchsuchen..."
+                class="w-full pl-9 pr-8 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-colors"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"
+                aria-label="Suche löschen"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <button
+              id="newNoteBtn"
+              type="button"
+              title="Neue Notiz erstellen"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-all"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Neu</span>
+            </button>
+          </div>
+
+          <!-- Dynamische Tag-Filterleiste -->
+          <div id="tagFilterBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+        </div>
+
+        <!-- Zähler-Zeile -->
+        <div class="px-4 py-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800/60">
+          <span id="notesCountLabel">0 Notizen</span>
+          <span id="lastSyncedLabel">Noch nicht synchronisiert</span>
+        </div>
+
+        <!-- Scrollbare Notizenliste -->
+        <div id="notesList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+      </aside>
+
+      <!-- Rechte Spalte: Notiz-Editor -->
+      <main
+        id="editorPanel"
+        class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 bg-slate-50 dark:bg-slate-950"
+      >
+        <!-- Leerzustand (wenn keine Notiz ausgewählt ist) -->
+        <div id="emptyEditorState" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+          </div>
+          <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-200">Keine Notiz ausgewählt</h2>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+            Wähle eine vorhandene Notiz aus oder erstelle eine neue Notiz mit Text, Links und Bildern.
+          </p>
+          <button
+            id="emptyNewNoteBtn"
+            type="button"
+            class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Neue Notiz erstellen
+          </button>
+        </div>
+
+        <!-- Aktiver Editor -->
+        <div id="activeEditor" class="hidden flex-1 flex flex-col min-h-0">
+          <!-- Editor-Toolbar -->
+          <div class="shrink-0 px-3 sm:px-6 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <!-- Zurück-Button (nur mobil sichtbar) -->
+              <button
+                id="mobileBackBtn"
+                type="button"
+                class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                <span>Liste</span>
+              </button>
+              <span id="editorMetaDate" class="text-xs text-slate-400 dark:text-slate-500 truncate"></span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <!-- Anpinnen-Button -->
+              <button
+                id="pinNoteBtn"
+                type="button"
+                title="Notiz anpinnen"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.75V16.5L12 14.25 7.5 16.5V3.75m9 0H18A2.25 2.25 0 0120.25 6v12A2.25 2.25 0 0118 20.25H6A2.25 2.25 0 013.75 18V6A2.25 2.25 0 016 3.75h1.5m9 0h-9" />
+                </svg>
+                <span id="pinNoteLabel" class="hidden sm:inline">Anpinnen</span>
+              </button>
+
+              <!-- Löschen-Button -->
+              <button
+                id="deleteNoteBtn"
+                type="button"
+                title="Notiz löschen"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+                <span class="hidden sm:inline">Löschen</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Scrollbarer Editor-Inhalt -->
+          <div id="editorScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5 sm:py-7">
+            <div class="max-w-3xl mx-auto space-y-6 pb-10">
+
+              <!-- Titel & Tags -->
+              <div class="space-y-3">
+                <input
+                  id="noteTitleInput"
+                  type="text"
+                  placeholder="Titel der Notiz..."
+                  class="w-full bg-transparent text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-700 focus:outline-none"
+                />
+
+                <!-- Tags-Bereich -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div id="noteTagsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+                  <form id="addTagForm" class="inline-flex items-center">
+                    <input
+                      id="newTagInput"
+                      type="text"
+                      maxlength="24"
+                      placeholder="+ Tag"
+                      class="w-24 focus:w-36 transition-all px-2.5 py-1 text-xs rounded-full bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 border border-transparent focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+                    />
+                  </form>
+                </div>
+              </div>
+
+              <!-- Haupttext -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+                <textarea
+                  id="noteContentInput"
+                  rows="8"
+                  placeholder="Schreibe deine Notiz hier... (Bilder kannst du auch direkt per Strg+V einfügen)"
+                  class="w-full min-h-[200px] bg-transparent text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none resize-y"
+                ></textarea>
+              </div>
+
+              <!-- Bereich: Links -->
+              <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                      </svg>
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      Links <span id="linksCountBadge" class="ml-1 text-xs font-normal text-slate-400">(0)</span>
+                    </h3>
+                  </div>
+                  <button
+                    id="toggleAddLinkBtn"
+                    type="button"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Link hinzufügen
+                  </button>
+                </div>
+
+                <!-- Formular zum Hinzufügen eines Links -->
+                <form id="addLinkForm" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      id="linkUrlInput"
+                      type="text"
+                      required
+                      placeholder="https://beispiel.de"
+                      class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none"
+                    />
+                    <input
+                      id="linkTitleInput"
+                      type="text"
+                      placeholder="Bezeichnung (optional)"
+                      class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                  <div class="flex items-center justify-end gap-2">
+                    <button id="cancelAddLinkBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                      Abbrechen
+                    </button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                      Speichern
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Liste der Links -->
+                <div id="linksList" class="space-y-2"></div>
+              </section>
+
+              <!-- Bereich: Bilder -->
+              <section
+                id="imagesDropZone"
+                class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-3.5 transition-colors"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                      </svg>
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      Bilder <span id="imagesCountBadge" class="ml-1 text-xs font-normal text-slate-400">(0)</span>
+                    </h3>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <label
+                      for="imageFileInput"
+                      class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 transition-colors"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                      </svg>
+                      Hochladen
+                    </label>
+                    <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
+
+                    <button
+                      id="toggleAddImageUrlBtn"
+                      type="button"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                    >
+                      + Bild-URL
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Formular für Bild-URL -->
+                <form id="addImageUrlForm" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      id="imageUrlInput"
+                      type="text"
+                      required
+                      placeholder="https://beispiel.de/bild.jpg"
+                      class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none"
+                    />
+                    <input
+                      id="imageCaptionInput"
+                      type="text"
+                      placeholder="Bildbeschreibung (optional)"
+                      class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                  <div class="flex items-center justify-end gap-2">
+                    <button id="cancelAddImageUrlBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                      Abbrechen
+                    </button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                      Hinzufügen
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Bilder-Galerie -->
+                <div id="imagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+                <!-- Hinweis für Drag & Drop / Komprimierung -->
+                <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                  Tipp: Bilder hierher ziehen, hochladen oder per Zwischenablage (<span class="font-mono">Strg+V</span>) einfügen. Hochgeladene Fotos werden automatisch platzsparend optimiert.
+                </p>
+              </section>
+
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Einstellungen-Modal (GitHub-Token lokal verwalten & Backup) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-base font-bold">Einstellungen & GitHub-Sync</h2>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- Ziel-Repository Info -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 dark:text-slate-400">GitHub-Repository</span>
+            <span class="font-mono font-semibold text-slate-800 dark:text-slate-100">mcgrun/data</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Zieldatei</span>
+            <span class="font-mono font-semibold text-slate-800 dark:text-slate-100">notes.json</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Speicherort des Tokens</span>
+            <span class="font-medium text-emerald-600 dark:text-emerald-400">Nur lokal auf diesem Gerät</span>
+          </div>
+        </div>
+
+        <!-- Token-Eingabe -->
+        <form id="tokenForm" class="space-y-3">
+          <label for="githubTokenInput" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+            GitHub Personal Access Token (PAT)
+          </label>
+          <div class="relative">
+            <input
+              id="githubTokenInput"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="github_pat_... oder ghp_..."
+              class="w-full pr-11 pl-3.5 py-2.5 text-sm font-mono rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:outline-none"
+            />
+            <button
+              id="toggleTokenVisibilityBtn"
+              type="button"
+              title="Token anzeigen/verbergen"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"
+            >
+              <svg id="eyeIconShow" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <svg id="eyeIconHide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Benötigt Lese- und Schreibrechte für <strong>Contents</strong> im Repository <span class="font-mono">mcgrun/data</span>. Das Token wird ausschließlich im lokalen Speicher (<span class="font-mono">localStorage</span>) dieses Endgeräts abgelegt und niemals in <span class="font-mono">notes.json</span> gespeichert.
+          </p>
+
+          <!-- Test-Ergebnis -->
+          <div id="tokenStatusMessage" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              id="removeTokenBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+            >
+              Token lokal entfernen
+            </button>
+            <button
+              id="saveTokenBtn"
+              type="submit"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
+            >
+              Speichern & Synchronisieren
+            </button>
+          </div>
+        </form>
+
+        <!-- Datensicherung -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lokales Backup</h3>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="exportJsonBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              notes.json herunterladen
+            </button>
+            <label
+              for="importJsonInput"
+              class="cursor-pointer px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              JSON importieren & zusammenführen
+            </label>
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Benutzerdefinierter Bestätigungs-Dialog (ersetzt confirm()) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmTitle" class="text-base font-bold text-slate-900 dark:text-white">Bestätigen</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          Abbrechen
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+          Löschen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox für vergrößerte Bildansicht -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white mb-3">
+      <span id="lightboxCaption" class="text-sm font-medium truncate pr-4"></span>
+      <button id="closeLightboxBtn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors" aria-label="Schließen">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="relative flex-1 w-full max-w-5xl flex items-center justify-center min-h-0">
+      <img id="lightboxImg" src="" alt="Vergrößerte Ansicht" class="max-h-[82vh] max-w-full rounded-xl object-contain shadow-2xl" />
+    </div>
+  </div>
+
+  <!-- Toast-Benachrichtigungen -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * NOTIZEN-APP MIT GITHUB-SYNCHRONISATION (mcgrun/data -> notes.json)
+     * =========================================================================
+     * - Einheitliche Notizen ohne Unterscheidung zwischen Planung/Tagebuch
+     * - Automatisches Speichern (Auto-Save mit Debounce)
+     * - Multi-Device-Synchronisation mit Konfliktauflösung (Merge per ID & updatedAt + Tombstones)
+     * - Mehrere Links und Bilder (Upload mit Canvas-Komprimierung, Drag&Drop, Paste, URL) pro Notiz
+     * - Lokale Speicherung des GitHub-Tokens ausschließlich im Endgerät (localStorage)
+     */
+
+    // --- Feste GitHub-Konfiguration ---
+    const GITHUB_OWNER = 'mcgrun';
+    const GITHUB_REPO = 'data';
+    const GITHUB_PATH = 'notes.json';
+    const GITHUB_CONTENTS_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_PATH}`;
+    const GITHUB_BLOBS_BASE_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/blobs/`;
+
+    // --- LocalStorage-Schlüssel ---
+    const STORAGE_TOKEN_KEY = 'notizen_github_token_v1';
+    const STORAGE_DATA_KEY = 'notizen_data_cache_v1';
+    const STORAGE_THEME_KEY = 'notizen_theme_v1';
+
+    // --- Timing-Konstanten ---
+    const AUTOSAVE_DEBOUNCE_MS = 1200; // Automatisches Speichern nach 1,2 Sek. Tipp-Pause
+    const BACKGROUND_POLL_MS = 25000;  // Periodischer Abgleich alle 25 Sek. für Multi-Device-Sync
+    const MAX_PUSH_RETRIES = 3;        // Maximale Versuche bei 409-Konflikten
+
+    // --- Zentraler Anwendungszustand ---
+    const state = {
+      notes: [],             // Array aller Notizen inkl. Soft-Delete Tombstones (deleted: true)
+      selectedId: null,      // Aktuell geöffnete Notiz-ID
+      searchQuery: '',       // Aktueller Suchbegriff
+      selectedTag: null,     // Aktuell gewählter Tag-Filter
+      sha: null,             // Letzter bekannter GitHub-Datei-SHA von notes.json
+      lastSyncedAt: null,    // Zeitstempel des letzten erfolgreichen Syncs
+      dirty: false,          // Gibt an, ob ungespeicherte lokale Änderungen vorliegen
+      isSyncing: false,      // Verhindert parallele Schreib-/Lese-Konflikte
+      pendingPush: false,    // Merkt sich, ob während eines Syncs weitere Änderungen anfielen
+      autosaveTimer: null,   // Handle für den Auto-Save-Debounce
+      pollTimer: null,       // Handle für den Hintergrund-Sync
+      syncStatus: 'idle',    // 'idle' | 'saving' | 'syncing' | 'synced' | 'offline' | 'no-token' | 'error'
+      syncErrorText: '',
+      confirmCallback: null, // Callback für benutzerdefiniertes Bestätigungs-Modal
+    };
+
+    // --- DOM-Referenzen ---
+    const els = {
+      syncStatusBtn: document.getElementById('syncStatusBtn'),
+      syncDot: document.getElementById('syncDot'),
+      syncStatusText: document.getElementById('syncStatusText'),
+      syncIcon: document.getElementById('syncIcon'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      themeIconSun: document.getElementById('themeIconSun'),
+      themeIconMoon: document.getElementById('themeIconMoon'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      tokenMissingDot: document.getElementById('tokenMissingDot'),
+      noTokenBanner: document.getElementById('noTokenBanner'),
+      bannerOpenSettingsBtn: document.getElementById('bannerOpenSettingsBtn'),
+
+      sidebarPanel: document.getElementById('sidebarPanel'),
+      editorPanel: document.getElementById('editorPanel'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      newNoteBtn: document.getElementById('newNoteBtn'),
+      emptyNewNoteBtn: document.getElementById('emptyNewNoteBtn'),
+      tagFilterBar: document.getElementById('tagFilterBar'),
+      notesCountLabel: document.getElementById('notesCountLabel'),
+      lastSyncedLabel: document.getElementById('lastSyncedLabel'),
+      notesList: document.getElementById('notesList'),
+
+      emptyEditorState: document.getElementById('emptyEditorState'),
+      activeEditor: document.getElementById('activeEditor'),
+      mobileBackBtn: document.getElementById('mobileBackBtn'),
+      editorMetaDate: document.getElementById('editorMetaDate'),
+      pinNoteBtn: document.getElementById('pinNoteBtn'),
+      pinNoteLabel: document.getElementById('pinNoteLabel'),
+      deleteNoteBtn: document.getElementById('deleteNoteBtn'),
+      editorScrollArea: document.getElementById('editorScrollArea'),
+
+      noteTitleInput: document.getElementById('noteTitleInput'),
+      noteTagsContainer: document.getElementById('noteTagsContainer'),
+      addTagForm: document.getElementById('addTagForm'),
+      newTagInput: document.getElementById('newTagInput'),
+      noteContentInput: document.getElementById('noteContentInput'),
+
+      linksCountBadge: document.getElementById('linksCountBadge'),
+      toggleAddLinkBtn: document.getElementById('toggleAddLinkBtn'),
+      addLinkForm: document.getElementById('addLinkForm'),
+      linkUrlInput: document.getElementById('linkUrlInput'),
+      linkTitleInput: document.getElementById('linkTitleInput'),
+      cancelAddLinkBtn: document.getElementById('cancelAddLinkBtn'),
+      linksList: document.getElementById('linksList'),
+
+      imagesDropZone: document.getElementById('imagesDropZone'),
+      imagesCountBadge: document.getElementById('imagesCountBadge'),
+      imageFileInput: document.getElementById('imageFileInput'),
+      toggleAddImageUrlBtn: document.getElementById('toggleAddImageUrlBtn'),
+      addImageUrlForm: document.getElementById('addImageUrlForm'),
+      imageUrlInput: document.getElementById('imageUrlInput'),
+      imageCaptionInput: document.getElementById('imageCaptionInput'),
+      cancelAddImageUrlBtn: document.getElementById('cancelAddImageUrlBtn'),
+      imagesGrid: document.getElementById('imagesGrid'),
+
+      settingsModal: document.getElementById('settingsModal'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      tokenForm: document.getElementById('tokenForm'),
+      githubTokenInput: document.getElementById('githubTokenInput'),
+      toggleTokenVisibilityBtn: document.getElementById('toggleTokenVisibilityBtn'),
+      eyeIconShow: document.getElementById('eyeIconShow'),
+      eyeIconHide: document.getElementById('eyeIconHide'),
+      tokenStatusMessage: document.getElementById('tokenStatusMessage'),
+      removeTokenBtn: document.getElementById('removeTokenBtn'),
+      saveTokenBtn: document.getElementById('saveTokenBtn'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      importJsonInput: document.getElementById('importJsonInput'),
+
+      confirmModal: document.getElementById('confirmModal'),
+      confirmTitle: document.getElementById('confirmTitle'),
+      confirmMessage: document.getElementById('confirmMessage'),
+      confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+      confirmOkBtn: document.getElementById('confirmOkBtn'),
+
+      lightboxModal: document.getElementById('lightboxModal'),
+      lightboxCaption: document.getElementById('lightboxCaption'),
+      lightboxImg: document.getElementById('lightboxImg'),
+      closeLightboxBtn: document.getElementById('closeLightboxBtn'),
+
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    // =========================================================================
+    // HILFSFUNKTIONEN (IDs, UTF-8 Base64, Sicherheit, Datumsformat)
+    // =========================================================================
+
+    /** Erzeugt eine eindeutige ID für Notizen, Links und Bilder */
+    function generateId(prefix = 'id') {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return `${prefix}_${crypto.randomUUID()}`;
+      }
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    /** Escapet HTML-Sonderzeichen zum Schutz vor XSS */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /** Normalisiert und prüft eine externe Web-URL */
+    function sanitizeUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return null;
+      const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(withProtocol);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    }
+
+    /** Prüft, ob eine Bildquelle sicher ist (http/https oder data:image/) */
+    function isSafeImageSrc(src) {
+      if (typeof src !== 'string') return false;
+      const trimmed = src.trim();
+      return /^https?:\/\//i.test(trimmed) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed);
+    }
+
+    /** Extrahiert einen lesbaren Hostnamen aus einer URL */
+    function extractHostname(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return url;
+      }
+    }
+
+    /** UTF-8-sichere Konvertierung von String zu Base64 (unterstützt Umlaute, Emojis & große Dateien) */
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, chunk);
+      }
+      return btoa(binary);
+    }
+
+    /** UTF-8-sichere Konvertierung von Base64 zu String */
+    function base64ToUtf8(base64) {
+      const cleaned = String(base64 || '').replace(/\s/g, '');
+      const binary = atob(cleaned);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    /** Formatiert einen Zeitstempel relativ bzw. kompakt auf Deutsch */
+    function formatRelativeTime(timestamp) {
+      if (!timestamp) return '';
+      const diffMs = Date.now() - timestamp;
+      const diffSec = Math.floor(diffMs / 1000);
+      if (diffSec < 45) return 'Gerade eben';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `Vor ${diffMin} Min.`;
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) return `Vor ${diffHours} Std.`;
+
+      const date = new Date(timestamp);
+      const now = new Date();
+      const sameYear = date.getFullYear() === now.getFullYear();
+      return date.toLocaleDateString('de-DE', {
+        day: '2-digit',
+        month: '2-digit',
+        ...(sameYear ? {} : { year: 'numeric' }),
+      });
+    }
+
+    /** Formatiert Datum + Uhrzeit für die Editor-Kopfzeile */
+    function formatFullDateTime(timestamp) {
+      if (!timestamp) return '';
+      return new Date(timestamp).toLocaleString('de-DE', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    /** Zeigt eine kurze, nicht blockierende Toast-Meldung an */
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg transition-all duration-200 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    /** Öffnet ein benutzerdefiniertes Bestätigungs-Modal */
+    function openConfirmModal({ title, message, okText = 'Löschen', onConfirm }) {
+      els.confirmTitle.textContent = title;
+      els.confirmMessage.textContent = message;
+      els.confirmOkBtn.textContent = okText;
+      state.confirmCallback = onConfirm;
+      els.confirmModal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      els.confirmModal.classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    // =========================================================================
+    // LOKALER SPEICHER (Token & Offline-Cache)
+    // =========================================================================
+
+    function getLocalToken() {
+      try {
+        return (localStorage.getItem(STORAGE_TOKEN_KEY) || '').trim();
+      } catch {
+        return '';
+      }
+    }
+
+    function setLocalToken(token) {
+      try {
+        const clean = (token || '').trim();
+        if (clean) {
+          localStorage.setItem(STORAGE_TOKEN_KEY, clean);
+        } else {
+          localStorage.removeItem(STORAGE_TOKEN_KEY);
+        }
+      } catch (err) {
+        console.error('Token konnte nicht lokal gespeichert werden:', err);
+      }
+      updateTokenIndicators();
+    }
+
+    /** Speichert aktuellen Stand im lokalen Cache des Geräts */
+    function saveLocalCache() {
+      try {
+        const payload = {
+          notes: state.notes,
+          sha: state.sha,
+          lastSyncedAt: state.lastSyncedAt,
+          dirty: state.dirty,
+        };
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn('Lokaler Cache voll oder nicht verfügbar:', err);
+        showToast('Lokaler Speicher fast voll – Bilder ggf. reduzieren.', 'warning');
+      }
+    }
+
+    /** Lädt gespeicherten Zustand beim Start aus dem localStorage */
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DATA_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.notes)) {
+          state.notes = parsed.notes.map(normalizeNote).filter(Boolean);
+        }
+        state.sha = typeof parsed.sha === 'string' ? parsed.sha : null;
+        state.lastSyncedAt = typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : null;
+        state.dirty = Boolean(parsed.dirty);
+      } catch (err) {
+        console.error('Fehler beim Laden des lokalen Caches:', err);
+      }
+    }
+
+    /** Normalisiert eine Notiz auf das aktuelle Schema */
+    function normalizeNote(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const now = Date.now();
+      return {
+        id: typeof raw.id === 'string' && raw.id ? raw.id : generateId('note'),
+        title: typeof raw.title === 'string' ? raw.title : '',
+        content: typeof raw.content === 'string' ? raw.content : '',
+        pinned: Boolean(raw.pinned),
+        tags: Array.isArray(raw.tags)
+          ? raw.tags.map((t) => String(t).trim()).filter(Boolean)
+          : [],
+        links: Array.isArray(raw.links)
+          ? raw.links
+              .filter((l) => l && typeof l.url === 'string')
+              .map((l) => ({
+                id: typeof l.id === 'string' ? l.id : generateId('lnk'),
+                title: typeof l.title === 'string' ? l.title : '',
+                url: l.url,
+              }))
+          : [],
+        images: Array.isArray(raw.images)
+          ? raw.images
+              .filter((img) => img && isSafeImageSrc(img.src))
+              .map((img) => ({
+                id: typeof img.id === 'string' ? img.id : generateId('img'),
+                name: typeof img.name === 'string' ? img.name : 'Bild',
+                src: img.src,
+              }))
+          : [],
+        createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : now,
+        updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : now,
+        deleted: Boolean(raw.deleted),
+      };
+    }
+
+    // =========================================================================
+    // MULTI-DEVICE MERGE-LOGIK (Konfliktauflösung pro Notiz)
+    // =========================================================================
+
+    /**
+     * Führt lokale und entfernte Notizen deterministisch zusammen.
+     * Pro Notiz-ID gewinnt der neuere `updatedAt`-Zeitstempel.
+     * Soft-Deletes (`deleted: true`) bleiben als Tombstones erhalten, damit auf
+     * einem Gerät gelöschte Notizen nicht durch ein anderes Gerät wiederhergestellt werden.
+     */
+    function mergeNotes(localList, remoteList) {
+      const map = new Map();
+
+      for (const note of remoteList) {
+        const normalized = normalizeNote(note);
+        if (normalized) map.set(normalized.id, normalized);
+      }
+
+      for (const note of localList) {
+        const normalized = normalizeNote(note);
+        if (!normalized) continue;
+        const existing = map.get(normalized.id);
+        if (!existing) {
+          map.set(normalized.id, normalized);
+        } else if (normalized.updatedAt > existing.updatedAt) {
+          map.set(normalized.id, normalized);
+        } else if (normalized.updatedAt === existing.updatedAt) {
+          // Bei identischem Zeitstempel hat ein Lösch-Flag Vorrang
+          if (normalized.deleted && !existing.deleted) {
+            map.set(normalized.id, normalized);
+          }
+        }
+      }
+
+      // Sehr alte Tombstones (> 90 Tage) aufräumen, damit notes.json schlank bleibt
+      const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
+      const cutoff = Date.now() - ninetyDaysMs;
+      return Array.from(map.values()).filter((n) => !n.deleted || n.updatedAt > cutoff);
+    }
+
+    /** Vergleicht zwei Notiz-Listen inhaltsbasiert, um unnötige Commits zu vermeiden */
+    function areNoteListsEqual(a, b) {
+      if (a.length !== b.length) return false;
+      const sortById = (arr) => [...arr].sort((x, y) => x.id.localeCompare(y.id));
+      return JSON.stringify(sortById(a)) === JSON.stringify(sortById(b));
+    }
+
+    // =========================================================================
+    // GITHUB API & SYNCHRONISATIONS-ENGINE
+    // =========================================================================
+
+    function setSyncStatus(status, customText = '') {
+      state.syncStatus = status;
+      state.syncErrorText = customText;
+
+      const dot = els.syncDot;
+      const text = els.syncStatusText;
+      const icon = els.syncIcon;
+
+      dot.className = 'w-2 h-2 rounded-full shrink-0';
+      icon.classList.remove('animate-spin-sync');
+
+      switch (status) {
+        case 'syncing':
+          dot.classList.add('bg-indigo-500');
+          text.textContent = customText || 'Synchronisiere...';
+          icon.classList.add('animate-spin-sync');
+          break;
+        case 'saving':
+          dot.classList.add('bg-amber-500');
+          text.textContent = customText || 'Speichere...';
+          icon.classList.add('animate-spin-sync');
+          break;
+        case 'pending':
+          dot.classList.add('bg-amber-400');
+          text.textContent = customText || 'Änderungen...';
+          break;
+        case 'synced':
+          dot.classList.add('bg-emerald-500');
+          text.textContent = customText || 'Synchronisiert';
+          break;
+        case 'offline':
+          dot.classList.add('bg-slate-400');
+          text.textContent = customText || 'Offline (lokal)';
+          break;
+        case 'no-token':
+          dot.classList.add('bg-amber-500');
+          text.textContent = customText || 'Nur lokal';
+          break;
+        case 'error':
+          dot.classList.add('bg-rose-500');
+          text.textContent = customText || 'Sync-Fehler';
+          break;
+        default:
+          dot.classList.add('bg-slate-400');
+          text.textContent = customText || 'Bereit';
+      }
+
+      updateLastSyncedLabel();
+    }
+
+    function updateLastSyncedLabel() {
+      if (state.lastSyncedAt) {
+        els.lastSyncedLabel.textContent = `Sync: ${formatRelativeTime(state.lastSyncedAt)}`;
+      } else {
+        els.lastSyncedLabel.textContent = getLocalToken() ? 'Noch nicht synchronisiert' : 'Lokaler Modus';
+      }
+    }
+
+    /** Liest notes.json von GitHub (inkl. Fallback auf Git Blob API für Dateien > 1 MB) */
+    async function fetchRemoteFile(token) {
+      const response = await fetch(GITHUB_CONTENTS_URL, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+        },
+      });
+
+      if (response.status === 404) {
+        return { exists: false, sha: null, notes: [] };
+      }
+
+      if (!response.ok) {
+        let message = `GitHub-Fehler (${response.status})`;
+        if (response.status === 401) message = 'Token ungültig (401)';
+        if (response.status === 403) message = 'Keine Berechtigung (403)';
+        const err = new Error(message);
+        err.status = response.status;
+        throw err;
+      }
+
+      const data = await response.json();
+      let rawBase64 = data.content || '';
+
+      // Falls die Datei > 1 MB ist, liefert GitHub `content` leer zurück -> über Blob-API laden
+      if (!rawBase64 && data.sha) {
+        const blobRes = await fetch(`${GITHUB_BLOBS_BASE_URL}${data.sha}`, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+          },
+        });
+        if (!blobRes.ok) {
+          const err = new Error(`Blob-Abruf fehlgeschlagen (${blobRes.status})`);
+          err.status = blobRes.status;
+          throw err;
+        }
+        const blobData = await blobRes.json();
+        rawBase64 = blobData.content || '';
+      }
+
+      let remoteNotes = [];
+      if (rawBase64) {
+        const decodedText = base64ToUtf8(rawBase64);
+        if (decodedText.trim()) {
+          const parsed = JSON.parse(decodedText);
+          if (Array.isArray(parsed)) {
+            remoteNotes = parsed.map(normalizeNote).filter(Boolean);
+          } else if (parsed && Array.isArray(parsed.notes)) {
+            remoteNotes = parsed.notes.map(normalizeNote).filter(Boolean);
+          }
+        }
+      }
+
+      return { exists: true, sha: data.sha || null, notes: remoteNotes };
+    }
+
+    /** Schreibt die komplette notes.json nach GitHub (mit automatischer 409-Konfliktlösung) */
+    async function pushNotesToGitHub(retryCount = 0) {
+      const token = getLocalToken();
+      if (!token) {
+        saveLocalCache();
+        setSyncStatus('no-token');
+        return false;
+      }
+
+      if (!navigator.onLine) {
+        state.dirty = true;
+        saveLocalCache();
+        setSyncStatus('offline');
+        return false;
+      }
+
+      if (state.isSyncing && retryCount === 0) {
+        state.pendingPush = true;
+        return false;
+      }
+
+      state.isSyncing = true;
+      setSyncStatus('saving');
+
+      try {
+        // Wenn wir noch keinen SHA kennen, zuerst aktuellen Stand von GitHub abrufen und mergen
+        if (!state.sha && retryCount === 0) {
+          const remote = await fetchRemoteFile(token);
+          if (remote.exists) {
+            state.sha = remote.sha;
+            state.notes = mergeNotes(state.notes, remote.notes);
+          }
+        }
+
+        const filePayload = {
+          version: 1,
+          updatedAt: Date.now(),
+          notes: state.notes,
+        };
+
+        const body = {
+          message: `Notizen aktualisiert (${new Date().toISOString()})`,
+          content: utf8ToBase64(JSON.stringify(filePayload, null, 2)),
+        };
+        if (state.sha) {
+          body.sha = state.sha;
+        }
+
+        const res = await fetch(GITHUB_CONTENTS_URL, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+        });
+
+        // Konflikt (409) oder veralteter/fehlender SHA (422): Remote laden, mergen und erneut senden
+        if ((res.status === 409 || res.status === 422) && retryCount < MAX_PUSH_RETRIES) {
+          const remote = await fetchRemoteFile(token);
+          state.sha = remote.sha;
+          state.notes = mergeNotes(state.notes, remote.notes);
+          saveLocalCache();
+          renderAfterRemoteSync();
+          return await pushNotesToGitHub(retryCount + 1);
+        }
+
+        if (!res.ok) {
+          let message = `Speichern fehlgeschlagen (${res.status})`;
+          if (res.status === 401) message = 'Token ungültig (401)';
+          if (res.status === 403) message = 'Keine Schreibrechte (403)';
+          if (res.status === 404) message = 'Repo mcgrun/data nicht gefunden';
+          throw new Error(message);
+        }
+
+        const result = await res.json();
+        state.sha = result?.content?.sha || state.sha;
+        state.dirty = false;
+        state.lastSyncedAt = Date.now();
+        saveLocalCache();
+        setSyncStatus('synced');
+        return true;
+      } catch (err) {
+        console.error('GitHub-Push-Fehler:', err);
+        state.dirty = true;
+        saveLocalCache();
+        setSyncStatus('error', err.message || 'Sync-Fehler');
+        if (retryCount === 0) {
+          showToast(err.message || 'Synchronisation fehlgeschlagen', 'error');
+        }
+        return false;
+      } finally {
+        if (retryCount === 0) {
+          state.isSyncing = false;
+          // Falls während des Speicherns weitergetippt wurde, direkt nachziehen
+          if (state.pendingPush) {
+            state.pendingPush = false;
+            scheduleAutoSave(350);
+          }
+        }
+      }
+    }
+
+    /** Synchronisiert bidirektional mit GitHub (Pull + Merge + optional Push) */
+    async function syncWithGitHub({ silent = false } = {}) {
+      const token = getLocalToken();
+      if (!token) {
+        setSyncStatus('no-token');
+        return false;
+      }
+
+      if (!navigator.onLine) {
+        setSyncStatus('offline');
+        return false;
+      }
+
+      if (state.isSyncing) return false;
+
+      state.isSyncing = true;
+      if (!silent) {
+        setSyncStatus('syncing');
+      }
+
+      let needsPushAfterPull = false;
+
+      try {
+        const remote = await fetchRemoteFile(token);
+        const merged = mergeNotes(state.notes, remote.notes);
+        const localChangedByRemote = !areNoteListsEqual(state.notes, merged);
+        const remoteNeedsUpdate = !remote.exists
+          ? merged.length > 0
+          : !areNoteListsEqual(remote.notes, merged);
+
+        state.sha = remote.sha;
+        state.notes = merged;
+
+        if (localChangedByRemote) {
+          renderAfterRemoteSync();
+        }
+
+        if (remoteNeedsUpdate || state.dirty) {
+          needsPushAfterPull = true;
+        } else {
+          state.dirty = false;
+          state.lastSyncedAt = Date.now();
+          setSyncStatus('synced');
+        }
+
+        saveLocalCache();
+      } catch (err) {
+        console.error('GitHub-Pull-Fehler:', err);
+        setSyncStatus('error', err.message || 'Abruf fehlgeschlagen');
+        if (!silent) {
+          showToast(err.message || 'Fehler beim Abrufen von GitHub', 'error');
+        }
+        return false;
+      } finally {
+        state.isSyncing = false;
+      }
+
+      if (needsPushAfterPull) {
+        return await pushNotesToGitHub();
+      }
+      return true;
+    }
+
+    /** Plant das automatische Speichern (Debounced Auto-Save) */
+    function scheduleAutoSave(delayMs = AUTOSAVE_DEBOUNCE_MS) {
+      state.dirty = true;
+      saveLocalCache();
+
+      if (!getLocalToken()) {
+        setSyncStatus('no-token');
+        return;
+      }
+      if (!navigator.onLine) {
+        setSyncStatus('offline');
+        return;
+      }
+
+      setSyncStatus('pending');
+      clearTimeout(state.autosaveTimer);
+      state.autosaveTimer = setTimeout(() => {
+        pushNotesToGitHub();
+      }, delayMs);
+    }
+
+    // =========================================================================
+    // NOTIZEN-OPERATIONEN (CRUD, Links, Bilder, Tags)
+    // =========================================================================
+
+    function getActiveNotes() {
+      return state.notes.filter((n) => !n.deleted);
+    }
+
+    function getSelectedNote() {
+      if (!state.selectedId) return null;
+      const found = state.notes.find((n) => n.id === state.selectedId && !n.deleted);
+      return found || null;
+    }
+
+    /** Erstellt eine neue leere Notiz und öffnet sie direkt im Editor */
+    function createNewNote() {
+      const now = Date.now();
+      const newNote = {
+        id: generateId('note'),
+        title: '',
+        content: '',
+        pinned: false,
+        tags: [],
+        links: [],
+        images: [],
+        createdAt: now,
+        updatedAt: now,
+        deleted: false,
+      };
+      state.notes.unshift(newNote);
+      state.selectedId = newNote.id;
+      state.selectedTag = null;
+      renderAll();
+      openEditorOnMobile();
+      els.noteTitleInput.focus();
+      scheduleAutoSave(500);
+    }
+
+    /** Markiert eine Notiz als gelöscht (Soft-Delete Tombstone für Multi-Device-Sync) */
+    function deleteSelectedNote() {
+      const note = getSelectedNote();
+      if (!note) return;
+
+      openConfirmModal({
+        title: 'Notiz löschen?',
+        message: `Möchtest du „${note.title.trim() || 'Ohne Titel'}“ wirklich löschen? Die Löschung wird auf allen verbundenen Geräten synchronisiert.`,
+        okText: 'Endgültig löschen',
+        onConfirm: () => {
+          note.deleted = true;
+          note.updatedAt = Date.now();
+
+          // Nächste verfügbare Notiz auswählen (Desktop) oder zur Liste (Mobil)
+          const remaining = getSortedFilteredNotes();
+          state.selectedId = remaining.length > 0 ? remaining[0].id : null;
+
+          renderAll();
+          if (window.innerWidth < 768) {
+            showListOnMobile();
+          }
+          scheduleAutoSave(300);
+          showToast('Notiz gelöscht', 'info');
+        },
+      });
+    }
+
+    /** Aktualisiert Titel oder Textinhalt der aktuellen Notiz */
+    function handleNoteTextChange() {
+      const note = getSelectedNote();
+      if (!note) return;
+
+      note.title = els.noteTitleInput.value;
+      note.content = els.noteContentInput.value;
+      note.updatedAt = Date.now();
+
+      els.editorMetaDate.textContent = `Bearbeitet: ${formatFullDateTime(note.updatedAt)}`;
+      renderNotesList();
+      scheduleAutoSave(AUTOSAVE_DEBOUNCE_MS);
+    }
+
+    /** Pinnt oder entpinnt die aktive Notiz */
+    function togglePinSelectedNote() {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.pinned = !note.pinned;
+      note.updatedAt = Date.now();
+      renderAll();
+      scheduleAutoSave(350);
+    }
+
+    /** Fügt der aktiven Notiz einen Tag hinzu */
+    function addTagToSelectedNote(tagText) {
+      const note = getSelectedNote();
+      if (!note) return;
+      const cleaned = tagText.trim().replace(/^#/, '');
+      if (!cleaned) return;
+      if (!note.tags.some((t) => t.toLowerCase() === cleaned.toLowerCase())) {
+        note.tags.push(cleaned);
+        note.updatedAt = Date.now();
+        renderAll();
+        scheduleAutoSave(400);
+      }
+    }
+
+    /** Entfernt einen Tag aus der aktiven Notiz */
+    function removeTagFromSelectedNote(tagToRemove) {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.tags = note.tags.filter((t) => t !== tagToRemove);
+      note.updatedAt = Date.now();
+      renderAll();
+      scheduleAutoSave(400);
+    }
+
+    /** Fügt der aktiven Notiz einen neuen Link hinzu */
+    function addLinkToSelectedNote(rawUrl, rawTitle) {
+      const note = getSelectedNote();
+      if (!note) return false;
+      const safeUrl = sanitizeUrl(rawUrl);
+      if (!safeUrl) {
+        showToast('Bitte gib eine gültige Web-Adresse ein.', 'warning');
+        return false;
+      }
+
+      note.links.push({
+        id: generateId('lnk'),
+        title: (rawTitle || '').trim(),
+        url: safeUrl,
+      });
+      note.updatedAt = Date.now();
+      renderEditorAttachments(note);
+      renderNotesList();
+      scheduleAutoSave(350);
+      return true;
+    }
+
+    /** Löscht einen einzelnen Link aus der aktiven Notiz */
+    function removeLinkFromSelectedNote(linkId) {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.links = note.links.filter((l) => l.id !== linkId);
+      note.updatedAt = Date.now();
+      renderEditorAttachments(note);
+      renderNotesList();
+      scheduleAutoSave(350);
+    }
+
+    /** Komprimiert hochgeladene Bilddateien clientseitig per HTML5 Canvas */
+    function compressImageFile(file, maxEdge = 1100, quality = 0.76) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Bilddatei konnte nicht gelesen werden.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Ungültiges Bildformat.'));
+          img.onload = () => {
+            try {
+              let { width, height } = img;
+              if (width > maxEdge || height > maxEdge) {
+                const ratio = Math.min(maxEdge / width, maxEdge / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              // Weißer Hintergrund für transparente PNGs vor JPEG-Konvertierung
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+              resolve(compressedDataUrl);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /** Verarbeitet mehrere hochgeladene/eingefügte Bilddateien */
+    async function addImageFilesToSelectedNote(fileList) {
+      const note = getSelectedNote();
+      if (!note || !fileList || fileList.length === 0) return;
+
+      const files = Array.from(fileList).filter((f) => f.type && f.type.startsWith('image/'));
+      if (files.length === 0) {
+        showToast('Bitte wähle gültige Bilddateien aus.', 'warning');
+        return;
+      }
+
+      let addedCount = 0;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          note.images.push({
+            id: generateId('img'),
+            name: file.name || `Bild ${note.images.length + 1}`,
+            src: dataUrl,
+          });
+          addedCount++;
+        } catch (err) {
+          console.error('Bild-Fehler:', err);
+          showToast(`Bild „${file.name}“ konnte nicht verarbeitet werden.`, 'error');
+        }
+      }
+
+      if (addedCount > 0) {
+        note.updatedAt = Date.now();
+        renderEditorAttachments(note);
+        renderNotesList();
+        scheduleAutoSave(350);
+        showToast(addedCount === 1 ? 'Bild hinzugefügt' : `${addedCount} Bilder hinzugefügt`, 'success');
+      }
+    }
+
+    /** Fügt ein Bild per URL zur aktiven Notiz hinzu */
+    function addImageUrlToSelectedNote(rawUrl, rawCaption) {
+      const note = getSelectedNote();
+      if (!note) return false;
+      const safeUrl = sanitizeUrl(rawUrl);
+      if (!safeUrl) {
+        showToast('Bitte gib eine gültige Bild-URL ein.', 'warning');
+        return false;
+      }
+      note.images.push({
+        id: generateId('img'),
+        name: (rawCaption || '').trim() || extractHostname(safeUrl),
+        src: safeUrl,
+      });
+      note.updatedAt = Date.now();
+      renderEditorAttachments(note);
+      renderNotesList();
+      scheduleAutoSave(350);
+      return true;
+    }
+
+    /** Entfernt ein Bild aus der aktiven Notiz */
+    function removeImageFromSelectedNote(imageId) {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.images = note.images.filter((img) => img.id !== imageId);
+      note.updatedAt = Date.now();
+      renderEditorAttachments(note);
+      renderNotesList();
+      scheduleAutoSave(350);
+    }
+
+    // =========================================================================
+    // FILTERUNG & RENDERING
+    // =========================================================================
+
+    function getSortedFilteredNotes() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return getActiveNotes()
+        .filter((note) => {
+          if (state.selectedTag && !note.tags.includes(state.selectedTag)) {
+            return false;
+          }
+          if (!q) return true;
+          const inTitle = note.title.toLowerCase().includes(q);
+          const inContent = note.content.toLowerCase().includes(q);
+          const inTags = note.tags.some((t) => t.toLowerCase().includes(q));
+          const inLinks = note.links.some(
+            (l) => l.title.toLowerCase().includes(q) || l.url.toLowerCase().includes(q)
+          );
+          return inTitle || inContent || inTags || inLinks;
+        })
+        .sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return b.updatedAt - a.updatedAt;
+        });
+    }
+
+    /** Rendert die globale Tag-Filterleiste in der Sidebar */
+    function renderTagFilterBar() {
+      const tagSet = new Set();
+      for (const note of getActiveNotes()) {
+        for (const tag of note.tags) tagSet.add(tag);
+      }
+      const tags = Array.from(tagSet).sort((a, b) => a.localeCompare(b, 'de'));
+
+      if (tags.length === 0) {
+        els.tagFilterBar.classList.add('hidden');
+        els.tagFilterBar.innerHTML = '';
+        state.selectedTag = null;
+        return;
+      }
+
+      if (state.selectedTag && !tagSet.has(state.selectedTag)) {
+        state.selectedTag = null;
+      }
+
+      els.tagFilterBar.classList.remove('hidden');
+      const allBtnActive = !state.selectedTag;
+      let html = `
+        <button
+          type="button"
+          data-filter-tag=""
+          class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+            allBtnActive
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          }"
+        >Alle</button>
+      `;
+
+      for (const tag of tags) {
+        const active = state.selectedTag === tag;
+        html += `
+          <button
+            type="button"
+            data-filter-tag="${escapeHtml(tag)}"
+            class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+              active
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+            }"
+          >#${escapeHtml(tag)}</button>
+        `;
+      }
+      els.tagFilterBar.innerHTML = html;
+    }
+
+    /** Rendert die Notizenliste in der linken Spalte */
+    function renderNotesList() {
+      const notes = getSortedFilteredNotes();
+      const totalActive = getActiveNotes().length;
+
+      els.notesCountLabel.textContent =
+        notes.length === totalActive
+          ? `${totalActive} ${totalActive === 1 ? 'Notiz' : 'Notizen'}`
+          : `${notes.length} von ${totalActive} Notizen`;
+
+      if (notes.length === 0) {
+        els.notesList.innerHTML = `
+          <div class="px-4 py-10 text-center text-sm text-slate-400 dark:text-slate-500">
+            ${
+              totalActive === 0
+                ? 'Noch keine Notizen vorhanden.<br><span class="text-xs">Klicke oben auf „Neu“, um loszulegen.</span>'
+                : 'Keine Notizen für diesen Filter gefunden.'
+            }
+          </div>
+        `;
+        return;
+      }
+
+      els.notesList.innerHTML = notes
+        .map((note) => {
+          const isSelected = note.id === state.selectedId;
+          const title = note.title.trim() || 'Ohne Titel';
+          const preview = note.content.trim().replace(/\s+/g, ' ').slice(0, 90) || 'Kein Textinhalt';
+          const linksCount = note.links.length;
+          const imagesCount = note.images.length;
+
+          return `
+            <button
+              type="button"
+              data-note-id="${escapeHtml(note.id)}"
+              class="w-full text-left p-3 rounded-xl border transition-all ${
+                isSelected
+                  ? 'bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800/80 shadow-xs'
+                  : 'bg-transparent border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-semibold truncate ${
+                  isSelected
+                    ? 'text-indigo-950 dark:text-indigo-100'
+                    : 'text-slate-800 dark:text-slate-100'
+                }">
+                  ${escapeHtml(title)}
+                </h3>
+                ${
+                  note.pinned
+                    ? `<span title="Angepinnt" class="shrink-0 text-indigo-500 dark:text-indigo-400">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z" />
+                        </svg>
+                      </span>`
+                    : ''
+                }
+              </div>
+
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                ${escapeHtml(preview)}
+              </p>
+
+              <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+                <span>${escapeHtml(formatRelativeTime(note.updatedAt))}</span>
+                <div class="flex items-center gap-2">
+                  ${
+                    linksCount > 0
+                      ? `<span class="inline-flex items-center gap-0.5 text-sky-600 dark:text-sky-400 font-medium">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                          </svg>
+                          ${linksCount}
+                        </span>`
+                      : ''
+                  }
+                  ${
+                    imagesCount > 0
+                      ? `<span class="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                          </svg>
+                          ${imagesCount}
+                        </span>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    /** Rendert den kompletten Editor für die ausgewählte Notiz */
+    function renderEditor() {
+      const note = getSelectedNote();
+      if (!note) {
+        els.emptyEditorState.classList.remove('hidden');
+        els.activeEditor.classList.add('hidden');
+        return;
+      }
+
+      els.emptyEditorState.classList.add('hidden');
+      els.activeEditor.classList.remove('hidden');
+
+      if (els.noteTitleInput.value !== note.title) {
+        els.noteTitleInput.value = note.title;
+      }
+      if (els.noteContentInput.value !== note.content) {
+        els.noteContentInput.value = note.content;
+      }
+
+      els.editorMetaDate.textContent = `Bearbeitet: ${formatFullDateTime(note.updatedAt)}`;
+
+      // Pin-Zustand aktualisieren
+      if (note.pinned) {
+        els.pinNoteBtn.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-700', 'dark:bg-indigo-950/70', 'dark:border-indigo-700', 'dark:text-indigo-300');
+        els.pinNoteLabel.textContent = 'Angepinnt';
+      } else {
+        els.pinNoteBtn.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700', 'dark:bg-indigo-950/70', 'dark:border-indigo-700', 'dark:text-indigo-300');
+        els.pinNoteLabel.textContent = 'Anpinnen';
+      }
+
+      // Tags der Notiz rendern
+      els.noteTagsContainer.innerHTML = note.tags
+        .map(
+          (tag) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
+            #${escapeHtml(tag)}
+            <button
+              type="button"
+              data-remove-tag="${escapeHtml(tag)}"
+              class="hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+              aria-label="Tag entfernen"
+            >&times;</button>
+          </span>
+        `
+        )
+        .join('');
+
+      renderEditorAttachments(note);
+    }
+
+    /** Rendert die Links- und Bilder-Bereiche der aktiven Notiz */
+    function renderEditorAttachments(note) {
+      // --- Links ---
+      els.linksCountBadge.textContent = `(${note.links.length})`;
+      if (note.links.length === 0) {
+        els.linksList.innerHTML = `
+          <p class="text-xs text-slate-400 dark:text-slate-500">Noch keine Links in dieser Notiz hinterlegt.</p>
+        `;
+      } else {
+        els.linksList.innerHTML = note.links
+          .map((link) => {
+            const label = link.title.trim() || extractHostname(link.url);
+            return `
+              <div class="group flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
+                <a
+                  href="${escapeHtml(link.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2.5 min-w-0 flex-1"
+                >
+                  <div class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate transition-colors">
+                      ${escapeHtml(label)}
+                    </p>
+                    <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${escapeHtml(link.url)}</p>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  data-remove-link="${escapeHtml(link.id)}"
+                  title="Link entfernen"
+                  class="shrink-0 p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+                  aria-label="Link entfernen"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // --- Bilder ---
+      els.imagesCountBadge.textContent = `(${note.images.length})`;
+      if (note.images.length === 0) {
+        els.imagesGrid.innerHTML = `
+          <p class="col-span-full text-xs text-slate-400 dark:text-slate-500">Noch keine Bilder angehängt.</p>
+        `;
+      } else {
+        els.imagesGrid.innerHTML = note.images
+          .map((img) => {
+            const safeFallback = `https://placehold.co/400x300/e2e8f0/64748b?text=Bild+nicht+ladbar`;
+            return `
+              <div class="group relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 aspect-[4/3]">
+                <img
+                  src="${escapeHtml(img.src)}"
+                  alt="${escapeHtml(img.name)}"
+                  loading="lazy"
+                  data-lightbox-src="${escapeHtml(img.src)}"
+                  data-lightbox-name="${escapeHtml(img.name)}"
+                  onerror="this.onerror=null;this.src='${safeFallback}';"
+                  class="w-full h-full object-cover cursor-zoom-in transition-transform duration-200 group-hover:scale-105"
+                />
+                <div class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent pointer-events-none">
+                  <p class="text-[11px] text-white truncate">${escapeHtml(img.name)}</p>
+                </div>
+                <button
+                  type="button"
+                  data-remove-image="${escapeHtml(img.id)}"
+                  title="Bild entfernen"
+                  class="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-slate-950/65 hover:bg-rose-600 text-white backdrop-blur-xs transition-colors"
+                  aria-label="Bild entfernen"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    /** Aktualisiert UI schonend nach einem Hintergrund-Sync (ohne Cursor-Verlust beim Tippen) */
+    function renderAfterRemoteSync() {
+      const current = getSelectedNote();
+      if (!current && state.selectedId) {
+        // Falls die geöffnete Notiz auf einem anderen Gerät gelöscht wurde
+        const available = getSortedFilteredNotes();
+        state.selectedId = available.length > 0 ? available[0].id : null;
+      }
+      renderTagFilterBar();
+      renderNotesList();
+
+      const activeEl = document.activeElement;
+      const isEditingTitle = activeEl === els.noteTitleInput;
+      const isEditingContent = activeEl === els.noteContentInput;
+      if (!isEditingTitle && !isEditingContent) {
+        renderEditor();
+      } else if (current) {
+        renderEditorAttachments(current);
+      }
+    }
+
+    function renderAll() {
+      renderTagFilterBar();
+      renderNotesList();
+      renderEditor();
+    }
+
+    // =========================================================================
+    // RESPONSIVE NAVIGATION (Mobil: Liste <-> Editor)
+    // =========================================================================
+
+    function openEditorOnMobile() {
+      if (window.innerWidth < 768) {
+        els.sidebarPanel.classList.add('hidden');
+        els.editorPanel.classList.remove('hidden');
+        els.editorPanel.classList.add('flex');
+      }
+    }
+
+    function showListOnMobile() {
+      if (window.innerWidth < 768) {
+        els.sidebarPanel.classList.remove('hidden');
+        els.editorPanel.classList.add('hidden');
+        els.editorPanel.classList.remove('flex');
+      }
+    }
+
+    function syncResponsivePanels() {
+      if (window.innerWidth >= 768) {
+        els.sidebarPanel.classList.remove('hidden');
+        els.editorPanel.classList.remove('hidden');
+        els.editorPanel.classList.add('flex');
+      } else if (state.selectedId && !els.sidebarPanel.classList.contains('hidden')) {
+        // Auf schmalen Bildschirmen bleibt die Liste sichtbar, bis eine Notiz angetippt wird
+        els.editorPanel.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // THEME (Hell / Dunkel) & TOKEN-INDIKATOREN
+    // =========================================================================
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const isDark =
+        theme === 'dark' ||
+        (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      html.classList.toggle('dark', isDark);
+      els.themeIconSun.classList.toggle('hidden', !isDark);
+      els.themeIconMoon.classList.toggle('hidden', isDark);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY) || 'system';
+      applyTheme(saved);
+    }
+
+    function toggleTheme() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const next = isCurrentlyDark ? 'light' : 'dark';
+      localStorage.setItem(STORAGE_THEME_KEY, next);
+      applyTheme(next);
+    }
+
+    function updateTokenIndicators() {
+      const hasToken = Boolean(getLocalToken());
+      els.tokenMissingDot.classList.toggle('hidden', hasToken);
+      els.noTokenBanner.classList.toggle('hidden', hasToken);
+      if (!hasToken) {
+        setSyncStatus('no-token');
+      }
+    }
+
+    // =========================================================================
+    // EINSTELLUNGEN-MODAL & BACKUP
+    // =========================================================================
+
+    function openSettingsModal() {
+      els.githubTokenInput.value = getLocalToken();
+      els.githubTokenInput.type = 'password';
+      els.eyeIconShow.classList.remove('hidden');
+      els.eyeIconHide.classList.add('hidden');
+      els.tokenStatusMessage.classList.add('hidden');
+      els.settingsModal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      els.settingsModal.classList.add('hidden');
+    }
+
+    function showTokenModalMessage(text, isError = false) {
+      els.tokenStatusMessage.textContent = text;
+      els.tokenStatusMessage.className = `p-3 rounded-xl text-xs font-medium ${
+        isError
+          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+          : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+      }`;
+      els.tokenStatusMessage.classList.remove('hidden');
+    }
+
+    function exportNotesAsJson() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        notes: state.notes,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'notes.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('notes.json heruntergeladen', 'success');
+    }
+
+    function importNotesFromJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const importedList = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed?.notes)
+            ? parsed.notes
+            : null;
+          if (!importedList) {
+            showToast('Ungültiges JSON-Format.', 'error');
+            return;
+          }
+          state.notes = mergeNotes(state.notes, importedList);
+          renderAll();
+          scheduleAutoSave(300);
+          showToast('Notizen erfolgreich importiert und zusammengeführt.', 'success');
+          closeSettingsModal();
+        } catch {
+          showToast('JSON-Datei konnte nicht gelesen werden.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // LIGHTBOX FÜR BILDER
+    // =========================================================================
+
+    function openLightbox(src, caption) {
+      els.lightboxImg.src = src;
+      els.lightboxCaption.textContent = caption || 'Bild';
+      els.lightboxModal.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      els.lightboxModal.classList.add('hidden');
+      els.lightboxImg.src = '';
+    }
+
+    // =========================================================================
+    // EVENT-LISTENER VERKNÜPFEN
+    // =========================================================================
+
+    function bindEvents() {
+      // Kopfzeile
+      els.syncStatusBtn.addEventListener('click', () => {
+        if (!getLocalToken()) {
+          openSettingsModal();
+        } else {
+          syncWithGitHub({ silent: false }).then((ok) => {
+            if (ok) showToast('Mit GitHub synchronisiert', 'success');
+          });
+        }
+      });
+
+      els.themeToggleBtn.addEventListener('click', toggleTheme);
+      els.settingsBtn.addEventListener('click', openSettingsModal);
+      els.bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
+
+      // Neue Notiz
+      els.newNoteBtn.addEventListener('click', createNewNote);
+      els.emptyNewNoteBtn.addEventListener('click', createNewNote);
+
+      // Suche
+      els.searchInput.addEventListener('input', () => {
+        state.searchQuery = els.searchInput.value;
+        els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        renderNotesList();
+      });
+
+      els.clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        renderNotesList();
+        els.searchInput.focus();
+      });
+
+      // Tag-Filterleiste (Event Delegation)
+      els.tagFilterBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter-tag]');
+        if (!btn) return;
+        const tag = btn.getAttribute('data-filter-tag');
+        state.selectedTag = tag || null;
+        renderTagFilterBar();
+        renderNotesList();
+      });
+
+      // Notiz aus der Liste auswählen (Event Delegation)
+      els.notesList.addEventListener('click', (e) => {
+        const item = e.target.closest('button[data-note-id]');
+        if (!item) return;
+        const id = item.getAttribute('data-note-id');
+        state.selectedId = id;
+        els.addLinkForm.classList.add('hidden');
+        els.addImageUrlForm.classList.add('hidden');
+        renderNotesList();
+        renderEditor();
+        openEditorOnMobile();
+      });
+
+      // Mobile Zurück-Button
+      els.mobileBackBtn.addEventListener('click', showListOnMobile);
+      window.addEventListener('resize', syncResponsivePanels);
+
+      // Editor-Aktionen
+      els.noteTitleInput.addEventListener('input', handleNoteTextChange);
+      els.noteContentInput.addEventListener('input', handleNoteTextChange);
+      els.pinNoteBtn.addEventListener('click', togglePinSelectedNote);
+      els.deleteNoteBtn.addEventListener('click', deleteSelectedNote);
+
+      // Tags hinzufügen & entfernen
+      els.addTagForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addTagToSelectedNote(els.newTagInput.value);
+        els.newTagInput.value = '';
+      });
+
+      els.noteTagsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-remove-tag]');
+        if (!btn) return;
+        removeTagFromSelectedNote(btn.getAttribute('data-remove-tag'));
+      });
+
+      // Links hinzufügen & entfernen
+      els.toggleAddLinkBtn.addEventListener('click', () => {
+        const willShow = els.addLinkForm.classList.contains('hidden');
+        els.addLinkForm.classList.toggle('hidden', !willShow);
+        if (willShow) els.linkUrlInput.focus();
+      });
+
+      els.cancelAddLinkBtn.addEventListener('click', () => {
+        els.addLinkForm.classList.add('hidden');
+        els.addLinkForm.reset();
+      });
+
+      els.addLinkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (addLinkToSelectedNote(els.linkUrlInput.value, els.linkTitleInput.value)) {
+          els.addLinkForm.reset();
+          els.addLinkForm.classList.add('hidden');
+        }
+      });
+
+      els.linksList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-remove-link]');
+        if (!btn) return;
+        removeLinkFromSelectedNote(btn.getAttribute('data-remove-link'));
+      });
+
+      // Bilder per Datei-Upload
+      els.imageFileInput.addEventListener('change', async (e) => {
+        await addImageFilesToSelectedNote(e.target.files);
+        e.target.value = '';
+      });
+
+      // Bilder per URL
+      els.toggleAddImageUrlBtn.addEventListener('click', () => {
+        const willShow = els.addImageUrlForm.classList.contains('hidden');
+        els.addImageUrlForm.classList.toggle('hidden', !willShow);
+        if (willShow) els.imageUrlInput.focus();
+      });
+
+      els.cancelAddImageUrlBtn.addEventListener('click', () => {
+        els.addImageUrlForm.classList.add('hidden');
+        els.addImageUrlForm.reset();
+      });
+
+      els.addImageUrlForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (addImageUrlToSelectedNote(els.imageUrlInput.value, els.imageCaptionInput.value)) {
+          els.addImageUrlForm.reset();
+          els.addImageUrlForm.classList.add('hidden');
+        }
+      });
+
+      // Bilder-Galerie: Lightbox & Löschen
+      els.imagesGrid.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('button[data-remove-image]');
+        if (removeBtn) {
+          removeImageFromSelectedNote(removeBtn.getAttribute('data-remove-image'));
+          return;
+        }
+        const imgEl = e.target.closest('img[data-lightbox-src]');
+        if (imgEl) {
+          openLightbox(imgEl.getAttribute('data-lightbox-src'), imgEl.getAttribute('data-lightbox-name'));
+        }
+      });
+
+      // Drag & Drop für Bilder
+      ['dragenter', 'dragover'].forEach((evt) => {
+        els.imagesDropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.imagesDropZone.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/30');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        els.imagesDropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.imagesDropZone.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/40', 'dark:bg-indigo-950/30');
+        });
+      });
+
+      els.imagesDropZone.addEventListener('drop', async (e) => {
+        if (e.dataTransfer?.files?.length) {
+          await addImageFilesToSelectedNote(e.dataTransfer.files);
+        }
+      });
+
+      // Bilder direkt per Strg+V in die aktive Notiz einfügen
+      els.activeEditor.addEventListener('paste', async (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const pastedImages = [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) pastedImages.push(file);
+          }
+        }
+        if (pastedImages.length > 0) {
+          e.preventDefault();
+          await addImageFilesToSelectedNote(pastedImages);
+        }
+      });
+
+      // Einstellungen-Modal
+      els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+
+      els.toggleTokenVisibilityBtn.addEventListener('click', () => {
+        const isPassword = els.githubTokenInput.type === 'password';
+        els.githubTokenInput.type = isPassword ? 'text' : 'password';
+        els.eyeIconShow.classList.toggle('hidden', isPassword);
+        els.eyeIconHide.classList.toggle('hidden', !isPassword);
+      });
+
+      els.tokenForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const enteredToken = els.githubTokenInput.value.trim();
+        if (!enteredToken) {
+          showTokenModalMessage('Bitte gib ein gültiges GitHub-Token ein.', true);
+          return;
+        }
+
+        els.saveTokenBtn.disabled = true;
+        els.saveTokenBtn.textContent = 'Verbinde...';
+        setLocalToken(enteredToken);
+
+        const ok = await syncWithGitHub({ silent: false });
+        els.saveTokenBtn.disabled = false;
+        els.saveTokenBtn.textContent = 'Speichern & Synchronisieren';
+
+        if (ok) {
+          showTokenModalMessage('Verbindung zu mcgrun/data/notes.json erfolgreich! Token ist lokal gespeichert.', false);
+          showToast('GitHub-Sync aktiviert', 'success');
+          setTimeout(closeSettingsModal, 900);
+        } else {
+          showTokenModalMessage(state.syncErrorText || 'Verbindung fehlgeschlagen. Bitte Token & Rechte prüfen.', true);
+        }
+      });
+
+      els.removeTokenBtn.addEventListener('click', () => {
+        setLocalToken('');
+        els.githubTokenInput.value = '';
+        state.sha = null;
+        saveLocalCache();
+        showTokenModalMessage('Token wurde von diesem Gerät entfernt.', false);
+      });
+
+      els.exportJsonBtn.addEventListener('click', exportNotesAsJson);
+      els.importJsonInput.addEventListener('change', (e) => {
+        importNotesFromJsonFile(e.target.files?.[0]);
+        e.target.value = '';
+      });
+
+      // Bestätigungs-Modal
+      els.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+      els.confirmModal.addEventListener('click', (e) => {
+        if (e.target === els.confirmModal) closeConfirmModal();
+      });
+      els.confirmOkBtn.addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Lightbox
+      els.closeLightboxBtn.addEventListener('click', closeLightbox);
+      els.lightboxModal.addEventListener('click', (e) => {
+        if (e.target === els.lightboxModal) closeLightbox();
+      });
+
+      // Globale Tastenkürzel (Esc schließt Modals)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeConfirmModal();
+          closeSettingsModal();
+        }
+      });
+
+      // --- Multi-Device-Sync Trigger ---
+      // 1. Tab wird wieder sichtbar (z. B. Wechsel vom Smartphone zum Laptop)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncWithGitHub({ silent: true });
+        }
+      });
+
+      // 2. Browserfenster erhält wieder Fokus
+      window.addEventListener('focus', () => {
+        syncWithGitHub({ silent: true });
+      });
+
+      // 3. Internetverbindung kehrt zurück
+      window.addEventListener('online', () => {
+        showToast('Wieder online – synchronisiere...', 'info');
+        syncWithGitHub({ silent: false });
+      });
+
+      window.addEventListener('offline', () => {
+        setSyncStatus('offline');
+      });
+
+      // 4. Periodischer Hintergrund-Abgleich für aktuelle Daten auf mehreren Geräten
+      state.pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine && getLocalToken() && !state.isSyncing) {
+          syncWithGitHub({ silent: true });
+        }
+        updateLastSyncedLabel();
+      }, BACKGROUND_POLL_MS);
+    }
+
+    // =========================================================================
+    // INITIALISIERUNG
+    // =========================================================================
+
+    async function initApp() {
+      initTheme();
+      loadLocalCache();
+      updateTokenIndicators();
+      bindEvents();
+
+      // Erste Notiz auf Desktop vorauswählen, falls vorhanden
+      const initialList = getSortedFilteredNotes();
+      if (window.innerWidth >= 768 && initialList.length > 0) {
+        state.selectedId = initialList[0].id;
+      }
+
+      renderAll();
+
+      // Beim Start sofort mit GitHub abgleichen, falls Token lokal hinterlegt ist
+      if (getLocalToken()) {
+        await syncWithGitHub({ silent: false });
+        if (window.innerWidth >= 768 && !state.selectedId) {
+          const updatedList = getSortedFilteredNotes();
+          if (updatedList.length > 0) {
+            state.selectedId = updatedList[0].id;
+            renderAll();
+          }
+        }
+      }
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
