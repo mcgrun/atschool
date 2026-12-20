@@ -1,3691 +1,678 @@
+Hier ist die vollständige, aktualisierte **`index.html`** mit `notizen.html` und der neuen Reihenfolge (**Planung & Notizen** → **Mathe, Code & Daten** → **Outdoor & Unterwegs**):
+
+```html
 <!DOCTYPE html>
-<html lang="de" class="h-full">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Notizen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome Home, McGrun!</title>
 
-  <!-- Schriftart Inter (crossorigin verhindert CORS-Skriptfehler-Maskierung) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-    crossorigin="anonymous"
-  />
+  <!-- Inline SVG-Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%230f172a' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='82' cy='36' r='11' fill='%23fbbf24'/%3E%3Ccircle cx='38' cy='76' r='14' fill='none' stroke='%23f8fafc' stroke-width='4'/%3E%3Ccircle cx='82' cy='76' r='14' fill='none' stroke='%23f8fafc' stroke-width='4'/%3E%3Cpath d='M38 76 L53 57 L72 57 L82 76 M53 57 L58 76 L38 76' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
-  <!-- Tailwind CSS v3 CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    try {
-      if (window.tailwind && typeof window.tailwind === 'object') {
-        window.tailwind.config = {
-          darkMode: 'class',
-          theme: {
-            extend: {
-              fontFamily: {
-                sans: [
-                  'Inter',
-                  'system-ui',
-                  '-apple-system',
-                  'BlinkMacSystemFont',
-                  'Segoe UI',
-                  'Roboto',
-                  'sans-serif',
-                ],
-              },
-            },
-          },
-        };
-      }
-    } catch (err) {
-      // Tailwind-Konfiguration nicht blockierend abfangen
-    }
-  </script>
-
-  <!-- Basale Zusatz-Styles für Scrollbars, Übergänge und Fallback-Layout -->
   <style>
-    html,
-    body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    * {
+      box-sizing: border-box;
     }
 
-    /* Dezente Scrollbars */
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background-color: rgba(148, 163, 184, 0.45);
-      border-radius: 9999px;
-    }
-    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-      background-color: rgba(71, 85, 105, 0.65);
+    :root {
+      --bg-dark: #0f172a;
+      --bg-sidebar: #162033;
+      --bg-topbar: #1e293b;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --sidebar-width: 265px;
     }
 
-    /* Horizontale Tag-Leiste ohne hässlichen Scrollbalken */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Hervorhebung beim Drag & Drop von Bildern */
-    .drop-active {
-      border-color: rgb(99, 102, 241) !important;
-      background-color: rgba(99, 102, 241, 0.08) !important;
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: var(--text-main);
     }
 
-    /* Sanftes Einblenden für Toasts und Popover */
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-    .animate-fade-in {
-      animation: fadeSlideUp 0.16s ease-out forwards;
-    }
-
-    /* Mehrzeiliger Vorschau-Ausschnitt in der Liste */
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+    /* Modus-Steuerung */
+    body.mode-split {
+      height: 100vh;
       overflow: hidden;
     }
-
-    /* Fallback, falls Tailwind-CDN verzögert lädt */
-    .hidden {
+    body.mode-split .grid-view {
       display: none;
+    }
+    body.mode-split .split-view {
+      display: flex;
+    }
+
+    body.mode-grid .split-view {
+      display: none;
+    }
+    body.mode-grid .grid-view {
+      display: flex;
+    }
+
+    /* ===========================
+       1. KACHELMODUS (Handy / Grid)
+       =========================== */
+    .grid-view {
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .grid-header {
+      width: 100%;
+      padding: 1.15rem 1.25rem;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .grid-header h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vw, 2.1rem);
+      letter-spacing: -0.02em;
+    }
+
+    .grid-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .grid-category-title {
+      margin: 0 0 0.85rem 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.4rem;
+    }
+
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      width: 100%;
+    }
+
+    .nav-btn {
+      flex: 1 1 220px;
+      max-width: 340px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1.15rem 1.4rem;
+      font-size: clamp(1.02rem, 2.1vw, 1.25rem);
+      font-weight: 700;
+      color: #0f172a;
+      background: var(--item-color, #38bdf8);
+      text-decoration: none;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+
+    footer.site-footer {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    footer.site-footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(203, 213, 225, 0.4);
+    }
+
+    footer.site-footer a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ===========================
+       2. ZWEI-SPALTEN-MODUS (Laptop)
+       =========================== */
+    .split-view {
+      height: 100vh;
+      width: 100vw;
+    }
+
+    aside.sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: margin-left 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    aside.sidebar.collapsed {
+      margin-left: calc(var(--sidebar-width) * -1);
+    }
+
+    .sidebar-header {
+      padding: 1rem 1rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .app-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .sidebar-category {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-top: 0.65rem;
+    }
+
+    .sidebar-category:first-child {
+      margin-top: 0.2rem;
+    }
+
+    .sidebar-category-title {
+      padding: 0.2rem 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .app-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .app-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .app-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--item-color, #38bdf8);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--item-color, #38bdf8);
+    }
+
+    .app-icon {
+      font-size: 1.15rem;
+      width: 1.5rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .app-label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-footer {
+      padding: 0.65rem 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .sidebar-footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(203, 213, 225, 0.4);
+    }
+
+    .sidebar-footer a:hover {
+      color: var(--accent);
+    }
+
+    /* Rechter Hauptbereich */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      background: var(--bg-dark);
+    }
+
+    .topbar {
+      height: 48px;
+      min-height: 48px;
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.85rem;
+      gap: 0.75rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .icon-btn.accent {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+    }
+
+    .icon-btn.accent:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .active-app-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .viewer-wrapper {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    iframe#app-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: var(--bg-dark);
+    }
+
+    @media (max-width: 768px) {
+      aside.sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        margin-left: 0;
+        transform: translateX(-100%);
+        box-shadow: 8px 0 25px rgba(0, 0, 0, 0.5);
+      }
+
+      aside.sidebar.mobile-open {
+        transform: translateX(0);
+      }
     }
   </style>
 </head>
-<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased overflow-x-hidden selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-200">
-  <!-- Haupt-Container -->
-  <div id="appShell" class="h-full flex flex-col overflow-hidden">
+<body class="mode-grid">
 
-    <!-- ===================== KOPFZEILE ===================== -->
-    <header class="shrink-0 h-14 sm:h-16 px-3 sm:px-5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 z-20">
-      <!-- Markenbereich -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="8" y1="13" x2="16" y2="13"></line>
-            <line x1="8" y1="17" x2="13" y2="17"></line>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
-            Notizen
-          </h1>
-          <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">
-            mcgrun/data/notes.json
-          </p>
-        </div>
-      </div>
-
-      <!-- Status & Aktionen -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Sync-Status-Pill -->
-        <button
-          id="syncStatusBtn"
-          type="button"
-          title="Synchronisationsstatus – klicken für Details oder manuellen Abgleich"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-colors bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-        >
-          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-          <span id="syncStatusText" class="max-w-[110px] sm:max-w-[190px] truncate">Startet…</span>
-        </button>
-
-        <!-- Manueller Sync -->
-        <button
-          id="syncNowBtn"
-          type="button"
-          title="Jetzt mit GitHub synchronisieren"
-          aria-label="Jetzt mit GitHub synchronisieren"
-          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
-        >
-          <svg id="syncNowIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-        </button>
-
-        <!-- Hell/Dunkel Umschalter -->
-        <button
-          id="themeToggleBtn"
-          type="button"
-          title="Erscheinungsbild wechseln"
-          aria-label="Hell- oder Dunkelmodus wechseln"
-          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
-        >
-          <svg id="themeIconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg id="themeIconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-
-        <!-- Einstellungen -->
-        <button
-          id="openSettingsBtn"
-          type="button"
-          title="Einstellungen & GitHub-Token"
-          aria-label="Einstellungen öffnen"
-          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors relative"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span id="settingsDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900"></span>
-        </button>
-      </div>
+  <!-- KACHELMODUS (Standard auf dem Handy) -->
+  <div class="grid-view" id="grid-view">
+    <header class="grid-header">
+      <h1>Welcome Home, McGrun!</h1>
+      <button type="button" class="icon-btn accent" id="switch-to-split-btn" title="Zum 2-Spalten-Modus wechseln">
+        ◫ 2-Spalten-Modus
+      </button>
     </header>
 
-    <!-- Hinweisbanner (z. B. kein Token gesetzt) -->
-    <div
-      id="tokenNoticeBanner"
-      class="hidden shrink-0 px-3 sm:px-5 py-2 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800/70 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200"
-    >
-      <span>
-        <strong>Lokaler Modus:</strong> Hinterlege dein GitHub-Token, um deine Notizen automatisch über alle Endgeräte mit <code class="font-mono font-semibold">mcgrun/data/notes.json</code> zu synchronisieren.
-      </span>
-      <button
-        id="bannerOpenSettingsBtn"
-        type="button"
-        class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium transition-colors shrink-0"
-      >
-        Token eingeben
-      </button>
-    </div>
+    <main class="grid-main" id="grid-main"></main>
 
-    <!-- ===================== ARBEITSBEREICH (SIDEBAR + EDITOR) ===================== -->
-    <div class="flex-1 flex min-h-0 overflow-hidden relative">
-
-      <!-- SIDEBAR: NOTIZENLISTE -->
-      <aside
-        id="sidebarPane"
-        class="w-full md:w-80 lg:w-96 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col min-h-0"
-      >
-        <!-- Steuerung oben -->
-        <div class="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800/80 space-y-2.5 shrink-0">
-          <button
-            id="newNoteBtn"
-            type="button"
-            class="w-full h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>Neue Notiz</span>
-          </button>
-
-          <!-- Suchfeld -->
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              id="searchInput"
-              type="search"
-              placeholder="Suchen nach Titel, Text, Tag…"
-              autocomplete="off"
-              class="w-full h-10 pl-9 pr-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
-            />
-            <button
-              id="clearSearchBtn"
-              type="button"
-              title="Suche leeren"
-              aria-label="Suche leeren"
-              class="hidden w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2"
-            >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Tag-Filter -->
-          <div id="tagFilterBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-
-          <!-- Zähler -->
-          <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 px-0.5">
-            <span id="notesCountLabel">0 Notizen</span>
-            <span>Angepinnte zuerst</span>
-          </div>
-        </div>
-
-        <!-- Scrollbare Liste -->
-        <div id="notesListContainer" class="flex-1 overflow-y-auto custom-scrollbar p-2 sm:p-2.5 space-y-1"></div>
-      </aside>
-
-      <!-- HAUPTBEREICH: EDITOR -->
-      <main id="editorPane" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 bg-slate-50 dark:bg-slate-950">
-
-        <!-- Leerzustand -->
-        <div id="editorEmptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 border border-indigo-100 dark:border-indigo-900/60">
-            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-          </div>
-          <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Bereit für deine nächste Idee</h2>
-          <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-            Wähle links eine Notiz aus oder erstelle eine neue – mit Icons, Tags, Links, Bildern und automatischem GitHub-Sync.
-          </p>
-          <button
-            id="emptyNewNoteBtn"
-            type="button"
-            class="mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors"
-          >
-            + Erste Notiz erstellen
-          </button>
-        </div>
-
-        <!-- Aktiver Editor -->
-        <div id="editorContent" class="hidden flex-1 flex flex-col min-h-0">
-          <!-- Editor-Werkzeugleiste -->
-          <div class="shrink-0 h-12 sm:h-14 px-3 sm:px-6 border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <!-- Zurück (nur Mobil) -->
-              <button
-                id="mobileBackBtn"
-                type="button"
-                class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 -ml-1 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-                <span>Liste</span>
-              </button>
-              <span id="editorTimestampLabel" class="text-xs text-slate-500 dark:text-slate-400 truncate"></span>
-            </div>
-
-            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              <!-- Anpinnen -->
-              <button
-                id="pinNoteBtn"
-                type="button"
-                title="Notiz anpinnen"
-                aria-label="Notiz anpinnen"
-                class="w-9 h-9 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 17v5"></path>
-                  <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-                </svg>
-              </button>
-
-              <!-- Text kopieren -->
-              <button
-                id="copyNoteBtn"
-                type="button"
-                title="Notiztext in die Zwischenablage kopieren"
-                aria-label="Notiztext kopieren"
-                class="w-9 h-9 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-              </button>
-
-              <!-- Löschen -->
-              <button
-                id="deleteNoteBtn"
-                type="button"
-                title="Notiz löschen"
-                aria-label="Notiz löschen"
-                class="w-9 h-9 rounded-xl border border-transparent hover:bg-rose-50 dark:hover:bg-rose-950/60 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center transition-colors"
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                  <path d="M10 11v6"></path>
-                  <path d="M14 11v6"></path>
-                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Scrollbarer Editor-Inhalt -->
-          <div class="flex-1 overflow-y-auto custom-scrollbar">
-            <div class="max-w-3xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5">
-
-              <!-- Icon & Titel -->
-              <div class="flex items-start gap-3">
-                <div class="relative shrink-0">
-                  <button
-                    id="iconPickerToggleBtn"
-                    type="button"
-                    title="Icon auswählen"
-                    aria-label="Icon für diese Notiz auswählen"
-                    class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-500 flex items-center justify-center text-2xl transition-colors shadow-sm"
-                  >
-                    <span id="noteIconDisplay" class="leading-none"></span>
-                    <svg id="noteIconPlaceholder" class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
-                      <line x1="9" y1="9" x2="9.01" y2="9"></line>
-                      <line x1="15" y1="9" x2="15.01" y2="9"></line>
-                    </svg>
-                  </button>
-
-                  <!-- Icon-Auswahl Popover -->
-                  <div
-                    id="iconPickerPopover"
-                    class="hidden absolute left-0 top-14 z-30 w-72 sm:w-80 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl space-y-3 animate-fade-in"
-                  >
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Icon wählen</span>
-                      <button
-                        id="removeIconBtn"
-                        type="button"
-                        class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline"
-                      >
-                        Entfernen
-                      </button>
-                    </div>
-                    <div id="emojiGrid" class="grid grid-cols-7 gap-1"></div>
-                    <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                      <input
-                        id="customEmojiInput"
-                        type="text"
-                        maxlength="8"
-                        placeholder="Eigenes Emoji…"
-                        class="flex-1 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                      />
-                      <button
-                        id="applyCustomEmojiBtn"
-                        type="button"
-                        class="h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
-                      >
-                        Setzen
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <input
-                  id="noteTitleInput"
-                  type="text"
-                  placeholder="Titel der Notiz…"
-                  class="flex-1 min-w-0 bg-transparent text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white placeholder-slate-400/80 focus:outline-none py-1.5"
-                />
-              </div>
-
-              <!-- Tags -->
-              <div class="flex flex-wrap items-center gap-2">
-                <div id="noteTagsContainer" class="flex flex-wrap items-center gap-1.5"></div>
-                <div class="flex items-center gap-1.5">
-                  <input
-                    id="newTagInput"
-                    type="text"
-                    placeholder="+ Tag hinzufügen"
-                    maxlength="32"
-                    class="w-36 sm:w-44 h-8 px-3 rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:border-solid focus:ring-2 focus:ring-indigo-500/30 transition-all"
-                  />
-                  <button
-                    id="addTagBtn"
-                    type="button"
-                    class="h-8 px-2.5 rounded-full bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <!-- Textinhalt -->
-              <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-                <textarea
-                  id="noteBodyInput"
-                  rows="9"
-                  placeholder="Schreib alles auf – Gedanken, Listen, Entwürfe, Hinweise… (Du kannst Bilder auch direkt mit Strg+V einfügen.)"
-                  class="w-full min-h-[200px] bg-transparent text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 placeholder-slate-400 resize-y focus:outline-none"
-                ></textarea>
-                <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
-                  <span id="wordCountLabel">0 Wörter · 0 Zeichen</span>
-                  <span id="createdAtLabel"></span>
-                </div>
-              </div>
-
-              <!-- ===================== BEREICH: LINKS ===================== -->
-              <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                    </svg>
-                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Links</h3>
-                    <span id="linksCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">0</span>
-                  </div>
-                </div>
-
-                <!-- Liste vorhandener Links -->
-                <div id="linksListContainer" class="space-y-2"></div>
-
-                <!-- Neuen Link hinzufügen -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-                  <input
-                    id="newLinkTitleInput"
-                    type="text"
-                    placeholder="Titel (optional)"
-                    class="sm:col-span-4 h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  />
-                  <input
-                    id="newLinkUrlInput"
-                    type="url"
-                    placeholder="https://beispiel.de"
-                    class="sm:col-span-6 h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  />
-                  <button
-                    id="addLinkBtn"
-                    type="button"
-                    class="sm:col-span-2 h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
-                  >
-                    Hinzufügen
-                  </button>
-                </div>
-              </section>
-
-              <!-- ===================== BEREICH: BILDER ===================== -->
-              <section
-                id="imagesSection"
-                class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3 transition-colors"
-              >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                      <polyline points="21 15 16 10 5 21"></polyline>
-                    </svg>
-                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Bilder</h3>
-                    <span id="imagesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">0</span>
-                  </div>
-
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      id="uploadImageBtn"
-                      type="button"
-                      class="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition-colors"
-                    >
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                      </svg>
-                      <span>Hochladen</span>
-                    </button>
-                    <button
-                      id="toggleImageUrlBtn"
-                      type="button"
-                      class="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors"
-                    >
-                      <span>Bild-URL</span>
-                    </button>
-                    <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
-                  </div>
-                </div>
-
-                <!-- Bild-URL Formular (ein-/ausklappbar) -->
-                <div id="imageUrlForm" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
-                  <input
-                    id="newImageNameInput"
-                    type="text"
-                    placeholder="Bezeichnung (optional)"
-                    class="sm:col-span-4 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  />
-                  <input
-                    id="newImageUrlInput"
-                    type="url"
-                    placeholder="https://beispiel.de/foto.jpg"
-                    class="sm:col-span-6 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  />
-                  <button
-                    id="addImageUrlBtn"
-                    type="button"
-                    class="sm:col-span-2 h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
-                  >
-                    Einfügen
-                  </button>
-                </div>
-
-                <!-- Galerie -->
-                <div id="imagesGridContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-
-                <p id="imagesDropHint" class="text-[11px] text-slate-400 dark:text-slate-500">
-                  Bilder werden automatisch komprimiert und als einzelne Dateien in <code class="font-mono">mcgrun/data/images/</code> gespeichert (Drag &amp; Drop oder Strg+V wird unterstützt).
-                </p>
-              </section>
-
-              <!-- Spacer am Ende -->
-              <div class="h-10"></div>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+    <footer class="site-footer">
+      Privates Projekt · Gehostet auf <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> ·
+      Daten &amp; Engines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+      <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky (DWD)</a> &amp;
+      <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a> ·
+      © 2026 Christian Grunwald (<a href="LICENSE">MIT-Lizenz</a>)
+    </footer>
   </div>
 
-  <!-- ===================== MODAL: EINSTELLUNGEN & GITHUB-TOKEN ===================== -->
-  <div
-    id="settingsModal"
-    class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="settingsModalTitle"
-  >
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-5 animate-fade-in">
-      <div class="flex items-center justify-between gap-2">
-        <h2 id="settingsModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Einstellungen</h2>
-        <button
-          id="closeSettingsBtn"
-          type="button"
-          aria-label="Einstellungen schließen"
-          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+  <!-- 2-SPALTEN-MODUS (Standard auf dem Laptop) -->
+  <div class="split-view" id="split-view">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <span class="brand-title">Welcome Home, McGrun!</span>
+        </div>
+        <input
+          type="text"
+          id="app-search"
+          class="search-input"
+          placeholder="App filtern..."
+          aria-label="App filtern"
+        />
       </div>
 
-      <!-- Ziel-Repository -->
-      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs space-y-1">
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500 dark:text-slate-400">GitHub-Repository</span>
-          <span class="font-mono font-semibold text-slate-900 dark:text-slate-100">mcgrun/data</span>
-        </div>
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500 dark:text-slate-400">Notizen-Datei</span>
-          <span class="font-mono font-semibold text-slate-900 dark:text-slate-100">notes.json</span>
-        </div>
-        <div class="flex justify-between gap-2">
-          <span class="text-slate-500 dark:text-slate-400">Bilder-Ordner</span>
-          <span class="font-mono font-semibold text-slate-900 dark:text-slate-100">images/</span>
-        </div>
+      <nav class="app-list" id="app-list"></nav>
+
+      <div class="sidebar-footer">
+        <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> ·
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> ·
+        <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a> ·
+        <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a><br />
+        © 2026 Christian Grunwald (<a href="LICENSE">MIT</a>)
       </div>
+    </aside>
 
-      <!-- GitHub-Token -->
-      <div class="space-y-2.5">
-        <label for="tokenInput" class="block text-sm font-semibold text-slate-900 dark:text-white">
-          GitHub Personal Access Token (PAT)
-        </label>
-        <div class="relative">
-          <input
-            id="tokenInput"
-            type="password"
-            placeholder="ghp_… oder github_pat_…"
-            autocomplete="off"
-            spellcheck="false"
-            class="w-full h-11 pl-3.5 pr-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
-          />
-          <button
-            id="toggleTokenVisibilityBtn"
-            type="button"
-            title="Token anzeigen/verbergen"
-            aria-label="Token anzeigen oder verbergen"
-            class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center absolute right-1 top-1"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
+    <section class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="toggle-sidebar-btn" title="Seitenleiste ein-/ausblenden">☰</button>
+          <span class="active-app-title" id="active-app-title">📅 UPlan</span>
         </div>
-        <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-          Das Token wird <strong>ausschließlich lokal</strong> im <code class="font-mono">localStorage</code> dieses Endgeräts gespeichert und niemals in <code class="font-mono">notes.json</code> übertragen. Benötigte Berechtigung: <strong>Contents (Read &amp; Write)</strong> auf <code class="font-mono">mcgrun/data</code>.
-        </p>
-
-        <div id="tokenTestResult" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button
-            id="saveTokenBtn"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors"
-          >
-            Speichern &amp; synchronisieren
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn accent" id="switch-to-grid-btn" title="Zum Kachelmodus wechseln">
+            ⊞ Kachelmodus
           </button>
-          <button
-            id="testTokenBtn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-          >
-            Verbindung testen
-          </button>
-          <button
-            id="clearTokenBtn"
-            type="button"
-            class="px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-sm font-medium transition-colors"
-          >
-            Löschen
-          </button>
+          <button type="button" class="icon-btn" id="reload-btn" title="Aktuelle App neu laden">↻</button>
+          <a href="uplan.html" target="_blank" rel="noopener" class="icon-btn" id="external-btn" title="In neuem Tab öffnen">↗ Tab</a>
         </div>
+      </header>
+
+      <div class="viewer-wrapper">
+        <iframe id="app-frame" title="Anwendungsbereich"></iframe>
       </div>
-
-      <!-- Offline-Cache -->
-      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Offline-Cache</h3>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-xs space-y-1.5">
-          <div class="flex justify-between gap-2">
-            <span class="text-slate-500 dark:text-slate-400">Speicher-Engine</span>
-            <span id="offlineCacheTypeLabel" class="font-semibold text-slate-800 dark:text-slate-200">IndexedDB</span>
-          </div>
-          <div class="flex justify-between gap-2">
-            <span class="text-slate-500 dark:text-slate-400">Gecachte Bilder</span>
-            <span id="offlineCacheStatsLabel" class="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">0 Dateien (0 KB)</span>
-          </div>
-          <div class="flex justify-between gap-2">
-            <span class="text-slate-500 dark:text-slate-400">Letzter Abgleich</span>
-            <span id="lastSyncTimeLabel" class="font-semibold text-slate-800 dark:text-slate-200">Noch nicht</span>
-          </div>
-        </div>
-        <button
-          id="clearImageCacheBtn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors"
-        >
-          Hochgeladenen Bild-Cache leeren
-        </button>
-      </div>
-
-      <!-- Backup Export / Import -->
-      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Sicherung (JSON)</h3>
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            id="exportJsonBtn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors"
-          >
-            JSON exportieren
-          </button>
-          <button
-            id="importJsonBtn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors"
-          >
-            JSON importieren
-          </button>
-          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
-        </div>
-      </div>
-    </div>
+    </section>
   </div>
 
-  <!-- ===================== MODAL: BESTÄTIGUNG (ersetzt confirm()) ===================== -->
-  <div
-    id="confirmModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="confirmModalTitle"
-  >
-    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-5 space-y-4 animate-fade-in">
-      <div class="space-y-1.5">
-        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Bestätigen</h3>
-        <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button
-          id="confirmCancelBtn"
-          type="button"
-          class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-        >
-          Abbrechen
-        </button>
-        <button
-          id="confirmAcceptBtn"
-          type="button"
-          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors"
-        >
-          Löschen
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== MODAL: LIGHTBOX FÜR BILDER ===================== -->
-  <div
-    id="lightboxModal"
-    class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Bild-Großansicht"
-  >
-    <div class="shrink-0 h-14 px-4 flex items-center justify-between text-white">
-      <span id="lightboxCaption" class="text-sm font-medium truncate pr-4"></span>
-      <div class="flex items-center gap-2 shrink-0">
-        <a
-          id="lightboxDownloadLink"
-          href="#"
-          download
-          class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors"
-        >
-          Speichern
-        </a>
-        <button
-          id="lightboxCloseBtn"
-          type="button"
-          aria-label="Großansicht schließen"
-          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-    <div id="lightboxStage" class="flex-1 min-h-0 flex items-center justify-center p-4 relative select-none">
-      <button
-        id="lightboxPrevBtn"
-        type="button"
-        aria-label="Vorheriges Bild"
-        class="hidden absolute left-3 sm:left-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors z-10"
-      >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-      <img
-        id="lightboxImg"
-        src=""
-        alt=""
-        class="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
-      />
-      <button
-        id="lightboxNextBtn"
-        type="button"
-        aria-label="Nächstes Bild"
-        class="hidden absolute right-3 sm:right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors z-10"
-      >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- ===================== TOAST-CONTAINER ===================== -->
-  <div
-    id="toastContainer"
-    aria-live="polite"
-    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"
-  ></div>
-
-  <!-- ===================== ANWENDUNGSLOGIK (ES2018-SICHER) ===================== -->
   <script>
-    (function () {
-      'use strict';
-
-      /* ---------------- FESTE KONFIGURATION ---------------- */
-      var GITHUB_OWNER = 'mcgrun';
-      var GITHUB_REPO = 'data';
-      var GITHUB_NOTES_PATH = 'notes.json';
-      var GITHUB_IMAGES_DIR = 'images';
-      var GITHUB_API_BASE = 'https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO;
-
-      var STORAGE_TOKEN_KEY = 'notizen_github_token';
-      var STORAGE_THEME_KEY = 'notizen_theme';
-      var STORAGE_FALLBACK_STATE_KEY = 'notizen_fallback_state_v2';
-
-      var IDB_NAME = 'notizen_app_db';
-      var IDB_VERSION = 1;
-      var IDB_OPEN_TIMEOUT_MS = 1800;
-
-      var AUTO_SAVE_DEBOUNCE_MS = 1200;
-      var BACKGROUND_POLL_MS = 30000;
-      var TOMBSTONE_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
-      var MAX_IMAGE_DIMENSION = 1280;
-      var IMAGE_JPEG_QUALITY = 0.78;
-      var MAX_PUSH_RETRIES = 3;
-
-      var PRESET_EMOJIS = [
-        '📝', '💡', '✅', '📌', '⭐', '🔥', '🎯',
-        '📚', '📖', '🧠', '💼', '🛠️', '⚙️', '💻',
-        '📅', '🕒', '🚀', '🎨', '🎵', '📷', '🔗',
-        '🏠', '🛒', '🍳', '✈️', '🌿', '❤️', '💬',
-      ];
-
-      /* ---------------- SICHERER SPEICHER-ZUGRIFF ---------------- */
-      var memoryStorage = {};
-
-      function safeStorageGet(key) {
-        try {
-          if (window.localStorage) {
-            return window.localStorage.getItem(key);
-          }
-        } catch (err) {
-          // Eingeschränkter Browser-Kontext (z. B. Sandbox/Privater Modus)
-        }
-        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
-      }
-
-      function safeStorageSet(key, value) {
-        try {
-          if (window.localStorage) {
-            window.localStorage.setItem(key, value);
-            return true;
-          }
-        } catch (err) {
-          // Fallback auf In-Memory
-        }
-        memoryStorage[key] = String(value);
-        return false;
-      }
-
-      function safeStorageRemove(key) {
-        try {
-          if (window.localStorage) {
-            window.localStorage.removeItem(key);
-          }
-        } catch (err) {
-          // Ignorieren
-        }
-        delete memoryStorage[key];
-      }
-
-      /* ---------------- APP-ZUSTAND ---------------- */
-      var state = {
-        initialized: false,
-        notes: [],
-        selectedId: null,
-        searchQuery: '',
-        activeTag: null,
-        remoteSha: null,
-        remoteExists: null,
-        dirty: false,
-        isSyncing: false,
-        lastSyncAt: null,
-        pendingDeletePaths: [],
-        saveTimer: null,
-        pollTimer: null,
-        imageObjectUrls: {},
-        imageFetchPromises: {},
-        imageLoadFailed: {},
-        lightboxImages: [],
-        lightboxIndex: 0,
-        lightboxTouchStartX: null,
-        confirmCallback: null,
-        syncStatusKind: 'idle',
-        syncStatusMessage: 'Bereit',
-        syncErrorDetail: '',
-      };
-
-      var els = {};
-      var appDbPromise = null;
-      var useLocalStorageFallback = false;
-
-      /* ---------------- DOM-REFERENZEN SAMMELN ---------------- */
-      function cacheElements() {
-        var ids = [
-          'syncStatusBtn', 'syncStatusDot', 'syncStatusText', 'syncNowBtn', 'syncNowIcon',
-          'themeToggleBtn', 'openSettingsBtn', 'settingsDot', 'tokenNoticeBanner',
-          'bannerOpenSettingsBtn', 'sidebarPane', 'newNoteBtn', 'searchInput',
-          'clearSearchBtn', 'tagFilterBar', 'notesCountLabel', 'notesListContainer',
-          'editorPane', 'editorEmptyState', 'editorContent', 'mobileBackBtn',
-          'editorTimestampLabel', 'pinNoteBtn', 'copyNoteBtn', 'deleteNoteBtn',
-          'iconPickerToggleBtn', 'noteIconDisplay', 'noteIconPlaceholder',
-          'iconPickerPopover', 'removeIconBtn', 'emojiGrid', 'customEmojiInput',
-          'applyCustomEmojiBtn', 'noteTitleInput', 'noteTagsContainer', 'newTagInput',
-          'addTagBtn', 'noteBodyInput', 'wordCountLabel', 'createdAtLabel',
-          'linksCountBadge', 'linksListContainer', 'newLinkTitleInput',
-          'newLinkUrlInput', 'addLinkBtn', 'imagesSection', 'imagesCountBadge',
-          'uploadImageBtn', 'toggleImageUrlBtn', 'imageFileInput', 'imageUrlForm',
-          'newImageNameInput', 'newImageUrlInput', 'addImageUrlBtn',
-          'imagesGridContainer', 'imagesDropHint', 'emptyNewNoteBtn',
-          'settingsModal', 'closeSettingsBtn', 'tokenInput', 'toggleTokenVisibilityBtn',
-          'tokenTestResult', 'saveTokenBtn', 'testTokenBtn', 'clearTokenBtn',
-          'offlineCacheTypeLabel', 'offlineCacheStatsLabel', 'lastSyncTimeLabel',
-          'clearImageCacheBtn', 'exportJsonBtn', 'importJsonBtn', 'importJsonInput',
-          'confirmModal', 'confirmModalTitle', 'confirmModalMessage',
-          'confirmCancelBtn', 'confirmAcceptBtn', 'lightboxModal', 'lightboxCaption',
-          'lightboxDownloadLink', 'lightboxCloseBtn', 'lightboxStage',
-          'lightboxPrevBtn', 'lightboxNextBtn', 'lightboxImg', 'toastContainer',
-        ];
-        for (var i = 0; i < ids.length; i++) {
-          els[ids[i]] = document.getElementById(ids[i]);
-        }
-      }
-
-      /* ---------------- HILFSFUNKTIONEN ---------------- */
-      function generateId(prefix) {
-        var base = prefix ? String(prefix) + '_' : '';
-        var rand = Math.random().toString(36).slice(2, 10);
-        return base + Date.now().toString(36) + '_' + rand;
-      }
-
-      function nowIso() {
-        return new Date().toISOString();
-      }
-
-      function parseTimeMs(isoString) {
-        if (!isoString) return 0;
-        var t = Date.parse(isoString);
-        return isNaN(t) ? 0 : t;
-      }
-
-      function escapeHtml(value) {
-        return String(value == null ? '' : value)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function sanitizeUrl(rawUrl) {
-        var trimmed = String(rawUrl || '').trim();
-        if (!trimmed) return '';
-        var withScheme = trimmed;
-        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(withScheme)) {
-          withScheme = 'https://' + withScheme;
-        }
-        try {
-          var parsed = new URL(withScheme);
-          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-            return parsed.href;
-          }
-          return '';
-        } catch (err) {
-          return '';
-        }
-      }
-
-      function extractHostname(urlStr) {
-        try {
-          return new URL(urlStr).hostname.replace(/^www\./, '');
-        } catch (err) {
-          return '';
-        }
-      }
-
-      function formatBytes(bytes) {
-        var n = Number(bytes) || 0;
-        if (n < 1024) return n + ' B';
-        if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace('.', ',') + ' KB';
-        return (n / (1024 * 1024)).toFixed(2).replace('.', ',') + ' MB';
-      }
-
-      function formatRelativeTime(isoString) {
-        var ms = parseTimeMs(isoString);
-        if (!ms) return '';
-        var diffSec = Math.floor((Date.now() - ms) / 1000);
-        if (diffSec < 45) return 'gerade eben';
-        var diffMin = Math.floor(diffSec / 60);
-        if (diffMin < 60) return 'vor ' + diffMin + ' Min.';
-        var diffHrs = Math.floor(diffMin / 60);
-        if (diffHrs < 24) return 'vor ' + diffHrs + ' Std.';
-        var date = new Date(ms);
-        return date.toLocaleDateString('de-DE', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-        });
-      }
-
-      function formatDateTime(isoString) {
-        var ms = parseTimeMs(isoString);
-        if (!ms) return 'Noch nicht';
-        var date = new Date(ms);
-        return date.toLocaleString('de-DE', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        });
-      }
-
-      function uniqueStrings(list) {
-        var seen = {};
-        var out = [];
-        if (!Array.isArray(list)) return out;
-        for (var i = 0; i < list.length; i++) {
-          var v = String(list[i] || '').trim();
-          if (!v) continue;
-          var key = v.toLowerCase();
-          if (!seen[key]) {
-            seen[key] = true;
-            out.push(v);
-          }
-        }
-        return out;
-      }
-
-      /* ---------------- UTF-8 & BASE64 KONVERTIERUNG ---------------- */
-      function utf8ToBase64(str) {
-        var encoder = new TextEncoder();
-        var bytes = encoder.encode(String(str || ''));
-        return uint8ToBase64(bytes);
-      }
-
-      function base64ToUtf8(b64) {
-        var bytes = base64ToUint8(b64);
-        var decoder = new TextDecoder('utf-8');
-        return decoder.decode(bytes);
-      }
-
-      function uint8ToBase64(bytes) {
-        var chunks = [];
-        var chunkSize = 0x8000;
-        for (var i = 0; i < bytes.length; i += chunkSize) {
-          var slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-          chunks.push(String.fromCharCode.apply(null, slice));
-        }
-        return btoa(chunks.join(''));
-      }
-
-      function base64ToUint8(b64) {
-        var clean = String(b64 || '').replace(/\s+/g, '');
-        var binary = atob(clean);
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        return bytes;
-      }
-
-      function blobToBase64(blob) {
-        return new Promise(function (resolve, reject) {
-          var reader = new FileReader();
-          reader.onload = function () {
-            try {
-              var result = String(reader.result || '');
-              var commaIdx = result.indexOf(',');
-              resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
-            } catch (err) {
-              reject(err);
-            }
-          };
-          reader.onerror = function () {
-            reject(reader.error || new Error('Blob konnte nicht gelesen werden'));
-          };
-          reader.readAsDataURL(blob);
-        });
-      }
-
-      function dataUrlToBlob(dataUrl) {
-        var parts = String(dataUrl || '').split(',');
-        if (parts.length < 2) {
-          throw new Error('Ungültige Data-URL');
-        }
-        var header = parts[0];
-        var match = header.match(/data:([^;]+)/i);
-        var mimeType = match && match[1] ? match[1] : 'image/jpeg';
-        var bytes = base64ToUint8(parts[1]);
-        return new Blob([bytes], { type: mimeType });
-      }
-
-      function mimeToExtension(mimeType) {
-        var m = String(mimeType || '').toLowerCase();
-        if (m.indexOf('png') >= 0) return 'png';
-        if (m.indexOf('webp') >= 0) return 'webp';
-        if (m.indexOf('gif') >= 0) return 'gif';
-        return 'jpg';
-      }
-
-      function guessMimeFromPath(path) {
-        var p = String(path || '').toLowerCase();
-        if (p.slice(-4) === '.png') return 'image/png';
-        if (p.slice(-5) === '.webp') return 'image/webp';
-        if (p.slice(-4) === '.gif') return 'image/gif';
-        return 'image/jpeg';
-      }
-
-      /* ---------------- THEME ---------------- */
-      function applyTheme(theme) {
-        var root = document.documentElement;
-        if (theme === 'dark') {
-          root.classList.add('dark');
-        } else {
-          root.classList.remove('dark');
-        }
-      }
-
-      function initTheme() {
-        var saved = safeStorageGet(STORAGE_THEME_KEY);
-        if (saved === 'dark' || saved === 'light') {
-          applyTheme(saved);
-          return;
-        }
-        var prefersDark = false;
-        try {
-          prefersDark =
-            typeof window.matchMedia === 'function' &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches;
-        } catch (err) {
-          prefersDark = false;
-        }
-        applyTheme(prefersDark ? 'dark' : 'light');
-      }
-
-      function toggleTheme() {
-        var isDark = document.documentElement.classList.contains('dark');
-        var next = isDark ? 'light' : 'dark';
-        applyTheme(next);
-        safeStorageSet(STORAGE_THEME_KEY, next);
-      }
-
-      /* ---------------- TOAST & BESTÄTIGUNGS-MODAL ---------------- */
-      function showToast(message, type) {
-        if (!els.toastContainer) return;
-        var kind = type || 'info';
-        var colorClass = 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
-        if (kind === 'success') {
-          colorClass = 'bg-emerald-600 text-white';
-        } else if (kind === 'error') {
-          colorClass = 'bg-rose-600 text-white';
-        } else if (kind === 'warning') {
-          colorClass = 'bg-amber-600 text-white';
-        }
-        var toast = document.createElement('div');
-        toast.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg pointer-events-auto animate-fade-in max-w-full text-center ' + colorClass;
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-
-        setTimeout(function () {
-          toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(6px)';
-          setTimeout(function () {
-            if (toast.parentNode) toast.parentNode.removeChild(toast);
-          }, 220);
-        }, kind === 'error' ? 4200 : 2600);
-      }
-
-      function showConfirm(title, message, acceptLabel, isDanger, onConfirm) {
-        state.confirmCallback = onConfirm;
-        els.confirmModalTitle.textContent = title;
-        els.confirmModalMessage.textContent = message;
-        els.confirmAcceptBtn.textContent = acceptLabel || 'Bestätigen';
-        if (isDanger) {
-          els.confirmAcceptBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors';
-        } else {
-          els.confirmAcceptBtn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors';
-        }
-        els.confirmModal.classList.remove('hidden');
-      }
-
-      function closeConfirmModal() {
-        els.confirmModal.classList.add('hidden');
-        state.confirmCallback = null;
-      }
-
-      /* ---------------- INDEXEDDB + LOCALSTORAGE FALLBACK ---------------- */
-      function openAppDb() {
-        if (appDbPromise) return appDbPromise;
-        appDbPromise = new Promise(function (resolve, reject) {
-          var settled = false;
-          var timer = null;
-
-          function finishReject(err) {
-            if (timer !== null) clearTimeout(timer);
-            if (!settled) {
-              settled = true;
-              reject(err);
-            }
-          }
-
-          function finishResolve(db) {
-            if (timer !== null) clearTimeout(timer);
-            if (!settled) {
-              settled = true;
-              resolve(db);
-            }
-          }
-
-          try {
-            if (typeof window.indexedDB === 'undefined' || !window.indexedDB) {
-              finishReject(new Error('IndexedDB nicht verfügbar'));
-              return;
-            }
-
-            timer = setTimeout(function () {
-              finishReject(new Error('IndexedDB-Timeout'));
-            }, IDB_OPEN_TIMEOUT_MS);
-
-            var request = window.indexedDB.open(IDB_NAME, IDB_VERSION);
-            request.onupgradeneeded = function (event) {
-              try {
-                var db = event.target.result;
-                if (!db.objectStoreNames.contains('meta')) {
-                  db.createObjectStore('meta', { keyPath: 'key' });
-                }
-                if (!db.objectStoreNames.contains('notes')) {
-                  db.createObjectStore('notes', { keyPath: 'id' });
-                }
-                if (!db.objectStoreNames.contains('images')) {
-                  db.createObjectStore('images', { keyPath: 'path' });
-                }
-              } catch (upgradeErr) {
-                finishReject(upgradeErr);
-              }
-            };
-            request.onsuccess = function () {
-              finishResolve(request.result);
-            };
-            request.onerror = function () {
-              finishReject(request.error || new Error('IndexedDB-Fehler'));
-            };
-            request.onblocked = function () {
-              finishReject(new Error('IndexedDB ist blockiert'));
-            };
-          } catch (err) {
-            finishReject(err);
-          }
-        }).catch(function (err) {
-          console.warn('IndexedDB nicht nutzbar – Fallback auf localStorage:', err);
-          useLocalStorageFallback = true;
-          if (els.offlineCacheTypeLabel) {
-            els.offlineCacheTypeLabel.textContent = 'localStorage (Fallback)';
-          }
-          return null;
-        });
-        return appDbPromise;
-      }
-
-      function idbRequestToPromise(req) {
-        return new Promise(function (resolve, reject) {
-          req.onsuccess = function () {
-            resolve(req.result);
-          };
-          req.onerror = function () {
-            reject(req.error || new Error('IndexedDB-Anfrage fehlgeschlagen'));
-          };
-        });
-      }
-
-      async function saveLocalSnapshot() {
-        var metaData = {
-          remoteSha: state.remoteSha,
-          remoteExists: state.remoteExists,
-          dirty: state.dirty,
-          lastSyncAt: state.lastSyncAt,
-          selectedId: state.selectedId,
-          pendingDeletePaths: state.pendingDeletePaths,
-        };
-
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) {
-          try {
-            var payload = JSON.stringify({
-              meta: metaData,
-              notes: state.notes,
-            });
-            safeStorageSet(STORAGE_FALLBACK_STATE_KEY, payload);
-          } catch (err) {
-            console.warn('Fallback-Speicherung fehlgeschlagen:', err);
-          }
-          return;
-        }
-
-        try {
-          await new Promise(function (resolve, reject) {
-            var tx = db.transaction(['meta', 'notes'], 'readwrite');
-            var metaStore = tx.objectStore('meta');
-            metaStore.put({ key: 'state', value: metaData });
-
-            var notesStore = tx.objectStore('notes');
-            notesStore.clear();
-            for (var i = 0; i < state.notes.length; i++) {
-              notesStore.put(state.notes[i]);
-            }
-
-            tx.oncomplete = function () {
-              resolve();
-            };
-            tx.onerror = function () {
-              reject(tx.error || new Error('Snapshot konnte nicht gespeichert werden'));
-            };
-            tx.onabort = function () {
-              reject(tx.error || new Error('IndexedDB-Transaktion abgebrochen'));
-            };
-          });
-        } catch (err) {
-          console.warn('IndexedDB-Speicherung fehlgeschlagen:', err);
-        }
-      }
-
-      async function loadLocalSnapshot() {
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) {
-          var raw = safeStorageGet(STORAGE_FALLBACK_STATE_KEY);
-          if (!raw) return;
-          try {
-            var parsed = JSON.parse(raw);
-            applyLoadedSnapshot(parsed.meta, parsed.notes);
-          } catch (err) {
-            console.warn('Fallback-Daten ungültig:', err);
-          }
-          return;
-        }
-
-        try {
-          var tx = db.transaction(['meta', 'notes'], 'readonly');
-          var metaRecord = await idbRequestToPromise(tx.objectStore('meta').get('state'));
-          var noteRecords = await idbRequestToPromise(tx.objectStore('notes').getAll());
-          applyLoadedSnapshot(metaRecord ? metaRecord.value : null, noteRecords || []);
-        } catch (err) {
-          console.warn('IndexedDB-Laden fehlgeschlagen:', err);
-        }
-      }
-
-      function applyLoadedSnapshot(meta, rawNotes) {
-        if (meta && typeof meta === 'object') {
-          state.remoteSha = meta.remoteSha || null;
-          state.remoteExists = typeof meta.remoteExists === 'boolean' ? meta.remoteExists : null;
-          state.dirty = Boolean(meta.dirty);
-          state.lastSyncAt = meta.lastSyncAt || null;
-          state.selectedId = meta.selectedId || null;
-          state.pendingDeletePaths = uniqueStrings(meta.pendingDeletePaths || []);
-        }
-        var normalized = [];
-        if (Array.isArray(rawNotes)) {
-          for (var i = 0; i < rawNotes.length; i++) {
-            var n = normalizeNote(rawNotes[i]);
-            if (n) normalized.push(n);
-          }
-        }
-        state.notes = normalized;
-      }
-
-      async function cachePutImage(path, blob, uploaded, sha) {
-        if (!path || !blob) return;
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) return;
-        try {
-          var tx = db.transaction(['images'], 'readwrite');
-          tx.objectStore('images').put({
-            path: path,
-            blob: blob,
-            mimeType: blob.type || guessMimeFromPath(path),
-            size: blob.size || 0,
-            uploaded: Boolean(uploaded),
-            sha: sha || null,
-            updatedAt: nowIso(),
-          });
-          await new Promise(function (resolve, reject) {
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        } catch (err) {
-          console.warn('Bild-Caching fehlgeschlagen:', err);
-        }
-      }
-
-      async function cacheGetImage(path) {
-        if (!path) return null;
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) return null;
-        try {
-          var tx = db.transaction(['images'], 'readonly');
-          var rec = await idbRequestToPromise(tx.objectStore('images').get(path));
-          return rec || null;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      async function cacheDeleteImage(path) {
-        if (!path) return;
-        revokeImageObjectUrl(path);
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) return;
-        try {
-          var tx = db.transaction(['images'], 'readwrite');
-          tx.objectStore('images').delete(path);
-          await new Promise(function (resolve) {
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { resolve(); };
-          });
-        } catch (err) {
-          // Ignorieren
-        }
-      }
-
-      async function updateCacheStatsUI() {
-        if (els.lastSyncTimeLabel) {
-          els.lastSyncTimeLabel.textContent = formatDateTime(state.lastSyncAt);
-        }
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) {
-          if (els.offlineCacheTypeLabel) els.offlineCacheTypeLabel.textContent = 'localStorage (Fallback)';
-          if (els.offlineCacheStatsLabel) els.offlineCacheStatsLabel.textContent = 'Nur Text-Cache aktiv';
-          return;
-        }
-        try {
-          var tx = db.transaction(['images'], 'readonly');
-          var all = await idbRequestToPromise(tx.objectStore('images').getAll());
-          var totalBytes = 0;
-          for (var i = 0; i < all.length; i++) {
-            totalBytes += Number(all[i].size) || 0;
-          }
-          if (els.offlineCacheTypeLabel) els.offlineCacheTypeLabel.textContent = 'IndexedDB';
-          if (els.offlineCacheStatsLabel) {
-            els.offlineCacheStatsLabel.textContent =
-              all.length + (all.length === 1 ? ' Datei' : ' Dateien') + ' (' + formatBytes(totalBytes) + ')';
-          }
-        } catch (err) {
-          if (els.offlineCacheStatsLabel) els.offlineCacheStatsLabel.textContent = 'Unbekannt';
-        }
-      }
-
-      async function clearUploadedImageCache() {
-        var db = await openAppDb();
-        if (!db || useLocalStorageFallback) {
-          showToast('Kein IndexedDB-Bild-Cache vorhanden.', 'info');
-          return;
-        }
-        try {
-          var tx = db.transaction(['images'], 'readwrite');
-          var store = tx.objectStore('images');
-          var all = await idbRequestToPromise(store.getAll());
-          var removed = 0;
-          for (var i = 0; i < all.length; i++) {
-            if (all[i].uploaded) {
-              store.delete(all[i].path);
-              revokeImageObjectUrl(all[i].path);
-              removed++;
-            }
-          }
-          await new Promise(function (resolve, reject) {
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-          await updateCacheStatsUI();
-          renderImages();
-          showToast(removed + ' gecachte Bilder entfernt (werden bei Bedarf neu geladen).', 'success');
-        } catch (err) {
-          showToast('Bild-Cache konnte nicht geleert werden.', 'error');
-        }
-      }
-
-      function revokeImageObjectUrl(path) {
-        if (state.imageObjectUrls[path]) {
-          try {
-            URL.revokeObjectURL(state.imageObjectUrls[path]);
-          } catch (err) {
-            // Ignorieren
-          }
-          delete state.imageObjectUrls[path];
-        }
-        delete state.imageLoadFailed[path];
-      }
-
-      /* ---------------- NOTIZ-MODELL & MERGE ---------------- */
-      function normalizeNote(raw) {
-        if (!raw || typeof raw !== 'object') return null;
-        var id = raw.id ? String(raw.id) : generateId('n');
-        var updatedAt = raw.updatedAt || raw.createdAt || nowIso();
-
-        if (raw.deleted === true) {
-          return {
-            id: id,
-            updatedAt: updatedAt,
-            deleted: true,
-          };
-        }
-
-        var links = [];
-        if (Array.isArray(raw.links)) {
-          for (var i = 0; i < raw.links.length; i++) {
-            var l = raw.links[i];
-            if (!l || typeof l !== 'object') continue;
-            var safeLinkUrl = sanitizeUrl(l.url);
-            if (!safeLinkUrl) continue;
-            links.push({
-              id: l.id ? String(l.id) : generateId('lnk'),
-              title: String(l.title || '').trim(),
-              url: safeLinkUrl,
-            });
-          }
-        }
-
-        var images = [];
-        if (Array.isArray(raw.images)) {
-          for (var j = 0; j < raw.images.length; j++) {
-            var img = raw.images[j];
-            if (!img || typeof img !== 'object') continue;
-            var path = img.path ? String(img.path).trim() : '';
-            var src = img.src ? String(img.src).trim() : '';
-            if (!path && !src) continue;
-            if (src && src.indexOf('data:image/') !== 0 && !sanitizeUrl(src)) continue;
-            images.push({
-              id: img.id ? String(img.id) : generateId('img'),
-              name: String(img.name || 'Bild').trim(),
-              path: path,
-              src: src,
-              mimeType: img.mimeType ? String(img.mimeType) : '',
-              size: Number(img.size) || 0,
-              pendingUpload: Boolean(img.pendingUpload),
-            });
-          }
-        }
-
-        return {
-          id: id,
-          title: String(raw.title || ''),
-          content: String(raw.content || ''),
-          icon: String(raw.icon || ''),
-          tags: uniqueStrings(raw.tags || []),
-          pinned: Boolean(raw.pinned),
-          links: links,
-          images: images,
-          createdAt: raw.createdAt || updatedAt,
-          updatedAt: updatedAt,
-          deleted: false,
-        };
-      }
-
-      function serializeNoteForRemote(note) {
-        if (note.deleted) {
-          return {
-            id: note.id,
-            updatedAt: note.updatedAt,
-            deleted: true,
-          };
-        }
-        var cleanImages = [];
-        if (Array.isArray(note.images)) {
-          for (var i = 0; i < note.images.length; i++) {
-            var img = note.images[i];
-            if (img.path) {
-              cleanImages.push({
-                id: img.id,
-                name: img.name || 'Bild',
-                path: img.path,
-                mimeType: img.mimeType || guessMimeFromPath(img.path),
-                size: Number(img.size) || 0,
-              });
-            } else if (img.src) {
-              cleanImages.push({
-                id: img.id,
-                name: img.name || 'Bild',
-                src: img.src,
-              });
-            }
-          }
-        }
-        return {
-          id: note.id,
-          title: note.title,
-          content: note.content,
-          icon: note.icon || '',
-          tags: uniqueStrings(note.tags),
-          pinned: Boolean(note.pinned),
-          links: Array.isArray(note.links) ? note.links : [],
-          images: cleanImages,
-          createdAt: note.createdAt,
-          updatedAt: note.updatedAt,
-          deleted: false,
-        };
-      }
-
-      function mergeNotesLists(localArr, remoteArr) {
-        var map = {};
-        var i;
-        for (i = 0; i < remoteArr.length; i++) {
-          var rn = normalizeNote(remoteArr[i]);
-          if (rn) map[rn.id] = rn;
-        }
-        for (i = 0; i < localArr.length; i++) {
-          var ln = normalizeNote(localArr[i]);
-          if (!ln) continue;
-          var existing = map[ln.id];
-          if (!existing) {
-            map[ln.id] = ln;
-          } else {
-            var lt = parseTimeMs(ln.updatedAt);
-            var rt = parseTimeMs(existing.updatedAt);
-            if (lt > rt) {
-              map[ln.id] = ln;
-            } else if (lt === rt && ln.deleted && !existing.deleted) {
-              map[ln.id] = ln;
-            }
-          }
-        }
-
-        var merged = [];
-        var cutoff = Date.now() - TOMBSTONE_MAX_AGE_MS;
-        var keys = Object.keys(map);
-        for (i = 0; i < keys.length; i++) {
-          var item = map[keys[i]];
-          if (item.deleted && parseTimeMs(item.updatedAt) < cutoff) {
-            continue;
-          }
-          merged.push(item);
-        }
-        return merged;
-      }
-
-      function collectReferencedImagePaths(notesArr) {
-        var refs = {};
-        for (var i = 0; i < notesArr.length; i++) {
-          var n = notesArr[i];
-          if (n.deleted || !Array.isArray(n.images)) continue;
-          for (var j = 0; j < n.images.length; j++) {
-            var p = n.images[j].path;
-            if (p) refs[p] = true;
-          }
-        }
-        return refs;
-      }
-
-      function getActiveNotes() {
-        var active = [];
-        for (var i = 0; i < state.notes.length; i++) {
-          if (!state.notes[i].deleted) active.push(state.notes[i]);
-        }
-        active.sort(function (a, b) {
-          if (Boolean(a.pinned) !== Boolean(b.pinned)) {
-            return a.pinned ? -1 : 1;
-          }
-          return parseTimeMs(b.updatedAt) - parseTimeMs(a.updatedAt);
-        });
-        return active;
-      }
-
-      function getSelectedNote() {
-        if (!state.selectedId) return null;
-        for (var i = 0; i < state.notes.length; i++) {
-          if (state.notes[i].id === state.selectedId && !state.notes[i].deleted) {
-            return state.notes[i];
-          }
-        }
-        return null;
-      }
-
-      function getAllTags() {
-        var counts = {};
-        var display = {};
-        var active = getActiveNotes();
-        for (var i = 0; i < active.length; i++) {
-          var tags = active[i].tags || [];
-          for (var j = 0; j < tags.length; j++) {
-            var key = tags[j].toLowerCase();
-            counts[key] = (counts[key] || 0) + 1;
-            if (!display[key]) display[key] = tags[j];
-          }
-        }
-        return Object.keys(counts)
-          .sort(function (a, b) {
-            if (counts[b] !== counts[a]) return counts[b] - counts[a];
-            return display[a].localeCompare(display[b], 'de');
-          })
-          .map(function (key) {
-            return { key: key, label: display[key], count: counts[key] };
-          });
-      }
-
-      /* ---------------- GITHUB-TOKEN & STATUS ---------------- */
-      function getLocalToken() {
-        return String(safeStorageGet(STORAGE_TOKEN_KEY) || '').trim();
-      }
-
-      function updateTokenNoticeBanner() {
-        var hasToken = Boolean(getLocalToken());
-        if (els.tokenNoticeBanner) {
-          if (hasToken) {
-            els.tokenNoticeBanner.classList.add('hidden');
-          } else {
-            els.tokenNoticeBanner.classList.remove('hidden');
-          }
-        }
-        if (els.settingsDot) {
-          if (hasToken) {
-            els.settingsDot.classList.add('hidden');
-          } else {
-            els.settingsDot.classList.remove('hidden');
-          }
-        }
-      }
-
-      function setSyncStatus(kind, message, detail) {
-        state.syncStatusKind = kind;
-        state.syncStatusMessage = message;
-        state.syncErrorDetail = detail || '';
-
-        if (!els.syncStatusText || !els.syncStatusDot || !els.syncStatusBtn) return;
-        els.syncStatusText.textContent = message;
-
-        var dotClass = 'w-2 h-2 rounded-full shrink-0 ';
-        var btnClass = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ';
-
-        if (kind === 'synced') {
-          dotClass += 'bg-emerald-500';
-          btnClass += 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/70';
-        } else if (kind === 'syncing' || kind === 'saving') {
-          dotClass += 'bg-indigo-500 animate-pulse';
-          btnClass += 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-200 dark:border-indigo-800/70';
-        } else if (kind === 'pending' || kind === 'offline' || kind === 'notoken') {
-          dotClass += 'bg-amber-500';
-          btnClass += 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/70';
-        } else if (kind === 'error') {
-          dotClass += 'bg-rose-500';
-          btnClass += 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800/70';
-        } else {
-          dotClass += 'bg-slate-400';
-          btnClass += 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
-        }
-
-        els.syncStatusDot.className = dotClass;
-        els.syncStatusBtn.className = btnClass;
-        els.syncStatusBtn.title = detail ? detail : 'Synchronisationsstatus – klicken zum Synchronisieren';
-
-        if (els.syncNowIcon) {
-          if (kind === 'syncing' || kind === 'saving') {
-            els.syncNowIcon.classList.add('animate-spin');
-          } else {
-            els.syncNowIcon.classList.remove('animate-spin');
-          }
-        }
-      }
-
-      /* ---------------- GITHUB API ---------------- */
-      function githubHeaders(token) {
-        return {
-          Authorization: 'Bearer ' + token,
-          Accept: 'application/vnd.github+json',
-        };
-      }
-
-      function encodeGitHubPath(path) {
-        return String(path || '')
-          .split('/')
-          .map(function (seg) { return encodeURIComponent(seg); })
-          .join('/');
-      }
-
-      async function fetchRemoteNotes(token) {
-        var url = GITHUB_API_BASE + '/contents/' + encodeGitHubPath(GITHUB_NOTES_PATH);
-        var res = await fetch(url, {
-          method: 'GET',
-          cache: 'no-store',
-          headers: githubHeaders(token),
-        });
-
-        if (res.status === 404) {
-          return { exists: false, sha: null, notes: [] };
-        }
-        if (!res.ok) {
-          throw await buildGitHubError(res, 'Lesen von notes.json fehlgeschlagen');
-        }
-
-        var data = await res.json();
-        var rawText = '';
-
-        if (data.content && data.encoding === 'base64') {
-          rawText = base64ToUtf8(data.content);
-        } else if (data.sha) {
-          // Fallback für Dateien > 1 MB (GitHub Blob API)
-          var blobRes = await fetch(GITHUB_API_BASE + '/git/blobs/' + encodeURIComponent(data.sha), {
-            method: 'GET',
-            cache: 'no-store',
-            headers: githubHeaders(token),
-          });
-          if (!blobRes.ok) {
-            throw await buildGitHubError(blobRes, 'Laden des GitHub-Blobs fehlgeschlagen');
-          }
-          var blobData = await blobRes.json();
-          rawText = base64ToUtf8(blobData.content || '');
-        }
-
-        var notesArr = [];
-        if (rawText && rawText.trim()) {
-          var parsed = JSON.parse(rawText);
-          if (Array.isArray(parsed)) {
-            notesArr = parsed;
-          } else if (parsed && Array.isArray(parsed.notes)) {
-            notesArr = parsed.notes;
-          }
-        }
-
-        return {
-          exists: true,
-          sha: data.sha || null,
-          notes: notesArr,
-        };
-      }
-
-      async function buildGitHubError(res, fallbackPrefix) {
-        var msg = fallbackPrefix + ' (HTTP ' + res.status + ')';
-        try {
-          var errJson = await res.json();
-          if (errJson && errJson.message) {
-            msg = fallbackPrefix + ': ' + errJson.message;
-          }
-        } catch (err) {
-          // Ignorieren
-        }
-        var error = new Error(msg);
-        error.status = res.status;
-        return error;
-      }
-
-      async function uploadImageFileToGitHub(token, path, blob, name) {
-        var base64Content = await blobToBase64(blob);
-        var url = GITHUB_API_BASE + '/contents/' + encodeGitHubPath(path);
-        var body = JSON.stringify({
-          message: 'Bild hinzufügen: ' + (name || path),
-          content: base64Content,
-        });
-        var res = await fetch(url, {
-          method: 'PUT',
-          headers: Object.assign({ 'Content-Type': 'application/json' }, githubHeaders(token)),
-          body: body,
-        });
-
-        if (res.status === 422) {
-          // Datei existiert evtl. schon – kurz prüfen
-          var checkRes = await fetch(url, {
-            method: 'GET',
-            cache: 'no-store',
-            headers: githubHeaders(token),
-          });
-          if (checkRes.ok) {
-            var existing = await checkRes.json();
-            return existing.sha || null;
-          }
-        }
-
-        if (!res.ok) {
-          throw await buildGitHubError(res, 'Bild-Upload fehlgeschlagen');
-        }
-        var data = await res.json();
-        return data && data.content ? data.content.sha : null;
-      }
-
-      async function deleteImageFileOnGitHub(token, path) {
-        var url = GITHUB_API_BASE + '/contents/' + encodeGitHubPath(path);
-        var getRes = await fetch(url, {
-          method: 'GET',
-          cache: 'no-store',
-          headers: githubHeaders(token),
-        });
-        if (getRes.status === 404) return true;
-        if (!getRes.ok) return false;
-        var info = await getRes.json();
-        if (!info || !info.sha) return false;
-
-        var delRes = await fetch(url, {
-          method: 'DELETE',
-          headers: Object.assign({ 'Content-Type': 'application/json' }, githubHeaders(token)),
-          body: JSON.stringify({
-            message: 'Bild entfernen: ' + path,
-            sha: info.sha,
-          }),
-        });
-        return delRes.ok || delRes.status === 404;
-      }
-
-      async function migrateEmbeddedImagesAndUploadPending(token) {
-        var changedAny = false;
-        for (var i = 0; i < state.notes.length; i++) {
-          var note = state.notes[i];
-          if (note.deleted || !Array.isArray(note.images) || note.images.length === 0) continue;
-
-          for (var j = 0; j < note.images.length; j++) {
-            var img = note.images[j];
-
-            // Fall 1: Altes eingebettetes Base64-Bild -> nach images/ migrieren
-            if (!img.path && img.src && img.src.indexOf('data:image/') === 0) {
-              var blob = dataUrlToBlob(img.src);
-              var ext = mimeToExtension(blob.type);
-              var newPath = GITHUB_IMAGES_DIR + '/img_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-              await cachePutImage(newPath, blob, false, null);
-              var sha = await uploadImageFileToGitHub(token, newPath, blob, img.name);
-              await cachePutImage(newPath, blob, true, sha);
-              img.path = newPath;
-              img.src = '';
-              img.mimeType = blob.type;
-              img.size = blob.size;
-              img.pendingUpload = false;
-              note.updatedAt = nowIso();
-              changedAny = true;
-            } else if (img.path && img.pendingUpload) {
-              // Fall 2: Lokal hinzugefügtes Bild noch nicht auf GitHub hochgeladen
-              var cached = await cacheGetImage(img.path);
-              if (cached && cached.blob) {
-                var uploadedSha = await uploadImageFileToGitHub(token, img.path, cached.blob, img.name);
-                await cachePutImage(img.path, cached.blob, true, uploadedSha);
-                img.pendingUpload = false;
-                changedAny = true;
-              } else {
-                // Falls kein lokaler Blob vorhanden (z. B. Fallback ohne IndexedDB), nur warnen
-                img.pendingUpload = false;
-              }
-            }
-          }
-        }
-        return changedAny;
-      }
-
-      async function cleanupDeletedImagesOnGitHub(token) {
-        if (!state.pendingDeletePaths || state.pendingDeletePaths.length === 0) return;
-        var referenced = collectReferencedImagePaths(state.notes);
-        var remaining = [];
-        for (var i = 0; i < state.pendingDeletePaths.length; i++) {
-          var path = state.pendingDeletePaths[i];
-          if (!path || referenced[path]) {
-            continue;
-          }
-          try {
-            var ok = await deleteImageFileOnGitHub(token, path);
-            if (!ok) {
-              remaining.push(path);
-            }
-          } catch (err) {
-            remaining.push(path);
-          }
-        }
-        state.pendingDeletePaths = remaining;
-      }
-
-      /* ---------------- SYNC & KONFLIKTLÖSUNG ---------------- */
-      function scheduleAutoSave(immediate) {
-        state.dirty = true;
-        clearTimeout(state.saveTimer);
-
-        if (!getLocalToken()) {
-          setSyncStatus('notoken', 'Kein Token', 'Änderungen werden lokal gespeichert. Token in den Einstellungen hinterlegen.');
-          void saveLocalSnapshot();
-          return;
-        }
-        if (!navigator.onLine) {
-          setSyncStatus('offline', 'Offline – lokal', 'Wird automatisch synchronisiert, sobald wieder Internet verfügbar ist.');
-          void saveLocalSnapshot();
-          return;
-        }
-
-        setSyncStatus('pending', 'Ungespeichert…', 'Änderungen werden gleich gespeichert');
-        void saveLocalSnapshot();
-
-        var delay = immediate ? 150 : AUTO_SAVE_DEBOUNCE_MS;
-        state.saveTimer = setTimeout(function () {
-          void pushNotesToGitHub();
-        }, delay);
-      }
-
-      async function syncWithGitHub(options) {
-        var opts = options || {};
-        var silent = Boolean(opts.silent);
-        var token = getLocalToken();
-
-        if (!token) {
-          setSyncStatus('notoken', 'Kein Token', 'Hinterlege dein GitHub-Token in den Einstellungen.');
-          return;
-        }
-        if (!navigator.onLine) {
-          setSyncStatus('offline', 'Offline – lokal', 'Keine Internetverbindung.');
-          return;
-        }
-        if (state.isSyncing) return;
-
-        // Falls lokale Änderungen warten -> direkt Push (enthält Merge)
-        if (state.dirty) {
-          await pushNotesToGitHub();
-          return;
-        }
-
-        state.isSyncing = true;
-        if (!silent) {
-          setSyncStatus('syncing', 'Synchronisiere…', 'Lade aktuellen Stand von GitHub…');
-        }
-
-        try {
-          var remote = await fetchRemoteNotes(token);
-          if (!remote.exists) {
-            state.remoteExists = false;
-            state.remoteSha = null;
-            if (getActiveNotes().length > 0) {
-              state.isSyncing = false;
-              state.dirty = true;
-              await pushNotesToGitHub();
-              return;
-            }
-            state.lastSyncAt = nowIso();
-            await saveLocalSnapshot();
-            setSyncStatus('synced', 'Synchronisiert', 'notes.json wird beim ersten Speichern angelegt.');
-            return;
-          }
-
-          var beforeJson = JSON.stringify(state.notes);
-          var merged = mergeNotesLists(state.notes, remote.notes);
-          var needsPush = false;
-
-          // Prüfen, ob lokal noch nicht hochgeladene Änderungen/Notizen oder Legacy-Base64 vorhanden sind
-          var remoteSerialized = JSON.stringify(remote.notes.map(normalizeNote).filter(Boolean).map(serializeNoteForRemote));
-          var mergedSerialized = JSON.stringify(merged.map(serializeNoteForRemote));
-          if (mergedSerialized !== remoteSerialized) {
-            needsPush = true;
-          }
-          for (var i = 0; i < merged.length; i++) {
-            var mn = merged[i];
-            if (mn.deleted || !Array.isArray(mn.images)) continue;
-            for (var j = 0; j < mn.images.length; j++) {
-              if (mn.images[j].pendingUpload || (!mn.images[j].path && mn.images[j].src && mn.images[j].src.indexOf('data:image/') === 0)) {
-                needsPush = true;
-              }
-            }
-          }
-
-          state.notes = merged;
-          state.remoteSha = remote.sha;
-          state.remoteExists = true;
-          state.lastSyncAt = nowIso();
-
-          var afterJson = JSON.stringify(state.notes);
-          var didChangeLocally = beforeJson !== afterJson;
-
-          await saveLocalSnapshot();
-          if (didChangeLocally) {
-            ensureValidSelection();
-            renderAll();
-          }
-
-          if (needsPush) {
-            state.isSyncing = false;
-            state.dirty = true;
-            await pushNotesToGitHub();
-            return;
-          }
-
-          setSyncStatus('synced', 'Synchronisiert', 'Zuletzt abgeglichen: ' + formatDateTime(state.lastSyncAt));
-        } catch (err) {
-          console.error('Sync-Fehler:', err);
-          setSyncStatus('error', 'Sync-Fehler', err.message || 'Unbekannter Fehler');
-          if (!silent) {
-            showToast(err.message || 'Synchronisation fehlgeschlagen.', 'error');
-          }
-        } finally {
-          state.isSyncing = false;
-        }
-      }
-
-      async function pushNotesToGitHub() {
-        var token = getLocalToken();
-        if (!token) {
-          setSyncStatus('notoken', 'Kein Token', 'Token in den Einstellungen hinterlegen.');
-          return;
-        }
-        if (!navigator.onLine) {
-          setSyncStatus('offline', 'Offline – lokal', 'Wird bei Verbindung automatisch hochgeladen.');
-          return;
-        }
-        if (state.isSyncing) return;
-
-        state.isSyncing = true;
-        setSyncStatus('saving', 'Speichere…', 'Speichere Änderungen in mcgrun/data/notes.json…');
-
-        try {
-          // 1. Neue Bilder bzw. Legacy-Base64 zuerst in mcgrun/data/images/ speichern
-          var migrated = await migrateEmbeddedImagesAndUploadPending(token);
-          if (migrated) {
-            await saveLocalSnapshot();
-          }
-
-          // 2. Merge + Push mit Retry bei HTTP 409 (parallele Bearbeitung auf anderem Gerät)
-          var pushed = false;
-          for (var attempt = 0; attempt < MAX_PUSH_RETRIES; attempt++) {
-            var remote = await fetchRemoteNotes(token);
-            var merged = remote.exists ? mergeNotesLists(state.notes, remote.notes) : mergeNotesLists(state.notes, []);
-
-            state.notes = merged;
-            state.remoteSha = remote.sha;
-            state.remoteExists = remote.exists;
-
-            var payloadObj = {
-              version: 2,
-              updatedAt: nowIso(),
-              notes: merged.map(serializeNoteForRemote),
-            };
-            var jsonStr = JSON.stringify(payloadObj, null, 2);
-            var putBody = {
-              message: 'Notizen aktualisiert (' + formatDateTime(payloadObj.updatedAt) + ')',
-              content: utf8ToBase64(jsonStr),
-            };
-            if (remote.exists && remote.sha) {
-              putBody.sha = remote.sha;
-            }
-
-            var putRes = await fetch(GITHUB_API_BASE + '/contents/' + encodeGitHubPath(GITHUB_NOTES_PATH), {
-              method: 'PUT',
-              headers: Object.assign({ 'Content-Type': 'application/json' }, githubHeaders(token)),
-              body: JSON.stringify(putBody),
-            });
-
-            if (putRes.status === 409) {
-              // Konflikt: erneut abrufen, mergen und speichern
-              continue;
-            }
-            if (!putRes.ok) {
-              throw await buildGitHubError(putRes, 'Speichern in notes.json fehlgeschlagen');
-            }
-
-            var putData = await putRes.json();
-            state.remoteSha = putData && putData.content ? putData.content.sha : state.remoteSha;
-            state.remoteExists = true;
-            state.dirty = false;
-            state.lastSyncAt = nowIso();
-            pushed = true;
-            break;
-          }
-
-          if (!pushed) {
-            throw new Error('Konflikt konnte nach mehreren Versuchen nicht automatisch gelöst werden.');
-          }
-
-          // 3. Entfernte Bilder auf GitHub aufräumen
-          await cleanupDeletedImagesOnGitHub(token);
-
-          await saveLocalSnapshot();
-          ensureValidSelection();
-          renderSidebarOnly();
-          renderImages();
-          setSyncStatus('synced', 'Synchronisiert', 'Gespeichert: ' + formatDateTime(state.lastSyncAt));
-        } catch (err) {
-          console.error('Push-Fehler:', err);
-          setSyncStatus('error', 'Speicherfehler', err.message || 'Fehler beim Speichern');
-          showToast(err.message || 'Speichern auf GitHub fehlgeschlagen.', 'error');
-        } finally {
-          state.isSyncing = false;
-        }
-      }
-
-      /* ---------------- BILDER LADEN & KOMPRIMIEREN ---------------- */
-      function resolveGitHubImageUrl(path) {
-        if (!path) return Promise.resolve(null);
-        if (state.imageObjectUrls[path]) {
-          return Promise.resolve(state.imageObjectUrls[path]);
-        }
-        if (state.imageFetchPromises[path]) {
-          return state.imageFetchPromises[path];
-        }
-
-        var promise = (async function () {
-          // Zuerst aus IndexedDB
-          var cached = await cacheGetImage(path);
-          if (cached && cached.blob) {
-            var localUrl = URL.createObjectURL(cached.blob);
-            state.imageObjectUrls[path] = localUrl;
-            delete state.imageLoadFailed[path];
-            return localUrl;
-          }
-
-          // Sonst über GitHub API (funktioniert auch bei privaten Repos)
-          var token = getLocalToken();
-          if (!token || !navigator.onLine) {
-            state.imageLoadFailed[path] = true;
-            return null;
-          }
-
-          var url = GITHUB_API_BASE + '/contents/' + encodeGitHubPath(path);
-          var res = await fetch(url, {
-            method: 'GET',
-            cache: 'no-store',
-            headers: githubHeaders(token),
-          });
-          if (!res.ok) {
-            state.imageLoadFailed[path] = true;
-            return null;
-          }
-          var data = await res.json();
-          var b64 = data.content || '';
-          if (!b64 && data.sha) {
-            var blobRes = await fetch(GITHUB_API_BASE + '/git/blobs/' + encodeURIComponent(data.sha), {
-              method: 'GET',
-              cache: 'no-store',
-              headers: githubHeaders(token),
-            });
-            if (!blobRes.ok) {
-              state.imageLoadFailed[path] = true;
-              return null;
-            }
-            var blobJson = await blobRes.json();
-            b64 = blobJson.content || '';
-          }
-          if (!b64) {
-            state.imageLoadFailed[path] = true;
-            return null;
-          }
-
-          var mimeType = guessMimeFromPath(path);
-          var bytes = base64ToUint8(b64);
-          var blob = new Blob([bytes], { type: mimeType });
-          await cachePutImage(path, blob, true, data.sha || null);
-          var objUrl = URL.createObjectURL(blob);
-          state.imageObjectUrls[path] = objUrl;
-          delete state.imageLoadFailed[path];
-          return objUrl;
-        })().catch(function (err) {
-          console.warn('Bild konnte nicht geladen werden:', path, err);
-          state.imageLoadFailed[path] = true;
-          return null;
-        }).then(function (result) {
-          delete state.imageFetchPromises[path];
-          return result;
-        });
-
-        state.imageFetchPromises[path] = promise;
-        return promise;
-      }
-
-      function applyResolvedImageUrl(path, url) {
-        var nodes = document.querySelectorAll('[data-gh-img-path]');
-        for (var i = 0; i < nodes.length; i++) {
-          var el = nodes[i];
-          if (el.getAttribute('data-gh-img-path') !== path) continue;
-          var loader = el.parentNode ? el.parentNode.querySelector('.img-loader-overlay') : null;
-          if (url) {
-            el.setAttribute('src', url);
-            el.classList.remove('opacity-0');
-            if (loader) loader.classList.add('hidden');
-          } else {
-            if (loader) {
-              loader.innerHTML = '<span class="text-[11px] text-rose-500 px-2 text-center">Bild offline / nicht ladbar</span>';
-            }
-          }
-        }
-      }
-
-      function hydrateGitHubImages(paths) {
-        for (var i = 0; i < paths.length; i++) {
-          (function (p) {
-            resolveGitHubImageUrl(p)
-              .then(function (url) {
-                applyResolvedImageUrl(p, url);
-              })
-              .catch(function () {
-                applyResolvedImageUrl(p, null);
-              });
-          })(paths[i]);
-        }
-      }
-
-      function compressImageFile(file) {
-        return new Promise(function (resolve, reject) {
-          var reader = new FileReader();
-          reader.onload = function () {
-            var img = new Image();
-            img.onload = function () {
-              try {
-                var w = img.naturalWidth || img.width;
-                var h = img.naturalHeight || img.height;
-                if (!w || !h) {
-                  reject(new Error('Bildgröße ungültig'));
-                  return;
-                }
-
-                var scale = 1;
-                if (w > MAX_IMAGE_DIMENSION || h > MAX_IMAGE_DIMENSION) {
-                  scale = Math.min(MAX_IMAGE_DIMENSION / w, MAX_IMAGE_DIMENSION / h);
-                }
-                var targetW = Math.max(1, Math.round(w * scale));
-                var targetH = Math.max(1, Math.round(h * scale));
-
-                var canvas = document.createElement('canvas');
-                canvas.width = targetW;
-                canvas.height = targetH;
-                var ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, targetW, targetH);
-                ctx.drawImage(img, 0, 0, targetW, targetH);
-
-                if (typeof canvas.toBlob === 'function') {
-                  canvas.toBlob(
-                    function (blob) {
-                      if (blob) {
-                        resolve(blob);
-                      } else {
-                        reject(new Error('Bildkomprimierung fehlgeschlagen'));
-                      }
-                    },
-                    'image/jpeg',
-                    IMAGE_JPEG_QUALITY
-                  );
-                } else {
-                  resolve(dataUrlToBlob(canvas.toDataURL('image/jpeg', IMAGE_JPEG_QUALITY)));
-                }
-              } catch (err) {
-                reject(err);
-              }
-            };
-            img.onerror = function () {
-              reject(new Error('Datei ist kein gültiges Bild'));
-            };
-            img.src = reader.result;
-          };
-          reader.onerror = function () {
-            reject(reader.error || new Error('Datei konnte nicht gelesen werden'));
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      async function handleAddImageFiles(fileList) {
-        var note = getSelectedNote();
-        if (!note) {
-          showToast('Bitte zuerst eine Notiz auswählen oder erstellen.', 'warning');
-          return;
-        }
-        var files = Array.prototype.slice.call(fileList || []).filter(function (f) {
-          return f && f.type && f.type.indexOf('image/') === 0;
-        });
-        if (files.length === 0) return;
-
-        var addedCount = 0;
-        for (var i = 0; i < files.length; i++) {
-          var file = files[i];
-          try {
-            var blob = await compressImageFile(file);
-            var cleanName = String(file.name || 'Bild').replace(/\.[^.]+$/, '') || 'Bild';
-            var path = GITHUB_IMAGES_DIR + '/img_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8) + '.jpg';
-
-            await cachePutImage(path, blob, false, null);
-
-            var localUrl = URL.createObjectURL(blob);
-            state.imageObjectUrls[path] = localUrl;
-
-            // Falls IndexedDB komplett fehlt, Data-URL als src mitführen (für lokalen Fallback)
-            var fallbackSrc = useLocalStorageFallback ? 'data:image/jpeg;base64,' + (await blobToBase64(blob)) : '';
-
-            note.images.push({
-              id: generateId('img'),
-              name: cleanName,
-              path: useLocalStorageFallback ? '' : path,
-              src: fallbackSrc,
-              mimeType: 'image/jpeg',
-              size: blob.size || 0,
-              pendingUpload: !useLocalStorageFallback,
-            });
-            addedCount++;
-          } catch (err) {
-            console.error('Bild-Import fehlgeschlagen:', err);
-            showToast('Bild „' + (file.name || '') + '“ konnte nicht verarbeitet werden.', 'error');
-          }
-        }
-
-        if (addedCount > 0) {
-          note.updatedAt = nowIso();
-          renderImages();
-          renderSidebarOnly();
-          scheduleAutoSave(true);
-          showToast(
-            addedCount === 1 ? 'Bild hinzugefügt.' : addedCount + ' Bilder hinzugefügt.',
-            'success'
-          );
-        }
-      }
-
-      /* ---------------- NOTIZEN-AKTIONEN ---------------- */
-      function ensureValidSelection() {
-        var current = getSelectedNote();
-        if (current) return;
-        var active = getActiveNotes();
-        state.selectedId = active.length > 0 ? active[0].id : null;
-      }
-
-      function createNewNote() {
-        var now = nowIso();
-        var note = {
-          id: generateId('n'),
-          title: '',
-          content: '',
-          icon: '',
-          tags: state.activeTag ? [state.activeTag] : [],
-          pinned: false,
-          links: [],
-          images: [],
-          createdAt: now,
-          updatedAt: now,
-          deleted: false,
-        };
-        state.notes.unshift(note);
-        state.selectedId = note.id;
-        renderAll();
-        openMobileEditor();
-        if (els.noteTitleInput) {
-          els.noteTitleInput.focus();
-        }
-        scheduleAutoSave(false);
-      }
-
-      function selectNote(id) {
-        state.selectedId = id;
-        closeIconPicker();
-        renderSidebarOnly();
-        renderEditor();
-        openMobileEditor();
-        void saveLocalSnapshot();
-      }
-
-      function openMobileEditor() {
-        if (window.innerWidth < 768) {
-          els.sidebarPane.classList.add('hidden');
-          els.editorPane.classList.remove('hidden');
-          els.editorPane.classList.add('flex');
-        }
-      }
-
-      function closeMobileEditor() {
-        if (window.innerWidth < 768) {
-          els.sidebarPane.classList.remove('hidden');
-          els.editorPane.classList.add('hidden');
-          els.editorPane.classList.remove('flex');
-        }
-      }
-
-      function deleteSelectedNote() {
-        var note = getSelectedNote();
-        if (!note) return;
-        var label = note.title.trim() ? '„' + note.title.trim() + '“' : 'diese unbenannte Notiz';
-        showConfirm(
-          'Notiz löschen?',
-          'Möchtest du ' + label + ' wirklich löschen? Die Löschung wird über alle Endgeräte synchronisiert.',
-          'Löschen',
-          true,
-          function () {
-            if (Array.isArray(note.images)) {
-              for (var i = 0; i < note.images.length; i++) {
-                var p = note.images[i].path;
-                if (p) {
-                  state.pendingDeletePaths.push(p);
-                  void cacheDeleteImage(p);
-                }
-              }
-              state.pendingDeletePaths = uniqueStrings(state.pendingDeletePaths);
-            }
-
-            // Soft-Delete Tombstone
-            var idx = state.notes.findIndex(function (n) { return n.id === note.id; });
-            if (idx >= 0) {
-              state.notes[idx] = {
-                id: note.id,
-                updatedAt: nowIso(),
-                deleted: true,
-              };
-            }
-
-            ensureValidSelection();
-            renderAll();
-            if (!getSelectedNote()) {
-              closeMobileEditor();
-            }
-            scheduleAutoSave(true);
-            showToast('Notiz gelöscht.', 'info');
-          }
-        );
-      }
-
-      function togglePinSelectedNote() {
-        var note = getSelectedNote();
-        if (!note) return;
-        note.pinned = !note.pinned;
-        note.updatedAt = nowIso();
-        renderPinButton(note);
-        renderSidebarOnly();
-        scheduleAutoSave(true);
-        showToast(note.pinned ? 'Notiz angepinnt.' : 'Lösen vom oberen Rand.', 'info');
-      }
-
-      function copySelectedNoteText() {
-        var note = getSelectedNote();
-        if (!note) return;
-        var parts = [];
-        if (note.title.trim()) {
-          parts.push((note.icon ? note.icon + ' ' : '') + note.title.trim());
-        }
-        if (note.content.trim()) {
-          parts.push(note.content);
-        }
-        if (note.links && note.links.length > 0) {
-          var linkLines = ['\nLinks:'];
-          for (var i = 0; i < note.links.length; i++) {
-            var l = note.links[i];
-            linkLines.push('- ' + (l.title ? l.title + ': ' : '') + l.url);
-          }
-          parts.push(linkLines.join('\n'));
-        }
-        var text = parts.join('\n\n').trim();
-        if (!text) {
-          showToast('Diese Notiz ist leer.', 'info');
-          return;
-        }
-
-        // iFrame-sicheres Kopieren mit document.execCommand('copy')
-        var ok = false;
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '-9999px';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.select();
-          ta.setSelectionRange(0, text.length);
-          ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-        } catch (err) {
-          ok = false;
-        }
-
-        if (ok) {
-          showToast('Text in die Zwischenablage kopiert.', 'success');
-        } else {
-          showToast('Kopieren war in diesem Browser nicht möglich.', 'error');
-        }
-      }
-
-      function setNoteIcon(emoji) {
-        var note = getSelectedNote();
-        if (!note) return;
-        note.icon = String(emoji || '').trim();
-        note.updatedAt = nowIso();
-        renderNoteIcon(note);
-        renderSidebarOnly();
-        closeIconPicker();
-        scheduleAutoSave(true);
-      }
-
-      function addTagToSelectedNote(rawTag) {
-        var note = getSelectedNote();
-        if (!note) return;
-        var clean = String(rawTag || '').replace(/^#+/, '').trim();
-        if (!clean) return;
-        var exists = note.tags.some(function (t) { return t.toLowerCase() === clean.toLowerCase(); });
-        if (!exists) {
-          note.tags.push(clean);
-          note.updatedAt = nowIso();
-          renderNoteTags(note);
-          renderTagFilterBar();
-          renderSidebarOnly();
-          scheduleAutoSave(true);
-        }
-        els.newTagInput.value = '';
-      }
-
-      function removeTagFromSelectedNote(tagToRemove) {
-        var note = getSelectedNote();
-        if (!note) return;
-        note.tags = note.tags.filter(function (t) { return t !== tagToRemove; });
-        note.updatedAt = nowIso();
-        if (state.activeTag && !getAllTags().some(function (t) { return t.label.toLowerCase() === state.activeTag.toLowerCase(); })) {
-          state.activeTag = null;
-        }
-        renderNoteTags(note);
-        renderTagFilterBar();
-        renderSidebarOnly();
-        scheduleAutoSave(true);
-      }
-
-      function addLinkToSelectedNote() {
-        var note = getSelectedNote();
-        if (!note) return;
-        var url = sanitizeUrl(els.newLinkUrlInput.value);
-        if (!url) {
-          showToast('Bitte gib eine gültige http(s)-URL ein.', 'warning');
-          els.newLinkUrlInput.focus();
-          return;
-        }
-        var title = String(els.newLinkTitleInput.value || '').trim();
-        note.links.push({
-          id: generateId('lnk'),
-          title: title,
-          url: url,
-        });
-        note.updatedAt = nowIso();
-        els.newLinkTitleInput.value = '';
-        els.newLinkUrlInput.value = '';
-        renderLinks(note);
-        renderSidebarOnly();
-        scheduleAutoSave(true);
-        showToast('Link hinzugefügt.', 'success');
-      }
-
-      function removeLinkFromSelectedNote(linkId) {
-        var note = getSelectedNote();
-        if (!note) return;
-        note.links = note.links.filter(function (l) { return l.id !== linkId; });
-        note.updatedAt = nowIso();
-        renderLinks(note);
-        renderSidebarOnly();
-        scheduleAutoSave(true);
-      }
-
-      function addImageUrlToSelectedNote() {
-        var note = getSelectedNote();
-        if (!note) return;
-        var url = sanitizeUrl(els.newImageUrlInput.value);
-        if (!url) {
-          showToast('Bitte gib eine gültige Bild-URL ein.', 'warning');
-          els.newImageUrlInput.focus();
-          return;
-        }
-        var name = String(els.newImageNameInput.value || '').trim() || extractHostname(url) || 'Bild';
-        note.images.push({
-          id: generateId('img'),
-          name: name,
-          path: '',
-          src: url,
-          mimeType: '',
-          size: 0,
-          pendingUpload: false,
-        });
-        note.updatedAt = nowIso();
-        els.newImageNameInput.value = '';
-        els.newImageUrlInput.value = '';
-        els.imageUrlForm.classList.add('hidden');
-        renderImages();
-        renderSidebarOnly();
-        scheduleAutoSave(true);
-        showToast('Bild-URL hinzugefügt.', 'success');
-      }
-
-      function removeImageFromSelectedNote(imageId) {
-        var note = getSelectedNote();
-        if (!note) return;
-        var target = null;
-        for (var i = 0; i < note.images.length; i++) {
-          if (note.images[i].id === imageId) {
-            target = note.images[i];
-            break;
-          }
-        }
-        if (!target) return;
-
-        showConfirm(
-          'Bild entfernen?',
-          'Möchtest du dieses Bild aus der Notiz entfernen?',
-          'Entfernen',
-          true,
-          function () {
-            note.images = note.images.filter(function (img) { return img.id !== imageId; });
-            note.updatedAt = nowIso();
-            if (target.path) {
-              state.pendingDeletePaths.push(target.path);
-              state.pendingDeletePaths = uniqueStrings(state.pendingDeletePaths);
-              void cacheDeleteImage(target.path);
-            }
-            renderImages();
-            renderSidebarOnly();
-            scheduleAutoSave(true);
-          }
-        );
-      }
-
-      /* ---------------- RENDERING ---------------- */
-      function renderAll() {
-        renderTagFilterBar();
-        renderSidebarOnly();
-        renderEditor();
-      }
-
-      function renderTagFilterBar() {
-        var tags = getAllTags();
-        if (tags.length === 0) {
-          els.tagFilterBar.classList.add('hidden');
-          els.tagFilterBar.innerHTML = '';
-          return;
-        }
-        els.tagFilterBar.classList.remove('hidden');
-
-        var html = [];
-        var allActive = !state.activeTag;
-        html.push(
-          '<button type="button" data-filter-tag="" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ' +
-            (allActive
-              ? 'bg-indigo-600 text-white border-indigo-600'
-              : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700') +
-            '">Alle</button>'
-        );
-
-        for (var i = 0; i < tags.length; i++) {
-          var t = tags[i];
-          var isActive = state.activeTag && state.activeTag.toLowerCase() === t.key;
-          html.push(
-            '<button type="button" data-filter-tag="' + escapeHtml(t.label) + '" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ' +
-              (isActive
-                ? 'bg-indigo-600 text-white border-indigo-600'
-                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700') +
-              '">#' + escapeHtml(t.label) + ' <span class="opacity-70">' + t.count + '</span></button>'
-          );
-        }
-        els.tagFilterBar.innerHTML = html.join('');
-      }
-
-      function renderSidebarOnly() {
-        var active = getActiveNotes();
-        var q = state.searchQuery.trim().toLowerCase();
-        var tagFilter = state.activeTag ? state.activeTag.toLowerCase() : '';
-
-        var filtered = active.filter(function (note) {
-          if (tagFilter) {
-            var hasTag = note.tags.some(function (t) { return t.toLowerCase() === tagFilter; });
-            if (!hasTag) return false;
-          }
-          if (!q) return true;
-          var haystack = [
-            note.title,
-            note.content,
-            note.icon,
-            note.tags.join(' '),
-            note.links.map(function (l) { return (l.title || '') + ' ' + (l.url || ''); }).join(' '),
-          ].join(' ').toLowerCase();
-          return haystack.indexOf(q) >= 0;
-        });
-
-        els.notesCountLabel.textContent =
-          filtered.length === active.length
-            ? active.length + (active.length === 1 ? ' Notiz' : ' Notizen')
-            : filtered.length + ' von ' + active.length + ' Notizen';
-
-        if (filtered.length === 0) {
-          els.notesListContainer.innerHTML =
-            '<div class="py-12 px-4 text-center">' +
-            '<p class="text-sm font-medium text-slate-500 dark:text-slate-400">' +
-            (active.length === 0 ? 'Noch keine Notizen vorhanden.' : 'Keine Treffer für diese Auswahl.') +
-            '</p>' +
-            (active.length === 0
-              ? '<p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Tippe oben auf „Neue Notiz“, um loszulegen.</p>'
-              : '') +
-            '</div>';
-          return;
-        }
-
-        var items = [];
-        for (var i = 0; i < filtered.length; i++) {
-          var n = filtered[i];
-          var isSelected = n.id === state.selectedId;
-          var displayTitle = n.title.trim() ? n.title.trim() : 'Ohne Titel';
-          var snippet = n.content.trim().replace(/\s+/g, ' ');
-          var linkCount = n.links ? n.links.length : 0;
-          var imgCount = n.images ? n.images.length : 0;
-
-          var tagBadges = '';
-          if (n.tags && n.tags.length > 0) {
-            var shown = n.tags.slice(0, 3);
-            for (var j = 0; j < shown.length; j++) {
-              tagBadges += '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-medium">#' + escapeHtml(shown[j]) + '</span>';
-            }
-            if (n.tags.length > 3) {
-              tagBadges += '<span class="text-[10px] text-slate-400">+' + (n.tags.length - 3) + '</span>';
-            }
-          }
-
-          var metaChips = '';
-          if (linkCount > 0) {
-            metaChips += '<span class="inline-flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-500">🔗 ' + linkCount + '</span>';
-          }
-          if (imgCount > 0) {
-            metaChips += '<span class="inline-flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-500">🖼️ ' + imgCount + '</span>';
-          }
-
-          items.push(
-            '<button type="button" data-note-id="' + escapeHtml(n.id) + '" class="w-full text-left p-3 rounded-xl border transition-all ' +
-              (isSelected
-                ? 'bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800/80 shadow-sm'
-                : 'bg-transparent border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/60') +
-              '">' +
-              '<div class="flex items-start justify-between gap-2">' +
-                '<div class="flex items-center gap-1.5 min-w-0">' +
-                  (n.icon ? '<span class="text-base leading-none shrink-0">' + escapeHtml(n.icon) + '</span>' : '') +
-                  '<span class="text-sm font-semibold truncate ' +
-                    (n.title.trim() ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500 italic') +
-                    '">' + escapeHtml(displayTitle) + '</span>' +
-                '</div>' +
-                '<div class="flex items-center gap-1 shrink-0">' +
-                  (n.pinned ? '<span title="Angepinnt" class="text-indigo-500 text-xs leading-none">📌</span>' : '') +
-                  '<span class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums whitespace-nowrap">' + escapeHtml(formatRelativeTime(n.updatedAt)) + '</span>' +
-                '</div>' +
-              '</div>' +
-              (snippet
-                ? '<p class="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">' + escapeHtml(snippet) + '</p>'
-                : '') +
-              ((tagBadges || metaChips)
-                ? '<div class="mt-2 flex items-center justify-between gap-2">' +
-                    '<div class="flex flex-wrap items-center gap-1 min-w-0">' + tagBadges + '</div>' +
-                    '<div class="flex items-center gap-2 shrink-0">' + metaChips + '</div>' +
-                  '</div>'
-                : '') +
-            '</button>'
-          );
-        }
-
-        els.notesListContainer.innerHTML = items.join('');
-      }
-
-      function renderEditor() {
-        var note = getSelectedNote();
-        if (!note) {
-          els.editorEmptyState.classList.remove('hidden');
-          els.editorContent.classList.add('hidden');
-          return;
-        }
-        els.editorEmptyState.classList.add('hidden');
-        els.editorContent.classList.remove('hidden');
-
-        els.noteTitleInput.value = note.title;
-        els.noteBodyInput.value = note.content;
-        renderNoteIcon(note);
-        renderPinButton(note);
-        renderNoteTags(note);
-        renderWordCount(note.content);
-        renderTimestamps(note);
-        renderLinks(note);
-        renderImages();
-      }
-
-      function renderNoteIcon(note) {
-        if (note.icon) {
-          els.noteIconDisplay.textContent = note.icon;
-          els.noteIconDisplay.classList.remove('hidden');
-          els.noteIconPlaceholder.classList.add('hidden');
-          els.removeIconBtn.classList.remove('hidden');
-        } else {
-          els.noteIconDisplay.textContent = '';
-          els.noteIconDisplay.classList.add('hidden');
-          els.noteIconPlaceholder.classList.remove('hidden');
-          els.removeIconBtn.classList.add('hidden');
-        }
-      }
-
-      function renderPinButton(note) {
-        if (note.pinned) {
-          els.pinNoteBtn.className = 'w-9 h-9 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition-colors';
-          els.pinNoteBtn.title = 'Nicht mehr anpinnen';
-        } else {
-          els.pinNoteBtn.className = 'w-9 h-9 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors';
-          els.pinNoteBtn.title = 'Notiz anpinnen';
-        }
-      }
-
-      function renderNoteTags(note) {
-        if (!note.tags || note.tags.length === 0) {
-          els.noteTagsContainer.innerHTML = '';
-          return;
-        }
-        var html = [];
-        for (var i = 0; i < note.tags.length; i++) {
-          var tag = note.tags[i];
-          html.push(
-            '<span class="inline-flex items-center gap-1 h-8 pl-3 pr-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs font-medium">' +
-              '<span>#' + escapeHtml(tag) + '</span>' +
-              '<button type="button" data-remove-tag="' + escapeHtml(tag) + '" aria-label="Tag entfernen" class="w-5 h-5 rounded-full hover:bg-indigo-200/70 dark:hover:bg-indigo-800 flex items-center justify-center transition-colors">×</button>' +
-            '</span>'
-          );
-        }
-        els.noteTagsContainer.innerHTML = html.join('');
-      }
-
-      function renderWordCount(text) {
-        var trimmed = String(text || '').trim();
-        var words = trimmed ? trimmed.split(/\s+/).length : 0;
-        var chars = String(text || '').length;
-        els.wordCountLabel.textContent =
-          words + (words === 1 ? ' Wort' : ' Wörter') + ' · ' + chars + ' Zeichen';
-      }
-
-      function renderTimestamps(note) {
-        els.editorTimestampLabel.textContent = 'Geändert ' + formatDateTime(note.updatedAt);
-        els.createdAtLabel.textContent = 'Erstellt ' + formatDateTime(note.createdAt);
-      }
-
-      function renderLinks(note) {
-        var links = Array.isArray(note.links) ? note.links : [];
-        els.linksCountBadge.textContent = String(links.length);
-
-        if (links.length === 0) {
-          els.linksListContainer.innerHTML = '';
-          return;
-        }
-
-        var html = [];
-        for (var i = 0; i < links.length; i++) {
-          var l = links[i];
-          var host = extractHostname(l.url);
-          var label = l.title || host || l.url;
-          html.push(
-            '<div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 group">' +
-              '<div class="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">' +
-                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-                  '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>' +
-                  '<polyline points="15 3 21 3 21 9"></polyline>' +
-                  '<line x1="10" y1="14" x2="21" y2="3"></line>' +
-                '</svg>' +
-              '</div>' +
-              '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 hover:underline">' +
-                '<div class="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">' + escapeHtml(label) + '</div>' +
-                '<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + escapeHtml(l.url) + '</div>' +
-              '</a>' +
-              '<button type="button" data-remove-link="' + escapeHtml(l.id) + '" title="Link entfernen" aria-label="Link entfernen" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 flex items-center justify-center shrink-0 transition-colors">×</button>' +
-            '</div>'
-          );
-        }
-        els.linksListContainer.innerHTML = html.join('');
-      }
-
-      function renderImages() {
-        var note = getSelectedNote();
-        if (!note) return;
-        var images = Array.isArray(note.images) ? note.images : [];
-        els.imagesCountBadge.textContent = String(images.length);
-
-        if (images.length === 0) {
-          els.imagesGridContainer.innerHTML = '';
-          return;
-        }
-
-        var html = [];
-        var pathsToHydrate = [];
-
-        for (var i = 0; i < images.length; i++) {
-          var img = images[i];
-          var name = img.name || 'Bild';
-          var hasLocalUrl = img.path && Boolean(state.imageObjectUrls[img.path]);
-          var initialSrc = img.path ? (hasLocalUrl ? state.imageObjectUrls[img.path] : '') : (img.src || '');
-          var isPendingFetch = img.path && !hasLocalUrl;
-
-          if (isPendingFetch) {
-            pathsToHydrate.push(img.path);
-          }
-
-          html.push(
-            '<div class="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">' +
-              '<img ' +
-                (img.path ? 'data-gh-img-path="' + escapeHtml(img.path) + '" ' : '') +
-                'data-open-lightbox="' + i + '" ' +
-                'src="' + escapeHtml(initialSrc) + '" ' +
-                'alt="' + escapeHtml(name) + '" ' +
-                'loading="lazy" ' +
-                'class="w-full h-full object-cover cursor-zoom-in transition-opacity duration-200 ' + (isPendingFetch ? 'opacity-0' : '') + '" ' +
-              '/>' +
-              (isPendingFetch
-                ? '<div class="img-loader-overlay absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800 pointer-events-none">' +
-                    '<div class="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>' +
-                  '</div>'
-                : '') +
-              (img.pendingUpload
-                ? '<span title="Wartet auf Upload zu GitHub" class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-amber-500/90 text-white text-[9px] font-semibold">Lokal</span>'
-                : '') +
-              '<button type="button" data-remove-image="' + escapeHtml(img.id) + '" title="Bild entfernen" aria-label="Bild entfernen" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-slate-950/70 hover:bg-rose-600 text-white text-sm flex items-center justify-center transition-colors shadow-sm">×</button>' +
-              '<div class="absolute inset-x-0 bottom-0 px-2 py-1 bg-gradient-to-t from-slate-950/75 to-transparent pointer-events-none">' +
-                '<p class="text-[10px] text-white truncate">' + escapeHtml(name) + '</p>' +
-              '</div>' +
-            '</div>'
-          );
-        }
-
-        els.imagesGridContainer.innerHTML = html.join('');
-        if (pathsToHydrate.length > 0) {
-          hydrateGitHubImages(pathsToHydrate);
-        }
-      }
-
-      /* ---------------- EMOJI-PICKER ---------------- */
-      function populateEmojiGrid() {
-        var html = [];
-        for (var i = 0; i < PRESET_EMOJIS.length; i++) {
-          var emoji = PRESET_EMOJIS[i];
-          html.push(
-            '<button type="button" data-pick-emoji="' + escapeHtml(emoji) + '" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xl flex items-center justify-center transition-colors">' +
-              escapeHtml(emoji) +
-            '</button>'
-          );
-        }
-        els.emojiGrid.innerHTML = html.join('');
-      }
-
-      function toggleIconPicker() {
-        if (!getSelectedNote()) return;
-        els.iconPickerPopover.classList.toggle('hidden');
-      }
-
-      function closeIconPicker() {
-        if (els.iconPickerPopover) {
-          els.iconPickerPopover.classList.add('hidden');
-        }
-      }
-
-      /* ---------------- LIGHTBOX ---------------- */
-      function openLightbox(index) {
-        var note = getSelectedNote();
-        if (!note || !Array.isArray(note.images) || note.images.length === 0) return;
-
-        var list = [];
-        for (var i = 0; i < note.images.length; i++) {
-          var img = note.images[i];
-          var resolved = img.path ? (state.imageObjectUrls[img.path] || '') : (img.src || '');
-          list.push({ name: img.name || 'Bild', url: resolved });
-        }
-
-        state.lightboxImages = list;
-        state.lightboxIndex = Math.max(0, Math.min(index, list.length - 1));
-        updateLightboxView();
-        els.lightboxModal.classList.remove('hidden');
-      }
-
-      function updateLightboxView() {
-        var item = state.lightboxImages[state.lightboxIndex];
-        if (!item) return;
-        els.lightboxCaption.textContent =
-          item.name +
-          (state.lightboxImages.length > 1
-            ? ' (' + (state.lightboxIndex + 1) + ' / ' + state.lightboxImages.length + ')'
-            : '');
-        els.lightboxImg.src = item.url || '';
-        els.lightboxImg.alt = item.name || 'Bild';
-        if (item.url) {
-          els.lightboxDownloadLink.href = item.url;
-          els.lightboxDownloadLink.classList.remove('hidden');
-        } else {
-          els.lightboxDownloadLink.classList.add('hidden');
-        }
-
-        if (state.lightboxImages.length > 1) {
-          els.lightboxPrevBtn.classList.remove('hidden');
-          els.lightboxNextBtn.classList.remove('hidden');
-        } else {
-          els.lightboxPrevBtn.classList.add('hidden');
-          els.lightboxNextBtn.classList.add('hidden');
-        }
-      }
-
-      function closeLightbox() {
-        els.lightboxModal.classList.add('hidden');
-        els.lightboxImg.src = '';
-      }
-
-      function stepLightbox(delta) {
-        if (state.lightboxImages.length <= 1) return;
-        state.lightboxIndex =
-          (state.lightboxIndex + delta + state.lightboxImages.length) % state.lightboxImages.length;
-        updateLightboxView();
-      }
-
-      /* ---------------- EINSTELLUNGEN ---------------- */
-      function openSettingsModal() {
-        els.tokenInput.value = getLocalToken();
-        els.tokenTestResult.classList.add('hidden');
-        els.settingsModal.classList.remove('hidden');
-        void updateCacheStatsUI();
-      }
-
-      function closeSettingsModal() {
-        els.settingsModal.classList.add('hidden');
-      }
-
-      function showTokenTestFeedback(ok, text) {
-        els.tokenTestResult.textContent = text;
-        els.tokenTestResult.classList.remove('hidden');
-        if (ok) {
-          els.tokenTestResult.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200';
-        } else {
-          els.tokenTestResult.className = 'text-xs rounded-xl px-3 py-2 border bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-200';
-        }
-      }
-
-      async function testGitHubConnection(tokenOverride) {
-        var token = String(tokenOverride != null ? tokenOverride : els.tokenInput.value).trim();
-        if (!token) {
-          showTokenTestFeedback(false, 'Bitte zuerst ein GitHub-Token eingeben.');
-          return false;
-        }
-        showTokenTestFeedback(true, 'Prüfe Verbindung zu mcgrun/data…');
-        try {
-          var res = await fetch(GITHUB_API_BASE, {
-            method: 'GET',
-            cache: 'no-store',
-            headers: githubHeaders(token),
-          });
-          if (!res.ok) {
-            var err = await buildGitHubError(res, 'Zugriff fehlgeschlagen');
-            showTokenTestFeedback(false, err.message);
-            return false;
-          }
-          var repoData = await res.json();
-          var canPush = repoData && repoData.permissions ? repoData.permissions.push : true;
-          if (!canPush) {
-            showTokenTestFeedback(false, 'Verbindung steht, aber das Token hat keine Schreibrechte (Contents: Read & Write).');
-            return false;
-          }
-          showTokenTestFeedback(true, 'Erfolgreich verbunden mit ' + (repoData.full_name || 'mcgrun/data') + '.');
-          return true;
-        } catch (err) {
-          showTokenTestFeedback(false, 'Netzwerkfehler: ' + (err.message || 'Unbekannt'));
-          return false;
-        }
-      }
-
-      function exportNotesAsJson() {
-        var payload = {
-          version: 2,
-          exportedAt: nowIso(),
-          notes: getActiveNotes().map(serializeNoteForRemote),
-        };
-        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'notes-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        showToast('Backup-JSON heruntergeladen.', 'success');
-      }
-
-      async function importNotesFromJson(file) {
-        if (!file) return;
-        try {
-          var text = await file.text();
-          var parsed = JSON.parse(text);
-          var incoming = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.notes) ? parsed.notes : null);
-          if (!incoming) {
-            showToast('Die JSON-Datei enthält keine gültige Notizenliste.', 'error');
-            return;
-          }
-          state.notes = mergeNotesLists(state.notes, incoming);
-          ensureValidSelection();
-          renderAll();
-          scheduleAutoSave(true);
-          showToast(incoming.length + ' Einträge zusammengeführt.', 'success');
-        } catch (err) {
-          showToast('JSON konnte nicht gelesen werden.', 'error');
-        }
-      }
-
-      /* ---------------- EVENT-BINDING ---------------- */
-      function bindEvents() {
-        els.themeToggleBtn.addEventListener('click', toggleTheme);
-        els.openSettingsBtn.addEventListener('click', openSettingsModal);
-        els.bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
-        els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
-
-        els.syncNowBtn.addEventListener('click', function () {
-          if (!getLocalToken()) {
-            openSettingsModal();
-            return;
-          }
-          void syncWithGitHub({ silent: false });
-        });
-
-        els.syncStatusBtn.addEventListener('click', function () {
-          if (!getLocalToken()) {
-            openSettingsModal();
-          } else if (state.syncStatusKind === 'error' && state.syncErrorDetail) {
-            showToast(state.syncErrorDetail, 'error');
-          } else {
-            void syncWithGitHub({ silent: false });
-          }
-        });
-
-        els.newNoteBtn.addEventListener('click', createNewNote);
-        els.emptyNewNoteBtn.addEventListener('click', createNewNote);
-        els.mobileBackBtn.addEventListener('click', closeMobileEditor);
-        els.pinNoteBtn.addEventListener('click', togglePinSelectedNote);
-        els.copyNoteBtn.addEventListener('click', copySelectedNoteText);
-        els.deleteNoteBtn.addEventListener('click', deleteSelectedNote);
-
-        // Suche
-        els.searchInput.addEventListener('input', function () {
-          state.searchQuery = els.searchInput.value;
-          if (state.searchQuery) {
-            els.clearSearchBtn.classList.remove('hidden');
-          } else {
-            els.clearSearchBtn.classList.add('hidden');
-          }
-          renderSidebarOnly();
-        });
-        els.clearSearchBtn.addEventListener('click', function () {
-          state.searchQuery = '';
-          els.searchInput.value = '';
-          els.clearSearchBtn.classList.add('hidden');
-          renderSidebarOnly();
-          els.searchInput.focus();
-        });
-
-        // Tag-Filter Delegation
-        els.tagFilterBar.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-filter-tag]');
-          if (!btn) return;
-          var val = btn.getAttribute('data-filter-tag');
-          state.activeTag = val ? val : null;
-          renderTagFilterBar();
-          renderSidebarOnly();
-        });
-
-        // Notizenliste Delegation
-        els.notesListContainer.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-note-id]');
-          if (!btn) return;
-          selectNote(btn.getAttribute('data-note-id'));
-        });
-
-        // Titel & Inhalt Auto-Save
-        els.noteTitleInput.addEventListener('input', function () {
-          var note = getSelectedNote();
-          if (!note) return;
-          note.title = els.noteTitleInput.value;
-          note.updatedAt = nowIso();
-          renderTimestamps(note);
-          renderSidebarOnly();
-          scheduleAutoSave(false);
-        });
-
-        els.noteBodyInput.addEventListener('input', function () {
-          var note = getSelectedNote();
-          if (!note) return;
-          note.content = els.noteBodyInput.value;
-          note.updatedAt = nowIso();
-          renderWordCount(note.content);
-          renderTimestamps(note);
-          renderSidebarOnly();
-          scheduleAutoSave(false);
-        });
-
-        // Icon-Picker
-        els.iconPickerToggleBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          toggleIconPicker();
-        });
-        els.emojiGrid.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-pick-emoji]');
-          if (!btn) return;
-          setNoteIcon(btn.getAttribute('data-pick-emoji'));
-        });
-        els.applyCustomEmojiBtn.addEventListener('click', function () {
-          var val = els.customEmojiInput.value.trim();
-          if (val) {
-            setNoteIcon(val);
-            els.customEmojiInput.value = '';
-          }
-        });
-        els.customEmojiInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            var val = els.customEmojiInput.value.trim();
-            if (val) {
-              setNoteIcon(val);
-              els.customEmojiInput.value = '';
-            }
-          }
-        });
-        els.removeIconBtn.addEventListener('click', function () {
-          setNoteIcon('');
-        });
-        document.addEventListener('click', function (e) {
-          if (
-            !els.iconPickerPopover.classList.contains('hidden') &&
-            !els.iconPickerPopover.contains(e.target) &&
-            !els.iconPickerToggleBtn.contains(e.target)
-          ) {
-            closeIconPicker();
-          }
-        });
-
-        // Tags
-        els.addTagBtn.addEventListener('click', function () {
-          addTagToSelectedNote(els.newTagInput.value);
-        });
-        els.newTagInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ',') {
-            e.preventDefault();
-            addTagToSelectedNote(els.newTagInput.value);
-          }
-        });
-        els.noteTagsContainer.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-remove-tag]');
-          if (!btn) return;
-          removeTagFromSelectedNote(btn.getAttribute('data-remove-tag'));
-        });
-
-        // Links
-        els.addLinkBtn.addEventListener('click', addLinkToSelectedNote);
-        els.newLinkUrlInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            addLinkToSelectedNote();
-          }
-        });
-        els.newLinkTitleInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            els.newLinkUrlInput.focus();
-          }
-        });
-        els.linksListContainer.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-remove-link]');
-          if (!btn) return;
-          removeLinkFromSelectedNote(btn.getAttribute('data-remove-link'));
-        });
-
-        // Bilder Upload & URL
-        els.uploadImageBtn.addEventListener('click', function () {
-          els.imageFileInput.click();
-        });
-        els.imageFileInput.addEventListener('change', function () {
-          if (els.imageFileInput.files && els.imageFileInput.files.length > 0) {
-            void handleAddImageFiles(els.imageFileInput.files);
-            els.imageFileInput.value = '';
-          }
-        });
-        els.toggleImageUrlBtn.addEventListener('click', function () {
-          els.imageUrlForm.classList.toggle('hidden');
-          if (!els.imageUrlForm.classList.contains('hidden')) {
-            els.newImageUrlInput.focus();
-          }
-        });
-        els.addImageUrlBtn.addEventListener('click', addImageUrlToSelectedNote);
-        els.newImageUrlInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            addImageUrlToSelectedNote();
-          }
-        });
-
-        // Bilder Galerie Delegation (Entfernen + Lightbox)
-        els.imagesGridContainer.addEventListener('click', function (e) {
-          var rem = e.target.closest('[data-remove-image]');
-          if (rem) {
-            removeImageFromSelectedNote(rem.getAttribute('data-remove-image'));
-            return;
-          }
-          var imgEl = e.target.closest('[data-open-lightbox]');
-          if (imgEl) {
-            openLightbox(Number(imgEl.getAttribute('data-open-lightbox')) || 0);
-          }
-        });
-
-        // Drag & Drop auf Bilder-Bereich
-        els.imagesSection.addEventListener('dragover', function (e) {
-          e.preventDefault();
-          els.imagesSection.classList.add('drop-active');
-        });
-        els.imagesSection.addEventListener('dragleave', function (e) {
-          if (!els.imagesSection.contains(e.relatedTarget)) {
-            els.imagesSection.classList.remove('drop-active');
-          }
-        });
-        els.imagesSection.addEventListener('drop', function (e) {
-          e.preventDefault();
-          els.imagesSection.classList.remove('drop-active');
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            void handleAddImageFiles(e.dataTransfer.files);
-          }
-        });
-
-        // Bilder aus Zwischenablage (Strg+V)
-        document.addEventListener('paste', function (e) {
-          if (!getSelectedNote()) return;
-          if (!els.settingsModal.classList.contains('hidden')) return;
-          var clip = e.clipboardData;
-          if (!clip || !clip.items) return;
-          var imageFiles = [];
-          for (var i = 0; i < clip.items.length; i++) {
-            var item = clip.items[i];
-            if (item.type && item.type.indexOf('image/') === 0) {
-              var f = item.getAsFile();
-              if (f) imageFiles.push(f);
-            }
-          }
-          if (imageFiles.length > 0) {
-            e.preventDefault();
-            void handleAddImageFiles(imageFiles);
-          }
-        });
-
-        // Einstellungs-Modal Aktionen
-        els.settingsModal.addEventListener('click', function (e) {
-          if (e.target === els.settingsModal) closeSettingsModal();
-        });
-        els.toggleTokenVisibilityBtn.addEventListener('click', function () {
-          els.tokenInput.type = els.tokenInput.type === 'password' ? 'text' : 'password';
-        });
-        els.testTokenBtn.addEventListener('click', function () {
-          void testGitHubConnection();
-        });
-        els.saveTokenBtn.addEventListener('click', async function () {
-          var token = els.tokenInput.value.trim();
-          if (!token) {
-            showTokenTestFeedback(false, 'Bitte gib ein Token ein oder nutze „Löschen“.');
-            return;
-          }
-          safeStorageSet(STORAGE_TOKEN_KEY, token);
-          updateTokenNoticeBanner();
-          closeSettingsModal();
-          showToast('GitHub-Token lokal gespeichert.', 'success');
-          await syncWithGitHub({ silent: false });
-        });
-        els.clearTokenBtn.addEventListener('click', function () {
-          showConfirm(
-            'GitHub-Token entfernen?',
-            'Das Token wird nur auf diesem Endgerät entfernt. Deine lokalen Notizen bleiben erhalten.',
-            'Entfernen',
-            true,
-            function () {
-              safeStorageRemove(STORAGE_TOKEN_KEY);
-              els.tokenInput.value = '';
-              els.tokenTestResult.classList.add('hidden');
-              updateTokenNoticeBanner();
-              setSyncStatus('notoken', 'Kein Token', 'Lokaler Modus aktiv.');
-              showToast('Token lokal gelöscht.', 'info');
-            }
-          );
-        });
-        els.clearImageCacheBtn.addEventListener('click', function () {
-          void clearUploadedImageCache();
-        });
-        els.exportJsonBtn.addEventListener('click', exportNotesAsJson);
-        els.importJsonBtn.addEventListener('click', function () {
-          els.importJsonInput.click();
-        });
-        els.importJsonInput.addEventListener('change', function () {
-          if (els.importJsonInput.files && els.importJsonInput.files[0]) {
-            void importNotesFromJson(els.importJsonInput.files[0]);
-            els.importJsonInput.value = '';
-          }
-        });
-
-        // Confirm-Modal
-        els.confirmCancelBtn.addEventListener('click', closeConfirmModal);
-        els.confirmModal.addEventListener('click', function (e) {
-          if (e.target === els.confirmModal) closeConfirmModal();
-        });
-        els.confirmAcceptBtn.addEventListener('click', function () {
-          var cb = state.confirmCallback;
-          closeConfirmModal();
-          if (typeof cb === 'function') cb();
-        });
-
-        // Lightbox
-        els.lightboxCloseBtn.addEventListener('click', closeLightbox);
-        els.lightboxPrevBtn.addEventListener('click', function () { stepLightbox(-1); });
-        els.lightboxNextBtn.addEventListener('click', function () { stepLightbox(1); });
-        els.lightboxStage.addEventListener('click', function (e) {
-          if (e.target === els.lightboxStage) closeLightbox();
-        });
-        els.lightboxStage.addEventListener('touchstart', function (e) {
-          if (e.touches && e.touches.length === 1) {
-            state.lightboxTouchStartX = e.touches[0].clientX;
-          }
-        }, { passive: true });
-        els.lightboxStage.addEventListener('touchend', function (e) {
-          if (state.lightboxTouchStartX === null || !e.changedTouches || e.changedTouches.length !== 1) return;
-          var dx = e.changedTouches[0].clientX - state.lightboxTouchStartX;
-          state.lightboxTouchStartX = null;
-          if (Math.abs(dx) > 45) {
-            stepLightbox(dx < 0 ? 1 : -1);
-          }
-        }, { passive: true });
-
-        // Tastaturkürzel
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') {
-            if (!els.lightboxModal.classList.contains('hidden')) closeLightbox();
-            else if (!els.confirmModal.classList.contains('hidden')) closeConfirmModal();
-            else if (!els.settingsModal.classList.contains('hidden')) closeSettingsModal();
-            else closeIconPicker();
-          } else if (!els.lightboxModal.classList.contains('hidden')) {
-            if (e.key === 'ArrowLeft') stepLightbox(-1);
-            if (e.key === 'ArrowRight') stepLightbox(1);
-          }
-        });
-
-        // Responsive Split/Master-Detail beim Drehen oder Skalieren
-        window.addEventListener('resize', function () {
-          if (window.innerWidth >= 768) {
-            els.sidebarPane.classList.remove('hidden');
-            els.editorPane.classList.remove('hidden');
-            els.editorPane.classList.add('flex');
-          } else if (getSelectedNote()) {
-            // Mobil: bestehende Ansicht beibehalten
-          } else {
-            els.sidebarPane.classList.remove('hidden');
-            els.editorPane.classList.add('hidden');
-          }
-        });
-
-        // Multi-Device-Sync bei Fokus, Tab-Rückkehr & Online-Event
-        document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'visible' && getLocalToken() && navigator.onLine) {
-            if (state.dirty) {
-              void pushNotesToGitHub();
-            } else {
-              void syncWithGitHub({ silent: true });
-            }
-          }
-        });
-        window.addEventListener('focus', function () {
-          if (getLocalToken() && navigator.onLine && !state.isSyncing) {
-            void syncWithGitHub({ silent: true });
-          }
-        });
-        window.addEventListener('online', function () {
-          if (getLocalToken()) {
-            void syncWithGitHub({ silent: false });
-          } else {
-            setSyncStatus('notoken', 'Kein Token', 'Lokaler Modus aktiv.');
-          }
-        });
-        window.addEventListener('offline', function () {
-          setSyncStatus('offline', 'Offline – lokal', 'Änderungen werden lokal gesichert.');
-        });
-
-        // Periodischer Hintergrund-Abgleich
-        clearInterval(state.pollTimer);
-        state.pollTimer = setInterval(function () {
-          try {
-            if (document.visibilityState !== 'visible') return;
-            if (!getLocalToken() || !navigator.onLine || state.isSyncing) return;
-            if (state.dirty) {
-              void pushNotesToGitHub();
-            } else {
-              void syncWithGitHub({ silent: true });
-            }
-          } catch (err) {
-            console.warn('Hintergrund-Sync übersprungen:', err);
-          }
-        }, BACKGROUND_POLL_MS);
-      }
-
-      /* ---------------- APP-START ---------------- */
-      async function initApp() {
-        if (state.initialized) return;
-        state.initialized = true;
-
-        try {
-          initTheme();
-          cacheElements();
-          populateEmojiGrid();
-          bindEvents();
-          updateTokenNoticeBanner();
-
-          // Zuerst lokalen Stand sofort laden & anzeigen
-          await loadLocalSnapshot();
-          ensureValidSelection();
-          renderAll();
-
-          if (!getLocalToken()) {
-            setSyncStatus('notoken', 'Kein Token', 'Token in den Einstellungen hinterlegen.');
-          } else if (!navigator.onLine) {
-            setSyncStatus('offline', 'Offline – lokal', 'Keine Internetverbindung.');
-          } else {
-            await syncWithGitHub({ silent: false });
-          }
-        } catch (err) {
-          console.error('Fehler beim Starten der App:', err);
-          setSyncStatus('error', 'Startfehler', err.message || 'Fehler beim Starten');
-          showToast('Startfehler: ' + (err.message || 'Unbekannt'), 'error');
-        }
-      }
-
-      /* ---------------- GLOBALE FEHLERABSICHERUNG ---------------- */
-      window.addEventListener('error', function (event) {
-        var msg = event && typeof event.message === 'string' ? event.message : '';
-        if (!msg || msg.indexOf('ResizeObserver') >= 0) return;
-
-        var isOpaqueCrossOriginError =
-          msg === 'Script error.' &&
-          !event.error &&
-          !event.filename &&
-          (!event.lineno || event.lineno === 0);
-        if (isOpaqueCrossOriginError) return;
-
-        console.error('Laufzeitfehler:', event.error || msg);
+    // Reihenfolge der Kategorien: Planung - Mathe - Outdoor
+    const CATEGORIES = [
+      "Planung & Notizen",
+      "Mathe, Code & Daten",
+      "Outdoor & Unterwegs"
+    ];
+
+    // Zentrale App-Liste – neue Apps einfach hier mit passender Kategorie ergänzen
+    const APPS = [
+      { category: "Planung & Notizen",   label: "UPlan",           icon: "📅", href: "uplan.html",                   color: "#facc15" },
+      { category: "Planung & Notizen",   label: "Workspace",       icon: "🗂️", href: "workspace.html",               color: "#818cf8" },
+      { category: "Planung & Notizen",   label: "Notizen",         icon: "🗒️", href: "notizen.html",                 color: "#fde047" },
+      { category: "Planung & Notizen",   label: "Markdown-Editor", icon: "📝", href: "markdown.html",                color: "#c084fc" },
+      { category: "Planung & Notizen",   label: "MindMap",         icon: "🧠", href: "hybrid_mindmap_editor-4.html", color: "#fb923c" },
+      { category: "Planung & Notizen",   label: "Pinnwand",        icon: "📌", href: "pinnwand.html",                color: "#a3e635" },
+      { category: "Planung & Notizen",   label: "Tagebuch",        icon: "📔", href: "tagebuch.html",                color: "#f472b6" },
+      { category: "Planung & Notizen",   label: "BucketList",      icon: "🎯", href: "blist.html",                   color: "#4ade80" },
+
+      { category: "Mathe, Code & Daten", label: "Newton Web",      icon: "🧮", href: "newton.html",                  color: "#34d399" },
+      { category: "Mathe, Code & Daten", label: "Python",          icon: "🐍", href: "python.html",                  color: "#60a5fa" },
+      { category: "Mathe, Code & Daten", label: "Calc",            icon: "📊", href: "web-calc.html",                color: "#fb7185" },
+      { category: "Mathe, Code & Daten", label: "DataSheet",       icon: "📋", href: "datasheet.html",               color: "#2dd4bf" },
+      { category: "Mathe, Code & Daten", label: "Datei.Manager",   icon: "📁", href: "github_data_manager.html",     color: "#22d3ee" },
+
+      { category: "Outdoor & Unterwegs", label: "Fahrradkarte",    icon: "🗺️", href: "map.html",                     color: "#38bdf8" },
+      { category: "Outdoor & Unterwegs", label: "Wetter & Radar",  icon: "🌦️", href: "wetter.html",                  color: "#fbbf24" },
+      { category: "Outdoor & Unterwegs", label: "CamperLog",       icon: "🚐", href: "camperlog.html",               color: "#f59e0b" }
+    ];
+
+    const MOBILE_BREAKPOINT = 768;
+    const MODE_STORAGE_KEY = "mcgrun_layout_mode";
+
+    const gridMain = document.getElementById("grid-main");
+    const appListContainer = document.getElementById("app-list");
+    const sidebar = document.getElementById("sidebar");
+    const appFrame = document.getElementById("app-frame");
+    const activeTitleEl = document.getElementById("active-app-title");
+    const externalBtn = document.getElementById("external-btn");
+    const reloadBtn = document.getElementById("reload-btn");
+    const toggleSidebarBtn = document.getElementById("toggle-sidebar-btn");
+    const searchInput = document.getElementById("app-search");
+
+    const sidebarButtons = [];
+    const sidebarGroups = [];
+
+    // Beide Ansichten gruppiert nach Kategorie aufbauen
+    CATEGORIES.forEach((category) => {
+      const appsInCategory = APPS.filter((app) => app.category === category);
+      if (appsInCategory.length === 0) return;
+
+      // 1. Kachel-Sektion
+      const gridSection = document.createElement("section");
+      const gridHeading = document.createElement("h2");
+      gridHeading.className = "grid-category-title";
+      gridHeading.textContent = category;
+      const gridWrap = document.createElement("div");
+      gridWrap.className = "button-grid";
+
+      // 2. Sidebar-Sektion
+      const sideGroup = document.createElement("div");
+      sideGroup.className = "sidebar-category";
+      const sideHeading = document.createElement("div");
+      sideHeading.className = "sidebar-category-title";
+      sideHeading.textContent = category;
+      sideGroup.appendChild(sideHeading);
+
+      appsInCategory.forEach((app) => {
+        // Kachel
+        const tile = document.createElement("a");
+        tile.href = app.href;
+        tile.className = "nav-btn";
+        tile.style.setProperty("--item-color", app.color);
+        tile.textContent = `${app.icon} ${app.label}`;
+        gridWrap.appendChild(tile);
+
+        // Sidebar-Button
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "app-item";
+        btn.dataset.src = app.href;
+        btn.dataset.title = `${app.icon} ${app.label}`;
+        btn.style.setProperty("--item-color", app.color);
+        btn.innerHTML = `
+          <span class="app-icon">${app.icon}</span>
+          <span class="app-label">${app.label}</span>
+        `;
+        btn.addEventListener("click", () => selectApp(btn, true));
+        sideGroup.appendChild(btn);
+        sidebarButtons.push(btn);
       });
 
-      window.addEventListener('unhandledrejection', function (event) {
-        console.error('Unbehandelte Promise-Ablehnung:', event.reason);
-      });
+      gridSection.appendChild(gridHeading);
+      gridSection.appendChild(gridWrap);
+      gridMain.appendChild(gridSection);
 
-      // Sicher starten
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-          void initApp();
-        });
+      appListContainer.appendChild(sideGroup);
+      sidebarGroups.push(sideGroup);
+    });
+
+    function selectApp(btn, updateHash = true) {
+      if (!btn) return;
+      const src = btn.dataset.src;
+      const title = btn.dataset.title;
+
+      sidebarButtons.forEach((item) => item.classList.remove("active"));
+      btn.classList.add("active");
+
+      appFrame.src = src;
+      activeTitleEl.textContent = title;
+      externalBtn.href = src;
+
+      if (updateHash) {
+        history.replaceState(null, "", "#" + encodeURIComponent(src));
+      }
+
+      sidebar.classList.remove("mobile-open");
+    }
+
+    function setMode(mode, persist = false) {
+      document.body.classList.remove("mode-grid", "mode-split");
+      document.body.classList.add(mode === "split" ? "mode-split" : "mode-grid");
+
+      if (persist) {
+        try {
+          localStorage.setItem(MODE_STORAGE_KEY, mode);
+        } catch (e) {}
+      }
+
+      // Iframe erst laden, wenn der 2-Spalten-Modus aktiv ist
+      if (mode === "split" && !appFrame.getAttribute("src")) {
+        const initialHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+        const matchedBtn = sidebarButtons.find((btn) => btn.dataset.src === initialHash) || sidebarButtons[0];
+        selectApp(matchedBtn, false);
+      }
+    }
+
+    function getInitialMode() {
+      try {
+        const saved = localStorage.getItem(MODE_STORAGE_KEY);
+        if (saved === "grid" || saved === "split") return saved;
+      } catch (e) {}
+      return window.innerWidth <= MOBILE_BREAKPOINT ? "grid" : "split";
+    }
+
+    // Umschalter
+    document.getElementById("switch-to-split-btn").addEventListener("click", () => setMode("split", true));
+    document.getElementById("switch-to-grid-btn").addEventListener("click", () => setMode("grid", true));
+
+    // Sidebar ein-/ausblenden
+    toggleSidebarBtn.addEventListener("click", () => {
+      if (window.innerWidth <= MOBILE_BREAKPOINT) {
+        sidebar.classList.toggle("mobile-open");
       } else {
-        void initApp();
+        sidebar.classList.toggle("collapsed");
       }
-      window.addEventListener('load', function () {
-        void initApp();
+    });
+
+    // Aktuelle App neu laden
+    reloadBtn.addEventListener("click", () => {
+      if (appFrame.src) appFrame.src = appFrame.src;
+    });
+
+    // Echtzeit-Filter in der Sidebar (blendet leere Kategorien automatisch aus)
+    searchInput.addEventListener("input", () => {
+      const term = searchInput.value.trim().toLowerCase();
+      sidebarGroups.forEach((group) => {
+        const buttons = Array.from(group.querySelectorAll(".app-item"));
+        let visibleCount = 0;
+        buttons.forEach((btn) => {
+          const match = btn.textContent.toLowerCase().includes(term);
+          btn.style.display = match ? "flex" : "none";
+          if (match) visibleCount++;
+        });
+        group.style.display = visibleCount > 0 ? "flex" : "none";
       });
-    })();
+    });
+
+    // Startmodus setzen
+    setMode(getInitialMode(), false);
   </script>
 </body>
 </html>
+
+```
+
+Merke ich mir für künftige Anpassungen: ich gebe dir immer die komplette Datei aus.
