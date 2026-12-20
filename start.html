@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello McGrun! — ASCII Weltkarte</title>
+
+  <!-- Tailwind CSS für modernes, responsives Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Präzise Monospace-Schrift für ASCII-Art + Inter für UI-Details -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & FARBTHEMEN (Terminal / Phosphor / High-Contrast)
+       ===================================================================== */
+    :root,
+    [data-theme="matrix"] {
+      --bg-page: #040806;
+      --bg-radial: #0b1c12;
+      --bg-panel: rgba(8, 18, 12, 0.86);
+      --border: rgba(52, 211, 153, 0.28);
+      --border-strong: rgba(52, 211, 153, 0.58);
+      --text-primary: #d1fae5;
+      --text-accent: #34d399;
+      --text-muted: #5a947a;
+      --text-pin: #fbbf24;
+      --text-city: #38bdf8;
+      --land-day: #4ade80;
+      --land-twilight: #22c55e;
+      --land-night: #1d573d;
+      --ocean-day: #143625;
+      --ocean-night: #0b1f16;
+      --graticule: rgba(52, 211, 153, 0.16);
+      --glow: 0 0 14px rgba(52, 211, 153, 0.35);
+      --glow-strong: 0 0 22px rgba(52, 211, 153, 0.5);
+      --btn-active-bg: rgba(52, 211, 153, 0.18);
+      --scanline-color: rgba(0, 0, 0, 0.24);
+      --badge-live: #34d399;
+      --badge-warn: #fbbf24;
+    }
+
+    [data-theme="amber"] {
+      --bg-page: #090603;
+      --bg-radial: #1f1407;
+      --bg-panel: rgba(20, 13, 5, 0.88);
+      --border: rgba(251, 191, 36, 0.28);
+      --border-strong: rgba(251, 191, 36, 0.6);
+      --text-primary: #fef3c7;
+      --text-accent: #fbbf24;
+      --text-muted: #a67c33;
+      --text-pin: #38bdf8;
+      --text-city: #fb7185;
+      --land-day: #fcd34d;
+      --land-twilight: #d97706;
+      --land-night: #6e440d;
+      --ocean-day: #332108;
+      --ocean-night: #1b1204;
+      --graticule: rgba(251, 191, 36, 0.16);
+      --glow: 0 0 14px rgba(251, 191, 36, 0.35);
+      --glow-strong: 0 0 22px rgba(251, 191, 36, 0.45);
+      --btn-active-bg: rgba(251, 191, 36, 0.18);
+      --scanline-color: rgba(0, 0, 0, 0.22);
+      --badge-live: #fbbf24;
+      --badge-warn: #fb7185;
+    }
+
+    [data-theme="cyan"] {
+      --bg-page: #03070d;
+      --bg-radial: #081a2c;
+      --bg-panel: rgba(7, 17, 29, 0.86);
+      --border: rgba(56, 189, 248, 0.28);
+      --border-strong: rgba(56, 189, 248, 0.6);
+      --text-primary: #e0f2fe;
+      --text-accent: #38bdf8;
+      --text-muted: #5889a8;
+      --text-pin: #facc15;
+      --text-city: #a78bfa;
+      --land-day: #7dd3fc;
+      --land-twilight: #0284c7;
+      --land-night: #19456b;
+      --ocean-day: #102a42;
+      --ocean-night: #081624;
+      --graticule: rgba(56, 189, 248, 0.16);
+      --glow: 0 0 14px rgba(56, 189, 248, 0.35);
+      --glow-strong: 0 0 22px rgba(56, 189, 248, 0.45);
+      --btn-active-bg: rgba(56, 189, 248, 0.18);
+      --scanline-color: rgba(0, 0, 0, 0.22);
+      --badge-live: #38bdf8;
+      --badge-warn: #facc15;
+    }
+
+    [data-theme="paper"] {
+      --bg-page: #eef2f6;
+      --bg-radial: #ffffff;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.16);
+      --border-strong: rgba(15, 23, 42, 0.38);
+      --text-primary: #0f172a;
+      --text-accent: #0f766e;
+      --text-muted: #64748b;
+      --text-pin: #dc2626;
+      --text-city: #2563eb;
+      --land-day: #0f766e;
+      --land-twilight: #1e40af;
+      --land-night: #475569;
+      --ocean-day: #cbd5e1;
+      --ocean-night: #94a3b8;
+      --graticule: rgba(15, 23, 42, 0.14);
+      --glow: none;
+      --glow-strong: none;
+      --btn-active-bg: rgba(15, 118, 110, 0.12);
+      --scanline-color: rgba(0, 0, 0, 0);
+      --badge-live: #059669;
+      --badge-warn: #d97706;
+    }
+
+    /* =====================================================================
+       BASISSTYLING & TYPOGRAFIE
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(circle at 50% 35%, var(--bg-radial) 0%, var(--bg-page) 78%);
+      color: var(--text-primary);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-ui {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--border-strong);
+    }
+
+    .accent-text {
+      color: var(--text-accent);
+      text-shadow: var(--glow);
+    }
+
+    .muted-text {
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       DEZENTES CRT-SCANLINE-OVERLAY (Umschaltbar)
+       ===================================================================== */
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        var(--scanline-color) 3px,
+        var(--scanline-color) 4px
+      );
+      opacity: 0.48;
+      transition: opacity 0.3s ease;
+    }
+
+    .crt-off .crt-overlay {
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       ASCII-BANNER & WELTKARTE
+       ===================================================================== */
+    .ascii-pre {
+      margin: 0;
+      padding: 0;
+      white-space: pre;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-ligatures: none;
+      letter-spacing: 0;
+      user-select: text;
+    }
+
+    #asciiBanner {
+      line-height: 1.05;
+      color: var(--text-accent);
+      text-shadow: var(--glow-strong);
+    }
+
+    #asciiMap {
+      line-height: 1.02;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    /* Farbstufen für Tag/Nacht & Marker auf der ASCII-Weltkarte */
+    .c-ld { color: var(--land-day); font-weight: 700; }
+    .c-lt { color: var(--land-twilight); font-weight: 500; }
+    .c-ln { color: var(--land-night); }
+    .c-od { color: var(--ocean-day); }
+    .c-on { color: var(--ocean-night); }
+    .c-gr { color: var(--graticule); }
+    .c-city { color: var(--text-city); font-weight: 700; }
+    .c-pin {
+      color: var(--text-pin);
+      font-weight: 700;
+      text-shadow: 0 0 10px var(--text-pin);
+      animation: pulsePin 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulsePin {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.42; }
+    }
+
+    /* Blinkender Terminal-Cursor */
+    .blink-cursor {
+      display: inline-block;
+      animation: cursorBlink 1.1s steps(2, start) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Dezenter Puls für Live-Status */
+    .status-dot {
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      animation: statusPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.8); opacity: 0.55; }
+    }
+
+    /* Steuerungspills */
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .ctrl-btn.active {
+      background: var(--btn-active-bg);
+      border-color: var(--text-accent);
+      color: var(--text-accent);
+      box-shadow: var(--glow);
+    }
+
+    /* Tabellarische Ziffern für ruhige Uhranzeige */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal-Eingabe */
+    .terminal-input {
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .terminal-input:focus {
+      border-color: var(--text-accent);
+      box-shadow: var(--glow);
+    }
+
+    /* Mess-Hilfselement für pixelgenaue Monospace-Skalierung */
+    #charMeasure {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      visibility: hidden;
+      white-space: pre;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 100px;
+      font-variant-ligatures: none;
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2.5 sm:p-4 lg:p-5 gap-3 sm:gap-4" data-theme="matrix">
+  <!-- Dezentes CRT-Scanline-Overlay -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Unsichtbares Referenzelement zum Messen der exakten Zeichenbreite -->
+  <span id="charMeasure" aria-hidden="true">MMMMMMMMMM</span>
+
+  <!-- =======================================================================
+       1. OBEN: BANNER "Hello McGrun!" + SCHNELLSTEUERUNG
+       ======================================================================= -->
+  <header class="panel rounded-2xl px-3 sm:px-5 py-3 sm:py-4 w-full max-w-[1440px] mx-auto">
+    <div class="flex flex-col items-center justify-center gap-2">
+      <!-- Screenreader & Smartphone-lesbarer Titel -->
+      <div class="flex items-center justify-between w-full text-[11px] sm:text-xs muted-text gap-2 flex-wrap">
+        <span class="flex items-center gap-1.5">
+          <span class="status-dot" style="background-color: var(--badge-live);"></span>
+          <span>SYS://WORLD-TERM v2.6</span>
+        </span>
+        <span class="accent-text font-semibold tracking-wide">
+          &gt; echo &quot;Hello McGrun!&quot;<span class="blink-cursor">_</span>
+        </span>
+        <span class="hidden sm:inline font-ui" id="headerSubDate">UTC-Sync aktiv</span>
+      </div>
+
+      <!-- Dynamisch generiertes ASCII-Banner für "Hello McGrun!" -->
+      <h1 class="sr-only">Hello McGrun!</h1>
+      <div id="bannerContainer" class="w-full flex justify-center overflow-hidden py-1">
+        <pre id="asciiBanner" class="ascii-pre" aria-hidden="true"></pre>
+      </div>
+
+      <!-- Kompakte Steuerungsleiste für Themes & Kartenoptionen -->
+      <div class="w-full pt-2 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs" style="border-color: var(--border);">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kartenoptionen">
+          <button id="btnTerminator" class="ctrl-btn active rounded-lg px-2.5 py-1.5 cursor-pointer" title="Tag-/Nachtgrenze nach aktuellem Sonnenstand umschalten">
+            [●] Tag/Nacht
+          </button>
+          <button id="btnCities" class="ctrl-btn active rounded-lg px-2.5 py-1.5 cursor-pointer" title="Weltstädte ein-/ausblenden">
+            [●] Städte
+          </button>
+          <button id="btnGrid" class="ctrl-btn active rounded-lg px-2.5 py-1.5 cursor-pointer" title="Äquator & Nullmeridian ein-/ausblenden">
+            [●] Raster
+          </button>
+          <button id="btnStyle" class="ctrl-btn rounded-lg px-2.5 py-1.5 cursor-pointer" title="Zwischen klassischem ASCII und Block-Zeichen wechseln">
+            [ ] Block-Stil
+          </button>
+          <button id="btnCrt" class="ctrl-btn active rounded-lg px-2.5 py-1.5 cursor-pointer" title="Scanlines ein-/ausblenden">
+            [●] CRT
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5" role="group" aria-label="Farbschema wählen">
+          <button data-set-theme="matrix" class="ctrl-btn active rounded-lg px-2 py-1.5 cursor-pointer">MATRIX</button>
+          <button data-set-theme="amber" class="ctrl-btn rounded-lg px-2 py-1.5 cursor-pointer">AMBER</button>
+          <button data-set-theme="cyan" class="ctrl-btn rounded-lg px-2 py-1.5 cursor-pointer">CYAN</button>
+          <button data-set-theme="paper" class="ctrl-btn rounded-lg px-2 py-1.5 cursor-pointer">HELL</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. MITTE: INTERAKTIVE ASCII-WELTKARTE
+       ======================================================================= -->
+  <main class="flex-1 flex flex-col justify-center items-center w-full max-w-[1440px] mx-auto">
+    <section class="panel rounded-2xl p-2.5 sm:p-4 lg:p-5 w-full flex flex-col gap-2">
+      <!-- Karten-Kopfzeile mit Legende & Live-Cursor-Koordinaten -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs muted-text px-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="text-xs font-semibold accent-text">╔═ ASCII-WELTKARTE (120×30) ═╗</span>
+          <span class="hidden md:inline">
+            <span class="c-ld">#</span> Tag
+            &nbsp;<span class="c-lt">+</span> Dämmerung
+            &nbsp;<span class="c-ln">:</span> Nacht
+            &nbsp;<span class="c-pin">@</span> Dein Ort
+            &nbsp;<span class="c-city">*</span> Metropole
+          </span>
+        </div>
+        <div id="mapInspector" class="tabular-nums text-[11px] sm:text-xs">
+          Cursor über Karte bewegen für Koordinaten
+        </div>
+      </div>
+
+      <!-- Weltkarten-Container (skaliert Schriftgröße automatisch auf volle Breite) -->
+      <div id="mapContainer" class="w-full flex justify-center items-center overflow-hidden rounded-xl py-1 sm:py-2" style="background: rgba(0, 0, 0, 0.16); border: 1px solid var(--border);">
+        <pre id="asciiMap" class="ascii-pre select-none" aria-label="Weltkarte in ASCII-Darstellung"></pre>
+      </div>
+
+      <!-- Dezente Statuszeile mit Sonnenstand-Infos -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] muted-text px-1">
+        <span id="solarInfo">Subsolarer Punkt: wird berechnet…</span>
+        <span id="mapPinLegend">Standort-Marker: wird ermittelt…</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       3. UNTEN: WETTER (LINKS UNTEN) & LAUFENDES DATUM/UHRZEIT (RECHTS UNTEN)
+       ======================================================================= -->
+  <footer class="w-full max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-end">
+    <!-- LINKS UNTEN: WETTER FÜR DEN AKTUELLEN ORT -->
+    <section
+      class="panel rounded-2xl p-3.5 sm:p-4 w-full md:max-w-lg justify-self-start"
+      aria-label="Aktuelles Wetter"
+    >
+      <div class="flex items-start justify-between gap-2 mb-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider muted-text">
+            <span>Wetter // Standort</span>
+            <span id="weatherStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px]" style="border-color: var(--border);">
+              <span class="status-dot" style="width: 0.4rem; height: 0.4rem; background-color: var(--badge-warn);"></span>
+              LÄDT
+            </span>
+          </div>
+          <h2 id="weatherCity" class="text-sm sm:text-base font-bold accent-text truncate mt-0.5">
+            Standort wird gesucht…
+          </h2>
+          <p id="weatherCoords" class="text-[10px] sm:text-[11px] muted-text tabular-nums">--.---° N, --.---° E</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btnLocateGps"
+            class="ctrl-btn rounded-lg px-2 py-1.5 text-[11px] cursor-pointer"
+            title="GPS-Standort neu abfragen"
+            aria-label="GPS-Standort neu abfragen"
+          >
+            ◎ GPS
+          </button>
+          <button
+            id="btnChangeCity"
+            class="ctrl-btn rounded-lg px-2 py-1.5 text-[11px] cursor-pointer"
+            title="Ort manuell eingeben"
+            aria-label="Ort manuell eingeben"
+          >
+            ✎ Ort
+          </button>
+          <button
+            id="btnRefreshWeather"
+            class="ctrl-btn rounded-lg px-2 py-1.5 text-[11px] cursor-pointer"
+            title="Wetterdaten aktualisieren"
+            aria-label="Wetterdaten aktualisieren"
+          >
+            ↻
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4">
+        <!-- ASCII-Wettersymbol -->
+        <pre id="weatherAsciiIcon" class="ascii-pre text-[11px] sm:text-xs leading-tight accent-text shrink-0 px-2 py-1.5 rounded-xl border" style="border-color: var(--border); background: rgba(0,0,0,0.14);">
+   \   /   
+    .-.    
+ ─ (   ) ─ 
+    `-'    
+   /   \   </pre>
+
+        <!-- Temperatur & Bedingungen -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span id="weatherTemp" class="text-2xl sm:text-3xl font-bold tabular-nums">--°C</span>
+            <span id="weatherMinMax" class="text-[11px] sm:text-xs muted-text tabular-nums">↓--° / ↑--°</span>
+          </div>
+          <p id="weatherDesc" class="text-xs sm:text-sm font-medium mt-0.5 truncate">
+            Verbinde mit Open-Meteo…
+          </p>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 mt-2 text-[10px] sm:text-[11px] muted-text tabular-nums">
+            <span>Gefühlt: <strong id="weatherFeels" style="color: var(--text-primary);">--°C</strong></span>
+            <span>Feuchte: <strong id="weatherHumidity" style="color: var(--text-primary);">--%</strong></span>
+            <span>Wind: <strong id="weatherWind" style="color: var(--text-primary);">-- km/h</strong></span>
+            <span>Niederschl.: <strong id="weatherPrecip" style="color: var(--text-primary);">-- mm</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <p id="weatherUpdated" class="text-[10px] muted-text mt-2 pt-1.5 border-t flex items-center justify-between gap-2" style="border-color: var(--border);">
+        <span>Quelle: Open-Meteo (ohne API-Key)</span>
+        <span id="weatherTimestamp">--:--</span>
+      </p>
+    </section>
+
+    <!-- RECHTS UNTEN: LAUFENDES DATUM & UHRZEIT -->
+    <section
+      class="panel rounded-2xl p-3.5 sm:p-4 w-full md:max-w-md justify-self-end text-left md:text-right"
+      aria-label="Aktuelles Datum und Uhrzeit"
+    >
+      <div class="flex items-center justify-start md:justify-end gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider muted-text">
+        <span>Systemzeit // Live</span>
+        <span id="clockTzBadge" class="px-1.5 py-0.5 rounded-md border text-[10px]" style="border-color: var(--border);">CET</span>
+      </div>
+
+      <div id="clockTime" class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-wider accent-text tabular-nums leading-none mt-2">
+        --:--:--
+      </div>
+
+      <div id="clockDate" class="text-sm sm:text-base font-medium mt-2">
+        Datum wird geladen…
+      </div>
+
+      <div class="mt-2.5 pt-2 border-t flex flex-wrap items-center justify-between md:justify-end gap-x-4 gap-y-1 text-[10px] sm:text-[11px] muted-text tabular-nums" style="border-color: var(--border);">
+        <span id="clockWeek">KW --</span>
+        <span id="clockDayOfYear">Tag ---/---</span>
+        <span id="clockUtc">UTC --:--:--</span>
+      </div>
+    </section>
+  </footer>
+
+  <!-- =======================================================================
+       MODAL: MANUELLE ORTSSUCHE (Ersetzt prompt/alert)
+       ======================================================================= -->
+  <div
+    id="cityModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+    style="background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cityModalTitle"
+  >
+    <div class="panel rounded-2xl p-4 sm:p-5 w-full max-w-md flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="cityModalTitle" class="text-sm sm:text-base font-bold accent-text">&gt; Ort manuell wählen</h3>
+        <button id="btnCloseModal" class="ctrl-btn rounded-lg px-2 py-1 text-xs cursor-pointer" aria-label="Dialog schließen">✕</button>
+      </div>
+
+      <form id="citySearchForm" class="flex gap-2">
+        <input
+          id="citySearchInput"
+          type="text"
+          placeholder="z. B. Hamburg, Wien, Zürich, Tokio…"
+          class="terminal-input flex-1 rounded-xl px-3 py-2 text-sm"
+          autocomplete="off"
+        />
+        <button type="submit" class="ctrl-btn active rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
+          Suchen
+        </button>
+      </form>
+
+      <div id="citySearchResults" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto text-xs">
+        <p class="muted-text py-1">Gib einen Stadtnamen ein, um Live-Wetter abzurufen.</p>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t text-[11px]" style="border-color: var(--border);">
+        <button id="btnResetAutoLocation" class="ctrl-btn rounded-lg px-2.5 py-1.5 cursor-pointer">
+          Auto-Standort (GPS/IP)
+        </button>
+        <button id="btnCancelModal" class="ctrl-btn rounded-lg px-2.5 py-1.5 cursor-pointer">
+          Abbrechen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       JAVASCRIPT: LOGIK FÜR BANNER, ASCII-WELTKARTE, UHRZEIT & WETTER
+       ======================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------------
+         1. GLOBALER ZUSTAND & KONSTANTEN
+         --------------------------------------------------------------------- */
+      const MAP_COLS = 120;
+      const MAP_ROWS = 30;
+      const LON_MIN = -180;
+      const LON_MAX = 180;
+      const LAT_MAX = 82;
+      const LAT_MIN = -62;
+
+      const STORAGE_KEY_LOC = "mcgrun_ascii_weather_loc_v1";
+      const STORAGE_KEY_THEME = "mcgrun_ascii_theme_v1";
+
+      const state = {
+        showTerminator: true,
+        showCities: true,
+        showGrid: true,
+        useBlockChars: false,
+        showCrt: true,
+        theme: "matrix",
+        location: {
+          name: "Berlin, Deutschland",
+          lat: 52.52,
+          lon: 13.405,
+          source: "init",
+        },
+        weatherTimer: null,
+        lastRenderedSecond: -1,
+        lastMapMinuteKey: "",
+        hoverCell: null,
+      };
+
+      /* Referenzen auf DOM-Elemente */
+      const dom = {
+        body: document.body,
+        charMeasure: document.getElementById("charMeasure"),
+        bannerContainer: document.getElementById("bannerContainer"),
+        asciiBanner: document.getElementById("asciiBanner"),
+        mapContainer: document.getElementById("mapContainer"),
+        asciiMap: document.getElementById("asciiMap"),
+        mapInspector: document.getElementById("mapInspector"),
+        solarInfo: document.getElementById("solarInfo"),
+        mapPinLegend: document.getElementById("mapPinLegend"),
+        headerSubDate: document.getElementById("headerSubDate"),
+        clockTime: document.getElementById("clockTime"),
+        clockDate: document.getElementById("clockDate"),
+        clockWeek: document.getElementById("clockWeek"),
+        clockDayOfYear: document.getElementById("clockDayOfYear"),
+        clockUtc: document.getElementById("clockUtc"),
+        clockTzBadge: document.getElementById("clockTzBadge"),
+        weatherStatusBadge: document.getElementById("weatherStatusBadge"),
+        weatherCity: document.getElementById("weatherCity"),
+        weatherCoords: document.getElementById("weatherCoords"),
+        weatherAsciiIcon: document.getElementById("weatherAsciiIcon"),
+        weatherTemp: document.getElementById("weatherTemp"),
+        weatherMinMax: document.getElementById("weatherMinMax"),
+        weatherDesc: document.getElementById("weatherDesc"),
+        weatherFeels: document.getElementById("weatherFeels"),
+        weatherHumidity: document.getElementById("weatherHumidity"),
+        weatherWind: document.getElementById("weatherWind"),
+        weatherPrecip: document.getElementById("weatherPrecip"),
+        weatherTimestamp: document.getElementById("weatherTimestamp"),
+        btnTerminator: document.getElementById("btnTerminator"),
+        btnCities: document.getElementById("btnCities"),
+        btnGrid: document.getElementById("btnGrid"),
+        btnStyle: document.getElementById("btnStyle"),
+        btnCrt: document.getElementById("btnCrt"),
+        btnLocateGps: document.getElementById("btnLocateGps"),
+        btnChangeCity: document.getElementById("btnChangeCity"),
+        btnRefreshWeather: document.getElementById("btnRefreshWeather"),
+        cityModal: document.getElementById("cityModal"),
+        citySearchForm: document.getElementById("citySearchForm"),
+        citySearchInput: document.getElementById("citySearchInput"),
+        citySearchResults: document.getElementById("citySearchResults"),
+        btnCloseModal: document.getElementById("btnCloseModal"),
+        btnCancelModal: document.getElementById("btnCancelModal"),
+        btnResetAutoLocation: document.getElementById("btnResetAutoLocation"),
+      };
+
+      /* ---------------------------------------------------------------------
+         2. ASCII-BANNER-GENERATOR FÜR "Hello McGrun!"
+         --------------------------------------------------------------------- */
+      const ASCII_FONT = {
+        H: [
+          " _   _ ",
+          "| | | |",
+          "| |_| |",
+          "|  _  |",
+          "|_| |_|",
+        ],
+        e: [
+          "      ",
+          "  ___ ",
+          " / _ \\",
+          "|  __/",
+          " \\___|",
+        ],
+        l: [
+          " _ ",
+          "| |",
+          "| |",
+          "| |",
+          "|_|",
+        ],
+        o: [
+          "       ",
+          "  ___  ",
+          " / _ \\ ",
+          "| (_) |",
+          " \\___/ ",
+        ],
+        " ": [
+          "   ",
+          "   ",
+          "   ",
+          "   ",
+          "   ",
+        ],
+        M: [
+          " __  __ ",
+          "|  \\/  |",
+          "| |\\/| |",
+          "| |  | |",
+          "|_|  |_|",
+        ],
+        c: [
+          "      ",
+          "  ___ ",
+          " / __|",
+          "| (__ ",
+          " \\___|",
+        ],
+        G: [
+          "  ____ ",
+          " / ___|",
+          "| |  _ ",
+          "| |_| |",
+          " \\____|",
+        ],
+        r: [
+          "      ",
+          " _ __ ",
+          "| '__|",
+          "| |   ",
+          "|_|   ",
+        ],
+        u: [
+          "       ",
+          " _   _ ",
+          "| | | |",
+          "| |_| |",
+          " \\__,_|",
+        ],
+        n: [
+          "       ",
+          " _ __  ",
+          "| '_ \\ ",
+          "| | | |",
+          "|_| |_|",
+        ],
+        "!": [
+          " _ ",
+          "| |",
+          "| |",
+          "|_|",
+          "(_)",
+        ],
+      };
+
+      function buildAsciiBannerText(text) {
+        const rows = ["", "", "", "", ""];
+        for (const ch of text) {
+          const glyph = ASCII_FONT[ch] || ASCII_FONT[" "];
+          for (let r = 0; r < 5; r++) {
+            rows[r] += glyph[r] + " ";
+          }
+        }
+        return rows.map((line) => line.trimEnd()).join("\n");
+      }
+
+      const BANNER_TEXT = buildAsciiBannerText("Hello McGrun!");
+      const BANNER_COLS = Math.max(...BANNER_TEXT.split("\n").map((l) => l.length));
+
+      /* ---------------------------------------------------------------------
+         3. WELTKARTEN-DATENSATZ (120×30, Equirektangular -180..+180, +82..-62)
+         Jedes Paar [startSpalte, endSpalte] markiert Landmasse auf dieser Zeile.
+         --------------------------------------------------------------------- */
+      const WORLD_RANGES = [
+        // Row 0: ~ +82°N (Nordgrönland, Arktische Inseln, Spitzbergen)
+        [[31, 38], [42, 53], [63, 65], [90, 93]],
+        // Row 1: ~ +77°N (Arktis, Grönland, Nordsibirien)
+        [[22, 29], [32, 37], [40, 54], [63, 66], [84, 96], [102, 108]],
+        // Row 2: ~ +72°N (Alaska N, Kanada, Grönland, Nordkap, Sibirien)
+        [[7, 14], [16, 27], [30, 36], [39, 54], [65, 72], [75, 113]],
+        // Row 3: ~ +67°N (Alaska, Yukon, Island, Skandinavien, Russland)
+        [[4, 15], [16, 30], [32, 37], [40, 51], [52, 54], [62, 72], [73, 117]],
+        // Row 4: ~ +62°N (Südalaska, Kanada + Hudson Bay, Grönland-Spitze, Ostsee)
+        [[4, 12], [15, 28], [35, 40], [43, 47], [52, 53], [61, 64], [67, 116]],
+        // Row 5: ~ +57°N (Aleuten, Kanada, Schottland, Dänemark, Russland, Kamtschatka)
+        [[2, 5], [8, 11], [16, 29], [33, 41], [57, 58], [62, 62], [64, 65], [67, 110], [112, 114], [105, 105]],
+        // Row 6: ~ +52°N (Kanada/USA, Neufundland, Irland, GB, Mitteleuropa, Asien)
+        [[17, 37], [40, 41], [56, 56], [58, 60], [60, 106], [112, 113]],
+        // Row 7: ~ +47°N (USA, Große Seen, Europa, Schwarzes Meer, Kaspisches Meer, Hokkaido)
+        [[18, 29], [32, 38], [59, 68], [73, 74], [77, 104], [106, 107]],
+        // Row 8: ~ +42°N (USA, Iberien, Italien N, Balkan, Türkei, Zentralasien, Korea, Japan)
+        [[18, 36], [57, 60], [61, 64], [65, 67], [68, 73], [77, 100], [101, 102], [105, 107]],
+        // Row 9: ~ +37°N (USA S, Gibraltar, Mittelmeer + Italien/Griechenland, Iran, China, Tokyo)
+        [[19, 34], [57, 58], [64, 64], [67, 67], [70, 78], [79, 100], [102, 102], [104, 106]],
+        // Row 10: ~ +32°N (Texas, Florida N, Maghreb/Libyen/Ägypten, Levante, Indien N, China)
+        [[21, 29], [32, 33], [57, 70], [71, 78], [79, 100]],
+        // Row 11: ~ +27°N (Baja, Golf v. Mexiko, Florida, Sahara, Rotes Meer, Arabien, Taiwan)
+        [[21, 22], [24, 27], [33, 33], [55, 70], [73, 79], [80, 99], [100, 100]],
+        // Row 12: ~ +22°N (Mexiko, Yucatan, Kuba, Sahara, Arabien/Oman, Indien, Südchina)
+        [[24, 30], [32, 35], [54, 71], [73, 79], [83, 89], [90, 98], [100, 100]],
+        // Row 13: ~ +17°N (Mittelamerika, Karibik, Sahel, Jemen, Indien, Indochina, Philippinen)
+        [[26, 30], [36, 37], [54, 72], [74, 78], [84, 88], [91, 96], [100, 101]],
+        // Row 14: ~ +12°N (Mittelamerika, Venezuela, Westafrika, Horn v. Afrika, Südindien)
+        [[28, 32], [34, 38], [55, 76], [85, 87], [92, 96], [100, 102]],
+        // Row 15: ~ +7°N (Panama/Kolumbien/Guyana, Guinea-Golf, Ostafrika, Sri Lanka, Borneo)
+        [[33, 42], [56, 59], [63, 75], [87, 87], [93, 94], [96, 98], [101, 101]],
+        // Row 16: ~ +2°N (Ecuador/Amazonas, Kongo/Kenia, Sumatra, Borneo, Sulawesi, Neuguinea)
+        [[33, 46], [63, 73], [93, 95], [96, 99], [100, 101], [105, 108]],
+        // Row 17: ~ -3°S (Peru/Brasilien, Zentralafrika, Java/Indonesien, Neuguinea)
+        [[34, 48], [64, 73], [95, 98], [104, 110]],
+        // Row 18: ~ -8°S (Peru/Brasilien, Angola/Tansania, Timor, Neuguinea S)
+        [[34, 48], [64, 73], [100, 100], [107, 109]],
+        // Row 19: ~ -13°S (Peru/Bolivien/Brasilien, Afrika, Madagaskar N, Nordaustralien)
+        [[35, 47], [64, 72], [75, 75], [102, 105], [107, 107]],
+        // Row 20: ~ -18°S (Südamerika, Afrika, Madagaskar, Nordaustralien)
+        [[36, 46], [64, 71], [74, 76], [99, 108]],
+        // Row 21: ~ -23°S (Chile/Paraguay/Brasilien, Namibia/Südafrika, Madagaskar S, Australien)
+        [[36, 45], [65, 71], [74, 75], [98, 110]],
+        // Row 22: ~ -28°S (Südamerika, Südafrika, Australien)
+        [[36, 43], [65, 70], [98, 111]],
+        // Row 23: ~ -33°S (Argentinien/Chile, Kapstadt, Australien mit Bucht)
+        [[36, 41], [66, 68], [98, 102], [106, 110]],
+        // Row 24: ~ -38°S (Argentinien/Chile, Victoria/Australien, Neuseeland N)
+        [[36, 39], [107, 108], [115, 116]],
+        // Row 25: ~ -43°S (Patagonien, Tasmanien, Neuseeland S)
+        [[36, 38], [108, 108], [114, 115]],
+        // Row 26: ~ -48°S (Patagonien)
+        [[36, 38]],
+        // Row 27: ~ -53°S (Feuerland, Falklandinseln)
+        [[36, 37], [40, 40]],
+        // Row 28: ~ -58°S (Südlicher Ozean / Antarktische Halbinsel)
+        [[39, 40]],
+        // Row 29: ~ -63°S (Antarktis-Schelf)
+        [[38, 43], [60, 114]],
+      ];
+
+      /* Landmaske als 2D-Boolean-Array erstellen */
+      const LAND_GRID = Array.from({ length: MAP_ROWS }, (_, r) => {
+        const row = new Array(MAP_COLS).fill(false);
+        const ranges = WORLD_RANGES[r] || [];
+        for (const [start, end] of ranges) {
+          for (let c = Math.max(0, start); c <= Math.min(MAP_COLS - 1, end); c++) {
+            row[c] = true;
+          }
+        }
+        return row;
+      });
+
+      /* Referenz-Metropolen für optionale Marker */
+      const MAJOR_CITIES = [
+        { code: "SFO", name: "San Francisco", lat: 37.77, lon: -122.42 },
+        { code: "NYC", name: "New York", lat: 40.71, lon: -74.01 },
+        { code: "RIO", name: "Rio de Janeiro", lat: -22.91, lon: -43.17 },
+        { code: "LDN", name: "London", lat: 51.51, lon: -0.13 },
+        { code: "BER", name: "Berlin", lat: 52.52, lon: 13.41 },
+        { code: "CAI", name: "Kairo", lat: 30.04, lon: 31.24 },
+        { code: "CPT", name: "Kapstadt", lat: -33.92, lon: 18.42 },
+        { code: "BOM", name: "Mumbai", lat: 19.08, lon: 72.88 },
+        { code: "TYO", name: "Tokio", lat: 35.68, lon: 139.65 },
+        { code: "SYD", name: "Sydney", lat: -33.87, lon: 151.21 },
+      ];
+
+      function lonLatToCell(lon, lat) {
+        const col = Math.round(((lon - LON_MIN) / (LON_MAX - LON_MIN)) * (MAP_COLS - 1));
+        const row = Math.round(((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * (MAP_ROWS - 1));
+        return {
+          col: Math.max(0, Math.min(MAP_COLS - 1, col)),
+          row: Math.max(0, Math.min(MAP_ROWS - 1, row)),
+        };
+      }
+
+      function cellToLonLat(col, row) {
+        const lon = LON_MIN + (col / (MAP_COLS - 1)) * (LON_MAX - LON_MIN);
+        const lat = LAT_MAX - (row / (MAP_ROWS - 1)) * (LAT_MAX - LAT_MIN);
+        return { lon, lat };
+      }
+
+      function isCoastline(col, row) {
+        const neighbors = [
+          [col - 1, row],
+          [col + 1, row],
+          [col, row - 1],
+          [col, row + 1],
+        ];
+        for (const [nc, nr] of neighbors) {
+          if (nr < 0 || nr >= MAP_ROWS || nc < 0 || nc >= MAP_COLS) return true;
+          if (!LAND_GRID[nr][nc]) return true;
+        }
+        return false;
+      }
+
+      /* ---------------------------------------------------------------------
+         4. SONNENSTAND-BERECHNUNG (Live Tag-/Nacht-Terminator)
+         --------------------------------------------------------------------- */
+      function getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        const diff = date - start;
+        return Math.floor(diff / 86400000);
+      }
+
+      function getSolarPosition(date) {
+        const utcHours =
+          date.getUTCHours() +
+          date.getUTCMinutes() / 60 +
+          date.getUTCSeconds() / 3600;
+
+        // Subsolarer Längengrad (12:00 UTC => 0° Nullmeridian)
+        let subLon = (12 - utcHours) * 15;
+        while (subLon > 180) subLon -= 360;
+        while (subLon < -180) subLon += 360;
+
+        // Näherungsweise Deklination der Sonne nach Tag des Jahres
+        const startUtc = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
+        const dayOfYear = Math.floor((date - startUtc) / 86400000);
+        const subLat = -23.44 * Math.cos((2 * Math.PI * (dayOfYear + 10)) / 365);
+
+        return { subLon, subLat };
+      }
+
+      function getSolarCosZenith(lonDeg, latDeg, subLonDeg, subLatDeg) {
+        const rad = Math.PI / 180;
+        const lat = latDeg * rad;
+        const subLat = subLatDeg * rad;
+        const deltaLon = (lonDeg - subLonDeg) * rad;
+        return (
+          Math.sin(lat) * Math.sin(subLat) +
+          Math.cos(lat) * Math.cos(subLat) * Math.cos(deltaLon)
+        );
+      }
+
+      function formatLatLon(lat, lon) {
+        const ns = lat >= 0 ? "N" : "S";
+        const ew = lon >= 0 ? "O" : "W";
+        return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lon).toFixed(2)}° ${ew}`;
+      }
+
+      /* ---------------------------------------------------------------------
+         5. RENDERING DER ASCII-WELTKARTE
+         --------------------------------------------------------------------- */
+      function renderAsciiMap(now = new Date()) {
+        const { subLon, subLat } = getSolarPosition(now);
+        const equatorRow = lonLatToCell(0, 0).row;
+        const meridianCol = lonLatToCell(0, 0).col;
+        const userCell = lonLatToCell(state.location.lon, state.location.lat);
+
+        // Stadt-Zellen sammeln (Nutzer-Standort hat Vorrang)
+        const cityMap = new Map();
+        if (state.showCities) {
+          for (const city of MAJOR_CITIES) {
+            const pos = lonLatToCell(city.lon, city.lat);
+            const key = `${pos.row},${pos.col}`;
+            if (!(pos.row === userCell.row && pos.col === userCell.col)) {
+              cityMap.set(key, city);
+            }
+          }
+        }
+
+        const lines = [];
+        for (let r = 0; r < MAP_ROWS; r++) {
+          let lineHtml = "";
+          for (let c = 0; c < MAP_COLS; c++) {
+            const key = `${r},${c}`;
+
+            // 1. Standort-Marker des Nutzers
+            if (c === userCell.col && r === userCell.row) {
+              lineHtml += `<span class="c-pin">@</span>`;
+              continue;
+            }
+
+            // 2. Optionale Metropolen
+            if (cityMap.has(key)) {
+              lineHtml += `<span class="c-city">*</span>`;
+              continue;
+            }
+
+            const { lon, lat } = cellToLonLat(c, r);
+            const cosZ = state.showTerminator
+              ? getSolarCosZenith(lon, lat, subLon, subLat)
+              : 1;
+
+            const isLand = LAND_GRID[r][c];
+            if (isLand) {
+              const coast = isCoastline(c, r);
+              let ch;
+              if (state.useBlockChars) {
+                ch = cosZ > 0.1 ? (coast ? "▓" : "█") : cosZ > -0.1 ? "▒" : "░";
+              } else {
+                // Klassische ASCII-Schattierung
+                if (cosZ > 0.12) {
+                  ch = coast ? "#" : (c + r) % 7 === 0 ? "%" : "@";
+                } else if (cosZ > -0.08) {
+                  ch = coast ? "+" : "=";
+                } else {
+                  ch = coast ? ":" : ".";
+                }
+              }
+
+              const cls = cosZ > 0.12 ? "c-ld" : cosZ > -0.08 ? "c-lt" : "c-ln";
+              lineHtml += `<span class="${cls}">${ch}</span>`;
+            } else {
+              // Ozean + optionales Äquator-/Nullmeridian-Raster
+              const onEq = state.showGrid && r === equatorRow;
+              const onMer = state.showGrid && c === meridianCol;
+              if (onEq || onMer) {
+                const grChar = onEq && onMer ? "+" : onEq ? "-" : "|";
+                lineHtml += `<span class="c-gr">${grChar}</span>`;
+              } else if (state.showTerminator && cosZ <= -0.08) {
+                // Dezente Nacht-Textur auf Ozeanen
+                const seaChar = (c + r) % 5 === 0 ? "·" : " ";
+                lineHtml += `<span class="c-on">${seaChar}</span>`;
+              } else {
+                const seaChar = (c + r) % 11 === 0 ? "." : " ";
+                lineHtml += `<span class="c-od">${seaChar}</span>`;
+              }
+            }
+          }
+          lines.push(lineHtml);
+        }
+
+        dom.asciiMap.innerHTML = lines.join("\n");
+        dom.solarInfo.textContent = `Sonnen-Zenit: ${formatLatLon(subLat, subLon)}  •  Projektion: Equirektangular`;
+        dom.mapPinLegend.textContent = `Marker [@]: ${state.location.name} (${formatLatLon(state.location.lat, state.location.lon)})`;
+      }
+
+      /* Pixelgenaue Skalierung von Banner & Weltkarte für alle Bildschirmgrößen */
+      function measureCharWidthRatio() {
+        const width = dom.charMeasure.getBoundingClientRect().width;
+        if (!width || width <= 0) return 0.602;
+        return width / 10 / 100; // 10 Zeichen à 100px
+      }
+
+      function fitAsciiElements() {
+        const ratio = measureCharWidthRatio();
+
+        // Banner exakt an verfügbare Breite anpassen
+        const bannerW = Math.max(200, dom.bannerContainer.clientWidth - 4);
+        const bannerSize = Math.max(4.5, Math.min(13.5, bannerW / (BANNER_COLS * ratio)));
+        dom.asciiBanner.style.fontSize = `${bannerSize.toFixed(2)}px`;
+
+        // Weltkarte exakt an verfügbare Containerbreite & vernünftige Höhe anpassen
+        const mapW = Math.max(240, dom.mapContainer.clientWidth - 16);
+        const maxHeightPx = Math.max(200, window.innerHeight * 0.56);
+        const sizeByWidth = mapW / (MAP_COLS * ratio);
+        const sizeByHeight = maxHeightPx / (MAP_ROWS * 1.02);
+        const mapSize = Math.max(4.2, Math.min(13.5, sizeByWidth, sizeByHeight));
+        dom.asciiMap.style.fontSize = `${mapSize.toFixed(2)}px`;
+      }
+
+      /* Koordinaten-Inspektor bei Mausbewegung oder Touch auf der Karte */
+      function handleMapPointer(clientX, clientY) {
+        const rect = dom.asciiMap.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const relX = (clientX - rect.left) / rect.width;
+        const relY = (clientY - rect.top) / rect.height;
+        if (relX < 0 || relX > 1 || relY < 0 || relY > 1) return;
+
+        const col = Math.min(MAP_COLS - 1, Math.max(0, Math.floor(relX * MAP_COLS)));
+        const row = Math.min(MAP_ROWS - 1, Math.max(0, Math.floor(relY * MAP_ROWS)));
+        const { lon, lat } = cellToLonLat(col, row);
+        const now = new Date();
+        const { subLon, subLat } = getSolarPosition(now);
+        const cosZ = getSolarCosZenith(lon, lat, subLon, subLat);
+        const dayLabel = cosZ > 0.12 ? "Tag" : cosZ > -0.08 ? "Dämmerung" : "Nacht";
+        const typeLabel = LAND_GRID[row][col] ? "Land" : "Ozean";
+
+        // Lokale Sonnenzeit abschätzen
+        let solarHrs = (now.getUTCHours() + now.getUTCMinutes() / 60 + lon / 15) % 24;
+        if (solarHrs < 0) solarHrs += 24;
+        const sh = String(Math.floor(solarHrs)).padStart(2, "0");
+        const sm = String(Math.floor((solarHrs % 1) * 60)).padStart(2, "0");
+
+        dom.mapInspector.textContent = `${formatLatLon(lat, lon)}  •  ${typeLabel} (${dayLabel})  •  Sonnenzeit ~${sh}:${sm}`;
+      }
+
+      /* ---------------------------------------------------------------------
+         6. LIVE-UHRZEIT & DATUM (RECHTS UNTEN)
+         --------------------------------------------------------------------- */
+      function getIsoWeekNumber(date) {
+        const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = temp.getUTCDay() || 7;
+        temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+        return Math.ceil(((temp - yearStart) / 86400000 + 1) / 7);
+      }
+
+      function isLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+      }
+
+      const dateFormatter = new Intl.DateTimeFormat("de-DE", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      });
+
+      const timeFormatter = new Intl.DateTimeFormat("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+
+      const tzFormatter = new Intl.DateTimeFormat("de-DE", {
+        timeZoneName: "short",
+      });
+
+      function updateClock() {
+        const now = new Date();
+        const sec = now.getSeconds();
+        if (sec === state.lastRenderedSecond) return;
+        state.lastRenderedSecond = sec;
+
+        dom.clockTime.textContent = timeFormatter.format(now);
+        dom.clockDate.textContent = dateFormatter.format(now);
+
+        const tzPart = tzFormatter
+          .formatToParts(now)
+          .find((part) => part.type === "timeZoneName");
+        dom.clockTzBadge.textContent = tzPart ? tzPart.value : "LOKAL";
+
+        const kw = getIsoWeekNumber(now);
+        const doy = getDayOfYear(now);
+        const totalDays = isLeapYear(now.getFullYear()) ? 366 : 365;
+        const uh = String(now.getUTCHours()).padStart(2, "0");
+        const um = String(now.getUTCMinutes()).padStart(2, "0");
+        const us = String(now.getUTCSeconds()).padStart(2, "0");
+
+        dom.clockWeek.textContent = `KW ${String(kw).padStart(2, "0")}`;
+        dom.clockDayOfYear.textContent = `Tag ${doy}/${totalDays}`;
+        dom.clockUtc.textContent = `UTC ${uh}:${um}:${us}`;
+        dom.headerSubDate.textContent = `UTC ${uh}:${um}  •  KW ${kw}`;
+
+        // Weltkarten-Terminator einmal pro Minute neu berechnen
+        const minuteKey = `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}-${now.getUTCHours()}-${now.getUTCMinutes()}`;
+        if (minuteKey !== state.lastMapMinuteKey) {
+          state.lastMapMinuteKey = minuteKey;
+          renderAsciiMap(now);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         7. WETTER-MODUL (LINKS UNTEN) — Open-Meteo + GPS / IP Fallback
+         --------------------------------------------------------------------- */
+      function getWeatherInfo(code, isDay) {
+        const icons = {
+          sun: [
+            "   \\   /   ",
+            "    .-.    ",
+            " ─ (   ) ─ ",
+            "    `-'    ",
+            "   /   \\   ",
+          ].join("\n"),
+          moon: [
+            "     _..   ",
+            "   .' .-'  ",
+            "  :  :  *  ",
+            "   '._'.   ",
+            "  *   \"\"   ",
+          ].join("\n"),
+          partly: [
+            "  \\  /     ",
+            " _ /\"\".-.  ",
+            "   \\_(   ).",
+            "   /(___(_)",
+            "           ",
+          ].join("\n"),
+          cloud: [
+            "           ",
+            "     .--.  ",
+            "  .-(    ).",
+            " (___.__)_)",
+            "           ",
+          ].join("\n"),
+          fog: [
+            "           ",
+            " _ - _ - _ ",
+            "  _ - _ -  ",
+            " _ - _ - _ ",
+            "           ",
+          ].join("\n"),
+          rain: [
+            "     .--.  ",
+            "  .-(    ).",
+            " (___.__)_)",
+            "   / / / / ",
+            "  / / / /  ",
+          ].join("\n"),
+          snow: [
+            "     .--.  ",
+            "  .-(    ).",
+            " (___.__)_)",
+            "   * * * * ",
+            "  * * * *  ",
+          ].join("\n"),
+          storm: [
+            "     .--.  ",
+            "  .-(    ).",
+            " (___.__)_)",
+            "   _/ / _/ ",
+            "   / / /   ",
+          ].join("\n"),
+        };
+
+        if (code === 0) return { desc: isDay ? "Klar & sonnig" : "Klarer Himmel", icon: isDay ? icons.sun : icons.moon };
+        if (code === 1) return { desc: "Überwiegend klar", icon: isDay ? icons.sun : icons.moon };
+        if (code === 2) return { desc: "Teilweise bewölkt", icon: icons.partly };
+        if (code === 3) return { desc: "Bedeckt", icon: icons.cloud };
+        if (code === 45 || code === 48) return { desc: "Nebel / Reifnebel", icon: icons.fog };
+        if (code >= 51 && code <= 57) return { desc: "Nieselregen", icon: icons.rain };
+        if (code >= 61 && code <= 67) return { desc: "Regen", icon: icons.rain };
+        if (code >= 71 && code <= 77) return { desc: "Schneefall", icon: icons.snow };
+        if (code >= 80 && code <= 82) return { desc: "Regenschauer", icon: icons.rain };
+        if (code >= 85 && code <= 86) return { desc: "Schneeschauer", icon: icons.snow };
+        if (code >= 95 && code <= 99) return { desc: "Gewitter", icon: icons.storm };
+        return { desc: "Wetterdaten verfügbar", icon: icons.cloud };
+      }
+
+      function setWeatherBadge(text, isLive) {
+        const dotColor = isLive ? "var(--badge-live)" : "var(--badge-warn)";
+        dom.weatherStatusBadge.innerHTML = `<span class="status-dot" style="width:0.4rem;height:0.4rem;background-color:${dotColor};"></span>${text}`;
+      }
+
+      function saveLocation(loc) {
+        try {
+          localStorage.setItem(STORAGE_KEY_LOC, JSON.stringify(loc));
+        } catch (err) {
+          // LocalStorage in Sandbox evtl. gesperrt — still ignorieren
+        }
+      }
+
+      function loadSavedLocation() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_LOC);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
+            return parsed;
+          }
+        } catch (err) {
+          return null;
+        }
+        return null;
+      }
+
+      async function reverseGeocode(lat, lon) {
+        try {
+          const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=de`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Reverse-Geocoding fehlgeschlagen");
+          const data = await res.json();
+          const city = data.city || data.locality || data.principalSubdivision;
+          const country = data.countryName;
+          if (city && country) return `${city}, ${country}`;
+          if (city) return city;
+          if (country) return country;
+        } catch (err) {
+          // Fallback auf Koordinatenbezeichnung
+        }
+        return `Standort (${formatLatLon(lat, lon)})`;
+      }
+
+      async function fetchWeatherForLocation(loc) {
+        state.location = loc;
+        dom.weatherCity.textContent = loc.name;
+        dom.weatherCoords.textContent = formatLatLon(loc.lat, loc.lon);
+        setWeatherBadge("LÄDT", false);
+        renderAsciiMap(new Date());
+
+        try {
+          const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.lat)}` +
+            `&longitude=${encodeURIComponent(loc.lon)}` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m` +
+            `&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const cur = data.current;
+          const daily = data.daily;
+
+          if (!cur) throw new Error("Keine aktuellen Wetterwerte erhalten");
+
+          const info = getWeatherInfo(cur.weather_code, cur.is_day === 1);
+          dom.weatherAsciiIcon.textContent = info.icon;
+          dom.weatherTemp.textContent = `${Math.round(cur.temperature_2m)}°C`;
+          dom.weatherFeels.textContent = `${Math.round(cur.apparent_temperature)}°C`;
+          dom.weatherHumidity.textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+          dom.weatherWind.textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+          dom.weatherPrecip.textContent = `${Number(cur.precipitation).toFixed(1)} mm`;
+          dom.weatherDesc.textContent = info.desc;
+
+          if (daily && daily.temperature_2m_min && daily.temperature_2m_max) {
+            dom.weatherMinMax.textContent = `↓${Math.round(daily.temperature_2m_min[0])}° / ↑${Math.round(daily.temperature_2m_max[0])}°`;
+          }
+
+          const updatedTime = new Intl.DateTimeFormat("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date());
+          dom.weatherTimestamp.textContent = `Aktualisiert: ${updatedTime}`;
+
+          const badgeLabel =
+            loc.source === "gps"
+              ? "LIVE · GPS"
+              : loc.source === "ip"
+              ? "LIVE · IP"
+              : loc.source === "manual"
+              ? "LIVE"
+              : "LIVE · STANDARD";
+          setWeatherBadge(badgeLabel, true);
+        } catch (err) {
+          // Offline- oder CORS-Fallback ohne Absturz
+          dom.weatherTemp.textContent = "—°C";
+          dom.weatherMinMax.textContent = "Offline";
+          dom.weatherDesc.textContent = "Wetterdienst nicht erreichbar";
+          dom.weatherFeels.textContent = "—";
+          dom.weatherHumidity.textContent = "—";
+          dom.weatherWind.textContent = "—";
+          dom.weatherPrecip.textContent = "—";
+          dom.weatherTimestamp.textContent = "Fehler beim Abruf";
+          setWeatherBadge("OFFLINE", false);
+        }
+      }
+
+      function requestBrowserGps() {
+        return new Promise((resolve, reject) => {
+          if (!("geolocation" in navigator)) {
+            reject(new Error("Geolocation nicht verfügbar"));
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+            (err) => reject(err),
+            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+          );
+        });
+      }
+
+      async function detectIpLocation() {
+        const res = await fetch("https://get.geojs.io/v1/ip/geo.json");
+        if (!res.ok) throw new Error("IP-Standort fehlgeschlagen");
+        const data = await res.json();
+        const lat = parseFloat(data.latitude);
+        const lon = parseFloat(data.longitude);
+        if (Number.isNaN(lat) || Number.isNaN(lon)) throw new Error("Ungültige IP-Koordinaten");
+        const label = [data.city, data.country].filter(Boolean).join(", ") || "Aktueller IP-Standort";
+        return { name: label, lat, lon, source: "ip" };
+      }
+
+      async function resolveCurrentLocationAndWeather(forceAuto = false) {
+        if (!forceAuto) {
+          const saved = loadSavedLocation();
+          if (saved) {
+            await fetchWeatherForLocation(saved);
+            return;
+          }
+        }
+
+        // 1. Browser-GPS versuchen
+        try {
+          dom.weatherCity.textContent = "Ermittle GPS-Position…";
+          const gps = await requestBrowserGps();
+          const name = await reverseGeocode(gps.lat, gps.lon);
+          await fetchWeatherForLocation({ name, lat: gps.lat, lon: gps.lon, source: "gps" });
+          return;
+        } catch (gpsErr) {
+          // 2. Fallback: IP-Standortbestimmung
+        }
+
+        try {
+          dom.weatherCity.textContent = "Ermittle IP-Standort…";
+          const ipLoc = await detectIpLocation();
+          await fetchWeatherForLocation(ipLoc);
+          return;
+        } catch (ipErr) {
+          // 3. Letzter Fallback: Standardort Berlin
+        }
+
+        await fetchWeatherForLocation({
+          name: "Berlin, Deutschland (Standard)",
+          lat: 52.52,
+          lon: 13.405,
+          source: "fallback",
+        });
+      }
+
+      /* ---------------------------------------------------------------------
+         8. ORTSSUCHE-MODAL (Open-Meteo Geocoding API)
+         --------------------------------------------------------------------- */
+      function openCityModal() {
+        dom.cityModal.classList.remove("hidden");
+        dom.cityModal.classList.add("flex");
+        setTimeout(() => dom.citySearchInput.focus(), 50);
+      }
+
+      function closeCityModal() {
+        dom.cityModal.classList.add("hidden");
+        dom.cityModal.classList.remove("flex");
+      }
+
+      async function searchCities(query) {
+        const trimmed = query.trim();
+        if (trimmed.length < 2) {
+          dom.citySearchResults.innerHTML = `<p class="muted-text py-1">Bitte mindestens 2 Zeichen eingeben.</p>`;
+          return;
+        }
+        dom.citySearchResults.innerHTML = `<p class="muted-text py-1">Suche nach „${escapeHtml(trimmed)}“…</p>`;
+
+        try {
+          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=6&language=de&format=json`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          if (!data.results || data.results.length === 0) {
+            dom.citySearchResults.innerHTML = `<p class="muted-text py-1">Kein Ort gefunden.</p>`;
+            return;
+          }
+
+          dom.citySearchResults.innerHTML = "";
+          for (const item of data.results) {
+            const label = [item.name, item.admin1, item.country].filter(Boolean).join(", ");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ctrl-btn rounded-xl px-3 py-2 text-left w-full flex items-center justify-between gap-2 cursor-pointer";
+            btn.innerHTML = `<span class="truncate" style="color:var(--text-primary);">${escapeHtml(label)}</span><span class="muted-text shrink-0 tabular-nums">${item.latitude.toFixed(1)}°, ${item.longitude.toFixed(1)}°</span>`;
+            btn.addEventListener("click", () => {
+              const loc = {
+                name: [item.name, item.country].filter(Boolean).join(", "),
+                lat: item.latitude,
+                lon: item.longitude,
+                source: "manual",
+              };
+              saveLocation(loc);
+              closeCityModal();
+              fetchWeatherForLocation(loc);
+            });
+            dom.citySearchResults.appendChild(btn);
+          }
+        } catch (err) {
+          dom.citySearchResults.innerHTML = `<p class="py-1" style="color:var(--badge-warn);">Suche fehlgeschlagen (Netzwerkfehler).</p>`;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* ---------------------------------------------------------------------
+         9. THEME & TOGGLE-STEUERUNG
+         --------------------------------------------------------------------- */
+      function setToggleButton(btn, isActive, label) {
+        btn.classList.toggle("active", isActive);
+        btn.textContent = `[${isActive ? "●" : " "}] ${label}`;
+      }
+
+      function applyTheme(themeName) {
+        state.theme = themeName;
+        dom.body.setAttribute("data-theme", themeName);
+        document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-set-theme") === themeName);
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY_THEME, themeName);
+        } catch (err) {
+          // Ignorieren, falls gesperrt
+        }
+      }
+
+      function bindEvents() {
+        // Resize-Beobachtung für responsive Skalierung
+        let resizeRaf = null;
+        window.addEventListener("resize", () => {
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(fitAsciiElements);
+        });
+
+        // Karten-Interaktion (Maus & Touch)
+        dom.asciiMap.addEventListener("mousemove", (e) => handleMapPointer(e.clientX, e.clientY));
+        dom.asciiMap.addEventListener("mouseleave", () => {
+          dom.mapInspector.textContent = "Cursor über Karte bewegen für Koordinaten";
+        });
+        dom.asciiMap.addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches && e.touches[0]) {
+              handleMapPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          },
+          { passive: true }
+        );
+        dom.asciiMap.addEventListener(
+          "touchmove",
+          (e) => {
+            if (e.touches && e.touches[0]) {
+              handleMapPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          },
+          { passive: true }
+        );
+
+        // Karten-Umschalter
+        dom.btnTerminator.addEventListener("click", () => {
+          state.showTerminator = !state.showTerminator;
+          setToggleButton(dom.btnTerminator, state.showTerminator, "Tag/Nacht");
+          renderAsciiMap(new Date());
+        });
+
+        dom.btnCities.addEventListener("click", () => {
+          state.showCities = !state.showCities;
+          setToggleButton(dom.btnCities, state.showCities, "Städte");
+          renderAsciiMap(new Date());
+        });
+
+        dom.btnGrid.addEventListener("click", () => {
+          state.showGrid = !state.showGrid;
+          setToggleButton(dom.btnGrid, state.showGrid, "Raster");
+          renderAsciiMap(new Date());
+        });
+
+        dom.btnStyle.addEventListener("click", () => {
+          state.useBlockChars = !state.useBlockChars;
+          setToggleButton(dom.btnStyle, state.useBlockChars, "Block-Stil");
+          renderAsciiMap(new Date());
+        });
+
+        dom.btnCrt.addEventListener("click", () => {
+          state.showCrt = !state.showCrt;
+          setToggleButton(dom.btnCrt, state.showCrt, "CRT");
+          dom.body.classList.toggle("crt-off", !state.showCrt);
+        });
+
+        // Theme-Umschalter
+        document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+          btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-set-theme")));
+        });
+
+        // Wetter-Buttons
+        dom.btnRefreshWeather.addEventListener("click", () => fetchWeatherForLocation(state.location));
+        dom.btnLocateGps.addEventListener("click", async () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY_LOC);
+          } catch (err) {
+            // Ignorieren
+          }
+          await resolveCurrentLocationAndWeather(true);
+        });
+
+        // Modal
+        dom.btnChangeCity.addEventListener("click", openCityModal);
+        dom.btnCloseModal.addEventListener("click", closeCityModal);
+        dom.btnCancelModal.addEventListener("click", closeCityModal);
+        dom.cityModal.addEventListener("click", (e) => {
+          if (e.target === dom.cityModal) closeCityModal();
+        });
+        dom.citySearchForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          searchCities(dom.citySearchInput.value);
+        });
+        dom.btnResetAutoLocation.addEventListener("click", () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY_LOC);
+          } catch (err) {
+            // Ignorieren
+          }
+          closeCityModal();
+          resolveCurrentLocationAndWeather(true);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !dom.cityModal.classList.contains("hidden")) {
+            closeCityModal();
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------------
+         10. INITIALISIERUNG
+         --------------------------------------------------------------------- */
+      function init() {
+        // Gespeichertes Theme wiederherstellen
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+          if (savedTheme && ["matrix", "amber", "cyan", "paper"].includes(savedTheme)) {
+            applyTheme(savedTheme);
+          }
+        } catch (err) {
+          // Standard-Theme belassen
+        }
+
+        dom.asciiBanner.textContent = BANNER_TEXT;
+        bindEvents();
+        fitAsciiElements();
+        updateClock();
+        renderAsciiMap(new Date());
+
+        // Fonts können die Zeichenbreite nach dem Laden verändern -> neu messen
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            fitAsciiElements();
+          });
+        }
+
+        // Uhr jede Viertelsekunde prüfen (verhindert übersprungene Sekunden)
+        setInterval(updateClock, 250);
+
+        // Standort & Wetter laden und alle 10 Minuten automatisch aktualisieren
+        resolveCurrentLocationAndWeather(false);
+        state.weatherTimer = setInterval(() => {
+          fetchWeatherForLocation(state.location);
+        }, 600000);
+      }
+
+      window.addEventListener("load", init);
+    })();
+  </script>
+</body>
+</html>
