@@ -1,3 +1,11 @@
+Hier ist die aktualisierte **`index.html`**.
+
+Ich habe folgende Änderungen vorgenommen:
+
+1. **Reihenfolge der Gruppen geändert:** `Planung & Notizen` steht jetzt oben, gefolgt von `Mathe, Code & Daten` und `Outdoor & Unterwegs`.
+2. **Neuer Eintrag:** `Notizen` (`notes.html`) wurde in die Kategorie `Planung & Notizen` aufgenommen (jetzt insgesamt **16 Apps**).
+
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -469,14 +477,14 @@
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="icon-btn" id="toggle-sidebar-btn" title="Seitenleiste ein-/ausblenden">☰</button>
-          <span class="active-app-title" id="active-app-title">🗺️ Fahrradkarte</span>
+          <span class="active-app-title" id="active-app-title">📅 UPlan</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="icon-btn accent" id="switch-to-grid-btn" title="Zum Kachelmodus wechseln">
             ⊞ Kachelmodus
           </button>
           <button type="button" class="icon-btn" id="reload-btn" title="Aktuelle App neu laden">↻</button>
-          <a href="map.html" target="_blank" rel="noopener" class="icon-btn" id="external-btn" title="In neuem Tab öffnen">↗ Tab</a>
+          <a href="uplan.html" target="_blank" rel="noopener" class="icon-btn" id="external-btn" title="In neuem Tab öffnen">↗ Tab</a>
         </div>
       </header>
 
@@ -487,18 +495,23 @@
   </div>
 
   <script>
-    // Reihenfolge der Kategorien
+    // Reihenfolge der Kategorien: Planung - Mathe - Outdoor
     const CATEGORIES = [
-      "Outdoor & Unterwegs",
+      "Planung & Notizen",
       "Mathe, Code & Daten",
-      "Planung & Notizen"
+      "Outdoor & Unterwegs"
     ];
 
     // Zentrale App-Liste – neue Apps einfach hier mit passender Kategorie ergänzen
     const APPS = [
-      { category: "Outdoor & Unterwegs", label: "Fahrradkarte",    icon: "🗺️", href: "map.html",                     color: "#38bdf8" },
-      { category: "Outdoor & Unterwegs", label: "Wetter & Radar",  icon: "🌦️", href: "wetter.html",                  color: "#fbbf24" },
-      { category: "Outdoor & Unterwegs", label: "CamperLog",       icon: "🚐", href: "camperlog.html",               color: "#f59e0b" },
+      { category: "Planung & Notizen",   label: "UPlan",           icon: "📅", href: "uplan.html",                   color: "#facc15" },
+      { category: "Planung & Notizen",   label: "Workspace",       icon: "🗂️", href: "workspace.html",               color: "#818cf8" },
+      { category: "Planung & Notizen",   label: "Notizen",         icon: "🗒️", href: "notes.html",                   color: "#fde047" },
+      { category: "Planung & Notizen",   label: "Markdown-Editor", icon: "📝", href: "markdown.html",                color: "#c084fc" },
+      { category: "Planung & Notizen",   label: "MindMap",         icon: "🧠", href: "hybrid_mindmap_editor-4.html", color: "#fb923c" },
+      { category: "Planung & Notizen",   label: "Pinnwand",        icon: "📌", href: "pinnwand.html",                color: "#a3e635" },
+      { category: "Planung & Notizen",   label: "Tagebuch",        icon: "📔", href: "tagebuch.html",                color: "#f472b6" },
+      { category: "Planung & Notizen",   label: "BucketList",      icon: "🎯", href: "blist.html",                   color: "#4ade80" },
 
       { category: "Mathe, Code & Daten", label: "Newton Web",      icon: "🧮", href: "newton.html",                  color: "#34d399" },
       { category: "Mathe, Code & Daten", label: "Python",          icon: "🐍", href: "python.html",                  color: "#60a5fa" },
@@ -506,13 +519,9 @@
       { category: "Mathe, Code & Daten", label: "DataSheet",       icon: "📋", href: "datasheet.html",               color: "#2dd4bf" },
       { category: "Mathe, Code & Daten", label: "Datei.Manager",   icon: "📁", href: "github_data_manager.html",     color: "#22d3ee" },
 
-      { category: "Planung & Notizen",   label: "UPlan",           icon: "📅", href: "uplan.html",                   color: "#facc15" },
-      { category: "Planung & Notizen",   label: "Workspace",       icon: "🗂️", href: "workspace.html",               color: "#818cf8" },
-      { category: "Planung & Notizen",   label: "Markdown-Editor", icon: "📝", href: "markdown.html",                color: "#c084fc" },
-      { category: "Planung & Notizen",   label: "MindMap",         icon: "🧠", href: "hybrid_mindmap_editor-4.html", color: "#fb923c" },
-      { category: "Planung & Notizen",   label: "Pinnwand",        icon: "📌", href: "pinnwand.html",                color: "#a3e635" },
-      { category: "Planung & Notizen",   label: "Tagebuch",        icon: "📔", href: "tagebuch.html",                color: "#f472b6" },
-      { category: "Planung & Notizen",   label: "BucketList",      icon: "🎯", href: "blist.html",                   color: "#4ade80" }
+      { category: "Outdoor & Unterwegs", label: "Fahrradkarte",    icon: "🗺️", href: "map.html",                     color: "#38bdf8" },
+      { category: "Outdoor & Unterwegs", label: "Wetter & Radar",  icon: "🌦️", href: "wetter.html",                  color: "#fbbf24" },
+      { category: "Outdoor & Unterwegs", label: "CamperLog",       icon: "🚐", href: "camperlog.html",               color: "#f59e0b" }
     ];
 
     const MOBILE_BREAKPOINT = 768;
@@ -668,3 +677,5 @@
   </script>
 </body>
 </html>
+
+```
