@@ -469,14 +469,14 @@
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="icon-btn" id="toggle-sidebar-btn" title="Seitenleiste ein-/ausblenden">☰</button>
-          <span class="active-app-title" id="active-app-title">📅 UPlan</span>
+          <span class="active-app-title" id="active-app-title">🏠 Start</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="icon-btn accent" id="switch-to-grid-btn" title="Zum Kachelmodus wechseln">
             ⊞ Kachelmodus
           </button>
           <button type="button" class="icon-btn" id="reload-btn" title="Aktuelle App neu laden">↻</button>
-          <a href="uplan.html" target="_blank" rel="noopener" class="icon-btn" id="external-btn" title="In neuem Tab öffnen">↗ Tab</a>
+          <a href="start.html" target="_blank" rel="noopener" class="icon-btn" id="external-btn" title="In neuem Tab öffnen">↗ Tab</a>
         </div>
       </header>
 
@@ -618,8 +618,15 @@
       // Iframe erst laden, wenn der 2-Spalten-Modus aktiv ist
       if (mode === "split" && !appFrame.getAttribute("src")) {
         const initialHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-        const matchedBtn = sidebarButtons.find((btn) => btn.dataset.src === initialHash) || sidebarButtons[0];
-        selectApp(matchedBtn, false);
+        const matchedBtn = sidebarButtons.find((btn) => btn.dataset.src === initialHash);
+        if (matchedBtn) {
+          selectApp(matchedBtn, false);
+        } else {
+          sidebarButtons.forEach((item) => item.classList.remove("active"));
+          appFrame.src = "start.html";
+          activeTitleEl.textContent = "🏠 Start";
+          externalBtn.href = "start.html";
+        }
       }
     }
 
@@ -669,6 +676,3 @@
   </script>
 </body>
 </html>
-
-
-Merke ich mir für künftige Anpassungen: ich gebe dir immer die komplette Datei aus.
