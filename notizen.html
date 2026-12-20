@@ -274,14 +274,64 @@
           <div id="editorScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5 sm:py-7">
             <div class="max-w-3xl mx-auto space-y-6 pb-10">
 
-              <!-- Titel & Tags -->
+              <!-- Titel, Icon & Tags -->
               <div class="space-y-3">
-                <input
-                  id="noteTitleInput"
-                  type="text"
-                  placeholder="Titel der Notiz..."
-                  class="w-full bg-transparent text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-700 focus:outline-none"
-                />
+                <div class="flex items-center gap-3 relative">
+                  <!-- Button zur Icon-Auswahl -->
+                  <button
+                    id="noteIconBtn"
+                    type="button"
+                    title="Icon für diese Notiz wählen"
+                    aria-label="Icon wählen"
+                    class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 shadow-xs flex items-center justify-center transition-all active:scale-95"
+                  >
+                    <span id="noteIconDisplay" class="text-2xl leading-none flex items-center justify-center text-slate-400 dark:text-slate-500"></span>
+                  </button>
+
+                  <!-- Icon-Auswahl-Popover -->
+                  <div
+                    id="iconPickerPopover"
+                    class="hidden absolute left-0 top-14 z-30 w-72 sm:w-80 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl space-y-3"
+                  >
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Notiz-Icon wählen</span>
+                      <button
+                        id="removeIconBtn"
+                        type="button"
+                        class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline"
+                      >
+                        Entfernen
+                      </button>
+                    </div>
+
+                    <!-- Vordefinierte Icons -->
+                    <div id="iconPickerGrid" class="grid grid-cols-7 gap-1"></div>
+
+                    <!-- Eigenes Emoji / Symbol -->
+                    <form id="customIconForm" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <input
+                        id="customIconInput"
+                        type="text"
+                        maxlength="8"
+                        placeholder="Eigenes Emoji..."
+                        class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                      >
+                        OK
+                      </button>
+                    </form>
+                  </div>
+
+                  <input
+                    id="noteTitleInput"
+                    type="text"
+                    placeholder="Titel der Notiz..."
+                    class="flex-1 min-w-0 bg-transparent text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-700 focus:outline-none"
+                  />
+                </div>
 
                 <!-- Tags-Bereich -->
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -618,6 +668,14 @@
     const BACKGROUND_POLL_MS = 25000;  // Periodischer Abgleich alle 25 Sek. für Multi-Device-Sync
     const MAX_PUSH_RETRIES = 3;        // Maximale Versuche bei 409-Konflikten
 
+    // --- Vordefinierte Auswahl an Notiz-Icons ---
+    const NOTE_ICONS = [
+      '📝', '💡', '✅', '📌', '⭐', '🔥', '🎯',
+      '📅', '📚', '💼', '🏠', '🛒', '🍳', '✈️',
+      '🚗', '❤️', '🌱', '🏋️', '🎵', '📷', '💻',
+      '🔧', '💰', '🎁', '🧠', '⚡', '🔒', '🎉',
+    ];
+
     // --- Zentraler Anwendungszustand ---
     const state = {
       notes: [],             // Array aller Notizen inkl. Soft-Delete Tombstones (deleted: true)
@@ -670,6 +728,13 @@
       deleteNoteBtn: document.getElementById('deleteNoteBtn'),
       editorScrollArea: document.getElementById('editorScrollArea'),
 
+      noteIconBtn: document.getElementById('noteIconBtn'),
+      noteIconDisplay: document.getElementById('noteIconDisplay'),
+      iconPickerPopover: document.getElementById('iconPickerPopover'),
+      iconPickerGrid: document.getElementById('iconPickerGrid'),
+      customIconForm: document.getElementById('customIconForm'),
+      customIconInput: document.getElementById('customIconInput'),
+      removeIconBtn: document.getElementById('removeIconBtn'),
       noteTitleInput: document.getElementById('noteTitleInput'),
       noteTagsContainer: document.getElementById('noteTagsContainer'),
       addTagForm: document.getElementById('addTagForm'),
@@ -931,6 +996,7 @@
       const now = Date.now();
       return {
         id: typeof raw.id === 'string' && raw.id ? raw.id : generateId('note'),
+        icon: typeof raw.icon === 'string' ? raw.icon.trim() : '',
         title: typeof raw.title === 'string' ? raw.title : '',
         content: typeof raw.content === 'string' ? raw.content : '',
         pinned: Boolean(raw.pinned),
@@ -1339,6 +1405,7 @@
       const now = Date.now();
       const newNote = {
         id: generateId('note'),
+        icon: '',
         title: '',
         content: '',
         pinned: false,
@@ -1407,6 +1474,53 @@
       note.updatedAt = Date.now();
       renderAll();
       scheduleAutoSave(350);
+    }
+
+    /** Setzt oder entfernt das Icon der aktiven Notiz */
+    function setIconForSelectedNote(iconStr) {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.icon = String(iconStr || '').trim();
+      note.updatedAt = Date.now();
+      closeIconPicker();
+      renderNotesList();
+      renderEditor();
+      scheduleAutoSave(350);
+    }
+
+    /** Öffnet oder schließt das Icon-Auswahlmenü */
+    function toggleIconPicker(forceState) {
+      const isHidden = els.iconPickerPopover.classList.contains('hidden');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : isHidden;
+      els.iconPickerPopover.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        renderIconPickerGrid();
+      }
+    }
+
+    function closeIconPicker() {
+      els.iconPickerPopover.classList.add('hidden');
+    }
+
+    /** Rendert die Schnellauswahl der Icons im Popover */
+    function renderIconPickerGrid() {
+      const note = getSelectedNote();
+      const currentIcon = note ? note.icon : '';
+      els.removeIconBtn.classList.toggle('hidden', !currentIcon);
+      els.iconPickerGrid.innerHTML = NOTE_ICONS.map((icon) => {
+        const isActive = icon === currentIcon;
+        return `
+          <button
+            type="button"
+            data-pick-icon="${escapeHtml(icon)}"
+            class="w-9 h-9 rounded-xl text-xl flex items-center justify-center transition-all hover:scale-110 ${
+              isActive
+                ? 'bg-indigo-100 dark:bg-indigo-900/70 ring-2 ring-indigo-500'
+                : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+            }"
+          >${escapeHtml(icon)}</button>
+        `;
+      }).join('');
     }
 
     /** Fügt der aktiven Notiz einen Tag hinzu */
@@ -1689,13 +1803,20 @@
               }"
             >
               <div class="flex items-start justify-between gap-2">
-                <h3 class="text-sm font-semibold truncate ${
-                  isSelected
-                    ? 'text-indigo-950 dark:text-indigo-100'
-                    : 'text-slate-800 dark:text-slate-100'
-                }">
-                  ${escapeHtml(title)}
-                </h3>
+                <div class="flex items-center gap-2 min-w-0">
+                  ${
+                    note.icon
+                      ? `<span class="shrink-0 text-base leading-none" aria-hidden="true">${escapeHtml(note.icon)}</span>`
+                      : ''
+                  }
+                  <h3 class="text-sm font-semibold truncate ${
+                    isSelected
+                      ? 'text-indigo-950 dark:text-indigo-100'
+                      : 'text-slate-800 dark:text-slate-100'
+                  }">
+                    ${escapeHtml(title)}
+                  </h3>
+                </div>
                 ${
                   note.pinned
                     ? `<span title="Angepinnt" class="shrink-0 text-indigo-500 dark:text-indigo-400">
@@ -1753,6 +1874,19 @@
 
       els.emptyEditorState.classList.add('hidden');
       els.activeEditor.classList.remove('hidden');
+
+      // Notiz-Icon anzeigen (oder dezentes Platzhalter-Symbol)
+      if (note.icon) {
+        els.noteIconDisplay.textContent = note.icon;
+        els.noteIconDisplay.className = 'text-2xl leading-none flex items-center justify-center';
+      } else {
+        els.noteIconDisplay.className = 'flex items-center justify-center text-slate-400 dark:text-slate-500';
+        els.noteIconDisplay.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
+          </svg>
+        `;
+      }
 
       if (els.noteTitleInput.value !== note.title) {
         els.noteTitleInput.value = note.title;
@@ -2119,6 +2253,7 @@
         if (!item) return;
         const id = item.getAttribute('data-note-id');
         state.selectedId = id;
+        closeIconPicker();
         els.addLinkForm.classList.add('hidden');
         els.addImageUrlForm.classList.add('hidden');
         renderNotesList();
@@ -2135,6 +2270,41 @@
       els.noteContentInput.addEventListener('input', handleNoteTextChange);
       els.pinNoteBtn.addEventListener('click', togglePinSelectedNote);
       els.deleteNoteBtn.addEventListener('click', deleteSelectedNote);
+
+      // Notiz-Icon auswählen, eingeben oder entfernen
+      els.noteIconBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleIconPicker();
+      });
+
+      els.iconPickerGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pick-icon]');
+        if (!btn) return;
+        setIconForSelectedNote(btn.getAttribute('data-pick-icon'));
+      });
+
+      els.customIconForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = els.customIconInput.value.trim();
+        if (!val) return;
+        setIconForSelectedNote(val);
+        els.customIconInput.value = '';
+      });
+
+      els.removeIconBtn.addEventListener('click', () => {
+        setIconForSelectedNote('');
+      });
+
+      // Icon-Popover bei Klick außerhalb schließen
+      document.addEventListener('click', (e) => {
+        if (
+          !els.iconPickerPopover.classList.contains('hidden') &&
+          !els.iconPickerPopover.contains(e.target) &&
+          !els.noteIconBtn.contains(e.target)
+        ) {
+          closeIconPicker();
+        }
+      });
 
       // Tags hinzufügen & entfernen
       els.addTagForm.addEventListener('submit', (e) => {
@@ -2324,6 +2494,7 @@
       // Globale Tastenkürzel (Esc schließt Modals)
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          closeIconPicker();
           closeLightbox();
           closeConfirmModal();
           closeSettingsModal();
