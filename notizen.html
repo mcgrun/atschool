@@ -109,6 +109,14 @@
     .hidden {
       display: none;
     }
+
+    /* Plattformübergreifender Emoji-Fallback für Text- und Offline-Darstellung */
+    .emoji-font {
+      font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', 'Android Emoji', 'EmojiSymbols', sans-serif;
+      font-variant-emoji: emoji;
+      font-style: normal;
+      font-weight: 400;
+    }
   </style>
 </head>
 <body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased overflow-x-hidden selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-200">
@@ -391,7 +399,7 @@
                     aria-label="Icon für diese Notiz auswählen"
                     class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-500 flex items-center justify-center text-2xl transition-colors shadow-sm"
                   >
-                    <span id="noteIconDisplay" class="leading-none"></span>
+                    <span id="noteIconDisplay" class="leading-none inline-flex items-center justify-center"></span>
                     <svg id="noteIconPlaceholder" class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <circle cx="12" cy="12" r="10"></circle>
                       <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
@@ -420,9 +428,9 @@
                       <input
                         id="customEmojiInput"
                         type="text"
-                        maxlength="8"
+                        maxlength="16"
                         placeholder="Eigenes Emoji…"
-                        class="flex-1 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                        class="emoji-font flex-1 h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                       />
                       <button
                         id="applyCustomEmojiBtn"
@@ -881,9 +889,9 @@
         '🏠', '🛒', '🍳', '✈️', '🌿', '❤️', '💬',
       ];
 
-      /* ---------------- SICHERER SPEICHER-ZUGRIFF ---------------- */
-      var memoryStorage = {};
-
+      // Twemoji SVG-Basis für zuverlässige farbige Icon-Darstellung unter Linux
+      var TWEMOJI_SVG_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/';
+      var ZERO_WIDTH_JOINER = String.fromCharCode(0x200D);
       function safeStorageGet(key) {
         try {
           if (window.localStorage) {
@@ -944,6 +952,7 @@
         syncStatusKind: 'idle',
         syncStatusMessage: 'Bereit',
         syncErrorDetail: '',
+        useSvgEmojis: false,
       };
 
       var els = {};
@@ -1085,6 +1094,109 @@
           }
         }
         return out;
+      }
+
+      /* ---------------- PLATTFORMÜBERGREIFENDE EMOJI-DARSTELLUNG ---------------- */
+      // Prüft, ob SVG-Emojis genutzt werden sollen (auf Mac/iOS bleiben native System-Emojis erhalten)
+      function detectUseSvgEmojis() {
+        try {
+          var ua = navigator.userAgent || '';
+          var platform = navigator.platform || '';
+          var isApple =
+            /Mac|iPhone|iPad|iPod/i.test(platform) ||
+            (/Macintosh|iPhone|iPad|iPod/i.test(ua) && !/Linux|Android/i.test(ua));
+          if (isApple) {
+            return false;
+          }
+          // Desktop-Linux nutzt häufig fehlende/monochrome Emoji-Schriften oder hat VS16-Skalierungsfehler
+          var isLinuxDesktop = /Linux|X11/i.test(platform + ' ' + ua) && !/Android/i.test(ua);
+          if (isLinuxDesktop) {
+            return true;
+          }
+          // Für andere Systeme (z. B. ChromeOS, maskierter User-Agent) Farbdarstellung per Canvas testen
+          var canvas = document.createElement('canvas');
+          canvas.width = 32;
+          canvas.height = 32;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return false;
+          ctx.textBaseline = 'top';
+          ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
+          var samples = ['🚀', '🛠️', '⚙️'];
+          for (var s = 0; s < samples.length; s++) {
+            ctx.clearRect(0, 0, 32, 32);
+            ctx.fillStyle = '#000000';
+            ctx.fillText(samples[s], 0, 2);
+            var data = ctx.getImageData(0, 0, 32, 32).data;
+            var hasInk = false;
+            var hasColor = false;
+            for (var p = 0; p < data.length; p += 4) {
+              if (data[p + 3] > 40) {
+                hasInk = true;
+                var r = data[p];
+                var g = data[p + 1];
+                var b = data[p + 2];
+                if (Math.max(r, g, b) - Math.min(r, g, b) > 20) {
+                  hasColor = true;
+                  break;
+                }
+              }
+            }
+            if (!hasInk || !hasColor) {
+              return true;
+            }
+          }
+          return false;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function shouldUseTwemojiForValue(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return false;
+        // Reine ASCII-Zeichen (z. B. Buchstaben/Zahlen) direkt als Text ausgeben
+        if (/^[\x20-\x7E]+$/.test(s)) return false;
+        return true;
+      }
+
+      // Wandelt ein Emoji nach Twemoji-Konvention in einen Codepoint-Dateinamen um
+      function emojiToTwemojiCodepoint(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        var filtered = s.indexOf(ZERO_WIDTH_JOINER) < 0 ? s.replace(/\uFE0F/g, '') : s;
+        var parts = [];
+        var i = 0;
+        while (i < filtered.length) {
+          var cp = filtered.codePointAt(i);
+          if (cp != null) {
+            parts.push(cp.toString(16));
+            i += cp > 0xffff ? 2 : 1;
+          } else {
+            i++;
+          }
+        }
+        return parts.join('-');
+      }
+
+      function renderEmojiHtml(rawEmoji, sizeClass) {
+        var clean = String(rawEmoji || '').trim();
+        if (!clean) return '';
+        if (state.useSvgEmojis && shouldUseTwemojiForValue(clean)) {
+          var codepoint = emojiToTwemojiCodepoint(clean);
+          if (codepoint) {
+            var cls = sizeClass || 'w-5 h-5';
+            return (
+              '<img ' +
+                'src="' + escapeHtml(TWEMOJI_SVG_BASE + codepoint + '.svg') + '" ' +
+                'alt="' + escapeHtml(clean) + '" ' +
+                'data-twemoji-fallback="' + escapeHtml(clean) + '" ' +
+                'draggable="false" ' +
+                'class="block object-contain select-none shrink-0 ' + escapeHtml(cls) + '" ' +
+              '/>'
+            );
+          }
+        }
+        return '<span class="emoji-font leading-none">' + escapeHtml(clean) + '</span>';
       }
 
       /* ---------------- UTF-8 & BASE64 KONVERTIERUNG ---------------- */
@@ -2850,10 +2962,25 @@
 
           var metaChips = '';
           if (linkCount > 0) {
-            metaChips += '<span class="inline-flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-500">🔗 ' + linkCount + '</span>';
+            metaChips +=
+              '<span class="inline-flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-500">' +
+                '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>' +
+                  '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>' +
+                '</svg>' +
+                '<span>' + linkCount + '</span>' +
+              '</span>';
           }
           if (imgCount > 0) {
-            metaChips += '<span class="inline-flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-500">🖼️ ' + imgCount + '</span>';
+            metaChips +=
+              '<span class="inline-flex items-center gap-0.5 text-[10px] text-slate-400 dark:text-slate-500">' +
+                '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>' +
+                  '<circle cx="8.5" cy="8.5" r="1.5"></circle>' +
+                  '<polyline points="21 15 16 10 5 21"></polyline>' +
+                '</svg>' +
+                '<span>' + imgCount + '</span>' +
+              '</span>';
           }
 
           items.push(
@@ -2864,13 +2991,20 @@
               '">' +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div class="flex items-center gap-1.5 min-w-0">' +
-                  (n.icon ? '<span class="text-base leading-none shrink-0">' + escapeHtml(n.icon) + '</span>' : '') +
+                  (n.icon ? '<span class="text-base leading-none shrink-0 inline-flex items-center justify-center">' + renderEmojiHtml(n.icon, 'w-4 h-4') + '</span>' : '') +
                   '<span class="text-sm font-semibold truncate ' +
                     (n.title.trim() ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500 italic') +
                     '">' + escapeHtml(displayTitle) + '</span>' +
                 '</div>' +
                 '<div class="flex items-center gap-1 shrink-0">' +
-                  (n.pinned ? '<span title="Angepinnt" class="text-indigo-500 text-xs leading-none">📌</span>' : '') +
+                  (n.pinned
+                    ? '<span title="Angepinnt" class="text-indigo-500 inline-flex items-center justify-center shrink-0">' +
+                        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                          '<path d="M12 17v5"></path>' +
+                          '<path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>' +
+                        '</svg>' +
+                      '</span>'
+                    : '') +
                   '<span class="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums whitespace-nowrap">' + escapeHtml(formatRelativeTime(n.updatedAt)) + '</span>' +
                 '</div>' +
               '</div>' +
@@ -2913,12 +3047,12 @@
 
       function renderNoteIcon(note) {
         if (note.icon) {
-          els.noteIconDisplay.textContent = note.icon;
+          els.noteIconDisplay.innerHTML = renderEmojiHtml(note.icon, 'w-6 h-6 sm:w-7 sm:h-7');
           els.noteIconDisplay.classList.remove('hidden');
           els.noteIconPlaceholder.classList.add('hidden');
           els.removeIconBtn.classList.remove('hidden');
         } else {
-          els.noteIconDisplay.textContent = '';
+          els.noteIconDisplay.innerHTML = '';
           els.noteIconDisplay.classList.add('hidden');
           els.noteIconPlaceholder.classList.remove('hidden');
           els.removeIconBtn.classList.add('hidden');
@@ -3063,8 +3197,8 @@
         for (var i = 0; i < PRESET_EMOJIS.length; i++) {
           var emoji = PRESET_EMOJIS[i];
           html.push(
-            '<button type="button" data-pick-emoji="' + escapeHtml(emoji) + '" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xl flex items-center justify-center transition-colors">' +
-              escapeHtml(emoji) +
+            '<button type="button" data-pick-emoji="' + escapeHtml(emoji) + '" title="' + escapeHtml(emoji) + '" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xl flex items-center justify-center transition-colors">' +
+              renderEmojiHtml(emoji, 'w-6 h-6') +
             '</button>'
           );
         }
@@ -3232,6 +3366,31 @@
 
       /* ---------------- EVENT-BINDING ---------------- */
       function bindEvents() {
+        // Fallback für Twemoji-SVGs (z. B. offline oder bei unbekanntem Symbol)
+        document.addEventListener('error', function (event) {
+          var target = event && event.target;
+          if (!target || target.tagName !== 'IMG') return;
+          if (!target.hasAttribute('data-twemoji-fallback')) return;
+
+          var raw = target.getAttribute('data-twemoji-fallback') || '';
+          var retried = target.getAttribute('data-twemoji-retried');
+          if (!retried && raw.indexOf('\uFE0F') >= 0) {
+            var strippedCode = emojiToTwemojiCodepoint(raw.replace(/\uFE0F/g, ''));
+            if (strippedCode) {
+              target.setAttribute('data-twemoji-retried', '1');
+              target.setAttribute('src', TWEMOJI_SVG_BASE + strippedCode + '.svg');
+              return;
+            }
+          }
+
+          var span = document.createElement('span');
+          span.className = 'emoji-font leading-none';
+          span.textContent = raw;
+          if (target.parentNode) {
+            target.parentNode.replaceChild(span, target);
+          }
+        }, true);
+
         els.themeToggleBtn.addEventListener('click', toggleTheme);
         els.openSettingsBtn.addEventListener('click', openSettingsModal);
         els.bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
@@ -3632,6 +3791,7 @@
         try {
           initTheme();
           cacheElements();
+          state.useSvgEmojis = detectUseSvgEmojis();
           populateEmojiGrid();
           bindEvents();
           updateTokenNoticeBanner();
