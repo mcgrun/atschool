@@ -10,6 +10,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
   <!-- Tailwind CSS v3 Play CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Markdown (marked), XSS-Schutz (DOMPurify) & LaTeX (KaTeX) – defer für blockierungsfreien Start -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@2.5.8/dist/purify.min.js" crossorigin="anonymous"></script>
   <script>
     // Tailwind-Konfiguration sicher nach dem Laden anwenden
     try {
@@ -92,6 +97,245 @@
     }
     .toast-anim {
       animation: toastIn 0.2s ease-out;
+    }
+
+    /* Markdown- & LaTeX-Vorschau (kompatibel mit Light- und Dark-Mode) */
+    .markdown-body {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #1e293b;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .dark .markdown-body {
+      color: #e2e8f0;
+    }
+    .markdown-body > *:first-child {
+      margin-top: 0 !important;
+    }
+    .markdown-body > *:last-child {
+      margin-bottom: 0 !important;
+    }
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body h4,
+    .markdown-body h5,
+    .markdown-body h6 {
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 1.25em;
+      margin-bottom: 0.5em;
+      color: #0f172a;
+    }
+    .dark .markdown-body h1,
+    .dark .markdown-body h2,
+    .dark .markdown-body h3,
+    .dark .markdown-body h4,
+    .dark .markdown-body h5,
+    .dark .markdown-body h6 {
+      color: #f8fafc;
+    }
+    .markdown-body h1 {
+      font-size: 1.55em;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .dark .markdown-body h1 {
+      border-bottom-color: #334155;
+    }
+    .markdown-body h2 {
+      font-size: 1.3em;
+      padding-bottom: 0.2em;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dark .markdown-body h2 {
+      border-bottom-color: #1e293b;
+    }
+    .markdown-body h3 { font-size: 1.12em; }
+    .markdown-body h4 { font-size: 1em; }
+    .markdown-body p {
+      margin-top: 0.6em;
+      margin-bottom: 0.75em;
+    }
+    .markdown-body a {
+      color: #4f46e5;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .dark .markdown-body a {
+      color: #818cf8;
+    }
+    .markdown-body a:hover {
+      opacity: 0.85;
+    }
+    .markdown-body ul,
+    .markdown-body ol {
+      margin-top: 0.45em;
+      margin-bottom: 0.75em;
+      padding-left: 1.5em;
+    }
+    .markdown-body ul { list-style-type: disc; }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li {
+      margin-top: 0.22em;
+      margin-bottom: 0.22em;
+    }
+    .markdown-body li > ul,
+    .markdown-body li > ol {
+      margin-top: 0.2em;
+      margin-bottom: 0.2em;
+    }
+    .markdown-body li.task-list-item {
+      list-style-type: none;
+      margin-left: -1.25em;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .markdown-body li.task-list-item > input.md-task-checkbox {
+      margin-top: 0.35em;
+      width: 0.95rem;
+      height: 0.95rem;
+      accent-color: #4f46e5;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .markdown-body blockquote {
+      margin: 0.75em 0;
+      padding: 0.55em 0.95em;
+      border-left: 4px solid #6366f1;
+      background-color: rgba(99, 102, 241, 0.06);
+      border-radius: 0 0.75rem 0.75rem 0;
+      color: #475569;
+    }
+    .dark .markdown-body blockquote {
+      background-color: rgba(99, 102, 241, 0.14);
+      color: #cbd5e1;
+    }
+    .markdown-body blockquote > p:first-child { margin-top: 0; }
+    .markdown-body blockquote > p:last-child { margin-bottom: 0; }
+    .markdown-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size: 0.87em;
+      padding: 0.15em 0.4em;
+      border-radius: 0.375rem;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .dark .markdown-body code {
+      background-color: #1e293b;
+      color: #e2e8f0;
+    }
+    .markdown-body pre {
+      margin: 0.8em 0;
+      padding: 0.9em 1em;
+      border-radius: 0.75rem;
+      background-color: #0f172a;
+      color: #f8fafc;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .dark .markdown-body pre {
+      background-color: #020617;
+      border: 1px solid #1e293b;
+    }
+    .markdown-body pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 0.84em;
+    }
+    .markdown-body hr {
+      margin: 1.25em 0;
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+    }
+    .dark .markdown-body hr {
+      border-top-color: #334155;
+    }
+    .markdown-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      margin: 0.65em 0;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .markdown-body img {
+      border-color: #334155;
+    }
+    .md-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.8em 0;
+      border-radius: 0.75rem;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .md-table-wrap {
+      border-color: #334155;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88em;
+    }
+    .markdown-body th,
+    .markdown-body td {
+      padding: 0.5em 0.75em;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    .dark .markdown-body th,
+    .dark .markdown-body td {
+      border-bottom-color: #334155;
+    }
+    .markdown-body tr:last-child td {
+      border-bottom: 0;
+    }
+    .markdown-body th {
+      font-weight: 600;
+      background-color: #f8fafc;
+    }
+    .dark .markdown-body th {
+      background-color: #1e293b;
+    }
+
+    /* LaTeX-/KaTeX-Container */
+    .markdown-body .katex {
+      font-size: 1.05em;
+      color: inherit;
+    }
+    .katex-display-wrap {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0.85em 0;
+      padding: 0.55em 0.75em;
+      border-radius: 0.75rem;
+      background-color: rgba(241, 245, 249, 0.75);
+      text-align: center;
+    }
+    .dark .katex-display-wrap {
+      background-color: rgba(30, 41, 59, 0.65);
+    }
+    .katex-display-wrap .katex-display {
+      margin: 0;
+    }
+    .latex-fallback-block {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      white-space: pre-wrap;
+      text-align: left;
+    }
+    .latex-fallback-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 0.1em 0.35em;
+      border-radius: 0.35rem;
+      background-color: rgba(99, 102, 241, 0.1);
     }
   </style>
 </head>
@@ -281,50 +525,154 @@
 
         <!-- Scrollbarer Editor-Inhalt -->
         <div class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 min-h-0">
-          <div class="max-w-3xl mx-auto space-y-5">
+          <div id="editorInnerContainer" class="max-w-3xl mx-auto space-y-5 transition-all">
 
             <!-- Icon & Titel -->
-            <div class="relative flex items-center gap-3">
-              <button id="noteIconBtn" type="button" class="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm flex items-center justify-center text-2xl transition-colors shrink-0" title="Icon auswählen" aria-label="Icon auswählen">
-                <span id="noteIconDisplay" class="inline-flex items-center justify-center"></span>
-              </button>
+            <div class="space-y-3">
+              <div class="flex items-start gap-2.5 sm:gap-3">
+                <!-- Icon-Auswahl -->
+                <div class="relative shrink-0">
+                  <button id="noteIconBtn" type="button" class="w-11 h-11 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm flex items-center justify-center text-2xl transition-colors" title="Icon auswählen" aria-label="Icon auswählen">
+                    <span id="noteIconDisplay" class="inline-flex items-center justify-center leading-none"></span>
+                  </button>
 
-              <input id="noteTitleInput" type="text" placeholder="Titel der Notiz…" class="flex-1 min-w-0 bg-transparent text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 placeholder-slate-300 dark:placeholder-slate-700 focus:outline-none">
-
-              <!-- Icon-Auswahl-Popover -->
-              <div id="iconPickerPopover" class="hidden absolute left-0 top-14 z-40 w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-3.5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Icon wählen</span>
-                  <div class="flex items-center gap-1.5">
-                    <button id="clearEmojiBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">Entfernen</button>
-                    <button id="closeIconPickerBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" aria-label="Schließen">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                      </svg>
-                    </button>
+                  <!-- Icon-Picker Popover -->
+                  <div id="iconPickerPopover" class="hidden absolute left-0 top-13 mt-2 w-72 max-w-[calc(100vw-2rem)] z-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-3 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Icon wählen</span>
+                      <button id="closeIconPickerBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Schließen" aria-label="Icon-Auswahl schließen">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                      </button>
+                    </div>
+                    <div id="iconPickerGrid" class="grid grid-cols-7 gap-1"></div>
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      <div class="flex items-center gap-1.5">
+                        <input id="customEmojiInput" type="text" placeholder="Eigenes Emoji…" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:border-indigo-400 focus:outline-none">
+                        <button id="applyCustomEmojiBtn" type="button" class="h-8 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition-colors shrink-0">OK</button>
+                      </div>
+                      <button id="clearEmojiBtn" type="button" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors">Icon entfernen</button>
+                    </div>
                   </div>
                 </div>
-                <div id="iconPickerGrid" class="grid grid-cols-7 gap-1.5"></div>
-                <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <input id="customEmojiInput" type="text" maxlength="12" placeholder="Eigenes Emoji…" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 border border-transparent focus:border-indigo-400 focus:outline-none">
-                  <button id="applyCustomEmojiBtn" type="button" class="h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shrink-0">OK</button>
+
+                <!-- Notiz-Titel -->
+                <input id="noteTitleInput" type="text" placeholder="Titel der Notiz…" class="flex-1 min-w-0 h-11 px-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-400 dark:focus:border-indigo-500 text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 placeholder-slate-300 dark:placeholder-slate-600 shadow-sm focus:outline-none transition-colors">
+              </div>
+
+              <!-- Tags -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div id="noteTagsList" class="flex flex-wrap items-center gap-1.5"></div>
+                <div class="inline-flex items-center gap-1">
+                  <input id="noteTagInput" type="text" placeholder="+ Tag hinzufügen" class="w-32 sm:w-36 h-7 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:border-indigo-400 focus:outline-none transition-colors">
+                  <button id="addTagBtn" type="button" class="h-7 px-2.5 rounded-full bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors" title="Tag hinzufügen">OK</button>
                 </div>
               </div>
             </div>
 
-            <!-- Tags -->
-            <div class="flex flex-wrap items-center gap-1.5">
-              <div id="noteTagsList" class="flex flex-wrap items-center gap-1.5"></div>
-              <div class="inline-flex items-center gap-1">
-                <input id="noteTagInput" type="text" placeholder="+ Tag hinzufügen" class="h-7 w-32 sm:w-36 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:border-indigo-400 focus:border-solid focus:outline-none transition-colors">
-                <button id="addTagBtn" type="button" class="h-7 px-2.5 rounded-full bg-slate-200/70 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors">+</button>
-              </div>
-            </div>
-
-            <!-- Haupttext -->
+            <!-- Haupttext (Markdown & LaTeX) -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-              <textarea id="noteContentInput" rows="10" placeholder="Schreibe deine Notiz hier auf… (Auto-Save aktiv)" class="w-full p-4 bg-transparent text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 resize-y min-h-[220px] focus:outline-none"></textarea>
+              <!-- Kopfzeile: Modus-Umschalter & Spickzettel -->
+              <div class="px-3 py-2 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div id="mdModeSwitcher" class="inline-flex items-center p-0.5 rounded-xl bg-slate-200/70 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-700/70" role="tablist" aria-label="Editor-Ansicht">
+                  <button type="button" data-editor-mode="edit" role="tab" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap">Bearbeiten</button>
+                  <button type="button" data-editor-mode="split" role="tab" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap">Teilen</button>
+                  <button type="button" data-editor-mode="preview" role="tab" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap">Vorschau</button>
+                </div>
+
+                <div class="flex items-center gap-2 min-w-0">
+                  <span id="mdEngineStatus" class="hidden text-[10px] text-amber-600 dark:text-amber-400 font-medium truncate"></span>
+                  <button id="mdHelpToggleBtn" type="button" class="h-7 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 transition-colors shrink-0" title="Markdown- &amp; LaTeX-Spickzettel anzeigen">
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">∑</span>
+                    <span class="hidden sm:inline">Syntax-Hilfe</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kompakte Formatierungsleiste -->
+              <div id="mdToolbar" class="px-2 py-1.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-0.5 overflow-x-auto bg-white dark:bg-slate-900">
+                <button type="button" data-md-action="bold" class="h-8 min-w-[32px] px-2 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Fett (Strg+B)">B</button>
+                <button type="button" data-md-action="italic" class="h-8 min-w-[32px] px-2 rounded-lg text-xs italic font-serif font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Kursiv (Strg+I)">I</button>
+                <button type="button" data-md-action="strike" class="h-8 min-w-[32px] px-2 rounded-lg text-xs line-through text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Durchgestrichen">S</button>
+                <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-1 shrink-0"></span>
+                <button type="button" data-md-action="heading" class="h-8 min-w-[32px] px-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Überschrift">H2</button>
+                <button type="button" data-md-action="ul" class="h-8 min-w-[32px] px-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center transition-colors shrink-0" title="Aufzählung" aria-label="Aufzählung">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                </button>
+                <button type="button" data-md-action="task" class="h-8 min-w-[32px] px-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center transition-colors shrink-0" title="Checkliste / Aufgabe" aria-label="Checkliste">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 11 12 14 22 4"></polyline>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                </button>
+                <button type="button" data-md-action="quote" class="h-8 min-w-[32px] px-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center transition-colors shrink-0" title="Zitat" aria-label="Zitat">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path>
+                    <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"></path>
+                  </svg>
+                </button>
+                <button type="button" data-md-action="code" class="h-8 min-w-[32px] px-2 rounded-lg font-mono text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Code / Codeblock">&lt;/&gt;</button>
+                <button type="button" data-md-action="table" class="h-8 px-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 transition-colors shrink-0" title="Tabelle einfügen" aria-label="Tabelle einfügen">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="3" y1="15" x2="21" y2="15"></line>
+                    <line x1="12" y1="3" x2="12" y2="21"></line>
+                  </svg>
+                </button>
+                <button type="button" data-md-action="hr" class="h-8 min-w-[28px] px-1.5 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Trennlinie">―</button>
+                <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-1 shrink-0"></span>
+                <button type="button" data-md-action="math-inline" class="h-8 px-2 rounded-lg font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors shrink-0" title="Inline-Formel ($…$)">$x$</button>
+                <button type="button" data-md-action="math-block" class="h-8 px-2 rounded-lg font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors shrink-0" title="Formelblock ($$…$$)">$$∑$$</button>
+              </div>
+
+              <!-- Einklappbarer Spickzettel -->
+              <div id="mdHelpPanel" class="hidden px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-indigo-50/40 dark:bg-slate-800/50 text-xs space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="space-y-1.5">
+                    <p class="font-semibold text-slate-700 dark:text-slate-200">Markdown (klicken zum Einfügen)</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" data-md-insert="# Überschrift" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-slate-700 dark:text-slate-200"># Titel</button>
+                      <button type="button" data-md-insert="**fett**" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-slate-700 dark:text-slate-200">**fett**</button>
+                      <button type="button" data-md-insert="- [ ] Aufgabe" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-slate-700 dark:text-slate-200">- [ ] Todo</button>
+                      <button type="button" data-md-insert="[Linktitel](https://beispiel.de)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-slate-700 dark:text-slate-200">[Link](…)</button>
+                      <button type="button" data-md-action="table" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-slate-700 dark:text-slate-200">| Tabelle |</button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <p class="font-semibold text-slate-700 dark:text-slate-200">LaTeX (klicken zum Einfügen)</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" data-md-insert="$E = mc^2$" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">$E=mc^2$</button>
+                      <button type="button" data-md-insert="$$\frac{a + b}{c}$$" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">\frac</button>
+                      <button type="button" data-md-insert="$$\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$$" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">\sum</button>
+                      <button type="button" data-md-insert="$$\int_{a}^{b} f(x)\,dx$$" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">\int</button>
+                      <button type="button" data-md-insert="$$\begin{pmatrix} a & b \\ c & d \end{pmatrix}$$" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-mono text-[11px] text-indigo-700 dark:text-indigo-300">Matrix</button>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                  Unterstützt <span class="font-mono">$…$</span>, <span class="font-mono">$$…$$</span>, <span class="font-mono">\(…\)</span>, <span class="font-mono">\[…\]</span> sowie Umgebungen wie <span class="font-mono">\begin{align}</span>. Aufgaben-Checkboxen lassen sich in der Vorschau direkt abhaken.
+                </p>
+              </div>
+
+              <!-- Editor- & Vorschau-Bereich -->
+              <div id="noteEditorBody" class="grid grid-cols-1">
+                <div id="noteEditPane" class="min-w-0">
+                  <textarea id="noteContentInput" rows="11" placeholder="Schreibe deine Notiz hier auf… (Markdown &amp; LaTeX unterstützt · Auto-Save aktiv)" class="w-full p-4 bg-transparent text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 resize-y min-h-[260px] focus:outline-none"></textarea>
+                </div>
+                <div id="notePreviewPane" class="hidden min-w-0 p-4 min-h-[260px] overflow-x-auto bg-white dark:bg-slate-900">
+                  <div id="notePreviewContent" class="markdown-body"></div>
+                </div>
+              </div>
             </div>
 
             <!-- Links-Bereich -->
@@ -520,6 +868,7 @@
 
       var TOKEN_STORAGE_KEY = 'notizen_github_token_v1';
       var THEME_STORAGE_KEY = 'notizen_theme_v1';
+      var EDITOR_MODE_STORAGE_KEY = 'notizen_editor_mode_v1';
       var LEGACY_LOCAL_CACHE_KEY = 'notizen_local_cache_v1';
       var FALLBACK_CACHE_KEY = 'notizen_fallback_snapshot_v1';
 
@@ -599,12 +948,15 @@
         syncStatusMessage: 'Bereit',
         syncErrorDetail: '',
         useSvgEmojis: false,
+        editorMode: 'edit',
         visibleLimit: LIST_PAGE_SIZE,
         lastFilteredNotes: [],
         renderedCount: 0
       };
 
       var autoSaveTimer = null;
+      var previewUpdateTimer = null;
+      var domPurifyConfigured = false;
       var syncIntervalHandle = null;
       var dbPromise = null;
       var useLocalStorageFallback = false;
@@ -2182,18 +2534,739 @@
             });
             added++;
           } catch (err) {
-            showToast('Bild konnte nicht verarbeitet werden: ' + (err.message || ''), 'error');
+            console.warn('Bild-Verarbeitung fehlgeschlagen:', err);
+            showToast('Bild „' + (file.name || 'Datei') + '“ konnte nicht verarbeitet werden.', 'error');
           }
         }
 
-        els.imageProcessingNote.classList.add('hidden');
         els.imageProcessingNote.textContent = '';
+        els.imageProcessingNote.classList.add('hidden');
 
         if (added > 0) {
           markNoteChanged(note, true);
           renderImages(note);
           renderSidebarOnly();
-          showToast(added === 1 ? 'Bild hinzugefügt.' : added + ' Bilder hinzugefügt.', 'success');
+          showToast(
+            added === 1 ? '1 Bild hinzugefügt.' : added + ' Bilder hinzugefügt.',
+            'success'
+          );
+        }
+      }
+
+      /* ---------------- MARKDOWN & LATEX ---------------- */
+      function findUnescapedSequence(str, seq, startIndex) {
+        var idx = startIndex;
+        var len = str.length;
+        while (idx < len) {
+          var found = str.indexOf(seq, idx);
+          if (found < 0) return -1;
+          var backslashes = 0;
+          var b = found - 1;
+          while (b >= 0 && str.charAt(b) === '\\') {
+            backslashes++;
+            b--;
+          }
+          if (backslashes % 2 === 0) return found;
+          idx = found + 1;
+        }
+        return -1;
+      }
+
+      function tokenizeLatexAndCode(input, tokenPrefix) {
+        var src = String(input || '').replace(/\r\n/g, '\n');
+        var mathItems = [];
+        var out = '';
+        var i = 0;
+        var len = src.length;
+        var lineStart = true;
+
+        function pushMath(tex, display) {
+          var idx = mathItems.length;
+          mathItems.push({ tex: tex, display: Boolean(display) });
+          return tokenPrefix + 'M' + idx + 'E';
+        }
+
+        while (i < len) {
+          // 1. Fenced Code-Block (``` oder ~~~) unangetastet lassen
+          if (lineStart) {
+            var sp = i;
+            while (sp < len && sp - i < 4 && src.charAt(sp) === ' ') sp++;
+            if (sp - i <= 3 && sp < len && (src.charAt(sp) === '`' || src.charAt(sp) === '~')) {
+              var fc = src.charAt(sp);
+              var fEnd = sp;
+              while (fEnd < len && src.charAt(fEnd) === fc) fEnd++;
+              var fenceLen = fEnd - sp;
+              if (fenceLen >= 3) {
+                var closeRe = new RegExp('\\n {0,3}' + fc + '{' + fenceLen + ',}[ \\t]*(?=\\n|$)');
+                var closeMatch = closeRe.exec(src.slice(fEnd));
+                if (closeMatch) {
+                  var blockEnd = fEnd + closeMatch.index + closeMatch[0].length;
+                  out += src.slice(i, blockEnd);
+                  i = blockEnd;
+                  lineStart = false;
+                  continue;
+                } else {
+                  out += src.slice(i);
+                  break;
+                }
+              }
+            }
+          }
+
+          var ch = src.charAt(i);
+
+          // 2. Inline-Code (`...` / ``...``) unangetastet lassen
+          if (ch === '`') {
+            var tickCount = 1;
+            while (i + tickCount < len && src.charAt(i + tickCount) === '`') tickCount++;
+            var closeTicks = src.slice(i, i + tickCount);
+            var searchFrom = i + tickCount;
+            var foundClose = -1;
+            while (searchFrom < len) {
+              var cand = src.indexOf(closeTicks, searchFrom);
+              if (cand < 0) break;
+              var beforeOk = cand === 0 || src.charAt(cand - 1) !== '`';
+              var afterOk = (cand + tickCount >= len) || src.charAt(cand + tickCount) !== '`';
+              if (beforeOk && afterOk) {
+                foundClose = cand;
+                break;
+              }
+              searchFrom = cand + 1;
+            }
+            if (foundClose >= 0) {
+              var codeEnd = foundClose + tickCount;
+              out += src.slice(i, codeEnd);
+              lineStart = src.charAt(codeEnd - 1) === '\n';
+              i = codeEnd;
+              continue;
+            } else {
+              out += closeTicks;
+              i += tickCount;
+              lineStart = false;
+              continue;
+            }
+          }
+
+          // 3. Escapte Sequenzen sowie \[...\], \(...\) und \begin{...}...\end{...}
+          if (ch === '\\' && i + 1 < len) {
+            var next = src.charAt(i + 1);
+            if (next === '$') {
+              out += '\\$';
+              i += 2;
+              lineStart = false;
+              continue;
+            }
+            if (next === '[') {
+              var endBracket = findUnescapedSequence(src, '\\]', i + 2);
+              if (endBracket >= 0) {
+                var texBracket = src.slice(i + 2, endBracket).trim();
+                if (texBracket) {
+                  out += pushMath(texBracket, true);
+                  i = endBracket + 2;
+                  lineStart = false;
+                  continue;
+                }
+              }
+            }
+            if (next === '(') {
+              var endParen = findUnescapedSequence(src, '\\)', i + 2);
+              if (endParen >= 0) {
+                var texParen = src.slice(i + 2, endParen).trim();
+                if (texParen) {
+                  out += pushMath(texParen, false);
+                  i = endParen + 2;
+                  lineStart = false;
+                  continue;
+                }
+              }
+            }
+            if (next === 'b' && src.slice(i, i + 7) === '\\begin{') {
+              var envMatch = src.slice(i, i + 40).match(/^\\begin\{(equation\*?|align\*?|gather\*?|multline\*?|alignat\*?|matrix|pmatrix|bmatrix|Bmatrix|vmatrix|Vmatrix|cases|split|array|CD)\}/);
+              if (envMatch) {
+                var envName = envMatch[1];
+                var endTag = '\\end{' + envName + '}';
+                var endEnvIdx = src.indexOf(endTag, i + envMatch[0].length);
+                if (endEnvIdx >= 0) {
+                  out += pushMath(src.slice(i, endEnvIdx + endTag.length), true);
+                  i = endEnvIdx + endTag.length;
+                  lineStart = false;
+                  continue;
+                }
+              }
+            }
+          }
+
+          // 4. Display-Math $$...$$
+          if (ch === '$' && i + 1 < len && src.charAt(i + 1) === '$') {
+            var endDouble = findUnescapedSequence(src, '$$', i + 2);
+            if (endDouble >= 0) {
+              var texDouble = src.slice(i + 2, endDouble).trim();
+              if (texDouble) {
+                out += pushMath(texDouble, true);
+                i = endDouble + 2;
+                lineStart = false;
+                continue;
+              }
+            }
+          }
+
+          // 5. Inline-Math $...$ (einzeilig, schützt Währungsbeträge wie "$5 und $10")
+          if (ch === '$') {
+            var afterDollar = i + 1 < len ? src.charAt(i + 1) : '';
+            if (afterDollar && !/\s/.test(afterDollar) && afterDollar !== '$') {
+              var p = i + 1;
+              var foundDollar = -1;
+              while (p < len) {
+                var pc = src.charAt(p);
+                if (pc === '\n') break;
+                if (pc === '\\' && p + 1 < len) {
+                  p += 2;
+                  continue;
+                }
+                if (pc === '$') {
+                  var prevChar = src.charAt(p - 1);
+                  var nextChar = p + 1 < len ? src.charAt(p + 1) : '';
+                  if (!/\s/.test(prevChar) && !(nextChar && /[0-9]/.test(nextChar))) {
+                    foundDollar = p;
+                  }
+                  break;
+                }
+                p++;
+              }
+              if (foundDollar > i + 1) {
+                out += pushMath(src.slice(i + 1, foundDollar), false);
+                i = foundDollar + 1;
+                lineStart = false;
+                continue;
+              }
+            }
+          }
+
+          out += ch;
+          lineStart = (ch === '\n');
+          i++;
+        }
+
+        return { text: out, mathItems: mathItems };
+      }
+
+      function renderBasicMarkdownFallback(raw) {
+        // Offline-Notfallrenderer, falls marked-CDN nicht erreichbar ist
+        var lines = String(raw || '').split('\n');
+        var html = [];
+        var inCode = false;
+        var codeBuf = [];
+        var inList = false;
+        var listTag = 'ul';
+
+        function closeList() {
+          if (inList) {
+            html.push('</' + listTag + '>');
+            inList = false;
+          }
+        }
+
+        function formatInline(text) {
+          var s = escapeHtml(text);
+          var codeTokens = [];
+          s = s.replace(/`([^`]+)`/g, function (_, code) {
+            var idx = codeTokens.length;
+            codeTokens.push('<code>' + code + '</code>');
+            return '@@FBCODE' + idx + '@@';
+          });
+          s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, url) {
+            var safe = sanitizeImageSrc(url);
+            return safe ? '<img src="' + escapeHtml(safe) + '" alt="' + alt + '">' : alt;
+          });
+          s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, url) {
+            var safe = sanitizeHttpUrl(url, true);
+            return safe ? '<a href="' + escapeHtml(safe) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
+          });
+          s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+          s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+          s = s.replace(/\\\$/g, '$');
+          for (var c = 0; c < codeTokens.length; c++) {
+            s = s.split('@@FBCODE' + c + '@@').join(codeTokens[c]);
+          }
+          return s;
+        }
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i];
+          if (/^ {0,3}(```|~~~)/.test(line)) {
+            if (!inCode) {
+              closeList();
+              inCode = true;
+              codeBuf = [];
+            } else {
+              html.push('<pre><code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>');
+              inCode = false;
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(line);
+            continue;
+          }
+          if (!line.trim()) {
+            closeList();
+            continue;
+          }
+          var hMatch = line.match(/^(#{1,6})\s+(.*)$/);
+          if (hMatch) {
+            closeList();
+            var lvl = hMatch[1].length;
+            html.push('<h' + lvl + '>' + formatInline(hMatch[2]) + '</h' + lvl + '>');
+            continue;
+          }
+          if (/^ {0,3}(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+            closeList();
+            html.push('<hr>');
+            continue;
+          }
+          var qMatch = line.match(/^>\s?(.*)$/);
+          if (qMatch) {
+            closeList();
+            html.push('<blockquote><p>' + formatInline(qMatch[1]) + '</p></blockquote>');
+            continue;
+          }
+          var taskMatch = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/);
+          if (taskMatch) {
+            if (!inList || listTag !== 'ul') {
+              closeList();
+              html.push('<ul>');
+              inList = true;
+              listTag = 'ul';
+            }
+            var checkedAttr = taskMatch[1].toLowerCase() === 'x' ? ' checked' : '';
+            html.push('<li class="task-list-item"><input type="checkbox" disabled' + checkedAttr + '><span>' + formatInline(taskMatch[2]) + '</span></li>');
+            continue;
+          }
+          var ulMatch = line.match(/^\s*[-*+]\s+(.*)$/);
+          if (ulMatch) {
+            if (!inList || listTag !== 'ul') {
+              closeList();
+              html.push('<ul>');
+              inList = true;
+              listTag = 'ul';
+            }
+            html.push('<li>' + formatInline(ulMatch[1]) + '</li>');
+            continue;
+          }
+          var olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+          if (olMatch) {
+            if (!inList || listTag !== 'ol') {
+              closeList();
+              html.push('<ol>');
+              inList = true;
+              listTag = 'ol';
+            }
+            html.push('<li>' + formatInline(olMatch[1]) + '</li>');
+            continue;
+          }
+          closeList();
+          html.push('<p>' + formatInline(line) + '</p>');
+        }
+        if (inCode) {
+          html.push('<pre><code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>');
+        }
+        closeList();
+        return html.join('\n');
+      }
+
+      function configureDomPurifyIfNeeded() {
+        if (domPurifyConfigured || !window.DOMPurify || typeof window.DOMPurify.addHook !== 'function') return;
+        window.DOMPurify.addHook('uponSanitizeElement', function (node) {
+          if (node && node.nodeName === 'INPUT') {
+            var typeAttr = node.getAttribute ? (node.getAttribute('type') || '').toLowerCase() : '';
+            if (typeAttr !== 'checkbox' && node.parentNode) {
+              node.parentNode.removeChild(node);
+            }
+          }
+        });
+        domPurifyConfigured = true;
+      }
+
+      function renderLatexItem(item) {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            var katexHtml = window.katex.renderToString(item.tex, {
+              displayMode: item.display,
+              throwOnError: false,
+              output: 'htmlAndMathml',
+              strict: 'ignore',
+              trust: false
+            });
+            return item.display
+              ? '<span class="katex-display-wrap">' + katexHtml + '</span>'
+              : katexHtml;
+          } catch (e) {
+            // Weiter zum Text-Fallback unten
+          }
+        }
+        if (item.display) {
+          return '<span class="katex-display-wrap"><span class="latex-fallback-block">$$\n' + escapeHtml(item.tex) + '\n$$</span></span>';
+        }
+        return '<span class="latex-fallback-inline">$' + escapeHtml(item.tex) + '$</span>';
+      }
+
+      function renderMarkdownWithLatex(rawText) {
+        var text = String(rawText || '');
+        if (!text.trim()) {
+          return {
+            html: '<p class="text-slate-400 dark:text-slate-500 italic text-sm">Noch kein Inhalt – wechsle zu „Bearbeiten“ oder „Teilen“, um Markdown oder LaTeX einzugeben.</p>',
+            missingLibs: false
+          };
+        }
+
+        var tokenPrefix = 'NZM' + Math.floor(Math.random() * 1e6).toString(36).toUpperCase() + 'K';
+        var tokenized = tokenizeLatexAndCode(text, tokenPrefix);
+
+        var hasMarked = Boolean(window.marked && typeof window.marked.parse === 'function');
+        var hasPurify = Boolean(window.DOMPurify && typeof window.DOMPurify.sanitize === 'function');
+        var hasKatex = Boolean(window.katex && typeof window.katex.renderToString === 'function');
+        var renderedHtml = '';
+
+        if (hasMarked && hasPurify) {
+          configureDomPurifyIfNeeded();
+          var rawHtml = window.marked.parse(tokenized.text, {
+            gfm: true,
+            breaks: true,
+            headerIds: false,
+            mangle: false
+          });
+          renderedHtml = window.DOMPurify.sanitize(rawHtml, {
+            ADD_TAGS: ['input'],
+            ADD_ATTR: ['type', 'checked', 'disabled', 'class']
+          });
+        } else {
+          // Wenn marked oder DOMPurify fehlt, sicherer HTML-eskapter Fallback
+          renderedHtml = renderBasicMarkdownFallback(tokenized.text);
+        }
+
+        // LaTeX-Platzhalter nach der Bereinigung wieder durch KaTeX-HTML ersetzen
+        for (var i = 0; i < tokenized.mathItems.length; i++) {
+          var token = tokenPrefix + 'M' + i + 'E';
+          var mathHtml = renderLatexItem(tokenized.mathItems[i]);
+          if (tokenized.mathItems[i].display) {
+            renderedHtml = renderedHtml.split('<p>' + token + '</p>').join(mathHtml);
+          }
+          renderedHtml = renderedHtml.split(token).join(mathHtml);
+        }
+
+        return {
+          html: renderedHtml,
+          missingLibs: (!hasMarked || !hasPurify || (!hasKatex && tokenized.mathItems.length > 0))
+        };
+      }
+
+      function enhanceRenderedPreview(container) {
+        if (!container) return;
+
+        // 1. Externe Links absichern und im neuen Tab öffnen
+        var anchors = container.querySelectorAll('a');
+        for (var a = 0; a < anchors.length; a++) {
+          var linkEl = anchors[a];
+          var href = linkEl.getAttribute('href') || '';
+          if (href.charAt(0) === '#') continue;
+          var safeHref = sanitizeHttpUrl(href, true);
+          if (!safeHref) {
+            linkEl.removeAttribute('href');
+          } else {
+            linkEl.setAttribute('href', safeHref);
+            linkEl.setAttribute('target', '_blank');
+            linkEl.setAttribute('rel', 'noopener noreferrer');
+          }
+        }
+
+        // 2. Bilder absichern und für die Lightbox klickbar machen
+        var imgs = container.querySelectorAll('img');
+        for (var m = 0; m < imgs.length; m++) {
+          var imgEl = imgs[m];
+          var src = sanitizeImageSrc(imgEl.getAttribute('src') || '');
+          if (!src) {
+            if (imgEl.parentNode) imgEl.parentNode.removeChild(imgEl);
+            continue;
+          }
+          imgEl.setAttribute('src', src);
+          imgEl.setAttribute('loading', 'lazy');
+          imgEl.setAttribute('data-preview-lightbox', '1');
+          imgEl.className = 'cursor-pointer hover:opacity-95 transition-opacity';
+        }
+
+        // 3. Tabellen in scrollbarer Box umschließen (mobilfreundlich)
+        var tables = container.querySelectorAll('table');
+        for (var t = 0; t < tables.length; t++) {
+          var tableEl = tables[t];
+          if (tableEl.parentNode && (!tableEl.parentNode.classList || !tableEl.parentNode.classList.contains('md-table-wrap'))) {
+            var wrap = document.createElement('div');
+            wrap.className = 'md-table-wrap';
+            tableEl.parentNode.insertBefore(wrap, tableEl);
+            wrap.appendChild(tableEl);
+          }
+        }
+
+        // 4. Aufgaben-Checkboxen interaktiv machen
+        var checkboxes = container.querySelectorAll('input[type="checkbox"]');
+        for (var c = 0; c < checkboxes.length; c++) {
+          var cb = checkboxes[c];
+          cb.disabled = false;
+          cb.classList.add('md-task-checkbox');
+          cb.setAttribute('data-md-checkbox-idx', String(c));
+          var parentLi = cb.closest('li');
+          if (parentLi) parentLi.classList.add('task-list-item');
+        }
+      }
+
+      function renderMarkdownPreview(note) {
+        if (!els.notePreviewContent) return;
+        var target = note || getSelectedNote();
+        if (!target) {
+          els.notePreviewContent.innerHTML = '';
+          return;
+        }
+        var result = renderMarkdownWithLatex(target.content || '');
+        els.notePreviewContent.innerHTML = result.html;
+        enhanceRenderedPreview(els.notePreviewContent);
+
+        if (els.mdEngineStatus) {
+          if (result.missingLibs) {
+            els.mdEngineStatus.textContent = 'Offline-Basisvorschau';
+            els.mdEngineStatus.classList.remove('hidden');
+          } else {
+            els.mdEngineStatus.textContent = '';
+            els.mdEngineStatus.classList.add('hidden');
+          }
+        }
+      }
+
+      function schedulePreviewUpdate() {
+        if (state.editorMode === 'edit') return;
+        if (previewUpdateTimer) clearTimeout(previewUpdateTimer);
+        previewUpdateTimer = setTimeout(function () {
+          previewUpdateTimer = null;
+          renderMarkdownPreview(getSelectedNote());
+        }, 70);
+      }
+
+      function stripMarkdownForSnippet(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/!\[([^\]]*)\]\([^)]+\)/g, '[Bild]')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/```[^\n]*\n?/g, ' ')
+          .replace(/^ {0,3}(?:#{1,6}|>+)\s+/gm, '')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/~~([^~]+)~~/g, '$1')
+          .replace(/`([^`]+)`/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function toggleMarkdownCheckbox(targetIdx) {
+        var note = getSelectedNote();
+        if (!note || typeof targetIdx !== 'number' || targetIdx < 0) return;
+
+        var lines = String(note.content || '').split('\n');
+        var inCode = false;
+        var fenceChar = '';
+        var fenceLen = 0;
+        var currentIdx = 0;
+        var changed = false;
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i];
+          var fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})/);
+          if (!inCode && fenceMatch) {
+            inCode = true;
+            fenceChar = fenceMatch[1].charAt(0);
+            fenceLen = fenceMatch[1].length;
+            continue;
+          }
+          if (inCode) {
+            var closeFenceRe = new RegExp('^ {0,3}' + fenceChar + '{' + fenceLen + ',}[ \\t]*$');
+            if (closeFenceRe.test(line)) inCode = false;
+            continue;
+          }
+          var taskMatch = line.match(/^((?:\s*>\s*)*\s*(?:[-*+]|\d+\.)\s+\[)([ xX])(\].*)$/);
+          if (taskMatch) {
+            if (currentIdx === targetIdx) {
+              var nextMark = taskMatch[2].toLowerCase() === 'x' ? ' ' : 'x';
+              lines[i] = taskMatch[1] + nextMark + taskMatch[3];
+              changed = true;
+              break;
+            }
+            currentIdx++;
+          }
+        }
+
+        if (changed) {
+          note.content = lines.join('\n');
+          els.noteContentInput.value = note.content;
+          markNoteChanged(note, false);
+          renderSidebarOnly();
+          renderMarkdownPreview(note);
+        }
+      }
+
+      function applyEditorMode(mode, skipSave) {
+        var valid = (mode === 'split' || mode === 'preview') ? mode : 'edit';
+        state.editorMode = valid;
+        if (!skipSave) safeStorageSet(EDITOR_MODE_STORAGE_KEY, valid);
+
+        // Aktiven Tab im Umschalter markieren
+        if (els.mdModeSwitcher) {
+          var btns = els.mdModeSwitcher.querySelectorAll('[data-editor-mode]');
+          for (var i = 0; i < btns.length; i++) {
+            var b = btns[i];
+            var isAct = b.getAttribute('data-editor-mode') === valid;
+            b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+            b.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ' +
+              (isAct
+                ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200');
+          }
+        }
+
+        if (valid === 'edit') {
+          els.editorInnerContainer.classList.remove('max-w-6xl');
+          els.editorInnerContainer.classList.add('max-w-3xl');
+          els.mdToolbar.classList.remove('hidden');
+          els.mdHelpToggleBtn.classList.remove('hidden');
+          els.noteEditorBody.className = 'grid grid-cols-1';
+          els.noteEditPane.classList.remove('hidden');
+          els.notePreviewPane.classList.add('hidden');
+          els.noteContentInput.classList.remove('h-full');
+          els.noteContentInput.classList.add('resize-y');
+          if (els.mdEngineStatus) els.mdEngineStatus.classList.add('hidden');
+        } else if (valid === 'split') {
+          els.editorInnerContainer.classList.remove('max-w-3xl');
+          els.editorInnerContainer.classList.add('max-w-6xl');
+          els.mdToolbar.classList.remove('hidden');
+          els.mdHelpToggleBtn.classList.remove('hidden');
+          els.noteEditorBody.className = 'grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800';
+          els.noteEditPane.classList.remove('hidden');
+          els.notePreviewPane.classList.remove('hidden');
+          els.noteContentInput.classList.add('h-full');
+          els.noteContentInput.classList.remove('resize-y');
+          renderMarkdownPreview(getSelectedNote());
+        } else {
+          els.editorInnerContainer.classList.remove('max-w-6xl');
+          els.editorInnerContainer.classList.add('max-w-3xl');
+          els.mdToolbar.classList.add('hidden');
+          els.mdHelpToggleBtn.classList.add('hidden');
+          els.mdHelpPanel.classList.add('hidden');
+          els.noteEditorBody.className = 'grid grid-cols-1';
+          els.noteEditPane.classList.add('hidden');
+          els.notePreviewPane.classList.remove('hidden');
+          renderMarkdownPreview(getSelectedNote());
+        }
+      }
+
+      function applyTextEdit(note, nextValue, selStart, selEnd) {
+        var prevScroll = els.noteContentInput.scrollTop;
+        els.noteContentInput.value = nextValue;
+        els.noteContentInput.focus();
+        els.noteContentInput.setSelectionRange(selStart, selEnd);
+        els.noteContentInput.scrollTop = prevScroll;
+        note.content = nextValue;
+        markNoteChanged(note, false);
+        renderSidebarOnly();
+        schedulePreviewUpdate();
+      }
+
+      function insertSnippetAtCursor(snippet) {
+        var note = getSelectedNote();
+        if (!note || !snippet) return;
+        if (state.editorMode === 'preview') applyEditorMode('split');
+        var ta = els.noteContentInput;
+        var val = ta.value || '';
+        var start = ta.selectionStart || 0;
+        var end = ta.selectionEnd || 0;
+        var before = val.slice(0, start);
+        var after = val.slice(end);
+        var needsLeadingNl = before.length > 0 && snippet.indexOf('$$') === 0 && before.slice(-1) !== '\n';
+        var insertStr = (needsLeadingNl ? '\n' : '') + snippet;
+        var nextVal = before + insertStr + after;
+        var cursorPos = start + insertStr.length;
+        applyTextEdit(note, nextVal, cursorPos, cursorPos);
+      }
+
+      function applyMarkdownAction(action) {
+        var note = getSelectedNote();
+        if (!note) return;
+        if (state.editorMode === 'preview') applyEditorMode('edit');
+
+        var ta = els.noteContentInput;
+        var val = ta.value || '';
+        var start = ta.selectionStart || 0;
+        var end = ta.selectionEnd || 0;
+        var selected = val.slice(start, end);
+        var before = val.slice(0, start);
+        var after = val.slice(end);
+
+        function wrapInline(prefix, suffix, placeholder) {
+          var inner = selected || placeholder;
+          var next = before + prefix + inner + suffix + after;
+          applyTextEdit(note, next, start + prefix.length, start + prefix.length + inner.length);
+        }
+
+        function prefixLines(linePrefix, placeholder) {
+          var lineStart = before.lastIndexOf('\n') + 1;
+          var lineEndIdx = val.indexOf('\n', end);
+          var lineEnd = lineEndIdx < 0 ? val.length : lineEndIdx;
+          var block = val.slice(lineStart, lineEnd);
+          var transformed;
+          if (!block) {
+            transformed = linePrefix + placeholder;
+          } else {
+            transformed = block.split('\n').map(function (l) {
+              return l.trim() || block.indexOf('\n') < 0 ? linePrefix + l : l;
+            }).join('\n');
+          }
+          var next = val.slice(0, lineStart) + transformed + val.slice(lineEnd);
+          if (!block) {
+            applyTextEdit(note, next, lineStart + linePrefix.length, lineStart + transformed.length);
+          } else {
+            applyTextEdit(note, next, lineStart, lineStart + transformed.length);
+          }
+        }
+
+        if (action === 'bold') wrapInline('**', '**', 'fetter Text');
+        else if (action === 'italic') wrapInline('*', '*', 'kursiver Text');
+        else if (action === 'strike') wrapInline('~~', '~~', 'durchgestrichen');
+        else if (action === 'heading') prefixLines('## ', 'Überschrift');
+        else if (action === 'ul') prefixLines('- ', 'Listenpunkt');
+        else if (action === 'task') prefixLines('- [ ] ', 'Aufgabe');
+        else if (action === 'quote') prefixLines('> ', 'Zitat');
+        else if (action === 'code') {
+          if (selected.indexOf('\n') >= 0) {
+            var codeBlock = '```\n' + selected + '\n```';
+            applyTextEdit(note, before + codeBlock + after, start + 4, start + 4 + selected.length);
+          } else {
+            wrapInline('`', '`', 'code');
+          }
+        } else if (action === 'math-inline') {
+          wrapInline('$', '$', 'E = mc^2');
+        } else if (action === 'math-block') {
+          var innerTex = selected || '\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}';
+          var preNl = before.length > 0 && before.slice(-1) !== '\n' ? '\n\n' : (before.length > 0 && before.slice(-2) !== '\n\n' ? '\n' : '');
+          var postNl = after.length > 0 && after.charAt(0) !== '\n' ? '\n\n' : '';
+          var blockTex = preNl + '$$\n' + innerTex + '\n$$' + postNl;
+          var texStart = start + preNl.length + 3;
+          applyTextEdit(note, before + blockTex + after, texStart, texStart + innerTex.length);
+        } else if (action === 'table') {
+          var tbl = '| Spalte 1 | Spalte 2 |\n| :--- | :--- |\n| Inhalt A | Inhalt B |';
+          var tPre = before.length > 0 && before.slice(-1) !== '\n' ? '\n\n' : '';
+          var tPost = after.length > 0 && after.charAt(0) !== '\n' ? '\n\n' : '';
+          var fullTbl = tPre + tbl + tPost;
+          applyTextEdit(note, before + fullTbl + after, start + tPre.length + 2, start + tPre.length + 10);
+        } else if (action === 'hr') {
+          var hrPre = before.length > 0 && before.slice(-1) !== '\n' ? '\n\n' : (before.length > 0 ? '\n' : '');
+          var hrStr = hrPre + '---\n\n';
+          var cursor = start + hrStr.length;
+          applyTextEdit(note, before + hrStr + after, cursor, cursor);
         }
       }
 
@@ -2391,7 +3464,7 @@
       function buildNoteListItemHtml(n) {
         var isSelected = n.id === state.selectedId;
         var displayTitle = n.title.trim() ? n.title.trim() : 'Ohne Titel';
-        var snippet = n.content.trim().replace(/\s+/g, ' ');
+        var snippet = stripMarkdownForSnippet(n.content);
         var linkCount = n.links ? n.links.length : 0;
         var imgCount = n.images ? n.images.length : 0;
 
@@ -2730,6 +3803,7 @@
         renderNoteTags(note);
         renderLinks(note);
         renderImages(note);
+        applyEditorMode(state.editorMode, true);
         updateMobileLayout();
       }
 
@@ -3125,6 +4199,64 @@
           note.content = els.noteContentInput.value;
           markNoteChanged(note, false);
           renderSidebarOnly();
+          schedulePreviewUpdate();
+        });
+
+        // Tastaturkürzel im Textfeld (Strg/Cmd+B Fett, Strg/Cmd+I Kursiv)
+        els.noteContentInput.addEventListener('keydown', function (e) {
+          if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+          var key = (e.key || '').toLowerCase();
+          if (key === 'b') {
+            e.preventDefault();
+            applyMarkdownAction('bold');
+          } else if (key === 'i') {
+            e.preventDefault();
+            applyMarkdownAction('italic');
+          }
+        });
+
+        // Markdown-/LaTeX-Ansicht umschalten
+        els.mdModeSwitcher.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-editor-mode]');
+          if (!btn) return;
+          applyEditorMode(btn.getAttribute('data-editor-mode'), false);
+        });
+
+        // Formatierungsleiste
+        els.mdToolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-md-action]');
+          if (!btn) return;
+          applyMarkdownAction(btn.getAttribute('data-md-action'));
+        });
+
+        // Syntax-Spickzettel & Schnell-Beispiele
+        els.mdHelpToggleBtn.addEventListener('click', function () {
+          els.mdHelpPanel.classList.toggle('hidden');
+        });
+        els.mdHelpPanel.addEventListener('click', function (e) {
+          var actBtn = e.target.closest('[data-md-action]');
+          if (actBtn) {
+            applyMarkdownAction(actBtn.getAttribute('data-md-action'));
+            return;
+          }
+          var insBtn = e.target.closest('[data-md-insert]');
+          if (insBtn) {
+            insertSnippetAtCursor(insBtn.getAttribute('data-md-insert'));
+          }
+        });
+
+        // Interaktive Checkboxen & Bild-Lightbox in der Vorschau
+        els.notePreviewContent.addEventListener('click', function (e) {
+          var cb = e.target.closest('input[data-md-checkbox-idx]');
+          if (cb) {
+            var idx = parseInt(cb.getAttribute('data-md-checkbox-idx'), 10);
+            if (!isNaN(idx)) toggleMarkdownCheckbox(idx);
+            return;
+          }
+          var img = e.target.closest('img[data-preview-lightbox]');
+          if (img && img.src) {
+            openLightbox(img.src, img.alt || 'Bild');
+          }
         });
 
         // Toolbar-Aktionen
@@ -3367,6 +4499,14 @@
           else if (!els.confirmModal.classList.contains('hidden')) closeConfirmModal(false);
           else if (!els.settingsModal.classList.contains('hidden')) closeSettingsModal();
           else if (!els.iconPickerPopover.classList.contains('hidden')) toggleIconPicker(false);
+          else if (!els.mdHelpPanel.classList.contains('hidden')) els.mdHelpPanel.classList.add('hidden');
+        });
+
+        // Vorschau nach vollständigem Laden verzögerter CDNs (KaTeX/marked) ggf. aktualisieren
+        window.addEventListener('load', function () {
+          if (state.editorMode !== 'edit' && getSelectedNote()) {
+            renderMarkdownPreview(getSelectedNote());
+          }
         });
 
         // Multi-Device Auto-Sync bei Tab-Wechsel, Fokus & Online-Rückkehr
@@ -3409,10 +4549,12 @@
           'tagFilterBar', 'notesCountLabel', 'notesListContainer',
           'editorPanel', 'emptyEditorState', 'emptyNewNoteBtn', 'activeEditorContainer',
           'backToListBtn', 'noteMetaTimestamps', 'pinNoteBtn', 'pinNoteLabel',
-          'copyNoteBtn', 'deleteNoteBtn',
+          'copyNoteBtn', 'deleteNoteBtn', 'editorInnerContainer',
           'noteIconBtn', 'noteIconDisplay', 'iconPickerPopover', 'iconPickerGrid',
           'customEmojiInput', 'applyCustomEmojiBtn', 'clearEmojiBtn', 'closeIconPickerBtn',
           'noteTitleInput', 'noteTagsList', 'noteTagInput', 'addTagBtn', 'noteContentInput',
+          'mdModeSwitcher', 'mdEngineStatus', 'mdHelpToggleBtn', 'mdToolbar', 'mdHelpPanel',
+          'noteEditorBody', 'noteEditPane', 'notePreviewPane', 'notePreviewContent',
           'linksCountBadge', 'noteLinksList', 'linkTitleInput', 'linkUrlInput', 'addLinkBtn',
           'imagesCountBadge', 'imageDropZone', 'imageFileInput', 'uploadImageBtn',
           'imageUrlInput', 'addImageUrlBtn', 'noteImagesGrid', 'imageProcessingNote',
@@ -3433,6 +4575,10 @@
         try {
           cacheDomElements();
           state.useSvgEmojis = detectLinuxEmojiFallback();
+          var savedMode = safeStorageGet(EDITOR_MODE_STORAGE_KEY);
+          if (savedMode === 'split' || savedMode === 'preview' || savedMode === 'edit') {
+            state.editorMode = savedMode;
+          }
           initTheme();
           bindEvents();
 
