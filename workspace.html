@@ -1656,6 +1656,106 @@
       font-size: 1rem;
     }
 
+    .gh-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .gh-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .gh-field input {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .gh-field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .gh-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .gh-list {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 10px 0;
+    }
+
+    .gh-list-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text);
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .gh-list-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .gh-list-item.active {
+      border-color: var(--accent);
+      background: #dbeafe;
+      font-weight: 600;
+    }
+
+    .gh-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+      margin-top: 6px;
+    }
+
+    .gh-status.error {
+      color: var(--danger);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     .lightbox-img {
       max-width: 92vw;
       max-height: 86vh;
@@ -1834,10 +1934,12 @@
         <button type="button" class="btn" data-add-card="link">+ Link</button>
       </div>
       <div class="toolbar-group">
+        <button type="button" class="btn" id="btnGhSync" title="Workspace manuell nach GitHub (data/) synchronisieren">GitHub Sync</button>
+        <button type="button" class="btn" id="btnGhLoad" title="Workspaces auf GitHub (data/) anzeigen und laden">GitHub Laden</button>
         <button type="button" class="btn" id="btnPdf" title="Alle Karten als PDF speichern">PDF</button>
-        <button type="button" class="btn" id="btnExport" title="Workspace als JSON exportieren">Export</button>
-        <button type="button" class="btn" id="btnImport" title="Workspace aus JSON laden">Import</button>
-        <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+        <button type="button" class="btn" id="btnExport" title="Workspace als Datei exportieren">Export</button>
+        <button type="button" class="btn" id="btnImport" title="Workspace aus Datei laden">Import</button>
+        <input type="file" id="importFileInput" accept=".wksp,.json,application/json" hidden />
         <button type="button" class="btn btn-danger" id="btnReset" title="Alle Karten löschen">Zurücksetzen</button>
       </div>
     </div>
@@ -1873,6 +1975,87 @@
   <!-- Lightbox für Bild-Karten -->
   <div class="modal-backdrop" id="lightboxModal">
     <img id="lightboxImg" class="lightbox-img" alt="Vergrößerte Ansicht" />
+  </div>
+
+  <!-- GitHub-Einstellungen Modal (Token wird lokal im Browser gespeichert) -->
+  <div class="modal-backdrop" id="ghConfigModal">
+    <div class="modal-box">
+      <h3>GitHub-Einstellungen</h3>
+      <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">
+        Hinterlege Repository und Personal Access Token (mit Repo-Schreibrechten). Das Token wird ausschließlich lokal in diesem Browser (<code>localStorage</code>) gespeichert.
+      </p>
+      <div class="gh-form">
+        <div class="gh-row-2">
+          <label class="gh-field">
+            <span>GitHub-Benutzer / Org</span>
+            <input type="text" id="ghCfgOwner" placeholder="z. B. mein-name" autocomplete="off" />
+          </label>
+          <label class="gh-field">
+            <span>Repository</span>
+            <input type="text" id="ghCfgRepo" placeholder="z. B. karten-workspaces" autocomplete="off" />
+          </label>
+        </div>
+        <div class="gh-row-2">
+          <label class="gh-field">
+            <span>Branch</span>
+            <input type="text" id="ghCfgBranch" value="main" placeholder="main" autocomplete="off" />
+          </label>
+          <label class="gh-field">
+            <span>Ordner im Repo</span>
+            <input type="text" id="ghCfgFolder" value="data" placeholder="data" autocomplete="off" />
+          </label>
+        </div>
+        <label class="gh-field">
+          <span>Personal Access Token</span>
+          <input type="password" id="ghCfgToken" placeholder="ghp_... oder github_pat_..." autocomplete="off" />
+        </label>
+      </div>
+      <div class="gh-status" id="ghCfgStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ghCfgCancel">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="ghCfgSave">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Sync Modal (fragt nach Workspace-Namen, Sync erst nach Klick) -->
+  <div class="modal-backdrop" id="ghSyncModal">
+    <div class="modal-box">
+      <h3>Mit GitHub synchronisieren</h3>
+      <p id="ghSyncRepoInfo" style="margin:0; font-size:0.8rem; color:var(--text-muted);"></p>
+      <div class="gh-form">
+        <label class="gh-field">
+          <span>Name für den Workspace</span>
+          <input type="text" id="ghSyncName" placeholder="z. B. physik-freier-fall" autocomplete="off" />
+        </label>
+      </div>
+      <div class="gh-status" id="ghSyncStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ghSyncSettings" style="margin-right:auto;">⚙ Einstellungen</button>
+        <button type="button" class="btn" id="ghSyncCancel">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="ghSyncRun">Jetzt synchronisieren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Workspaces Laden Modal (listet github/data auf) -->
+  <div class="modal-backdrop" id="ghLoadModal">
+    <div class="modal-box">
+      <h3>Workspaces auf GitHub (data/)</h3>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+        <span id="ghLoadRepoInfo" style="font-size:0.78rem; color:var(--text-muted); font-family:var(--mono);"></span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="ghLoadSettings">⚙ Einstellungen</button>
+          <button type="button" class="btn btn-sm" id="ghLoadRefresh">↻ Aktualisieren</button>
+        </div>
+      </div>
+      <div class="gh-list" id="ghLoadList"></div>
+      <div class="gh-status" id="ghLoadStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ghLoadCancel">Schließen</button>
+        <button type="button" class="btn btn-primary" id="ghLoadApply" disabled>Workspace laden</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast-Benachrichtigung -->
@@ -2065,6 +2248,7 @@
        * ========================================================================= */
       let state = {
         nextCardNum: 1,
+        workspaceName: "",
         cards: []
       };
 
@@ -2215,6 +2399,7 @@
           });
           state = {
             nextCardNum: Math.max(Number(parsed.nextCardNum) || 1, maxNum + 1),
+            workspaceName: typeof parsed.workspaceName === "string" ? parsed.workspaceName : "",
             cards: parsed.cards
           };
         } catch (_) {
@@ -6656,7 +6841,7 @@ def __calc_exec(code, idx):
       document.getElementById("btnReset").addEventListener("click", () => {
         const prev = JSON.parse(JSON.stringify(state));
         state.cards.forEach((c) => CardBus.remove("card:" + c.num));
-        state = { nextCardNum: 1, cards: [] };
+        state = { nextCardNum: 1, workspaceName: "", cards: [] };
         saveState();
         renderAllCards();
         showToast("Alle Karten wurden gelöscht.", () => {
@@ -6664,6 +6849,377 @@ def __calc_exec(code, idx):
           saveState();
           renderAllCards();
         });
+      });
+
+      /* =========================================================================
+       * 15. GITHUB-SYNCHRONISATION (LOKALES TOKEN, SYNC & WORKSPACE-AUSWAHL)
+       * ========================================================================= */
+      const GH_CONFIG_KEY = "karten_workspace_github_cfg_v1";
+
+      function loadGhConfig() {
+        const defaults = { owner: "", repo: "", branch: "main", folder: "data", token: "" };
+        try {
+          const raw = localStorage.getItem(GH_CONFIG_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return defaults;
+          return {
+            owner: String(parsed.owner || "").trim(),
+            repo: String(parsed.repo || "").trim(),
+            branch: String(parsed.branch || "main").trim() || "main",
+            folder: String(parsed.folder || "data").trim().replace(/^\/+|\/+$/g, "") || "data",
+            token: String(parsed.token || "").trim()
+          };
+        } catch (_) {
+          return defaults;
+        }
+      }
+
+      function saveGhConfig(cfg) {
+        try {
+          localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+        } catch (e) {
+          console.warn("Konnte GitHub-Konfiguration nicht speichern:", e);
+        }
+      }
+
+      function isGhConfigured(cfg) {
+        return !!(cfg.owner && cfg.repo && cfg.token);
+      }
+
+      function sanitizeWorkspaceName(name) {
+        return String(name || "")
+          .trim()
+          .replace(/\.(wksp|json)$/i, "")
+          .replace(/[\\/:*?"<>|]+/g, "_")
+          .replace(/^[\s.]+|[\s.]+$/g, "");
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || "").replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function ghContentsUrl(cfg, relPath, withRef) {
+        const encodedPath = relPath.replace(/^\/+|\/+$/g, "").split("/").map(encodeURIComponent).join("/");
+        const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+        return withRef ? `${base}?ref=${encodeURIComponent(cfg.branch)}` : base;
+      }
+
+      async function ghRequest(cfg, method, url, payload) {
+        const headers = {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+        const opts = { method, headers };
+        if (payload !== undefined) {
+          headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(payload);
+        }
+        const resp = await fetch(url, opts);
+        if (!resp.ok) {
+          let msg = `HTTP ${resp.status}`;
+          try {
+            const j = await resp.json();
+            if (j && j.message) msg = `HTTP ${resp.status}: ${j.message}`;
+          } catch (_) {}
+          const err = new Error(msg);
+          err.status = resp.status;
+          throw err;
+        }
+        return resp.status === 204 ? {} : resp.json();
+      }
+
+      async function ghListWorkspaces(cfg) {
+        try {
+          const items = await ghRequest(cfg, "GET", ghContentsUrl(cfg, cfg.folder, true));
+          if (!Array.isArray(items)) return [];
+          return items
+            .filter((it) => it && it.type === "file" && /\.(wksp|json)$/i.test(it.name || ""))
+            .map((it) => ({
+              name: it.name,
+              displayName: sanitizeWorkspaceName(it.name),
+              path: it.path || `${cfg.folder}/${it.name}`,
+              size: Number(it.size) || 0,
+              sha: it.sha || ""
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name, "de"));
+        } catch (err) {
+          if (err && err.status === 404) return [];
+          throw err;
+        }
+      }
+
+      async function ghDownloadWorkspace(cfg, relPath) {
+        const meta = await ghRequest(cfg, "GET", ghContentsUrl(cfg, relPath, true));
+        let rawText = "";
+        if (meta && meta.content && meta.encoding === "base64") {
+          rawText = base64ToUtf8(meta.content);
+        } else if (meta && meta.download_url) {
+          const r = await fetch(meta.download_url);
+          if (!r.ok) throw new Error(`Download fehlgeschlagen (HTTP ${r.status})`);
+          rawText = await r.text();
+        } else {
+          throw new Error("Dateiinhalt konnte nicht von GitHub geladen werden.");
+        }
+        const parsed = JSON.parse(rawText);
+        if (!parsed || !Array.isArray(parsed.cards)) {
+          throw new Error("Die Datei enthält keinen gültigen Karten-Workspace.");
+        }
+        return parsed;
+      }
+
+      async function ghUploadWorkspace(cfg, workspaceName, stateObj) {
+        const clean = sanitizeWorkspaceName(workspaceName);
+        if (!clean) throw new Error("Bitte einen gültigen Workspace-Namen angeben.");
+        const relPath = `${cfg.folder}/${clean}.wksp`;
+
+        let sha = null;
+        try {
+          const existing = await ghRequest(cfg, "GET", ghContentsUrl(cfg, relPath, true));
+          if (existing && existing.sha) sha = existing.sha;
+        } catch (err) {
+          if (!err || err.status !== 404) throw err;
+        }
+
+        const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+        const body = {
+          message: `Sync workspace ${clean} (${now})`,
+          content: utf8ToBase64(JSON.stringify(stateObj, null, 2)),
+          branch: cfg.branch
+        };
+        if (sha) body.sha = sha;
+
+        await ghRequest(cfg, "PUT", ghContentsUrl(cfg, relPath, false), body);
+        return relPath;
+      }
+
+      // Modal-Referenzen
+      const ghConfigModal = document.getElementById("ghConfigModal");
+      const ghCfgOwner = document.getElementById("ghCfgOwner");
+      const ghCfgRepo = document.getElementById("ghCfgRepo");
+      const ghCfgBranch = document.getElementById("ghCfgBranch");
+      const ghCfgFolder = document.getElementById("ghCfgFolder");
+      const ghCfgToken = document.getElementById("ghCfgToken");
+      const ghCfgStatus = document.getElementById("ghCfgStatus");
+      let ghCfgOnSaved = null;
+
+      function openGhConfigModal(onSaved) {
+        const cfg = loadGhConfig();
+        ghCfgOwner.value = cfg.owner;
+        ghCfgRepo.value = cfg.repo;
+        ghCfgBranch.value = cfg.branch;
+        ghCfgFolder.value = cfg.folder;
+        ghCfgToken.value = cfg.token;
+        ghCfgStatus.textContent = "";
+        ghCfgStatus.className = "gh-status";
+        ghCfgOnSaved = typeof onSaved === "function" ? onSaved : null;
+        ghConfigModal.classList.add("open");
+        setTimeout(() => (cfg.owner ? ghCfgToken : ghCfgOwner).focus(), 20);
+      }
+
+      document.getElementById("ghCfgCancel").addEventListener("click", () => {
+        ghConfigModal.classList.remove("open");
+        ghCfgOnSaved = null;
+      });
+
+      document.getElementById("ghCfgSave").addEventListener("click", () => {
+        const cfg = {
+          owner: ghCfgOwner.value.trim(),
+          repo: ghCfgRepo.value.trim(),
+          branch: ghCfgBranch.value.trim() || "main",
+          folder: ghCfgFolder.value.trim().replace(/^\/+|\/+$/g, "") || "data",
+          token: ghCfgToken.value.trim()
+        };
+        if (!isGhConfigured(cfg)) {
+          ghCfgStatus.textContent = "Bitte Benutzer, Repository und Token ausfüllen.";
+          ghCfgStatus.className = "gh-status error";
+          return;
+        }
+        saveGhConfig(cfg);
+        ghConfigModal.classList.remove("open");
+        showToast("GitHub-Einstellungen lokal gespeichert");
+        const cb = ghCfgOnSaved;
+        ghCfgOnSaved = null;
+        if (cb) cb(cfg);
+      });
+
+      // GitHub Sync Modal
+      const ghSyncModal = document.getElementById("ghSyncModal");
+      const ghSyncRepoInfo = document.getElementById("ghSyncRepoInfo");
+      const ghSyncName = document.getElementById("ghSyncName");
+      const ghSyncStatus = document.getElementById("ghSyncStatus");
+      const ghSyncRunBtn = document.getElementById("ghSyncRun");
+
+      function openGhSyncModal() {
+        const cfg = loadGhConfig();
+        if (!isGhConfigured(cfg)) {
+          openGhConfigModal(() => openGhSyncModal());
+          return;
+        }
+        ghSyncRepoInfo.textContent = `Ziel: ${cfg.owner}/${cfg.repo}/${cfg.folder}/ (Branch: ${cfg.branch})`;
+        ghSyncName.value = state.workspaceName || "mein-workspace";
+        ghSyncStatus.textContent = "";
+        ghSyncStatus.className = "gh-status";
+        ghSyncRunBtn.disabled = false;
+        ghSyncRunBtn.textContent = "Jetzt synchronisieren";
+        ghSyncModal.classList.add("open");
+        setTimeout(() => { ghSyncName.focus(); ghSyncName.select(); }, 20);
+      }
+
+      document.getElementById("btnGhSync").addEventListener("click", openGhSyncModal);
+      document.getElementById("ghSyncCancel").addEventListener("click", () => ghSyncModal.classList.remove("open"));
+      document.getElementById("ghSyncSettings").addEventListener("click", () => {
+        ghSyncModal.classList.remove("open");
+        openGhConfigModal(() => openGhSyncModal());
+      });
+
+      async function performGhSync() {
+        const cfg = loadGhConfig();
+        const clean = sanitizeWorkspaceName(ghSyncName.value);
+        if (!clean) {
+          ghSyncStatus.textContent = "Bitte einen gültigen Namen für den Workspace eingeben.";
+          ghSyncStatus.className = "gh-status error";
+          return;
+        }
+        state.workspaceName = clean;
+        saveState();
+        ghSyncRunBtn.disabled = true;
+        ghSyncRunBtn.textContent = "Synchronisiere…";
+        ghSyncStatus.textContent = `Lade ${clean}.wksp nach GitHub hoch…`;
+        ghSyncStatus.className = "gh-status";
+        try {
+          const relPath = await ghUploadWorkspace(cfg, clean, state);
+          ghSyncModal.classList.remove("open");
+          showToast(`Mit GitHub synchronisiert: ${relPath}`);
+        } catch (err) {
+          ghSyncStatus.textContent = "Sync-Fehler: " + (err.message || String(err));
+          ghSyncStatus.className = "gh-status error";
+        } finally {
+          ghSyncRunBtn.disabled = false;
+          ghSyncRunBtn.textContent = "Jetzt synchronisieren";
+        }
+      }
+
+      ghSyncRunBtn.addEventListener("click", performGhSync);
+      ghSyncName.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); performGhSync(); }
+      });
+
+      // GitHub Laden Modal (github/data auflisten & auswählen)
+      const ghLoadModal = document.getElementById("ghLoadModal");
+      const ghLoadRepoInfo = document.getElementById("ghLoadRepoInfo");
+      const ghLoadList = document.getElementById("ghLoadList");
+      const ghLoadStatus = document.getElementById("ghLoadStatus");
+      const ghLoadApplyBtn = document.getElementById("ghLoadApply");
+      let selectedGhWorkspace = null;
+
+      async function refreshGhWorkspaceList() {
+        const cfg = loadGhConfig();
+        selectedGhWorkspace = null;
+        ghLoadApplyBtn.disabled = true;
+        ghLoadRepoInfo.textContent = `${cfg.owner}/${cfg.repo}/${cfg.folder} (${cfg.branch})`;
+        ghLoadList.innerHTML = "";
+        ghLoadStatus.textContent = "Lade Workspaces aus GitHub…";
+        ghLoadStatus.className = "gh-status";
+
+        try {
+          const items = await ghListWorkspaces(cfg);
+          if (!items.length) {
+            ghLoadStatus.textContent = `Keine Workspaces im Ordner „${cfg.folder}“ gefunden.`;
+            return;
+          }
+          const curName = sanitizeWorkspaceName(state.workspaceName || "");
+          items.forEach((ws) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "gh-list-item";
+            const kb = Math.max(1, Math.ceil(ws.size / 1024));
+            const star = curName && ws.displayName === curName ? " ★" : "";
+            btn.innerHTML = `<span>📄 ${escapeHtml(ws.displayName)}${star}</span><span style="color:var(--text-muted); font-size:0.74rem;">${escapeHtml(ws.name)} · ${kb} KB</span>`;
+            btn.addEventListener("click", () => {
+              ghLoadList.querySelectorAll(".gh-list-item.active").forEach((el) => el.classList.remove("active"));
+              btn.classList.add("active");
+              selectedGhWorkspace = ws;
+              ghLoadApplyBtn.disabled = false;
+            });
+            btn.addEventListener("dblclick", () => {
+              selectedGhWorkspace = ws;
+              loadSelectedGhWorkspace();
+            });
+            ghLoadList.appendChild(btn);
+          });
+          ghLoadStatus.textContent = `${items.length} Workspace(s) in ${cfg.folder}/ gefunden.`;
+        } catch (err) {
+          ghLoadStatus.textContent = "Fehler beim Abrufen: " + (err.message || String(err));
+          ghLoadStatus.className = "gh-status error";
+        }
+      }
+
+      async function loadSelectedGhWorkspace() {
+        if (!selectedGhWorkspace) return;
+        const cfg = loadGhConfig();
+        const ws = selectedGhWorkspace;
+        ghLoadApplyBtn.disabled = true;
+        ghLoadStatus.textContent = `Lade „${ws.displayName}“ von GitHub…`;
+        ghLoadStatus.className = "gh-status";
+        try {
+          const parsed = await ghDownloadWorkspace(cfg, ws.path);
+          const prev = JSON.parse(JSON.stringify(state));
+          let maxNum = 0;
+          parsed.cards.forEach((c, idx) => {
+            if (!c.id) c.id = uid();
+            if (!Number.isInteger(c.num) || c.num <= 0) c.num = idx + 1;
+            if (c.num > maxNum) maxNum = c.num;
+          });
+          state = {
+            nextCardNum: Math.max(Number(parsed.nextCardNum) || 1, maxNum + 1),
+            workspaceName: ws.displayName,
+            cards: parsed.cards
+          };
+          saveState();
+          renderAllCards();
+          ghLoadModal.classList.remove("open");
+          showToast(`Workspace „${ws.displayName}“ von GitHub geladen`, () => {
+            state = prev;
+            saveState();
+            renderAllCards();
+          });
+        } catch (err) {
+          ghLoadStatus.textContent = "Ladefehler: " + (err.message || String(err));
+          ghLoadStatus.className = "gh-status error";
+          ghLoadApplyBtn.disabled = false;
+        }
+      }
+
+      function openGhLoadModal() {
+        const cfg = loadGhConfig();
+        if (!isGhConfigured(cfg)) {
+          openGhConfigModal(() => openGhLoadModal());
+          return;
+        }
+        ghLoadModal.classList.add("open");
+        refreshGhWorkspaceList();
+      }
+
+      document.getElementById("btnGhLoad").addEventListener("click", openGhLoadModal);
+      document.getElementById("ghLoadCancel").addEventListener("click", () => ghLoadModal.classList.remove("open"));
+      document.getElementById("ghLoadRefresh").addEventListener("click", refreshGhWorkspaceList);
+      document.getElementById("ghLoadApply").addEventListener("click", loadSelectedGhWorkspace);
+      document.getElementById("ghLoadSettings").addEventListener("click", () => {
+        ghLoadModal.classList.remove("open");
+        openGhConfigModal(() => openGhLoadModal());
       });
 
       // Start
