@@ -5843,10 +5843,16 @@ def __calc_exec(code, idx):
           syncBtn.textContent = "→ NumPy";
           syncBtn.title = "Spalten der gewählten Tabelle als colA, colB, ... laden";
 
+          const rerunBtn = document.createElement("button");
+          rerunBtn.type = "button";
+          rerunBtn.className = "btn btn-sm";
+          rerunBtn.style.marginLeft = "auto";
+          rerunBtn.textContent = "↻ Neu berechnen";
+          rerunBtn.title = "Namespace zurücksetzen und alle Ausdrücke dieser Karte der Reihe nach neu berechnen";
+
           const clearBtn = document.createElement("button");
           clearBtn.type = "button";
           clearBtn.className = "btn btn-sm";
-          clearBtn.style.marginLeft = "auto";
           clearBtn.textContent = "Leeren";
 
           const resetBtn = document.createElement("button");
@@ -5854,20 +5860,39 @@ def __calc_exec(code, idx):
           resetBtn.className = "btn btn-sm";
           resetBtn.textContent = "Reset";
 
-          tb.append(fnDd, constDd, syncSel, syncBtn, clearBtn, resetBtn);
+          tb.append(fnDd, constDd, syncSel, syncBtn, rerunBtn, clearBtn, resetBtn);
 
           const nb = document.createElement("div");
           nb.className = "calc-notebook";
 
+          const createFreshCalcNs = (py) => {
+            const ns = py.globals.get("dict")();
+            const helpers = buildPythonHelpers();
+            ns.set("__js_list_cards", helpers.list_cards);
+            ns.set("__js_get_table", helpers.get_table);
+            ns.set("__js_get_fit", helpers.get_fit);
+            py.runPython(CALC_PYTHON_INIT, { globals: ns });
+            return ns;
+          };
+
+          const loadTableIntoCalcNs = (py, ns, tableNum) => {
+            const tbl = CardBus.get("card:" + tableNum);
+            if (!tbl || !tbl.cols) return null;
+            const loadedNames = [];
+            Object.entries(tbl.cols).forEach(([colLetter, vals]) => {
+              const nums = vals.filter((v) => typeof v === "number" && Number.isFinite(v));
+              const varName = "col" + colLetter;
+              ns.set("__tmp_arr", py.toPy(nums));
+              py.runPython(`${varName} = np.array(__tmp_arr, dtype=float)`, { globals: ns });
+              loadedNames.push(varName);
+            });
+            return loadedNames;
+          };
+
           const ensureCalcNs = async () => {
             const py = await PyodideManager.ensureCalcLoaded();
             if (!calcNamespaces.has(card.id)) {
-              const ns = py.globals.get("dict")();
-              const helpers = buildPythonHelpers();
-              ns.set("__js_list_cards", helpers.list_cards);
-              ns.set("__js_get_table", helpers.get_table);
-              ns.set("__js_get_fit", helpers.get_fit);
-              py.runPython(CALC_PYTHON_INIT, { globals: ns });
+              const ns = createFreshCalcNs(py);
               // Gespeicherte Ergebnisse nach Reload wiederherstellen
               const prevVals = d.entries.filter((e) => e.type === "io" && e.hasVal);
               if (prevVals.length) {
@@ -6034,16 +6059,8 @@ def __calc_exec(code, idx):
             syncBtn.disabled = true;
             try {
               const { py, ns } = await ensureCalcNs();
-              const tbl = CardBus.get("card:" + d.syncTableNum);
-              if (!tbl || !tbl.cols) { showToast("Tabelle nicht gefunden"); return; }
-              const loadedNames = [];
-              Object.entries(tbl.cols).forEach(([colLetter, vals]) => {
-                const nums = vals.filter((v) => typeof v === "number" && Number.isFinite(v));
-                const varName = "col" + colLetter;
-                ns.set("__tmp_arr", py.toPy(nums));
-                py.runPython(`${varName} = np.array(__tmp_arr, dtype=float)`, { globals: ns });
-                loadedNames.push(varName);
-              });
+              const loadedNames = loadTableIntoCalcNs(py, ns, d.syncTableNum);
+              if (!loadedNames) { showToast("Tabelle nicht gefunden"); return; }
               d.entries.push({ type: "info", text: `Tabelle #${d.syncTableNum} synchronisiert: ${loadedNames.join(", ")}` });
               api.save();
               renderNotebook();
@@ -6051,6 +6068,96 @@ def __calc_exec(code, idx):
               showToast("Sync-Fehler: " + err.message);
             } finally {
               syncBtn.disabled = false;
+            }
+          });
+
+          rerunBtn.addEventListener("click", async () => {
+            const hasExpressions = d.entries.some((e) => e.type === "io" && String(e.code || "").trim());
+            if (!hasExpressions) {
+              showToast("Keine Ausdrücke zum Neuberechnen vorhanden.");
+              return;
+            }
+            rerunBtn.disabled = true;
+            runBtn.disabled = true;
+            syncBtn.disabled = true;
+            resetBtn.disabled = true;
+            clearBtn.disabled = true;
+            rerunBtn.textContent = "Rechnet…";
+
+            try {
+              const py = await PyodideManager.ensureCalcLoaded();
+              const old = calcNamespaces.get(card.id);
+              if (old && typeof old.destroy === "function") old.destroy();
+              const ns = createFreshCalcNs(py);
+              calcNamespaces.set(card.id, ns);
+
+              const execFn = ns.get("__calc_exec");
+              const newEntries = [];
+              let maxIdx = -1;
+              let executed = 0;
+
+              try {
+                for (const entry of d.entries) {
+                  if (entry.type === "info") {
+                    const txt = String(entry.text || "");
+                    const mSync = txt.match(/^Tabelle #(\d+) synchronisiert:/);
+                    if (mSync) {
+                      const tblNum = Number(mSync[1]);
+                      const loadedNames = loadTableIntoCalcNs(py, ns, tblNum);
+                      if (loadedNames) {
+                        newEntries.push({
+                          type: "info",
+                          text: `Tabelle #${tblNum} synchronisiert: ${loadedNames.join(", ")}`
+                        });
+                      } else {
+                        newEntries.push({
+                          type: "info",
+                          text: `Hinweis: Tabelle #${tblNum} konnte nicht neu geladen werden.`
+                        });
+                      }
+                    } else {
+                      newEntries.push(entry);
+                    }
+                  } else if (entry.type === "io") {
+                    const code = String(entry.code || "").trim();
+                    if (!code) continue;
+                    const idx = Number.isInteger(entry.idx) ? entry.idx : maxIdx + 1;
+                    if (idx > maxIdx) maxIdx = idx;
+                    const rawJson = execFn(code, idx);
+                    const res = JSON.parse(rawJson);
+                    newEntries.push({
+                      type: "io",
+                      idx,
+                      code,
+                      stdout: res.stdout || "",
+                      stderr: res.stderr || "",
+                      hasVal: !!res.hasVal,
+                      latex: res.latex || "",
+                      text: res.text || "",
+                      plots: res.plots || []
+                    });
+                    executed++;
+                  }
+                }
+              } finally {
+                if (execFn && typeof execFn.destroy === "function") execFn.destroy();
+              }
+
+              d.entries = newEntries;
+              d.nextIdx = Math.max(Number(d.nextIdx) || 0, maxIdx + 1);
+              promptLbl.textContent = `In [${d.nextIdx}]:`;
+              api.save();
+              renderNotebook();
+              showToast(`${executed} Ausdruck/Ausdrücke neu berechnet`);
+            } catch (err) {
+              showToast("Fehler bei Neuberechnung: " + (err.message || String(err)));
+            } finally {
+              rerunBtn.disabled = false;
+              runBtn.disabled = false;
+              syncBtn.disabled = false;
+              resetBtn.disabled = false;
+              clearBtn.disabled = false;
+              rerunBtn.textContent = "↻ Neu berechnen";
             }
           });
 
