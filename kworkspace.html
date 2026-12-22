@@ -113,9 +113,8 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.14s, border-color 0.14s, transform 0.08s, box-shadow 0.14s;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
       white-space: nowrap;
-      user-select: none;
     }
 
     .btn:hover:not(:disabled) {
@@ -123,19 +122,26 @@
       border-color: #94a3b8;
     }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .btn-sm {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+    }
+
+    .btn-icon {
+      padding: 4px 7px;
+      min-width: 28px;
+      justify-content: center;
     }
 
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #ffffff;
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -146,95 +152,176 @@
     .btn-danger {
       color: var(--danger);
       border-color: #fecaca;
-      background: var(--danger-soft);
+      background: #fff;
     }
 
     .btn-danger:hover:not(:disabled) {
-      background: #fee2e2;
+      background: var(--danger-soft);
       border-color: #fca5a5;
     }
 
-    .btn-sm {
-      padding: 4px 8px;
-      font-size: 0.76rem;
-    }
-
-    .btn-icon {
-      padding: 5px 7px;
-      min-width: 28px;
-      justify-content: center;
-    }
-
-    /* Dezente Pastellfarben pro Kartentyp (Buttons & Kartenköpfe) */
+    /* Dezente Pastellfarben pro Kartentyp (Kartenkopf, Sidebar & Toolbar-Buttons) */
     [data-card-type="markdown"], [data-add-card="markdown"] {
-      --type-bg: #eff6ff;
-      --type-bg-hover: #dbeafe;
-      --type-header: #f5f9ff;
-      --type-border: #bfdbfe;
-      --type-text: #1d4ed8;
+      --type-bg: #e8f1ff;
+      --type-header: #f4f8ff;
+      --type-border: #c7ddff;
+      --type-text: #1e40af;
     }
     [data-card-type="table"], [data-add-card="table"] {
-      --type-bg: #ecfdf5;
-      --type-bg-hover: #d1fae5;
-      --type-header: #f3fdf8;
-      --type-border: #a7f3d0;
-      --type-text: #047857;
+      --type-bg: #e6f7ef;
+      --type-header: #f3fbf7;
+      --type-border: #bfe8d4;
+      --type-text: #166534;
     }
     [data-card-type="chart"], [data-add-card="chart"] {
-      --type-bg: #f5f3ff;
-      --type-bg-hover: #ede9fe;
-      --type-header: #f9f7ff;
-      --type-border: #ddd6fe;
-      --type-text: #6d28d9;
+      --type-bg: #f1ebff;
+      --type-header: #f8f5ff;
+      --type-border: #d8c8ff;
+      --type-text: #5b21b6;
     }
     [data-card-type="fitdata"], [data-add-card="fitdata"] {
-      --type-bg: #fff1f2;
-      --type-bg-hover: #ffe4e6;
-      --type-header: #fff6f7;
-      --type-border: #fecdd3;
-      --type-text: #be123c;
+      --type-bg: #ffeaf0;
+      --type-header: #fff5f8;
+      --type-border: #fec9d9;
+      --type-text: #9f1239;
     }
     [data-card-type="calc"], [data-add-card="calc"] {
-      --type-bg: #fffbeb;
-      --type-bg-hover: #fef3c7;
-      --type-header: #fffdf2;
-      --type-border: #fde68a;
-      --type-text: #b45309;
+      --type-bg: #fef3db;
+      --type-header: #fffaf0;
+      --type-border: #f8dc9e;
+      --type-text: #92400e;
     }
     [data-card-type="python"], [data-add-card="python"] {
-      --type-bg: #ecfeff;
-      --type-bg-hover: #cffafe;
-      --type-header: #f3feff;
-      --type-border: #a5f3fc;
-      --type-text: #0e7490;
+      --type-bg: #e4f5f8;
+      --type-header: #f2fbfc;
+      --type-border: #bae3eb;
+      --type-text: #155e75;
     }
     [data-card-type="image"], [data-add-card="image"] {
-      --type-bg: #fdf2f8;
-      --type-bg-hover: #fce7f3;
-      --type-header: #fef7fb;
-      --type-border: #fbcfe8;
-      --type-text: #be185d;
+      --type-bg: #fcebf6;
+      --type-header: #fef5fb;
+      --type-border: #f5cbe7;
+      --type-text: #86198f;
     }
     [data-card-type="link"], [data-add-card="link"] {
-      --type-bg: #f7fee7;
-      --type-bg-hover: #ecfccb;
-      --type-header: #fafef2;
-      --type-border: #d9f99d;
-      --type-text: #4d7c0f;
+      --type-bg: #edf7e4;
+      --type-header: #f6fbf1;
+      --type-border: #cfe6b8;
+      --type-text: #3f6212;
+    }
+    [data-card-type="script"], [data-add-card="script"] {
+      --type-bg: #ffedd5;
+      --type-header: #fff7ed;
+      --type-border: #fed7aa;
+      --type-text: #9a3412;
     }
 
     .btn[data-add-card] {
       background: var(--type-bg);
       border-color: var(--type-border);
       color: var(--type-text);
+      font-weight: 600;
     }
 
     .btn[data-add-card]:hover:not(:disabled) {
-      background: var(--type-bg-hover);
-      border-color: var(--type-border);
+      filter: brightness(0.96);
+      border-color: var(--type-text);
     }
 
-    /* Main Workspace */
+    /* Main Workspace & Responsive Sidebar */
+    .app-shell {
+      width: 100%;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sidebar-count {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-list {
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text);
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .sidebar-item:hover {
+      background: var(--type-bg, var(--surface-2));
+      border-color: var(--type-border, var(--border));
+    }
+
+    .sidebar-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--type-text, var(--accent));
+      opacity: 0.75;
+    }
+
+    .sidebar-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--type-text, var(--text-muted));
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .sidebar-empty {
+      padding: 14px 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     .workspace {
       max-width: 1040px;
       margin: 22px auto 72px;
@@ -242,6 +329,41 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    /* Übersicht links nur bei ausreichend breitem Bildschirm (nicht auf Handy/Tablet) */
+    @media (min-width: 1280px) {
+      .app-shell {
+        max-width: 1340px;
+        margin: 22px auto 72px;
+        padding: 0 18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 250px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 72px;
+        max-height: calc(100vh - 96px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .workspace {
+        flex: 1;
+        min-width: 0;
+        max-width: 1040px;
+        margin: 0;
+        padding: 0;
+      }
     }
 
     .empty-state {
@@ -268,6 +390,131 @@
       transition: box-shadow 0.16s, border-color 0.16s, opacity 0.16s;
       position: relative;
       overflow: visible;
+      scroll-margin-top: 74px;
+    }
+
+    .card.card-highlight {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), var(--shadow-lg);
+      border-color: var(--accent);
+    }
+
+    /* Vollbildmodus für Karten (Markdown, Tabelle, Calc, Bild) */
+    .card.card-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card.card-fullscreen .card-header {
+      border-radius: 0;
+      flex-shrink: 0;
+    }
+
+    .card.card-fullscreen .drag-handle {
+      display: none;
+    }
+
+    .card.card-fullscreen .card-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 24px;
+    }
+
+    .card.card-fullscreen .md-editor {
+      flex: 1;
+      min-height: 55vh;
+    }
+
+    .card.card-fullscreen .sheet-scroll {
+      flex: 1;
+      overflow: auto;
+    }
+
+    .card.card-fullscreen .calc-notebook {
+      flex: 1;
+      max-height: none;
+    }
+
+    .card.card-fullscreen .img-preview-wrap {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .card.card-fullscreen .img-frame img {
+      max-width: 100% !important;
+      max-height: 75vh;
+      object-fit: contain;
+    }
+
+    .card.card-fullscreen .chart-stage {
+      flex: 1;
+      max-width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card.card-fullscreen .calc-plot-wrap {
+      max-width: 780px;
+    }
+
+    .card.card-fullscreen .chart-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+    }
+
+    .card.card-fullscreen .py-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.card-fullscreen .py-output {
+      flex: 1;
+      max-height: none;
+      font-size: 0.88rem;
+      padding: 14px 18px;
+    }
+
+    .card.card-fullscreen .py-input-area {
+      padding: 12px 18px;
+    }
+
+    .card.card-fullscreen .py-textarea {
+      min-height: 96px;
+      max-height: 40vh;
+      font-size: 0.9rem;
+    }
+
+    .card.card-fullscreen .script-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.card-fullscreen .script-editor-wrap {
+      flex: 1.4;
+      min-height: 220px;
+    }
+
+    .card.card-fullscreen .script-output {
+      flex: 1;
+      max-height: none;
     }
 
     .card.dragging {
@@ -744,10 +991,41 @@
     .chart-stage {
       position: relative;
       width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
+    }
+
+    .calc-plot-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 6px;
+    }
+
+    .calc-plot-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #334155;
+    }
+
+    .calc-plot-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .calc-plot-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
     }
 
     .chart-svg {
@@ -899,6 +1177,109 @@
 
     .py-textarea:focus {
       border-color: #60a5fa;
+    }
+
+    /* Script Editor Card */
+    .script-wrap {
+      border: 1px solid #1e293b;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .script-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 0.78rem;
+    }
+
+    .script-filename {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      width: 155px;
+      outline: none;
+    }
+
+    .script-filename:focus {
+      border-color: #60a5fa;
+    }
+
+    .script-editor-wrap {
+      display: flex;
+      background: #0f172a;
+      min-height: 210px;
+      max-height: 460px;
+      position: relative;
+    }
+
+    .script-gutter {
+      width: 44px;
+      padding: 10px 8px 10px 4px;
+      background: #0b1220;
+      color: #64748b;
+      border-right: 1px solid #1e293b;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+      flex-shrink: 0;
+    }
+
+    .script-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 210px;
+      border: none;
+      resize: vertical;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      outline: none;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .script-output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 12px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    .script-output {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      min-height: 64px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      background: #0b1220;
     }
 
     /* Calc CAS Card */
@@ -1275,6 +1656,106 @@
       font-size: 1rem;
     }
 
+    .gh-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .gh-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .gh-field input {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .gh-field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .gh-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .gh-list {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 10px 0;
+    }
+
+    .gh-list-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text);
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .gh-list-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .gh-list-item.active {
+      border-color: var(--accent);
+      background: #dbeafe;
+      font-weight: 600;
+    }
+
+    .gh-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+      margin-top: 6px;
+    }
+
+    .gh-status.error {
+      color: var(--danger);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     .lightbox-img {
       max-width: 92vw;
       max-height: 86vh;
@@ -1331,6 +1812,106 @@
       .card-body { padding: 10px 12px; }
       .link-thumb { width: 100%; max-height: 200px; }
     }
+
+    /* Druck- und PDF-Export-Layout */
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .topbar,
+      .sidebar,
+      .toast,
+      .modal-backdrop,
+      .drag-handle,
+      .card-actions,
+      .md-toolbar,
+      .sheet-toolbar,
+      .formula-bar,
+      .sheet-hint,
+      .control-grid,
+      .py-toolbar,
+      .py-input-area,
+      .script-toolbar,
+      .calc-toolbar,
+      .calc-input-row,
+      .calc-out-actions,
+      .link-input-row {
+        display: none !important;
+      }
+
+      .app-shell {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .workspace {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 12px !important;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid-page;
+        page-break-inside: avoid;
+      }
+
+      /* Auch eingeklappte Karten im PDF vollständig anzeigen */
+      .card.collapsed .card-body {
+        display: block !important;
+      }
+
+      .card.collapsed .card-header {
+        border-bottom: 1px solid var(--type-border, var(--border)) !important;
+        border-radius: var(--radius) var(--radius) 0 0 !important;
+      }
+
+      .card-header {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .card-title-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+
+      .sheet-scroll {
+        overflow: visible !important;
+        border-color: #94a3b8 !important;
+      }
+
+      .sheet-table {
+        min-width: 0 !important;
+        font-size: 0.78rem !important;
+      }
+
+      .py-output,
+      .script-output,
+      .script-editor-wrap,
+      .calc-notebook {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      .chart-svg {
+        max-height: 320px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1348,20 +1929,33 @@
         <button type="button" class="btn" data-add-card="fitdata">+ FitData</button>
         <button type="button" class="btn" data-add-card="calc">+ Calc</button>
         <button type="button" class="btn" data-add-card="python">+ Python</button>
+        <button type="button" class="btn" data-add-card="script">+ Script</button>
         <button type="button" class="btn" data-add-card="image">+ Bild</button>
         <button type="button" class="btn" data-add-card="link">+ Link</button>
       </div>
       <div class="toolbar-group">
-        <button type="button" class="btn btn-sm" id="btnExport">Export</button>
-        <button type="button" class="btn btn-sm" id="btnImport">Import</button>
-        <button type="button" class="btn btn-sm btn-danger" id="btnReset">Zurücksetzen</button>
-        <input type="file" id="importFileInput" accept="application/json" hidden />
+        <button type="button" class="btn" id="btnGhSync" title="Workspace manuell nach GitHub (data/) synchronisieren">GitHub Sync</button>
+        <button type="button" class="btn" id="btnGhLoad" title="Workspaces auf GitHub (data/) anzeigen und laden">GitHub Laden</button>
+        <button type="button" class="btn" id="btnPdf" title="Alle Karten als PDF speichern">PDF</button>
+        <button type="button" class="btn" id="btnExport" title="Workspace als Datei exportieren">Export</button>
+        <button type="button" class="btn" id="btnImport" title="Workspace aus Datei laden">Import</button>
+        <input type="file" id="importFileInput" accept=".wksp,.json,application/json" hidden />
+        <button type="button" class="btn btn-danger" id="btnReset" title="Alle Karten löschen">Zurücksetzen</button>
       </div>
     </div>
   </header>
 
-  <!-- Karten-Container -->
-  <main class="workspace" id="workspace"></main>
+  <!-- Karten-Container mit responsiver Übersicht links -->
+  <div class="app-shell">
+    <aside class="sidebar" id="cardSidebar" aria-label="Karten-Übersicht">
+      <div class="sidebar-header">
+        <span>Karten-Übersicht</span>
+        <span class="sidebar-count" id="sidebarCount">0</span>
+      </div>
+      <nav class="sidebar-list" id="sidebarList"></nav>
+    </aside>
+    <main class="workspace" id="workspace"></main>
+  </div>
 
   <!-- Einfüge-Modal (Fallback für blockierte Zwischenablage) -->
   <div class="modal-backdrop" id="pasteModal">
@@ -1381,6 +1975,87 @@
   <!-- Lightbox für Bild-Karten -->
   <div class="modal-backdrop" id="lightboxModal">
     <img id="lightboxImg" class="lightbox-img" alt="Vergrößerte Ansicht" />
+  </div>
+
+  <!-- GitHub-Einstellungen Modal (Token wird lokal im Browser gespeichert) -->
+  <div class="modal-backdrop" id="ghConfigModal">
+    <div class="modal-box">
+      <h3>GitHub-Einstellungen</h3>
+      <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">
+        Hinterlege Repository und Personal Access Token (mit Repo-Schreibrechten). Das Token wird ausschließlich lokal in diesem Browser (<code>localStorage</code>) gespeichert.
+      </p>
+      <div class="gh-form">
+        <div class="gh-row-2">
+          <label class="gh-field">
+            <span>GitHub-Benutzer / Org</span>
+            <input type="text" id="ghCfgOwner" placeholder="z. B. mein-name" autocomplete="off" />
+          </label>
+          <label class="gh-field">
+            <span>Repository</span>
+            <input type="text" id="ghCfgRepo" placeholder="z. B. karten-workspaces" autocomplete="off" />
+          </label>
+        </div>
+        <div class="gh-row-2">
+          <label class="gh-field">
+            <span>Branch</span>
+            <input type="text" id="ghCfgBranch" value="main" placeholder="main" autocomplete="off" />
+          </label>
+          <label class="gh-field">
+            <span>Ordner im Repo</span>
+            <input type="text" id="ghCfgFolder" value="data" placeholder="data" autocomplete="off" />
+          </label>
+        </div>
+        <label class="gh-field">
+          <span>Personal Access Token</span>
+          <input type="password" id="ghCfgToken" placeholder="ghp_... oder github_pat_..." autocomplete="off" />
+        </label>
+      </div>
+      <div class="gh-status" id="ghCfgStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ghCfgCancel">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="ghCfgSave">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Sync Modal (fragt nach Workspace-Namen, Sync erst nach Klick) -->
+  <div class="modal-backdrop" id="ghSyncModal">
+    <div class="modal-box">
+      <h3>Mit GitHub synchronisieren</h3>
+      <p id="ghSyncRepoInfo" style="margin:0; font-size:0.8rem; color:var(--text-muted);"></p>
+      <div class="gh-form">
+        <label class="gh-field">
+          <span>Name für den Workspace</span>
+          <input type="text" id="ghSyncName" placeholder="z. B. physik-freier-fall" autocomplete="off" />
+        </label>
+      </div>
+      <div class="gh-status" id="ghSyncStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ghSyncSettings" style="margin-right:auto;">⚙ Einstellungen</button>
+        <button type="button" class="btn" id="ghSyncCancel">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="ghSyncRun">Jetzt synchronisieren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Workspaces Laden Modal (listet github/data auf) -->
+  <div class="modal-backdrop" id="ghLoadModal">
+    <div class="modal-box">
+      <h3>Workspaces auf GitHub (data/)</h3>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px;">
+        <span id="ghLoadRepoInfo" style="font-size:0.78rem; color:var(--text-muted); font-family:var(--mono);"></span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="ghLoadSettings">⚙ Einstellungen</button>
+          <button type="button" class="btn btn-sm" id="ghLoadRefresh">↻ Aktualisieren</button>
+        </div>
+      </div>
+      <div class="gh-list" id="ghLoadList"></div>
+      <div class="gh-status" id="ghLoadStatus"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ghLoadCancel">Schließen</button>
+        <button type="button" class="btn btn-primary" id="ghLoadApply" disabled>Workspace laden</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast-Benachrichtigung -->
@@ -1573,6 +2248,7 @@
        * ========================================================================= */
       let state = {
         nextCardNum: 1,
+        workspaceName: "",
         cards: []
       };
 
@@ -1723,6 +2399,7 @@
           });
           state = {
             nextCardNum: Math.max(Number(parsed.nextCardNum) || 1, maxNum + 1),
+            workspaceName: typeof parsed.workspaceName === "string" ? parsed.workspaceName : "",
             cards: parsed.cards
           };
         } catch (_) {
@@ -1927,7 +2604,7 @@
       CardRegistry.register("markdown", {
         label: "Markdown",
         defaultTitle: "Notiz",
-        defaultData: () => ({ text: "## Neue Notiz\n\nDoppelklick zum Bearbeiten. Formeln wie $E = m c^2$ werden direkt gerendert." }),
+        defaultData: () => ({ text: "" }),
         getBusPayload(card) {
           return { text: card.data.text || "" };
         },
@@ -1977,6 +2654,17 @@
             api.save();
           };
 
+          const insertAtCursor = (snippet) => {
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+            ta.focus();
+            const pos = start + snippet.length;
+            ta.setSelectionRange(pos, pos);
+            card.data.text = ta.value;
+            api.save();
+          };
+
           const tools = [
             { lbl: "B", fn: () => wrapSel("**", "**", "Fett") },
             { lbl: "I", fn: () => wrapSel("*", "*", "Kursiv") },
@@ -2001,6 +2689,75 @@
             b.addEventListener("click", t.fn);
             toolbar.appendChild(b);
           });
+
+          // Button "Log": aktuelles Datum und Uhrzeit einfügen
+          const logBtn = document.createElement("button");
+          logBtn.type = "button";
+          logBtn.className = "btn btn-sm";
+          logBtn.textContent = "Log";
+          logBtn.title = "Aktuelles Datum und Uhrzeit einfügen";
+          logBtn.addEventListener("click", () => {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            const stamp = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            insertAtCursor(`**${stamp}** `);
+          });
+          toolbar.appendChild(logBtn);
+
+          // Button "Location": aktuelle GPS-Koordinaten abrufen und einfügen
+          const locBtn = document.createElement("button");
+          locBtn.type = "button";
+          locBtn.className = "btn btn-sm";
+          locBtn.textContent = "Location";
+          locBtn.title = "Aktuelle GPS-Koordinaten einfügen";
+          locBtn.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+              showToast("Geolocation wird von diesem Browser nicht unterstützt.");
+              return;
+            }
+            locBtn.disabled = true;
+            locBtn.textContent = "Location…";
+
+            const finishSuccess = (pos, approx) => {
+              const lat = pos.coords.latitude.toFixed(6);
+              const lon = pos.coords.longitude.toFixed(6);
+              const link = `[${lat}, ${lon}](https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon})`;
+              insertAtCursor(`GPS: ${link} `);
+              locBtn.disabled = false;
+              locBtn.textContent = "Location";
+              showToast(approx ? "Standort (Standard-Genauigkeit) eingefügt" : "GPS-Koordinaten eingefügt");
+            };
+
+            const finishError = (err) => {
+              locBtn.disabled = false;
+              locBtn.textContent = "Location";
+              const msgs = {
+                1: "Standortzugriff wurde verweigert.",
+                2: "Standort ist aktuell nicht verfügbar.",
+                3: "Zeitüberschreitung bei der Standortabfrage (evtl. Ortungsdienste prüfen)."
+              };
+              showToast(msgs[err.code] || "Standort konnte nicht ermittelt werden.");
+            };
+
+            // Stufe 1: Hohe Genauigkeit (mit Cache bis 60 Sek.), bei Timeout/Fehler automatischer Fallback
+            navigator.geolocation.getCurrentPosition(
+              (pos) => finishSuccess(pos, false),
+              (err) => {
+                if (err.code === 1) {
+                  finishError(err);
+                  return;
+                }
+                // Stufe 2: Netzwerk-/Standard-Ortung (schneller in Innenräumen und am Desktop)
+                navigator.geolocation.getCurrentPosition(
+                  (pos) => finishSuccess(pos, true),
+                  finishError,
+                  { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+                );
+              },
+              { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+            );
+          });
+          toolbar.appendChild(locBtn);
 
           const doneBtn = document.createElement("button");
           doneBtn.type = "button";
@@ -4226,517 +4983,796 @@ def get_fit(card_num):
       });
 
       /* =========================================================================
-       * 11. KARTENTYP "calc" (SYMPY + NUMPY CAS MIT _, __, ___ & OUT[N])
+       * 10b. KARTENTYP "script" (PYTHON-SCRIPT-EDITOR MIT LADEN, SPEICHERN, RUN)
        * ========================================================================= */
+      CardRegistry.register("script", {
+        label: "Script",
+        defaultTitle: "Python-Script",
+        defaultData: () => ({
+          filename: "script.py",
+          code:
+            "# Python-Script\n" +
+            "# Verfügbare CardBus-Helfer: list_cards(), get_table(nr), get_fit(nr)\n\n" +
+            "print('Hallo aus dem Python-Script!')\n" +
+            "for c in list_cards():\n" +
+            "    print(f\"  #{c['num']} [{c['type']}] {c['title']}\")\n",
+          outputs: [
+            { type: "info", text: "Bereit. Klicke auf „▶ Run“ oder drücke Strg+Enter, um das Script auszuführen." }
+          ]
+        }),
+        getBusPayload(card) {
+          return {
+            filename: card.data.filename || "script.py",
+            code: card.data.code || ""
+          };
+        },
+        render(card, container, api) {
+          const d = card.data;
+          if (typeof d.filename !== "string" || !d.filename.trim()) d.filename = "script.py";
+          if (typeof d.code !== "string") d.code = "";
+          if (!Array.isArray(d.outputs)) d.outputs = [];
+          container.innerHTML = "";
+
+          const wrap = document.createElement("div");
+          wrap.className = "script-wrap";
+
+          // Obere Script-Toolbar
+          const tb = document.createElement("div");
+          tb.className = "script-toolbar";
+
+          const runBtn = document.createElement("button");
+          runBtn.type = "button";
+          runBtn.className = "btn btn-sm btn-primary";
+          runBtn.textContent = "▶ Run";
+          runBtn.title = "Python-Script ausführen (Strg+Enter)";
+
+          const fileNameInp = document.createElement("input");
+          fileNameInp.type = "text";
+          fileNameInp.className = "script-filename";
+          fileNameInp.value = d.filename;
+          fileNameInp.placeholder = "script.py";
+          fileNameInp.title = "Dateiname zum Speichern";
+          fileNameInp.addEventListener("input", () => {
+            d.filename = fileNameInp.value;
+            api.save();
+          });
+
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = ".py,.txt,text/x-python,text/plain";
+          fileInput.hidden = true;
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "btn btn-sm";
+          loadBtn.textContent = "Laden (.py)";
+          loadBtn.title = "Lokale Python-Datei laden";
+          loadBtn.addEventListener("click", () => fileInput.click());
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn btn-sm";
+          saveBtn.textContent = "Speichern (.py)";
+          saveBtn.title = "Python-Script lokal als .py-Datei speichern";
+
+          const statusEl = document.createElement("span");
+          statusEl.className = "py-status";
+          statusEl.style.marginLeft = "auto";
+          const dot = document.createElement("span");
+          dot.className = "status-dot";
+          const statusTxt = document.createElement("span");
+          statusEl.append(dot, statusTxt);
+
+          const updateStatus = (st) => {
+            if (st === "loading" || st === "calc-loading") {
+              dot.className = "status-dot loading";
+              statusTxt.textContent = "Pyodide wird geladen...";
+            } else if (st === "ready" || st === "calc-ready") {
+              dot.className = "status-dot ready";
+              statusTxt.textContent = "Pyodide bereit";
+            } else if (st === "error") {
+              dot.className = "status-dot error";
+              statusTxt.textContent = "Ladefehler";
+            } else {
+              dot.className = "status-dot";
+              statusTxt.textContent = "Bereit (Lazy-Load)";
+            }
+          };
+          updateStatus(PyodideManager.getStatus());
+          PyodideManager.onStatus(updateStatus);
+
+          tb.append(runBtn, fileNameInp, loadBtn, fileInput, saveBtn, statusEl);
+
+          // Code-Editor mit Zeilennummern
+          const edWrap = document.createElement("div");
+          edWrap.className = "script-editor-wrap";
+
+          const gutter = document.createElement("div");
+          gutter.className = "script-gutter";
+
+          const editor = document.createElement("textarea");
+          editor.className = "script-editor";
+          editor.spellcheck = false;
+          editor.value = d.code;
+          editor.placeholder = "# Python-Programm hier schreiben...";
+
+          const updateGutter = () => {
+            const lineCount = Math.max(1, editor.value.split("\n").length);
+            const nums = [];
+            for (let i = 1; i <= lineCount; i++) nums.push(i);
+            gutter.textContent = nums.join("\n");
+            gutter.scrollTop = editor.scrollTop;
+          };
+          updateGutter();
+
+          editor.addEventListener("input", () => {
+            d.code = editor.value;
+            updateGutter();
+            api.save();
+            api.publish();
+          });
+
+          editor.addEventListener("scroll", () => {
+            gutter.scrollTop = editor.scrollTop;
+          });
+
+          editor.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              runScript();
+            } else if (e.key === "Tab") {
+              e.preventDefault();
+              const s = editor.selectionStart;
+              const end = editor.selectionEnd;
+              editor.value = editor.value.slice(0, s) + "    " + editor.value.slice(end);
+              editor.setSelectionRange(s + 4, s + 4);
+              d.code = editor.value;
+              updateGutter();
+              api.save();
+            }
+          });
+
+          edWrap.append(gutter, editor);
+
+          // Ausgabebereich
+          const outHdr = document.createElement("div");
+          outHdr.className = "script-output-header";
+          const outTitle = document.createElement("span");
+          outTitle.textContent = "Ausgabe";
+          const clearOutBtn = document.createElement("button");
+          clearOutBtn.type = "button";
+          clearOutBtn.className = "btn btn-sm";
+          clearOutBtn.textContent = "Leeren";
+          outHdr.append(outTitle, clearOutBtn);
+
+          const outBox = document.createElement("div");
+          outBox.className = "script-output";
+
+          const renderOutputs = () => {
+            outBox.innerHTML = "";
+            if (!d.outputs.length) {
+              const empty = document.createElement("div");
+              empty.className = "py-line-info";
+              empty.textContent = "Keine Ausgabe.";
+              outBox.appendChild(empty);
+              return;
+            }
+            d.outputs.forEach((item) => {
+              const div = document.createElement("div");
+              if (item.type === "err") div.className = "py-line-err";
+              else if (item.type === "info") div.className = "py-line-info";
+              else div.className = "py-line-out";
+              div.textContent = item.text;
+              outBox.appendChild(div);
+            });
+            outBox.scrollTop = outBox.scrollHeight;
+          };
+          renderOutputs();
+
+          // Laden einer lokalen .py-Datei
+          fileInput.addEventListener("change", () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              d.filename = file.name || "script.py";
+              d.code = String(reader.result || "");
+              fileNameInp.value = d.filename;
+              editor.value = d.code;
+              updateGutter();
+              api.save();
+              api.publish();
+              showToast(`Script „${d.filename}“ geladen`);
+            };
+            reader.readAsText(file);
+            fileInput.value = "";
+          });
+
+          // Lokales Speichern als .py-Datei
+          saveBtn.addEventListener("click", () => {
+            let fname = (fileNameInp.value || "script.py").trim();
+            if (!fname) fname = "script.py";
+            if (!fname.toLowerCase().endsWith(".py")) fname += ".py";
+            d.filename = fname;
+            fileNameInp.value = fname;
+            api.save();
+
+            const blob = new Blob([editor.value], { type: "text/x-python;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fname;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Script als „${fname}“ gespeichert`);
+          });
+
+          clearOutBtn.addEventListener("click", () => {
+            d.outputs = [];
+            api.save();
+            renderOutputs();
+          });
+
+          // Ausführung über Pyodide
+          const runScript = async () => {
+            const code = editor.value;
+            if (!code.trim()) {
+              showToast("Das Script ist leer.");
+              return;
+            }
+            runBtn.disabled = true;
+            runBtn.textContent = "Läuft…";
+            d.outputs = [{ type: "info", text: `Starte ${d.filename || "script.py"}…` }];
+            renderOutputs();
+
+            const t0 = performance.now();
+            let ns = null;
+            try {
+              const py = await PyodideManager.ensureLoaded();
+              // Optional benötigte Pyodide-Pakete (z. B. numpy, sympy) automatisch nachladen
+              try {
+                await py.loadPackagesFromImports(code);
+              } catch (_) {}
+
+              ns = py.globals.get("dict")();
+              const helpers = buildPythonHelpers();
+              ns.set("__js_list_cards", helpers.list_cards);
+              ns.set("__js_get_table", helpers.get_table);
+              ns.set("__js_get_fit", helpers.get_fit);
+              py.runPython(PY_INIT_CODE, { globals: ns });
+
+              const outBuf = [];
+              const errBuf = [];
+              py.setStdout({ batched: (m) => outBuf.push(m) });
+              py.setStderr({ batched: (m) => errBuf.push(m) });
+
+              await py.runPythonAsync(code, { globals: ns });
+
+              const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+              d.outputs = [];
+              if (outBuf.length) d.outputs.push({ type: "out", text: outBuf.join("\n") });
+              if (errBuf.length) d.outputs.push({ type: "err", text: errBuf.join("\n") });
+              d.outputs.push({ type: "info", text: `✓ Beendet in ${elapsed} s` });
+            } catch (err) {
+              d.outputs = [{ type: "err", text: String(err) }];
+            } finally {
+              if (ns && typeof ns.destroy === "function") ns.destroy();
+              runBtn.disabled = false;
+              runBtn.textContent = "▶ Run";
+              api.save();
+              renderOutputs();
+            }
+          };
+
+          runBtn.addEventListener("click", runScript);
+
+          wrap.append(tb, edWrap, outHdr, outBox);
+          container.appendChild(wrap);
+        }
+      });
+
+      /* =========================================================================
+       * 11. KARTENTYP "calc" (CALC CAS MIT SYMPY, NUMPY, _, __, ___, GRAPH)
+       * ========================================================================= */
+      const calcNamespaces = new Map();
+      const calcHistIdx = new Map();
+
+      const CALC_FUNCTIONS = [
+        { label: "Ableiten", code: "diff(x**3, x)" },
+        { label: "Integrieren", code: "integrate(x**2, x)" },
+        { label: "Best. Integral", code: "integrate(sin(x), (x, 0, pi))" },
+        { label: "Lösen", code: "solve(x**2 - 4, x)" },
+        { label: "Nullstellen", code: "null(x**2 - 5*x + 6)" },
+        { label: "Extrempunkte", code: "extrem(x**3 - 3*x)" },
+        { label: "Kurvendiskussion", code: "kurvendiskussion(x**3 - 3*x)" },
+        { label: "Graph zeichnen", code: "graph(x**2 - 2, -4, 4)" },
+        { label: "Mehrere Graphen", code: "graph([sin(x), cos(x)], -6, 6)" },
+        { label: "Wertetabelle", code: "tab(x**2, 0, 5, 1)" },
+        { label: "Numerisch N()", code: "N(_)" },
+        { label: "Vereinfachen", code: "simplify(_)" },
+        { label: "Ausmultiplizieren", code: "expand((x + 1)**3)" },
+        { label: "Faktorisieren", code: "factor(x**2 - 1)" },
+        { label: "LGS 2×2", code: "linGs2(1, 1, 5, 2, -1, 1)" },
+        { label: "LGS 3×3", code: "linGs3(1,1,1,6, 2,-1,1,3, 1,2,-1,2)" },
+        { label: "Polynom-Fit", code: "fit(colA, colB, 2)" },
+        { label: "Daten + Graph", code: "compdata(colA, colB, 0.5*_g*x**2)" },
+        { label: "Hilfe", code: "help()" }
+      ];
+
+      const CALC_CONSTANTS = [
+        { name: "_g", desc: "Fallbeschleunigung 9.81 m/s²" },
+        { name: "_c", desc: "Lichtgeschwindigkeit 2.9979e8 m/s" },
+        { name: "_h", desc: "Planck-Konstante 6.626e-34 Js" },
+        { name: "_e", desc: "Elementarladung 1.602e-19 C" },
+        { name: "_k", desc: "Boltzmann-Konstante 1.381e-23 J/K" },
+        { name: "_NA", desc: "Avogadro-Konstante 6.022e23 1/mol" },
+        { name: "_G", desc: "Gravitationskonstante 6.674e-11" },
+        { name: "_eps0", desc: "Elektr. Feldkonstante 8.854e-12" },
+        { name: "_mu0", desc: "Magn. Feldkonstante 4π·10⁻⁷" },
+        { name: "_F", desc: "Faraday-Konstante 96485.3 C/mol" },
+        { name: "_a0", desc: "Bohrscher Radius 5.292e-11 m" },
+        { name: "_amu", desc: "Atomare Masseneinheit 1.661e-27 kg" },
+        { name: "_T0", desc: "Absoluter Nullpunkt 273.15 K" }
+      ];
+
       const CALC_PYTHON_INIT = `
-from sympy import *
+import json, math, io, sys, ast
 import numpy as np
-import json as _json
+import sympy as sp
+from sympy import *
 
 x, y, z, t = symbols('x y z t')
 k, m, n = symbols('k m n', integer=True)
-f, g, h = map(Function, 'fgh')
+f, g, h = symbols('f g h', cls=Function)
 
 # Physikalische Konstanten
-_T0 = -273.15
-_amu = 1.660538782e-27
-_NA = 6.02214179e23
-_a0 = 5.2917720859e-11
-_k = 1.3806505e-23
-_e = 1.602176487e-19
-_g = 9.810
-_F = 96485.3399
-_eps0 = 8.85418781762e-12
-_mu0 = 12.566370614e-7
-_G = 6.67428e-11
-_c = 2.99792458e8
-_h = 6.62606896e-34
+_g = Float('9.81')
+_c = Float('299792458')
+_h = Float('6.62607015e-34')
+_e = Float('1.602176634e-19')
+_k = Float('1.380649e-23')
+_NA = Float('6.02214076e23')
+_G = Float('6.67430e-11')
+_eps0 = Float('8.8541878128e-12')
+_mu0 = Float('1.25663706212e-6')
+_F = Float('96485.33212')
+_a0 = Float('5.29177210903e-11')
+_amu = Float('1.66053906660e-27')
+_T0 = Float('273.15')
 
-hin = {}
 out = {}
-ans = 0
-_ = 0
-__ = 0
-___ = 0
+hin = {}
+_ = None
+__ = None
+___ = None
+__calc_plots = []
 
 def list_cards():
     return __js_list_cards().to_py()
 
 def get_table(card_num):
-    raw = __js_get_table(card_num).to_py()
-    cols_np = {}
-    for col_key, vals in raw['cols'].items():
-        nums = [float(v) for v in vals if isinstance(v, (int, float))]
-        cols_np[col_key] = np.array(nums, dtype=float)
-    raw['np'] = cols_np
-    return raw
+    return __js_get_table(card_num).to_py()
 
 def get_fit(card_num):
     return __js_get_fit(card_num).to_py()
 
 def help():
-    txt = """=== Calc CAS-Hilfe (SymPy + NumPy) ===
-Symbole: x, y, z, t | Indizes: k, m, n | Funktionen: f, g, h
-Letzte 3 Ergebnisse: _ (letztes), __ (vorletztes), ___ (vorvorletztes)
-Weitere Referenzen:  ans, # (nicht am Zeilenanfang), out[n], hin[n]
+    print("Calc CAS – Befehle:")
+    print("  Symbole: x, y, z, t, k, m, n | Funktionen: f, g, h")
+    print("  Letzte Ergebnisse: _, __, ___ sowie out[n]")
+    print("  Auswerten: val(f, 3) oder val(expr, {x: 3})")
+    print("  Analysis: diff(expr, x), integrate(expr, x), solve(eq, x), null(expr), extrem(expr), kurvendiskussion(expr)")
+    print("  LGS: linGs2(a1,b1,c1, a2,b2,c2), linGs3(...)")
+    print("  Tabellen & Plots: tab(expr, a, b, step), graph([f, g], -3, 3), compdata(xs, ys, expr), fit(xs, ys, deg)")
+    print("  CardBus: list_cards(), get_table(nr), get_fit(nr)")
+    return None
 
-Spezialfunktionen:
-  val(fx, wert)               - Funktionswert f(wert) numerisch
-  null(fx)                    - Nullstellen von f(x)
-  extrem(fx)                  - Extremstellen inkl. Art (Max/Min/Sattel)
-  kurvendiskussion(fx)        - Vollständige Kurvendiskussion
-  linGs2(eq1, eq2)            - Lineares 2x2-System in x, y
-  linGs3(eq1, eq2, eq3)       - Lineares 3x3-System in x, y, z
-  tab(fx, von, bis, step)     - Wertetabelle
-  graph(fx, xvon=-5, xbis=5)  - Inline-SVG-Funktionsgraph
-  compdata(xw, yw, fx)        - Datenpunkte + Funktionskurve als SVG
-  fit(xw, yw, deg=1)          - Polynomfit (SymPy-Polynom)
-  history()                   - Bisherige Ein- und Ausgaben
-  list_cards(), get_table(nr), get_fit(nr) - CardBus-Zugriff
+def val(expr, subs_val=None, var=x):
+    if subs_val is None:
+        return N(expr)
+    if isinstance(subs_val, dict):
+        return N(sympify(expr).subs(subs_val))
+    if isinstance(subs_val, (list, tuple)) and len(subs_val) > 0 and isinstance(subs_val[0], (list, tuple)):
+        return N(sympify(expr).subs(subs_val))
+    if callable(expr) and not isinstance(expr, sp.Basic):
+        if isinstance(subs_val, (list, tuple)):
+            return N(expr(*subs_val))
+        return N(expr(subs_val))
+    if isinstance(expr, sp.Lambda):
+        if isinstance(subs_val, (list, tuple)):
+            return N(expr(*subs_val))
+        return N(expr(subs_val))
+    e = sympify(expr)
+    target = var
+    if target not in e.free_symbols and len(e.free_symbols) == 1:
+        target = next(iter(e.free_symbols))
+    return N(e.subs(target, subs_val))
 
-Konstanten:
-  _g=9.81, _c=2.998e8, _h=6.626e-34, _e=1.602e-19, _k=1.381e-23,
-  _NA=6.022e23, _G=6.674e-11, _eps0=8.854e-12, _mu0=1.257e-6,
-  _F=96485.34, _a0=5.292e-11, _amu=1.661e-27, _T0=-273.15"""
-    print(txt)
+def null(expr, var=x):
+    return solve(Eq(expr, 0), var)
 
-def val(fx, wert):
-    expr = sympify(fx)
-    sym = list(expr.free_symbols)[0] if expr.free_symbols else x
-    return N(expr.subs(sym, wert))
-
-def null(fx):
-    return solve(sympify(fx), x)
-
-def extrem(fx):
-    expr = sympify(fx)
-    df = diff(expr, x)
-    d2f = diff(df, x)
-    crit = solve(df, x)
+def extrem(expr, var=x):
+    d1 = diff(expr, var)
+    d2 = diff(d1, var)
+    crit = solve(Eq(d1, 0), var)
     res = []
     for c in crit:
-        yv = expr.subs(x, c)
-        curv = d2f.subs(x, c)
-        art = "Sattel/unklar"
-        try:
-            cv = complex(N(curv))
-            if abs(cv.imag) < 1e-9:
-                if cv.real > 0: art = "Minimum"
-                elif cv.real < 0: art = "Maximum"
-        except Exception:
-            pass
-        res.append((c, yv, art))
+        yv = simplify(expr.subs(var, c))
+        c2 = d2.subs(var, c)
+        kind = "Min" if (c2.is_real and c2 > 0) else ("Max" if (c2.is_real and c2 < 0) else "Sattel/Unklar")
+        res.append((c, yv, kind))
     return res
 
-def kurvendiskussion(fx):
-    expr = sympify(fx)
-    print("Funktion:    f(x)   =", expr)
-    print("1. Ableitung f'(x)  =", diff(expr, x))
-    print("2. Ableitung f''(x) =", diff(expr, x, 2))
-    print("Nullstellen:        ", null(expr))
-    print("Extremstellen:      ", extrem(expr))
-    print("Wendestellen:       ", solve(diff(expr, x, 2), x))
+def kurvendiskussion(expr, var=x):
+    d1 = diff(expr, var)
+    d2 = diff(d1, var)
+    print("f(x)  =", expr)
+    print("f'(x) =", d1)
+    print("f''(x)=", d2)
+    print("Nullstellen:", null(expr, var))
+    print("Extrema:    ", extrem(expr, var))
+    print("Wendestellen:", solve(Eq(d2, 0), var))
+    return None
 
-def linGs2(eq1, eq2):
-    return solve([sympify(eq1), sympify(eq2)], (x, y))
+def linGs2(a1, b1, c1, a2, b2, c2):
+    return solve([Eq(a1*x + b1*y, c1), Eq(a2*x + b2*y, c2)], (x, y))
 
-def linGs3(eq1, eq2, eq3):
-    return solve([sympify(eq1), sympify(eq2), sympify(eq3)], (x, y, z))
+def linGs3(a1, b1, c1, d1, a2, b2, c2, d2, a3, b3, c3, d3):
+    return solve([
+        Eq(a1*x + b1*y + c1*z, d1),
+        Eq(a2*x + b2*y + c2*z, d2),
+        Eq(a3*x + b3*y + c3*z, d3)
+    ], (x, y, z))
 
-def tab(fx, von=-5, bis=5, step=1):
-    expr = sympify(fx)
-    xs = np.arange(float(von), float(bis) + float(step) * 0.5, float(step))
-    print(f"{'x':>10} | {'f(x)':>14}")
-    print("-" * 27)
-    for xv in xs:
-        try:
-            yv = float(N(expr.subs(x, xv)))
-            print(f"{xv:10.4g} | {yv:14.6g}")
-        except Exception:
-            print(f"{xv:10.4g} | {'undef':>14}")
+def tab(expr, start=0, stop=5, step=1, var=x):
+    cur = float(start)
+    end = float(stop)
+    st = float(step)
+    if st <= 0:
+        raise ValueError("step muss > 0 sein")
+    print(f"{str(var):>10} | f({var})")
+    print("-" * 26)
+    while cur <= end + 1e-12:
+        yv = N(expr.subs(var, cur))
+        print(f"{cur:10.4g} | {yv}")
+        cur += st
+    return None
 
-def _eval_curve(expr, sym, xs):
-    ys = []
-    fn = None
-    try:
-        fn = lambdify(sym, expr, 'numpy')
-    except Exception:
-        fn = None
-    for xv in xs:
-        val_y = None
-        if fn is not None:
+def _eval_curve(expr, xs, var=x):
+    if callable(expr) and not isinstance(expr, sp.Basic):
+        ys = []
+        for xv in xs:
             try:
-                raw = fn(float(xv))
-                if isinstance(raw, complex) or isinstance(raw, np.complexfloating):
-                    if abs(raw.imag) < 1e-9:
-                        val_y = float(raw.real)
+                v = complex(expr(xv))
+                if abs(v.imag) < 1e-9 and math.isfinite(v.real):
+                    ys.append(float(v.real))
                 else:
-                    val_y = float(raw)
+                    ys.append(None)
             except Exception:
-                val_y = None
-        if val_y is None:
+                ys.append(None)
+        return ys
+    if isinstance(expr, sp.Lambda):
+        e = expr(var)
+    else:
+        e = sympify(expr)
+    target = var
+    if target not in e.free_symbols and len(e.free_symbols) == 1:
+        target = next(iter(e.free_symbols))
+    ys = []
+    try:
+        fn = lambdify(target, e, modules=["numpy", "math"])
+        arr = fn(np.array(xs, dtype=float))
+        if np.ndim(arr) == 0:
+            arr = np.full(len(xs), float(arr))
+        for v in arr:
+            fv = float(np.real(v)) if np.isreal(v) else float("nan")
+            ys.append(fv if math.isfinite(fv) else None)
+        return ys
+    except Exception:
+        for xv in xs:
             try:
-                raw_s = complex(N(expr.subs(sym, float(xv))))
-                if abs(raw_s.imag) < 1e-9:
-                    val_y = float(raw_s.real)
+                v = complex(N(e.subs(target, xv)))
+                if abs(v.imag) < 1e-9 and math.isfinite(v.real):
+                    ys.append(float(v.real))
+                else:
+                    ys.append(None)
             except Exception:
-                val_y = None
-        if val_y is not None and np.isfinite(val_y) and abs(val_y) < 1e9:
-            ys.append(val_y)
-        else:
-            ys.append(None)
-    return ys
+                ys.append(None)
+        return ys
 
-def graph(fx, xvon=-5, xbis=5, yvon=None, ybis=None):
-    items = list(fx) if isinstance(fx, (list, tuple)) else [fx]
-    exprs = [sympify(it) for it in items]
-    sym = x
-    for ex in exprs:
-        if ex.free_symbols:
-            sym = sorted(ex.free_symbols, key=lambda s: s.name)[0]
-            break
-    xs = np.linspace(float(xvon), float(xbis), 280)
-    curves = []
-    for ex in exprs:
-        curves.append({
-            "label": str(ex),
-            "ys": _eval_curve(ex, sym, xs)
+def graph(exprs, xmin=-5, xmax=5, ymin=None, ymax=None, var=x):
+    if not isinstance(exprs, (list, tuple)):
+        exprs = [exprs]
+    xs = np.linspace(float(xmin), float(xmax), 260).tolist()
+    colors = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#d97706", "#0891b2", "#db2777"]
+    series = []
+    for idx, ex in enumerate(exprs):
+        ys = _eval_curve(ex, xs, var=var)
+        lbl = getattr(ex, "__name__", None) or str(ex)
+        series.append({
+            "label": lbl,
+            "color": colors[idx % len(colors)],
+            "xs": xs,
+            "ys": ys
         })
-    title = ", ".join(f"f({sym}) = {ex}" for ex in exprs)
-    return {
-        "__calc_plot__": True,
-        "xs": [float(v) for v in xs],
-        "curves": curves,
+    __calc_plots.append({
+        "series": series,
         "points": [],
-        "xLabel": str(sym),
-        "yLabel": f"f({sym})",
-        "yMin": float(yvon) if yvon is not None else None,
-        "yMax": float(ybis) if ybis is not None else None,
-        "title": title
-    }
+        "xmin": float(xmin),
+        "xmax": float(xmax),
+        "ymin": float(ymin) if ymin is not None else None,
+        "ymax": float(ymax) if ymax is not None else None,
+        "xLabel": str(var),
+        "yLabel": "y"
+    })
+    return None
 
-def compdata(xw, yw, fx, yvon=None, ybis=None):
-    xw_l = [float(v) for v in xw]
-    yw_l = [float(v) for v in yw]
-    expr = sympify(fx)
-    sym = sorted(expr.free_symbols, key=lambda s: s.name)[0] if expr.free_symbols else x
-    xmin, xmax = min(xw_l), max(xw_l)
-    span = (xmax - xmin) or 1.0
-    xs = np.linspace(xmin - 0.05 * span, xmax + 0.05 * span, 240)
-    ys = _eval_curve(expr, sym, xs)
-    pts = [[xw_l[i], yw_l[i]] for i in range(min(len(xw_l), len(yw_l)))]
-    return {
-        "__calc_plot__": True,
-        "xs": [float(v) for v in xs],
-        "curves": [{"label": str(expr), "ys": ys}],
+def compdata(x_data, y_data, expr=None, xmin=None, xmax=None, var=x):
+    xd = [float(v) for v in x_data if v is not None and math.isfinite(float(v))]
+    yd = [float(v) for v in y_data if v is not None and math.isfinite(float(v))]
+    n_pts = min(len(xd), len(yd))
+    pts = [{"x": xd[i], "y": yd[i]} for i in range(n_pts)]
+    x0 = float(xmin) if xmin is not None else (min(xd) if xd else -5.0)
+    x1 = float(xmax) if xmax is not None else (max(xd) if xd else 5.0)
+    if x0 == x1:
+        x0 -= 1.0; x1 += 1.0
+    series = []
+    if expr is not None:
+        xs = np.linspace(x0, x1, 240).tolist()
+        ys = _eval_curve(expr, xs, var=var)
+        series.append({"label": str(expr), "color": "#dc2626", "xs": xs, "ys": ys})
+    __calc_plots.append({
+        "series": series,
         "points": pts,
-        "xLabel": str(sym),
-        "yLabel": "y",
-        "yMin": float(yvon) if yvon is not None else None,
-        "yMax": float(ybis) if ybis is not None else None,
-        "title": f"Daten vs. {expr}"
-    }
+        "xmin": x0,
+        "xmax": x1,
+        "ymin": None,
+        "ymax": None,
+        "xLabel": str(var),
+        "yLabel": "y"
+    })
+    return None
 
-def fit(xw, yw, deg=1):
-    coeffs = np.polyfit([float(v) for v in xw], [float(v) for v in yw], int(deg))
-    poly = sum(Float(float(c), 6) * x**(len(coeffs) - 1 - i) for i, c in enumerate(coeffs))
-    return simplify(poly)
+def fit(x_data, y_data, deg=1, var=x):
+    xd = np.array([float(v) for v in x_data], dtype=float)
+    yd = np.array([float(v) for v in y_data], dtype=float)
+    coeffs = np.polyfit(xd, yd, int(deg))
+    poly = sum(Float(str(round(float(c), 8))) * var**(len(coeffs) - 1 - i) for i, c in enumerate(coeffs))
+    return poly
 
 def history():
-    for idx in sorted(hin.keys()):
-        print(f"[{idx}] {hin[idx]}  =>  {out.get(idx)}")
+    for k_idx in sorted(hin.keys()):
+        print(f"In [{k_idx}]: {hin[k_idx]}")
+        if k_idx in out:
+            print(f"Out[{k_idx}]: {out[k_idx]}")
+    return None
 
-def __calc_seed_history__(entries_json):
-    try:
-        items = _json.loads(entries_json)
-    except Exception:
-        return
-    for item in items:
-        idx = item.get("idx")
-        code = item.get("code", "")
-        txt = item.get("text", "")
-        if idx is not None:
-            hin[idx] = code
-        if txt:
+def __calc_restore(entries_json):
+    global _, __, ___
+    items = json.loads(entries_json)
+    last_vals = []
+    for it in items:
+        idx = it.get("idx")
+        code = it.get("code")
+        val_text = it.get("text")
+        if idx is not None and code is not None:
+            hin[int(idx)] = code
+        if idx is not None and val_text:
             try:
-                v = sympify(txt)
-                if idx is not None:
-                    out[idx] = v
-                globals()['___'] = globals().get('__', 0)
-                globals()['__'] = globals().get('_', 0)
-                globals()['_'] = v
-                globals()['ans'] = v
+                v = sympify(val_text)
+                out[int(idx)] = v
+                last_vals.append(v)
             except Exception:
                 pass
+    if len(last_vals) >= 1: _ = last_vals[-1]
+    if len(last_vals) >= 2: __ = last_vals[-2]
+    if len(last_vals) >= 3: ___ = last_vals[-3]
 
-def __calc_eval__(code_str, idx=None):
-    import ast
-    if idx is None:
-        idx = (max(hin.keys()) + 1) if hin else 0
-    hin[idx] = code_str
-    tree = ast.parse(code_str, mode='exec')
+def __calc_exec(code, idx):
+    global _, __, ___, __calc_plots
+    __calc_plots = []
+    buf_out = io.StringIO()
+    old_stdout = sys.stdout
+    sys.stdout = buf_out
+    has_val = False
     res = None
-    if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last_expr = ast.Expression(tree.body.pop().value)
-        if tree.body:
-            exec(compile(tree, '<calc>', 'exec'), globals())
-        res = eval(compile(last_expr, '<calc>', 'eval'), globals())
-    else:
-        exec(compile(tree, '<calc>', 'exec'), globals())
-    out[idx] = res
-    is_special = isinstance(res, dict) and (res.get("__calc_plot__") or "__calc_latex__" in res)
-    if res is not None and not is_special:
-        globals()['___'] = globals().get('__', 0)
-        globals()['__'] = globals().get('_', 0)
-        globals()['_'] = res
-        globals()['ans'] = res
-    if res is None:
-        return _json.dumps({"kind": "none"})
-    if isinstance(res, dict) and res.get("__calc_plot__"):
-        return _json.dumps({"kind": "plot", "plot": res})
-    if isinstance(res, dict) and "__calc_latex__" in res:
-        return _json.dumps({"kind": "latex", "latex": res["__calc_latex__"], "text": res.get("__calc_text__", "")})
+    err_msg = ""
     try:
-        ltx = latex(res)
-        return _json.dumps({"kind": "latex", "latex": ltx, "text": str(res)})
-    except Exception:
-        return _json.dumps({"kind": "text", "text": str(res)})
+        idx = int(idx)
+        hin[idx] = code
+        tree = ast.parse(code, mode="exec")
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last_expr = ast.Expression(tree.body.pop().value)
+            if tree.body:
+                exec(compile(tree, "<calc>", "exec"), globals())
+            res = eval(compile(last_expr, "<calc>", "eval"), globals())
+            if res is not None:
+                has_val = True
+                ___, __, _ = __, _, res
+                out[idx] = res
+        else:
+            exec(compile(tree, "<calc>", "exec"), globals())
+    except Exception as e:
+        err_msg = f"{type(e).__name__}: {e}"
+    finally:
+        sys.stdout = old_stdout
+
+    latex_str = ""
+    text_str = ""
+    if has_val:
+        try:
+            latex_str = sp.latex(res)
+        except Exception:
+            latex_str = ""
+        text_str = str(res)
+
+    return json.dumps({
+        "ok": err_msg == "",
+        "stdout": buf_out.getvalue(),
+        "stderr": err_msg,
+        "hasVal": has_val,
+        "latex": latex_str,
+        "text": text_str,
+        "plots": __calc_plots
+    })
 `;
 
-      const CALC_FUNCTIONS = [
-        { name: "diff(f, x)", desc: "Ableitung", insert: "diff(, x)" },
-        { name: "integrate(f, x)", desc: "Integral", insert: "integrate(, x)" },
-        { name: "solve(eq, x)", desc: "Gleichung lösen", insert: "solve(, x)" },
-        { name: "simplify(expr)", desc: "Vereinfachen", insert: "simplify()" },
-        { name: "expand(expr)", desc: "Ausmultiplizieren", insert: "expand()" },
-        { name: "factor(expr)", desc: "Faktorisieren", insert: "factor()" },
-        { name: "N(expr)", desc: "Numerischer Wert", insert: "N(_)" },
-        { name: "null(f)", desc: "Nullstellen", insert: "null()" },
-        { name: "extrem(f)", desc: "Extremstellen", insert: "extrem()" },
-        { name: "kurvendiskussion(f)", desc: "Kurvendiskussion", insert: "kurvendiskussion()" },
-        { name: "graph(f, -5, 5)", desc: "Funktionsgraph", insert: "graph(, -5, 5)" },
-        { name: "compdata(xw, yw, f)", desc: "Daten + Funktion", insert: "compdata(colA, colB, )" },
-        { name: "fit(xw, yw, deg)", desc: "Polynomfit", insert: "fit(colA, colB, 2)" },
-        { name: "tab(f, -5, 5, 1)", desc: "Wertetabelle", insert: "tab(, -5, 5, 1)" },
-        { name: "help()", desc: "Hilfe anzeigen", insert: "help()" }
-      ];
-
-      const CALC_CONSTANTS = [
-        { name: "_g", desc: "9.810 m/s² (Erdbeschleunigung)" },
-        { name: "_c", desc: "2.998e8 m/s (Lichtgeschwindigkeit)" },
-        { name: "_h", desc: "6.626e-34 J·s (Planck)" },
-        { name: "_e", desc: "1.602e-19 C (Elementarladung)" },
-        { name: "_k", desc: "1.381e-23 J/K (Boltzmann)" },
-        { name: "_NA", desc: "6.022e23 1/mol (Avogadro)" },
-        { name: "_G", desc: "6.674e-11 (Gravitationskonst.)" },
-        { name: "_eps0", desc: "8.854e-12 F/m (Feldkonst.)" },
-        { name: "_mu0", desc: "1.257e-6 N/A² (Permeabilität)" },
-        { name: "_F", desc: "96485.34 C/mol (Faraday)" },
-        { name: "_a0", desc: "5.292e-11 m (Bohr-Radius)" },
-        { name: "_amu", desc: "1.661e-27 kg (Atomare Masse)" },
-        { name: "_T0", desc: "-273.15 °C (Absoluter Nullpunkt)" }
-      ];
-
-      const calcCardNamespaces = new Map();
-      const calcHistoryIndex = new Map();
-      const calcResetCards = new Set();
-
-      function preprocessCalcHashes(code) {
-        return code.split("\n").map((line) => {
-          if (/^\s*#/.test(line)) return line;
-          return line.replace(/#/g, "ans");
-        }).join("\n");
-      }
-
-      function ensureCalcData(card) {
-        if (!card.data || typeof card.data !== "object") card.data = {};
-        if (typeof card.data.code !== "string") card.data.code = "";
-        if (!Array.isArray(card.data.entries)) {
-          card.data.entries = [
-            { type: "info", text: "Calc CAS bereit (SymPy + NumPy). Gib einen Ausdruck ein und drücke Enter." }
-          ];
-        }
-        if (!Array.isArray(card.data.history)) card.data.history = [];
-        if (card.data.syncTableNum === undefined) card.data.syncTableNum = null;
-        if (!Number.isInteger(card.data.nextIdx) || card.data.nextIdx < 0) {
-          let maxIdx = card.data.history.length - 1;
-          card.data.entries.forEach((e) => {
-            if (e && e.type === "exec" && Number.isInteger(e.idx) && e.idx > maxIdx) maxIdx = e.idx;
-          });
-          card.data.nextIdx = maxIdx + 1;
-        }
-      }
-
-      function createCalcNamespace(pyodide, seedEntries) {
-        const ns = pyodide.globals.get("dict")();
-        const helpers = buildPythonHelpers();
-        ns.set("__js_list_cards", helpers.list_cards);
-        ns.set("__js_get_table", helpers.get_table);
-        ns.set("__js_get_fit", helpers.get_fit);
-        pyodide.runPython(CALC_PYTHON_INIT, { globals: ns });
-        if (Array.isArray(seedEntries) && seedEntries.length > 0) {
-          const payload = seedEntries
-            .filter((e) => e && e.type === "exec" && !e.stderr && (e.resultKind === "latex" || e.resultKind === "text") && e.text)
-            .map((e) => ({ idx: e.idx, code: e.code || "", text: e.text }));
-          if (payload.length > 0) {
-            ns.set("__calc_seed_json__", JSON.stringify(payload));
-            pyodide.runPython("__calc_seed_history__(__calc_seed_json__)", { globals: ns });
-          }
-        }
-        return ns;
-      }
-
-      function renderCalcInlinePlot(plot) {
-        const wrap = document.createElement("div");
-        wrap.style.cssText = "width:100%; max-width:580px; border:1px solid var(--border); border-radius:8px; padding:8px; background:#fff;";
-        const xs = Array.isArray(plot.xs) ? plot.xs : [];
-        const pts = Array.isArray(plot.points) ? plot.points : [];
-        const curves = Array.isArray(plot.curves)
-          ? plot.curves
-          : (Array.isArray(plot.ys) ? [{ label: plot.title || "f(x)", ys: plot.ys }] : []);
-
-        const validYs = [];
-        curves.forEach((c) => {
-          (c.ys || []).forEach((v) => {
-            if (typeof v === "number" && Number.isFinite(v)) validYs.push(v);
-          });
-        });
-        pts.forEach((p) => {
-          if (typeof p[1] === "number" && Number.isFinite(p[1])) validYs.push(p[1]);
-        });
-
-        if (!xs.length || !validYs.length) {
-          wrap.textContent = "Kein darstellbarer Wertebereich.";
-          return wrap;
-        }
-
-        const xMin = Math.min(...xs);
-        const xMax = Math.max(...xs);
-        let yMin = typeof plot.yMin === "number" && Number.isFinite(plot.yMin) ? plot.yMin : Math.min(...validYs);
-        let yMax = typeof plot.yMax === "number" && Number.isFinite(plot.yMax) ? plot.yMax : Math.max(...validYs);
-        if (yMin === yMax) { yMin -= 1; yMax += 1; }
-        else if (plot.yMin == null && plot.yMax == null) {
-          const ym = (yMax - yMin) * 0.06;
-          yMin -= ym;
-          yMax += ym;
-        }
-
-        const W = 560, H = 290;
-        const pad = { top: 18, right: 18, bottom: 38, left: 54 };
+      function renderCalcInlinePlot(plotData) {
+        const W = 540, H = 260;
+        const pad = { top: 18, right: 20, bottom: 36, left: 52 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
-        const sx = (v) => pad.left + ((v - xMin) / ((xMax - xMin) || 1)) * plotW;
-        const sy = (v) => pad.top + plotH - ((v - yMin) / ((yMax - yMin) || 1)) * plotH;
+        const allY = [];
+        (plotData.series || []).forEach((s) => {
+          (s.ys || []).forEach((v) => {
+            if (typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e6) allY.push(v);
+          });
+        });
+        (plotData.points || []).forEach((p) => {
+          if (Number.isFinite(p.y)) allY.push(p.y);
+        });
+
+        let xMin = Number(plotData.xmin);
+        let xMax = Number(plotData.xmax);
+        if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMin >= xMax) { xMin = -5; xMax = 5; }
+
+        let yMin = plotData.ymin != null ? Number(plotData.ymin) : (allY.length ? Math.min(...allY) : -5);
+        let yMax = plotData.ymax != null ? Number(plotData.ymax) : (allY.length ? Math.max(...allY) : 5);
+        if (yMin === yMax) { yMin -= 1; yMax += 1; }
+        if (plotData.ymin == null && plotData.ymax == null) {
+          const ym = (yMax - yMin) * 0.08;
+          yMin -= ym; yMax += ym;
+        }
+
+        const toSx = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+        const toSy = (y) => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        const NS = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs) => {
+          const el = document.createElementNS(NS, tag);
+          Object.entries(attrs || {}).forEach(([k, v]) => el.setAttribute(k, String(v)));
+          return el;
+        };
 
         const clipId = "calc_clip_" + Math.random().toString(36).slice(2, 9);
-        const colors = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#d97706"];
+        const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H });
+        svg.style.cssText = "display:block; width:100%; height:auto; max-width:100%; background:#fff; border:1px solid var(--border); border-radius:8px;";
 
-        let gridSvg = "";
+        const defs = mk("defs");
+        const cp = mk("clipPath", { id: clipId });
+        cp.appendChild(mk("rect", { x: pad.left, y: pad.top, width: plotW, height: plotH }));
+        defs.appendChild(cp);
+        svg.appendChild(defs);
+
+        svg.appendChild(mk("rect", { x: pad.left, y: pad.top, width: plotW, height: plotH, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1 }));
+
         const xStep = niceStep(xMax - xMin, 7);
-        const xStart = Math.ceil(xMin / xStep) * xStep;
-        for (let xv = xStart; xv <= xMax + xStep * 1e-6; xv += xStep) {
-          const px = sx(xv);
+        for (let xv = Math.ceil(xMin / xStep) * xStep; xv <= xMax + xStep * 1e-6; xv += xStep) {
+          const sx = toSx(xv);
           const isZero = Math.abs(xv) < xStep * 1e-6;
-          gridSvg += `<line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${pad.top + plotH}" stroke="${isZero ? "#64748b" : "#e2e8f0"}" stroke-width="${isZero ? 1.5 : 1}"/>`;
-          gridSvg += `<text x="${px.toFixed(1)}" y="${pad.top + plotH + 15}" text-anchor="middle" font-size="10.5" fill="#475569" font-family="var(--mono)">${escapeHtml(formatTick(xv))}</text>`;
+          svg.appendChild(mk("line", { x1: sx, y1: pad.top, x2: sx, y2: pad.top + plotH, stroke: isZero ? "#64748b" : "#e2e8f0", "stroke-width": isZero ? 1.4 : 1 }));
+          const t = mk("text", { x: sx, y: pad.top + plotH + 14, "text-anchor": "middle", "font-size": 10, fill: "#475569", "font-family": "var(--mono)" });
+          t.textContent = formatTick(xv);
+          svg.appendChild(t);
         }
 
         const yStep = niceStep(yMax - yMin, 5);
-        const yStart = Math.ceil(yMin / yStep) * yStep;
-        for (let yv = yStart; yv <= yMax + yStep * 1e-6; yv += yStep) {
-          const py = sy(yv);
+        for (let yv = Math.ceil(yMin / yStep) * yStep; yv <= yMax + yStep * 1e-6; yv += yStep) {
+          const sy = toSy(yv);
           const isZero = Math.abs(yv) < yStep * 1e-6;
-          gridSvg += `<line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${pad.left + plotW}" y2="${py.toFixed(1)}" stroke="${isZero ? "#64748b" : "#e2e8f0"}" stroke-width="${isZero ? 1.5 : 1}"/>`;
-          gridSvg += `<text x="${pad.left - 7}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#475569" font-family="var(--mono)">${escapeHtml(formatTick(yv))}</text>`;
+          svg.appendChild(mk("line", { x1: pad.left, y1: sy, x2: pad.left + plotW, y2: sy, stroke: isZero ? "#64748b" : "#e2e8f0", "stroke-width": isZero ? 1.4 : 1 }));
+          const t = mk("text", { x: pad.left - 6, y: sy + 3.5, "text-anchor": "end", "font-size": 10, fill: "#475569", "font-family": "var(--mono)" });
+          t.textContent = formatTick(yv);
+          svg.appendChild(t);
         }
 
-        const ySpan = Math.max(1e-9, yMax - yMin);
-        let pathsSvg = "";
-        curves.forEach((curve, idx) => {
-          const ys = curve.ys || [];
-          const col = colors[idx % colors.length];
-          let dPath = "";
-          let down = false;
+        const grp = mk("g", { "clip-path": `url(#${clipId})` });
+        const ySpan = yMax - yMin;
+
+        (plotData.series || []).forEach((s) => {
+          let d = "";
+          let pen = false;
           let prevY = null;
-          for (let i = 0; i < xs.length; i++) {
-            const yv = ys[i];
-            if (typeof yv !== "number" || !Number.isFinite(yv)) {
-              down = false;
-              prevY = null;
-              continue;
-            }
-            // Polstellen-Sprung erkennen
-            if (down && prevY !== null && Math.abs(yv - prevY) > ySpan * 2.5) {
-              down = false;
-            }
-            dPath += `${down ? "L" : "M"} ${sx(xs[i]).toFixed(1)} ${sy(yv).toFixed(1)} `;
-            down = true;
+          for (let i = 0; i < s.xs.length; i++) {
+            const yv = s.ys[i];
+            if (yv == null || !Number.isFinite(yv)) { pen = false; prevY = null; continue; }
+            if (prevY !== null && Math.abs(yv - prevY) > ySpan * 2.5) { pen = false; }
+            d += `${pen ? "L" : "M"} ${toSx(s.xs[i]).toFixed(2)} ${toSy(yv).toFixed(2)} `;
+            pen = true;
             prevY = yv;
           }
-          if (dPath) {
-            pathsSvg += `<path d="${dPath}" fill="none" stroke="${col}" stroke-width="2.1"/>`;
+          if (d) {
+            grp.appendChild(mk("path", { d, fill: "none", stroke: s.color || "#2563eb", "stroke-width": 2 }));
           }
         });
 
-        const dotsSvg = pts
-          .map((p) => `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="3.5" fill="#dc2626"/>`)
-          .join("");
+        (plotData.points || []).forEach((p) => {
+          grp.appendChild(mk("circle", { cx: toSx(p.x), cy: toSy(p.y), r: 3.5, fill: "#0f172a" }));
+        });
 
-        const xLbl = plot.xLabel || "x";
-        const yLbl = plot.yLabel || "f(x)";
+        svg.appendChild(grp);
 
-        wrap.innerHTML =
-          `<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px; font-family:var(--mono);">${escapeHtml(plot.title || "")}</div>` +
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%; height:auto; display:block;">` +
-          `<defs><clipPath id="${clipId}"><rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}"/></clipPath></defs>` +
-          `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#cbd5e1"/>` +
-          gridSvg +
-          `<g clip-path="url(#${clipId})">${pathsSvg}${dotsSvg}</g>` +
-          `<text x="${pad.left + plotW / 2}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">${escapeHtml(xLbl)}</text>` +
-          `<text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a" transform="rotate(-90 14 ${pad.top + plotH / 2})">${escapeHtml(yLbl)}</text>` +
-          `</svg>`;
+        const wrap = document.createElement("div");
+        wrap.className = "calc-plot-wrap";
+        wrap.appendChild(svg);
+
+        if (Array.isArray(plotData.series) && plotData.series.length > 0) {
+          const legend = document.createElement("div");
+          legend.className = "calc-plot-legend";
+          plotData.series.forEach((s) => {
+            const item = document.createElement("span");
+            item.className = "calc-plot-legend-item";
+            const sw = document.createElement("span");
+            sw.className = "calc-plot-swatch";
+            sw.style.background = s.color || "#2563eb";
+            const txt = document.createElement("span");
+            txt.textContent = s.label || "";
+            item.append(sw, txt);
+            legend.appendChild(item);
+          });
+          wrap.appendChild(legend);
+        }
+
         return wrap;
       }
 
       CardRegistry.register("calc", {
-        label: "Calc CAS",
+        label: "Calc",
         defaultTitle: "Calc CAS",
         defaultData: () => ({
-          code: "",
+          code: "diff(x**3 - 3*x, x)",
           entries: [{ type: "info", text: "Calc CAS bereit (SymPy + NumPy). Nutze _, __, ___ für die letzten 3 Ergebnisse." }],
           history: [],
           nextIdx: 0,
           syncTableNum: null
         }),
         render(card, container, api) {
-          ensureCalcData(card);
           const d = card.data;
+          if (!Array.isArray(d.entries)) d.entries = [];
+          if (!Array.isArray(d.history)) d.history = [];
+          if (typeof d.nextIdx !== "number") d.nextIdx = 0;
           container.innerHTML = "";
 
-          const wrap = document.createElement("div");
-
-          // Toolbar
           const tb = document.createElement("div");
           tb.className = "calc-toolbar";
 
-          const textarea = document.createElement("textarea");
-          textarea.className = "calc-textarea";
-          textarea.value = d.code || "";
-          textarea.placeholder = "z. B. diff(x**3, x) oder solve(x**2 - 4, x)";
+          const ta = document.createElement("textarea");
+          ta.className = "calc-textarea";
+          ta.rows = 1;
+          ta.value = d.code || "";
+          ta.placeholder = "Ausdruck eingeben (z. B. diff(x**2, x) oder graph(sin(x))) – Enter zum Ausführen";
 
-          const insertAtCursor = (str) => {
-            const s = textarea.selectionStart;
-            const e = textarea.selectionEnd;
-            textarea.value = textarea.value.slice(0, s) + str + textarea.value.slice(e);
-            d.code = textarea.value;
-            textarea.focus();
-            const pos = str.includes("(") ? s + str.indexOf("(") + 1 : s + str.length;
-            textarea.setSelectionRange(pos, pos);
+          const insertText = (txt) => {
+            const s = ta.selectionStart, e = ta.selectionEnd;
+            ta.value = ta.value.slice(0, s) + txt + ta.value.slice(e);
+            d.code = ta.value;
             api.save();
+            ta.focus();
+            ta.setSelectionRange(s + txt.length, s + txt.length);
           };
 
-          const makeDropdown = (label, items, onPick) => {
+          const mkDropdown = (label, items, onPick) => {
             const dd = document.createElement("div");
             dd.className = "dropdown";
             const btn = document.createElement("button");
@@ -4749,26 +5785,36 @@ def __calc_eval__(code_str, idx=None):
               const b = document.createElement("button");
               b.type = "button";
               b.className = "dropdown-item";
-              b.innerHTML = `<code>${escapeHtml(it.name)}</code><span style="color:var(--text-muted);">${escapeHtml(it.desc)}</span>`;
-              b.addEventListener("click", () => {
+              b.innerHTML = `<span>${escapeHtml(it.left)}</span><code>${escapeHtml(it.right)}</code>`;
+              b.addEventListener("click", (ev) => {
+                ev.stopPropagation();
                 dd.classList.remove("open");
                 onPick(it);
               });
               menu.appendChild(b);
             });
-            btn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              document.querySelectorAll(".dropdown.open").forEach((el) => { if (el !== dd) el.classList.remove("open"); });
-              dd.classList.toggle("open");
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const isOpen = dd.classList.contains("open");
+              document.querySelectorAll(".dropdown.open").forEach((el) => el.classList.remove("open"));
+              if (!isOpen) dd.classList.add("open");
             });
             dd.append(btn, menu);
             return dd;
           };
 
-          const fnDd = makeDropdown("Funktionen", CALC_FUNCTIONS, (it) => insertAtCursor(it.insert));
-          const constDd = makeDropdown("Konstanten", CALC_CONSTANTS, (it) => insertAtCursor(it.name));
+          const fnDd = mkDropdown(
+            "Funktionen",
+            CALC_FUNCTIONS.map((f) => ({ left: f.label, right: f.code, insert: f.code })),
+            (it) => insertText(it.insert)
+          );
+          const constDd = mkDropdown(
+            "Konstanten",
+            CALC_CONSTANTS.map((c) => ({ left: c.desc, right: c.name, insert: c.name })),
+            (it) => insertText(it.insert)
+          );
 
-          // Tabellen-Sync
+          // Tabellen-Sync → NumPy
           const tables = getTableCards();
           const syncSel = document.createElement("select");
           syncSel.className = "ctrl-select";
@@ -4777,6 +5823,7 @@ def __calc_eval__(code_str, idx=None):
             o.value = ""; o.textContent = "(Keine Tabelle)";
             syncSel.appendChild(o);
           } else {
+            if (!tables.some((t) => t.num === d.syncTableNum)) d.syncTableNum = tables[0].num;
             tables.forEach((t) => {
               const o = document.createElement("option");
               o.value = String(t.num);
@@ -4784,7 +5831,6 @@ def __calc_eval__(code_str, idx=None):
               if (t.num === d.syncTableNum) o.selected = true;
               syncSel.appendChild(o);
             });
-            if (!d.syncTableNum) d.syncTableNum = tables[0].num;
           }
           syncSel.addEventListener("change", () => {
             d.syncTableNum = syncSel.value ? Number(syncSel.value) : null;
@@ -4795,7 +5841,7 @@ def __calc_eval__(code_str, idx=None):
           syncBtn.type = "button";
           syncBtn.className = "btn btn-sm";
           syncBtn.textContent = "→ NumPy";
-          syncBtn.title = "Lädt Tabellenspalten als colA, colB, ...";
+          syncBtn.title = "Spalten der gewählten Tabelle als colA, colB, ... laden";
 
           const clearBtn = document.createElement("button");
           clearBtn.type = "button";
@@ -4809,241 +5855,241 @@ def __calc_eval__(code_str, idx=None):
           resetBtn.textContent = "Reset";
 
           tb.append(fnDd, constDd, syncSel, syncBtn, clearBtn, resetBtn);
-          wrap.appendChild(tb);
 
-          // Notebook-Ausgabe
-          const notebook = document.createElement("div");
-          notebook.className = "calc-notebook";
+          const nb = document.createElement("div");
+          nb.className = "calc-notebook";
 
-          const promptLabel = document.createElement("span");
-          promptLabel.className = "calc-input-prompt";
-          const updatePrompt = () => { promptLabel.textContent = `In [${d.nextIdx}]:`; };
-          updatePrompt();
+          const ensureCalcNs = async () => {
+            const py = await PyodideManager.ensureCalcLoaded();
+            if (!calcNamespaces.has(card.id)) {
+              const ns = py.globals.get("dict")();
+              const helpers = buildPythonHelpers();
+              ns.set("__js_list_cards", helpers.list_cards);
+              ns.set("__js_get_table", helpers.get_table);
+              ns.set("__js_get_fit", helpers.get_fit);
+              py.runPython(CALC_PYTHON_INIT, { globals: ns });
+              // Gespeicherte Ergebnisse nach Reload wiederherstellen
+              const prevVals = d.entries.filter((e) => e.type === "io" && e.hasVal);
+              if (prevVals.length) {
+                ns.get("__calc_restore")(JSON.stringify(prevVals.map((e) => ({ idx: e.idx, code: e.code, text: e.text }))));
+              }
+              calcNamespaces.set(card.id, ns);
+            }
+            return { py, ns: calcNamespaces.get(card.id) };
+          };
 
-          const renderEntries = () => {
-            notebook.innerHTML = "";
-            const validOutIdxs = d.entries
-              .filter((e) => e && e.type === "exec" && !e.stderr && (e.resultKind === "latex" || e.resultKind === "text"))
-              .map((e) => e.idx);
-            const recentRefMap = new Map();
-            const len = validOutIdxs.length;
-            if (len >= 1) recentRefMap.set(validOutIdxs[len - 1], "_");
-            if (len >= 2) recentRefMap.set(validOutIdxs[len - 2], "__");
-            if (len >= 3) recentRefMap.set(validOutIdxs[len - 3], "___");
+          const renderNotebook = () => {
+            nb.innerHTML = "";
+            const valEntries = d.entries.filter((e) => e.type === "io" && e.hasVal);
+            const last3 = valEntries.slice(-3);
 
-            d.entries.forEach((entry) => {
-              const block = document.createElement("div");
-              block.className = "calc-entry";
-              if (entry.type === "info") {
+            d.entries.forEach((e) => {
+              const entryDiv = document.createElement("div");
+              entryDiv.className = "calc-entry";
+
+              if (e.type === "info") {
                 const inf = document.createElement("div");
                 inf.className = "calc-info";
-                inf.textContent = entry.text;
-                block.appendChild(inf);
-              } else {
-                const inRow = document.createElement("div");
-                inRow.className = "calc-row";
-                const pIn = document.createElement("span");
-                pIn.className = "calc-prompt in";
-                pIn.textContent = `In [${entry.idx}]:`;
-                const codeEl = document.createElement("div");
-                codeEl.className = "calc-code";
-                codeEl.textContent = entry.code;
-                inRow.append(pIn, codeEl);
-                block.appendChild(inRow);
-
-                if (entry.stdout) {
-                  const so = document.createElement("div");
-                  so.className = "calc-stdout";
-                  so.textContent = entry.stdout;
-                  block.appendChild(so);
-                }
-                if (entry.stderr) {
-                  const se = document.createElement("div");
-                  se.className = "calc-stderr";
-                  se.textContent = entry.stderr;
-                  block.appendChild(se);
-                }
-                if (entry.resultKind === "plot" && entry.plot) {
-                  const outRow = document.createElement("div");
-                  outRow.className = "calc-row";
-                  outRow.style.marginTop = "4px";
-                  const pOut = document.createElement("span");
-                  pOut.className = "calc-prompt out";
-                  pOut.textContent = `Out[${entry.idx}]:`;
-                  const body = document.createElement("div");
-                  body.className = "calc-out-body";
-                  body.appendChild(renderCalcInlinePlot(entry.plot));
-                  outRow.append(pOut, body);
-                  block.appendChild(outRow);
-                } else if (entry.resultKind === "latex" || entry.resultKind === "text") {
-                  const outRow = document.createElement("div");
-                  outRow.className = "calc-row";
-                  outRow.style.marginTop = "4px";
-                  const pOut = document.createElement("span");
-                  pOut.className = "calc-prompt out";
-                  pOut.textContent = `Out[${entry.idx}]:`;
-
-                  const body = document.createElement("div");
-                  body.className = "calc-out-body";
-                  if (entry.resultKind === "latex" && entry.latex) {
-                    body.innerHTML = renderKatexHtml(entry.latex, false);
-                  } else {
-                    body.innerHTML = `<code>${escapeHtml(entry.text || "")}</code>`;
-                  }
-
-                  const actions = document.createElement("div");
-                  actions.className = "calc-out-actions";
-
-                  if (entry.latex) {
-                    const ltxBtn = document.createElement("button");
-                    ltxBtn.type = "button";
-                    ltxBtn.className = "calc-mini-btn";
-                    ltxBtn.textContent = "LaTeX";
-                    ltxBtn.addEventListener("click", () => {
-                      copyTextSafe(entry.latex);
-                      showToast("LaTeX kopiert");
-                    });
-                    actions.appendChild(ltxBtn);
-                  }
-
-                  const refExpr = recentRefMap.get(entry.idx) || `out[${entry.idx}]`;
-                  const nBtn = document.createElement("button");
-                  nBtn.type = "button";
-                  nBtn.className = "calc-mini-btn";
-                  nBtn.textContent = "N()";
-                  nBtn.title = `Fügt N(${refExpr}) ein`;
-                  nBtn.addEventListener("click", () => {
-                    textarea.value = `N(${refExpr})`;
-                    d.code = textarea.value;
-                    textarea.focus();
-                    api.save();
-                  });
-                  actions.appendChild(nBtn);
-
-                  outRow.append(pOut, body, actions);
-                  block.appendChild(outRow);
-                }
+                inf.textContent = e.text;
+                entryDiv.appendChild(inf);
+                nb.appendChild(entryDiv);
+                return;
               }
-              notebook.appendChild(block);
-            });
-            notebook.scrollTop = notebook.scrollHeight;
-          };
-          renderEntries();
-          wrap.appendChild(notebook);
 
-          // Eingabezeile
-          const inputRow = document.createElement("div");
-          inputRow.className = "calc-input-row";
+              // Eingabezeile
+              const inRow = document.createElement("div");
+              inRow.className = "calc-row";
+              inRow.innerHTML = `<span class="calc-prompt in">In [${e.idx}]:</span><div class="calc-code">${escapeHtml(e.code)}</div>`;
+              entryDiv.appendChild(inRow);
+
+              if (e.stdout) {
+                const so = document.createElement("div");
+                so.className = "calc-stdout";
+                so.textContent = e.stdout;
+                entryDiv.appendChild(so);
+              }
+              if (e.stderr) {
+                const se = document.createElement("div");
+                se.className = "calc-stderr";
+                se.textContent = e.stderr;
+                entryDiv.appendChild(se);
+              }
+
+              if (e.hasVal) {
+                const outRow = document.createElement("div");
+                outRow.className = "calc-row";
+                outRow.style.marginTop = "4px";
+
+                const pr = document.createElement("span");
+                pr.className = "calc-prompt out";
+                pr.textContent = `Out[${e.idx}]:`;
+
+                const body = document.createElement("div");
+                body.className = "calc-out-body";
+                body.innerHTML = e.latex ? renderKatexHtml(e.latex, false) : `<code>${escapeHtml(e.text)}</code>`;
+
+                const acts = document.createElement("div");
+                acts.className = "calc-out-actions";
+
+                if (e.latex) {
+                  const cpBtn = document.createElement("button");
+                  cpBtn.type = "button";
+                  cpBtn.className = "calc-mini-btn";
+                  cpBtn.textContent = "LaTeX";
+                  cpBtn.addEventListener("click", () => {
+                    copyTextSafe(e.latex);
+                    showToast("LaTeX kopiert");
+                  });
+                  acts.appendChild(cpBtn);
+                }
+
+                const nBtn = document.createElement("button");
+                nBtn.type = "button";
+                nBtn.className = "calc-mini-btn";
+                const posFromEnd = last3.length - 1 - last3.indexOf(e);
+                let refExpr = `out[${e.idx}]`;
+                if (last3.includes(e)) {
+                  refExpr = posFromEnd === 0 ? "_" : posFromEnd === 1 ? "__" : "___";
+                }
+                nBtn.textContent = `N(${refExpr})`;
+                nBtn.addEventListener("click", () => {
+                  ta.value = `N(${refExpr})`;
+                  d.code = ta.value;
+                  ta.focus();
+                });
+                acts.appendChild(nBtn);
+
+                outRow.append(pr, body, acts);
+                entryDiv.appendChild(outRow);
+              }
+
+              if (Array.isArray(e.plots) && e.plots.length) {
+                e.plots.forEach((p) => {
+                  entryDiv.appendChild(renderCalcInlinePlot(p));
+                });
+              }
+
+              nb.appendChild(entryDiv);
+            });
+            nb.scrollTop = nb.scrollHeight;
+          };
+          renderNotebook();
+
+          const inRow = document.createElement("div");
+          inRow.className = "calc-input-row";
+          const promptLbl = document.createElement("span");
+          promptLbl.className = "calc-input-prompt";
+          promptLbl.textContent = `In [${d.nextIdx}]:`;
+
           const runBtn = document.createElement("button");
           runBtn.type = "button";
           runBtn.className = "btn btn-primary";
-          runBtn.textContent = "Ausführen";
-          inputRow.append(promptLabel, textarea, runBtn);
-          wrap.appendChild(inputRow);
+          runBtn.textContent = "Berechnen";
 
-          const hint = document.createElement("div");
-          hint.className = "sheet-hint";
-          hint.innerHTML =
-            "<span><code>Enter</code> ausführen • <code>Shift+Enter</code> Umbruch • <code>_</code>, <code>__</code>, <code>___</code> = letzte 3 Ergebnisse (oder <code>out[n]</code>)</span>" +
-            `<span>CardBus: <code>card:${card.num}</code></span>`;
-          wrap.appendChild(hint);
+          inRow.append(promptLbl, ta, runBtn);
+          container.append(tb, nb, inRow);
 
-          container.appendChild(wrap);
-
-          const runCalcCommand = async (rawCode) => {
-            const trimmed = String(rawCode || "").trim();
-            if (!trimmed) return;
-
-            const idx = d.nextIdx++;
-            d.history.push(trimmed);
-            if (d.history.length > 60) d.history = d.history.slice(-60);
-            calcHistoryIndex.set(card.id, d.history.length);
-
-            const prevEntries = d.entries.slice();
-            const entry = { type: "exec", idx, code: trimmed, stdout: "", stderr: "", resultKind: "none" };
-            d.entries.push(entry);
-            if (d.entries.length > 50) d.entries = d.entries.slice(-50);
-
-            updatePrompt();
-            renderEntries();
+          const runCalc = async () => {
+            const code = ta.value.trim();
+            if (!code) return;
             runBtn.disabled = true;
+            runBtn.textContent = "Lädt...";
+            d.history.push(code);
+            if (d.history.length > 60) d.history = d.history.slice(-60);
+            calcHistIdx.set(card.id, d.history.length);
 
             try {
-              const pyodide = await PyodideManager.ensureCalcLoaded();
-              if (!calcCardNamespaces.has(card.id)) {
-                const seed = calcResetCards.has(card.id) ? null : prevEntries;
-                calcResetCards.delete(card.id);
-                calcCardNamespaces.set(card.id, createCalcNamespace(pyodide, seed));
-              }
-              const ns = calcCardNamespaces.get(card.id);
-              const stdoutBuf = [];
-              const stderrBuf = [];
-              pyodide.setStdout({ batched: (msg) => stdoutBuf.push(msg) });
-              pyodide.setStderr({ batched: (msg) => stderrBuf.push(msg) });
-
-              const processed = preprocessCalcHashes(trimmed);
-              ns.set("__calc_code_input__", processed);
-              ns.set("__calc_idx_input__", idx);
-              const jsonStr = await pyodide.runPythonAsync("__calc_eval__(__calc_code_input__, __calc_idx_input__)", { globals: ns });
-              const parsed = JSON.parse(jsonStr);
-              entry.stdout = stdoutBuf.join("\n");
-              entry.stderr = stderrBuf.join("\n");
-              entry.resultKind = parsed.kind || "none";
-              if (parsed.kind === "latex") { entry.latex = parsed.latex; entry.text = parsed.text; }
-              else if (parsed.kind === "text") { entry.text = parsed.text; }
-              else if (parsed.kind === "plot") { entry.plot = parsed.plot; }
-            } catch (err) {
-              entry.stderr = String(err);
-            } finally {
-              runBtn.disabled = false;
-              textarea.value = "";
+              const { ns } = await ensureCalcNs();
+              const idx = d.nextIdx++;
+              const rawJson = ns.get("__calc_exec")(code, idx);
+              const res = JSON.parse(rawJson);
+              d.entries.push({
+                type: "io",
+                idx,
+                code,
+                stdout: res.stdout || "",
+                stderr: res.stderr || "",
+                hasVal: !!res.hasVal,
+                latex: res.latex || "",
+                text: res.text || "",
+                plots: res.plots || []
+              });
+              ta.value = "";
               d.code = "";
+              promptLbl.textContent = `In [${d.nextIdx}]:`;
+            } catch (err) {
+              d.entries.push({ type: "info", text: "Fehler: " + String(err) });
+            } finally {
+              if (d.entries.length > 60) d.entries = d.entries.slice(-60);
+              runBtn.disabled = false;
+              runBtn.textContent = "Berechnen";
               api.save();
-              renderEntries();
+              renderNotebook();
+              ta.focus();
             }
           };
 
           syncBtn.addEventListener("click", async () => {
             if (!d.syncTableNum) { showToast("Keine Tabelle ausgewählt"); return; }
-            const code = `_t = get_table(${d.syncTableNum})['np']\nfor _k, _v in _t.items(): globals()['col' + _k] = _v\nprint('Synchronisiert:', ', '.join('col' + k for k in _t.keys()))`;
-            await runCalcCommand(code);
-          });
-
-          runBtn.addEventListener("click", () => runCalcCommand(textarea.value));
-          textarea.addEventListener("input", () => { d.code = textarea.value; api.save(); });
-          textarea.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              runCalcCommand(textarea.value);
-            } else if (e.key === "ArrowUp" && textarea.selectionStart === 0 && d.history.length) {
-              e.preventDefault();
-              let hi = calcHistoryIndex.has(card.id) ? calcHistoryIndex.get(card.id) : d.history.length;
-              hi = Math.max(0, hi - 1);
-              calcHistoryIndex.set(card.id, hi);
-              textarea.value = d.history[hi] || "";
-            } else if (e.key === "ArrowDown" && textarea.selectionStart === textarea.value.length && d.history.length) {
-              e.preventDefault();
-              let hi = calcHistoryIndex.has(card.id) ? calcHistoryIndex.get(card.id) : d.history.length;
-              hi = Math.min(d.history.length, hi + 1);
-              calcHistoryIndex.set(card.id, hi);
-              textarea.value = hi < d.history.length ? d.history[hi] : "";
+            syncBtn.disabled = true;
+            try {
+              const { py, ns } = await ensureCalcNs();
+              const tbl = CardBus.get("card:" + d.syncTableNum);
+              if (!tbl || !tbl.cols) { showToast("Tabelle nicht gefunden"); return; }
+              const loadedNames = [];
+              Object.entries(tbl.cols).forEach(([colLetter, vals]) => {
+                const nums = vals.filter((v) => typeof v === "number" && Number.isFinite(v));
+                const varName = "col" + colLetter;
+                ns.set("__tmp_arr", py.toPy(nums));
+                py.runPython(`${varName} = np.array(__tmp_arr, dtype=float)`, { globals: ns });
+                loadedNames.push(varName);
+              });
+              d.entries.push({ type: "info", text: `Tabelle #${d.syncTableNum} synchronisiert: ${loadedNames.join(", ")}` });
+              api.save();
+              renderNotebook();
+            } catch (err) {
+              showToast("Sync-Fehler: " + err.message);
+            } finally {
+              syncBtn.disabled = false;
             }
           });
 
           clearBtn.addEventListener("click", () => {
             d.entries = [];
             api.save();
-            renderEntries();
+            renderNotebook();
           });
 
           resetBtn.addEventListener("click", () => {
-            const oldNs = calcCardNamespaces.get(card.id);
-            if (oldNs && typeof oldNs.destroy === "function") oldNs.destroy();
-            calcCardNamespaces.delete(card.id);
-            calcResetCards.add(card.id);
-            d.entries.push({ type: "info", text: "Calc-Namespace zurückgesetzt." });
+            const old = calcNamespaces.get(card.id);
+            if (old && typeof old.destroy === "function") old.destroy();
+            calcNamespaces.delete(card.id);
+            d.entries = [{ type: "info", text: "Calc-Namespace zurückgesetzt." }];
+            d.nextIdx = 0;
+            promptLbl.textContent = "In [0]:";
             api.save();
-            renderEntries();
+            renderNotebook();
+          });
+
+          runBtn.addEventListener("click", runCalc);
+          ta.addEventListener("input", () => { d.code = ta.value; api.save(); });
+          ta.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              runCalc();
+            } else if (e.key === "ArrowUp" && ta.selectionStart === 0 && d.history.length) {
+              e.preventDefault();
+              let idx = calcHistIdx.has(card.id) ? calcHistIdx.get(card.id) : d.history.length;
+              idx = Math.max(0, idx - 1);
+              calcHistIdx.set(card.id, idx);
+              ta.value = d.history[idx] || "";
+            } else if (e.key === "ArrowDown" && ta.selectionStart === ta.value.length && d.history.length) {
+              e.preventDefault();
+              let idx = calcHistIdx.has(card.id) ? calcHistIdx.get(card.id) : d.history.length;
+              idx = Math.min(d.history.length, idx + 1);
+              calcHistIdx.set(card.id, idx);
+              ta.value = idx < d.history.length ? d.history[idx] : "";
+            }
           });
         }
       });
@@ -5416,15 +6462,102 @@ def __calc_eval__(code_str, idx=None):
       });
 
       /* =========================================================================
-       * 14. RENDERING, DRAG & DROP, TOOLBAR-AKTIONEN
+       * 14. RENDERING, DRAG & DROP, VOLLBILD, ÜBERSICHT, TOOLBAR-AKTIONEN
        * ========================================================================= */
       const workspaceEl = document.getElementById("workspace");
+      const sidebarListEl = document.getElementById("sidebarList");
+      const sidebarCountEl = document.getElementById("sidebarCount");
+      const FULLSCREEN_CARD_TYPES = new Set(["markdown", "table", "chart", "fitdata", "calc", "python", "script", "image"]);
+      let activeFullscreenCardId = null;
       let draggedCardId = null;
+
+      function setCardFullscreen(cardId, on) {
+        const prevId = activeFullscreenCardId;
+        if (prevId && prevId !== cardId) {
+          const prevEl = workspaceEl.querySelector(`[data-card-id="${prevId}"]`);
+          if (prevEl) {
+            prevEl.classList.remove("card-fullscreen");
+            const prevBtn = prevEl.querySelector("[data-card-fs-btn]");
+            if (prevBtn) prevBtn.textContent = "⛶ Vollbild";
+          }
+        }
+
+        const cardEl = workspaceEl.querySelector(`[data-card-id="${cardId}"]`);
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!cardEl || !card) {
+          activeFullscreenCardId = null;
+          document.body.style.overflow = "";
+          return;
+        }
+
+        const enable = !!on;
+        if (enable && card.collapsed) {
+          card.collapsed = false;
+          cardEl.classList.remove("collapsed");
+          const foldBtn = cardEl.querySelector("[data-card-fold-btn]");
+          if (foldBtn) foldBtn.textContent = "▾";
+          saveState();
+        }
+
+        activeFullscreenCardId = enable ? cardId : null;
+        cardEl.classList.toggle("card-fullscreen", enable);
+        document.body.style.overflow = enable ? "hidden" : "";
+        const fsBtn = cardEl.querySelector("[data-card-fs-btn]");
+        if (fsBtn) fsBtn.textContent = enable ? "✕ Beenden" : "⛶ Vollbild";
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && activeFullscreenCardId && !e.defaultPrevented) {
+          setCardFullscreen(activeFullscreenCardId, false);
+        }
+      });
+
+      function renderSidebar() {
+        if (!sidebarListEl || !sidebarCountEl) return;
+        sidebarCountEl.textContent = String(state.cards.length);
+        sidebarListEl.innerHTML = "";
+
+        if (!state.cards.length) {
+          sidebarListEl.innerHTML = '<div class="sidebar-empty">Keine Karten vorhanden</div>';
+          return;
+        }
+
+        state.cards.forEach((card) => {
+          const def = CardRegistry.get(card.type);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sidebar-item";
+          btn.dataset.cardType = card.type;
+          btn.title = `#${card.num} ${card.title || (def ? def.label : card.type)}`;
+
+          const dot = document.createElement("span");
+          dot.className = "sidebar-dot";
+
+          const num = document.createElement("span");
+          num.className = "sidebar-num";
+          num.textContent = "#" + card.num;
+
+          const title = document.createElement("span");
+          title.className = "sidebar-title";
+          title.textContent = (card.title || "").trim() || (def ? def.label : card.type);
+
+          btn.append(dot, num, title);
+          btn.addEventListener("click", () => {
+            const target = workspaceEl.querySelector(`[data-card-id="${card.id}"]`);
+            if (!target) return;
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            target.classList.add("card-highlight");
+            setTimeout(() => target.classList.remove("card-highlight"), 1100);
+          });
+          sidebarListEl.appendChild(btn);
+        });
+      }
 
       function renderCardElement(card, index) {
         const def = CardRegistry.get(card.type);
         const cardEl = document.createElement("section");
-        cardEl.className = "card" + (card.collapsed ? " collapsed" : "");
+        const isFs = activeFullscreenCardId === card.id;
+        cardEl.className = "card" + (card.collapsed && !isFs ? " collapsed" : "") + (isFs ? " card-fullscreen" : "");
         cardEl.dataset.cardId = card.id;
         cardEl.dataset.cardType = card.type;
 
@@ -5497,10 +6630,24 @@ def __calc_eval__(code_str, idx=None):
           card.title = titleInp.value;
           saveState();
           publishCard(card);
+          renderSidebar();
         });
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
+
+        if (FULLSCREEN_CARD_TYPES.has(card.type)) {
+          const fsBtn = document.createElement("button");
+          fsBtn.type = "button";
+          fsBtn.className = "btn btn-sm";
+          fsBtn.dataset.cardFsBtn = "1";
+          fsBtn.textContent = isFs ? "✕ Beenden" : "⛶ Vollbild";
+          fsBtn.title = "Vollbild ein-/ausschalten (Esc zum Beenden)";
+          fsBtn.addEventListener("click", () => {
+            setCardFullscreen(card.id, activeFullscreenCardId !== card.id);
+          });
+          actions.appendChild(fsBtn);
+        }
 
         const mkBtn = (txt, title, fn, extraClass) => {
           const b = document.createElement("button");
@@ -5517,11 +6664,13 @@ def __calc_eval__(code_str, idx=None):
         const downBtn = mkBtn("↓", "Nach unten", () => moveCard(index, 1));
         downBtn.disabled = index === state.cards.length - 1;
         const foldBtn = mkBtn(card.collapsed ? "▸" : "▾", "Ein-/Ausklappen", () => {
+          if (activeFullscreenCardId === card.id) setCardFullscreen(card.id, false);
           card.collapsed = !card.collapsed;
           saveState();
           cardEl.classList.toggle("collapsed", card.collapsed);
           foldBtn.textContent = card.collapsed ? "▸" : "▾";
         });
+        foldBtn.dataset.cardFoldBtn = "1";
         const dupBtn = mkBtn("⧉", "Duplizieren", () => duplicateCard(card));
         const delBtn = mkBtn("✕", "Löschen", () => deleteCard(card.id), "btn-danger");
 
@@ -5553,6 +6702,7 @@ def __calc_eval__(code_str, idx=None):
 
       function renderAllCards() {
         publishAllCards();
+        renderSidebar();
         workspaceEl.innerHTML = "";
         if (!state.cards.length) {
           workspaceEl.innerHTML =
@@ -5604,6 +6754,9 @@ def __calc_eval__(code_str, idx=None):
       }
 
       function deleteCard(cardId) {
+        if (activeFullscreenCardId === cardId) {
+          setCardFullscreen(cardId, false);
+        }
         const prev = JSON.parse(JSON.stringify(state));
         const idx = state.cards.findIndex((c) => c.id === cardId);
         if (idx < 0) return;
@@ -5623,6 +6776,28 @@ def __calc_eval__(code_str, idx=None):
       // Topbar Events
       document.querySelectorAll("[data-add-card]").forEach((btn) => {
         btn.addEventListener("click", () => addCard(btn.dataset.addCard));
+      });
+
+      document.getElementById("btnPdf").addEventListener("click", () => {
+        if (!state.cards.length) {
+          showToast("Keine Karten zum Exportieren vorhanden.");
+          return;
+        }
+        // Eventuellen Vollbildmodus vorher beenden
+        if (activeFullscreenCardId) {
+          setCardFullscreen(activeFullscreenCardId, false);
+        }
+
+        // Offene Markdown-Editoren schließen, damit formatierter Text + LaTeX im PDF stehen
+        if (mdEditingState.size > 0) {
+          mdEditingState.clear();
+          renderAllCards();
+        }
+
+        showToast("Druckdialog geöffnet – wähle „Als PDF speichern“.");
+        requestAnimationFrame(() => {
+          setTimeout(() => window.print(), 60);
+        });
       });
 
       document.getElementById("btnExport").addEventListener("click", () => {
@@ -5666,7 +6841,7 @@ def __calc_eval__(code_str, idx=None):
       document.getElementById("btnReset").addEventListener("click", () => {
         const prev = JSON.parse(JSON.stringify(state));
         state.cards.forEach((c) => CardBus.remove("card:" + c.num));
-        state = { nextCardNum: 1, cards: [] };
+        state = { nextCardNum: 1, workspaceName: "", cards: [] };
         saveState();
         renderAllCards();
         showToast("Alle Karten wurden gelöscht.", () => {
@@ -5674,6 +6849,377 @@ def __calc_eval__(code_str, idx=None):
           saveState();
           renderAllCards();
         });
+      });
+
+      /* =========================================================================
+       * 15. GITHUB-SYNCHRONISATION (LOKALES TOKEN, SYNC & WORKSPACE-AUSWAHL)
+       * ========================================================================= */
+      const GH_CONFIG_KEY = "karten_workspace_github_cfg_v1";
+
+      function loadGhConfig() {
+        const defaults = { owner: "", repo: "", branch: "main", folder: "data", token: "" };
+        try {
+          const raw = localStorage.getItem(GH_CONFIG_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return defaults;
+          return {
+            owner: String(parsed.owner || "").trim(),
+            repo: String(parsed.repo || "").trim(),
+            branch: String(parsed.branch || "main").trim() || "main",
+            folder: String(parsed.folder || "data").trim().replace(/^\/+|\/+$/g, "") || "data",
+            token: String(parsed.token || "").trim()
+          };
+        } catch (_) {
+          return defaults;
+        }
+      }
+
+      function saveGhConfig(cfg) {
+        try {
+          localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+        } catch (e) {
+          console.warn("Konnte GitHub-Konfiguration nicht speichern:", e);
+        }
+      }
+
+      function isGhConfigured(cfg) {
+        return !!(cfg.owner && cfg.repo && cfg.token);
+      }
+
+      function sanitizeWorkspaceName(name) {
+        return String(name || "")
+          .trim()
+          .replace(/\.(wksp|json)$/i, "")
+          .replace(/[\\/:*?"<>|]+/g, "_")
+          .replace(/^[\s.]+|[\s.]+$/g, "");
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || "").replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function ghContentsUrl(cfg, relPath, withRef) {
+        const encodedPath = relPath.replace(/^\/+|\/+$/g, "").split("/").map(encodeURIComponent).join("/");
+        const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+        return withRef ? `${base}?ref=${encodeURIComponent(cfg.branch)}` : base;
+      }
+
+      async function ghRequest(cfg, method, url, payload) {
+        const headers = {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+        const opts = { method, headers };
+        if (payload !== undefined) {
+          headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(payload);
+        }
+        const resp = await fetch(url, opts);
+        if (!resp.ok) {
+          let msg = `HTTP ${resp.status}`;
+          try {
+            const j = await resp.json();
+            if (j && j.message) msg = `HTTP ${resp.status}: ${j.message}`;
+          } catch (_) {}
+          const err = new Error(msg);
+          err.status = resp.status;
+          throw err;
+        }
+        return resp.status === 204 ? {} : resp.json();
+      }
+
+      async function ghListWorkspaces(cfg) {
+        try {
+          const items = await ghRequest(cfg, "GET", ghContentsUrl(cfg, cfg.folder, true));
+          if (!Array.isArray(items)) return [];
+          return items
+            .filter((it) => it && it.type === "file" && /\.(wksp|json)$/i.test(it.name || ""))
+            .map((it) => ({
+              name: it.name,
+              displayName: sanitizeWorkspaceName(it.name),
+              path: it.path || `${cfg.folder}/${it.name}`,
+              size: Number(it.size) || 0,
+              sha: it.sha || ""
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name, "de"));
+        } catch (err) {
+          if (err && err.status === 404) return [];
+          throw err;
+        }
+      }
+
+      async function ghDownloadWorkspace(cfg, relPath) {
+        const meta = await ghRequest(cfg, "GET", ghContentsUrl(cfg, relPath, true));
+        let rawText = "";
+        if (meta && meta.content && meta.encoding === "base64") {
+          rawText = base64ToUtf8(meta.content);
+        } else if (meta && meta.download_url) {
+          const r = await fetch(meta.download_url);
+          if (!r.ok) throw new Error(`Download fehlgeschlagen (HTTP ${r.status})`);
+          rawText = await r.text();
+        } else {
+          throw new Error("Dateiinhalt konnte nicht von GitHub geladen werden.");
+        }
+        const parsed = JSON.parse(rawText);
+        if (!parsed || !Array.isArray(parsed.cards)) {
+          throw new Error("Die Datei enthält keinen gültigen Karten-Workspace.");
+        }
+        return parsed;
+      }
+
+      async function ghUploadWorkspace(cfg, workspaceName, stateObj) {
+        const clean = sanitizeWorkspaceName(workspaceName);
+        if (!clean) throw new Error("Bitte einen gültigen Workspace-Namen angeben.");
+        const relPath = `${cfg.folder}/${clean}.wksp`;
+
+        let sha = null;
+        try {
+          const existing = await ghRequest(cfg, "GET", ghContentsUrl(cfg, relPath, true));
+          if (existing && existing.sha) sha = existing.sha;
+        } catch (err) {
+          if (!err || err.status !== 404) throw err;
+        }
+
+        const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+        const body = {
+          message: `Sync workspace ${clean} (${now})`,
+          content: utf8ToBase64(JSON.stringify(stateObj, null, 2)),
+          branch: cfg.branch
+        };
+        if (sha) body.sha = sha;
+
+        await ghRequest(cfg, "PUT", ghContentsUrl(cfg, relPath, false), body);
+        return relPath;
+      }
+
+      // Modal-Referenzen
+      const ghConfigModal = document.getElementById("ghConfigModal");
+      const ghCfgOwner = document.getElementById("ghCfgOwner");
+      const ghCfgRepo = document.getElementById("ghCfgRepo");
+      const ghCfgBranch = document.getElementById("ghCfgBranch");
+      const ghCfgFolder = document.getElementById("ghCfgFolder");
+      const ghCfgToken = document.getElementById("ghCfgToken");
+      const ghCfgStatus = document.getElementById("ghCfgStatus");
+      let ghCfgOnSaved = null;
+
+      function openGhConfigModal(onSaved) {
+        const cfg = loadGhConfig();
+        ghCfgOwner.value = cfg.owner;
+        ghCfgRepo.value = cfg.repo;
+        ghCfgBranch.value = cfg.branch;
+        ghCfgFolder.value = cfg.folder;
+        ghCfgToken.value = cfg.token;
+        ghCfgStatus.textContent = "";
+        ghCfgStatus.className = "gh-status";
+        ghCfgOnSaved = typeof onSaved === "function" ? onSaved : null;
+        ghConfigModal.classList.add("open");
+        setTimeout(() => (cfg.owner ? ghCfgToken : ghCfgOwner).focus(), 20);
+      }
+
+      document.getElementById("ghCfgCancel").addEventListener("click", () => {
+        ghConfigModal.classList.remove("open");
+        ghCfgOnSaved = null;
+      });
+
+      document.getElementById("ghCfgSave").addEventListener("click", () => {
+        const cfg = {
+          owner: ghCfgOwner.value.trim(),
+          repo: ghCfgRepo.value.trim(),
+          branch: ghCfgBranch.value.trim() || "main",
+          folder: ghCfgFolder.value.trim().replace(/^\/+|\/+$/g, "") || "data",
+          token: ghCfgToken.value.trim()
+        };
+        if (!isGhConfigured(cfg)) {
+          ghCfgStatus.textContent = "Bitte Benutzer, Repository und Token ausfüllen.";
+          ghCfgStatus.className = "gh-status error";
+          return;
+        }
+        saveGhConfig(cfg);
+        ghConfigModal.classList.remove("open");
+        showToast("GitHub-Einstellungen lokal gespeichert");
+        const cb = ghCfgOnSaved;
+        ghCfgOnSaved = null;
+        if (cb) cb(cfg);
+      });
+
+      // GitHub Sync Modal
+      const ghSyncModal = document.getElementById("ghSyncModal");
+      const ghSyncRepoInfo = document.getElementById("ghSyncRepoInfo");
+      const ghSyncName = document.getElementById("ghSyncName");
+      const ghSyncStatus = document.getElementById("ghSyncStatus");
+      const ghSyncRunBtn = document.getElementById("ghSyncRun");
+
+      function openGhSyncModal() {
+        const cfg = loadGhConfig();
+        if (!isGhConfigured(cfg)) {
+          openGhConfigModal(() => openGhSyncModal());
+          return;
+        }
+        ghSyncRepoInfo.textContent = `Ziel: ${cfg.owner}/${cfg.repo}/${cfg.folder}/ (Branch: ${cfg.branch})`;
+        ghSyncName.value = state.workspaceName || "mein-workspace";
+        ghSyncStatus.textContent = "";
+        ghSyncStatus.className = "gh-status";
+        ghSyncRunBtn.disabled = false;
+        ghSyncRunBtn.textContent = "Jetzt synchronisieren";
+        ghSyncModal.classList.add("open");
+        setTimeout(() => { ghSyncName.focus(); ghSyncName.select(); }, 20);
+      }
+
+      document.getElementById("btnGhSync").addEventListener("click", openGhSyncModal);
+      document.getElementById("ghSyncCancel").addEventListener("click", () => ghSyncModal.classList.remove("open"));
+      document.getElementById("ghSyncSettings").addEventListener("click", () => {
+        ghSyncModal.classList.remove("open");
+        openGhConfigModal(() => openGhSyncModal());
+      });
+
+      async function performGhSync() {
+        const cfg = loadGhConfig();
+        const clean = sanitizeWorkspaceName(ghSyncName.value);
+        if (!clean) {
+          ghSyncStatus.textContent = "Bitte einen gültigen Namen für den Workspace eingeben.";
+          ghSyncStatus.className = "gh-status error";
+          return;
+        }
+        state.workspaceName = clean;
+        saveState();
+        ghSyncRunBtn.disabled = true;
+        ghSyncRunBtn.textContent = "Synchronisiere…";
+        ghSyncStatus.textContent = `Lade ${clean}.wksp nach GitHub hoch…`;
+        ghSyncStatus.className = "gh-status";
+        try {
+          const relPath = await ghUploadWorkspace(cfg, clean, state);
+          ghSyncModal.classList.remove("open");
+          showToast(`Mit GitHub synchronisiert: ${relPath}`);
+        } catch (err) {
+          ghSyncStatus.textContent = "Sync-Fehler: " + (err.message || String(err));
+          ghSyncStatus.className = "gh-status error";
+        } finally {
+          ghSyncRunBtn.disabled = false;
+          ghSyncRunBtn.textContent = "Jetzt synchronisieren";
+        }
+      }
+
+      ghSyncRunBtn.addEventListener("click", performGhSync);
+      ghSyncName.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); performGhSync(); }
+      });
+
+      // GitHub Laden Modal (github/data auflisten & auswählen)
+      const ghLoadModal = document.getElementById("ghLoadModal");
+      const ghLoadRepoInfo = document.getElementById("ghLoadRepoInfo");
+      const ghLoadList = document.getElementById("ghLoadList");
+      const ghLoadStatus = document.getElementById("ghLoadStatus");
+      const ghLoadApplyBtn = document.getElementById("ghLoadApply");
+      let selectedGhWorkspace = null;
+
+      async function refreshGhWorkspaceList() {
+        const cfg = loadGhConfig();
+        selectedGhWorkspace = null;
+        ghLoadApplyBtn.disabled = true;
+        ghLoadRepoInfo.textContent = `${cfg.owner}/${cfg.repo}/${cfg.folder} (${cfg.branch})`;
+        ghLoadList.innerHTML = "";
+        ghLoadStatus.textContent = "Lade Workspaces aus GitHub…";
+        ghLoadStatus.className = "gh-status";
+
+        try {
+          const items = await ghListWorkspaces(cfg);
+          if (!items.length) {
+            ghLoadStatus.textContent = `Keine Workspaces im Ordner „${cfg.folder}“ gefunden.`;
+            return;
+          }
+          const curName = sanitizeWorkspaceName(state.workspaceName || "");
+          items.forEach((ws) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "gh-list-item";
+            const kb = Math.max(1, Math.ceil(ws.size / 1024));
+            const star = curName && ws.displayName === curName ? " ★" : "";
+            btn.innerHTML = `<span>📄 ${escapeHtml(ws.displayName)}${star}</span><span style="color:var(--text-muted); font-size:0.74rem;">${escapeHtml(ws.name)} · ${kb} KB</span>`;
+            btn.addEventListener("click", () => {
+              ghLoadList.querySelectorAll(".gh-list-item.active").forEach((el) => el.classList.remove("active"));
+              btn.classList.add("active");
+              selectedGhWorkspace = ws;
+              ghLoadApplyBtn.disabled = false;
+            });
+            btn.addEventListener("dblclick", () => {
+              selectedGhWorkspace = ws;
+              loadSelectedGhWorkspace();
+            });
+            ghLoadList.appendChild(btn);
+          });
+          ghLoadStatus.textContent = `${items.length} Workspace(s) in ${cfg.folder}/ gefunden.`;
+        } catch (err) {
+          ghLoadStatus.textContent = "Fehler beim Abrufen: " + (err.message || String(err));
+          ghLoadStatus.className = "gh-status error";
+        }
+      }
+
+      async function loadSelectedGhWorkspace() {
+        if (!selectedGhWorkspace) return;
+        const cfg = loadGhConfig();
+        const ws = selectedGhWorkspace;
+        ghLoadApplyBtn.disabled = true;
+        ghLoadStatus.textContent = `Lade „${ws.displayName}“ von GitHub…`;
+        ghLoadStatus.className = "gh-status";
+        try {
+          const parsed = await ghDownloadWorkspace(cfg, ws.path);
+          const prev = JSON.parse(JSON.stringify(state));
+          let maxNum = 0;
+          parsed.cards.forEach((c, idx) => {
+            if (!c.id) c.id = uid();
+            if (!Number.isInteger(c.num) || c.num <= 0) c.num = idx + 1;
+            if (c.num > maxNum) maxNum = c.num;
+          });
+          state = {
+            nextCardNum: Math.max(Number(parsed.nextCardNum) || 1, maxNum + 1),
+            workspaceName: ws.displayName,
+            cards: parsed.cards
+          };
+          saveState();
+          renderAllCards();
+          ghLoadModal.classList.remove("open");
+          showToast(`Workspace „${ws.displayName}“ von GitHub geladen`, () => {
+            state = prev;
+            saveState();
+            renderAllCards();
+          });
+        } catch (err) {
+          ghLoadStatus.textContent = "Ladefehler: " + (err.message || String(err));
+          ghLoadStatus.className = "gh-status error";
+          ghLoadApplyBtn.disabled = false;
+        }
+      }
+
+      function openGhLoadModal() {
+        const cfg = loadGhConfig();
+        if (!isGhConfigured(cfg)) {
+          openGhConfigModal(() => openGhLoadModal());
+          return;
+        }
+        ghLoadModal.classList.add("open");
+        refreshGhWorkspaceList();
+      }
+
+      document.getElementById("btnGhLoad").addEventListener("click", openGhLoadModal);
+      document.getElementById("ghLoadCancel").addEventListener("click", () => ghLoadModal.classList.remove("open"));
+      document.getElementById("ghLoadRefresh").addEventListener("click", refreshGhWorkspaceList);
+      document.getElementById("ghLoadApply").addEventListener("click", loadSelectedGhWorkspace);
+      document.getElementById("ghLoadSettings").addEventListener("click", () => {
+        ghLoadModal.classList.remove("open");
+        openGhConfigModal(() => openGhLoadModal());
       });
 
       // Start
