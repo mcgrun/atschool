@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TI-30 eco RS – Taschenrechner-Emulator</title>
+  <style>
+    /* ===== Basis & Reset ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #eceef2;
+      --bg-card: #ffffff;
+      --text-main: #1d2229;
+      --text-muted: #5a6370;
+      --border-soft: #d5dbe4;
+
+      /* TI-30 eco RS Gehäuse */
+      --body-top: #383c42;
+      --body-mid: #272b30;
+      --body-bottom: #1e2125;
+
+      /* LCD Farben */
+      --lcd-bg: #b8c5a9;
+      --lcd-bg-dark: #a4b396;
+      --lcd-on: #182115;
+      --lcd-ghost: rgba(24, 33, 21, 0.085);
+
+      /* Tastenfarben (klassischer TI-30 eco RS Look) */
+      --key-2nd: #e6b82d;
+      --key-2nd-dark: #b38c17;
+      --key-2nd-text: #f3c845;
+
+      --key-on: #2c8f5e;
+      --key-on-dark: #1d6541;
+      --key-ce: #c4463d;
+      --key-ce-dark: #8f2d26;
+      --key-eq: #2f7db8;
+      --key-eq-dark: #1f5a87;
+
+      --key-func: #35393f;
+      --key-func-dark: #212428;
+      --key-op: #23272c;
+      --key-op-dark: #14161a;
+      --key-num: #dfe3e8;
+      --key-num-dark: #b3bac4;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #f7f8fb 0%, #e3e7ee 100%);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Hauptlayout ===== */
+    .app-wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: grid;
+      grid-template-columns: auto minmax(310px, 430px);
+      gap: 28px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    @media (max-width: 860px) {
+      .app-wrapper {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 18px;
+        padding: 12px 10px 28px;
+      }
+      .sidebar {
+        width: 100%;
+        max-width: 440px;
+      }
+    }
+
+    /* ===== Taschenrechner-Gehäuse ===== */
+    .calc-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .calculator {
+      position: relative;
+      width: 356px;
+      max-width: 100%;
+      background:
+        radial-gradient(circle at 25% 10%, rgba(255,255,255,0.065), transparent 55%),
+        linear-gradient(165deg, var(--body-top) 0%, var(--body-mid) 46%, var(--body-bottom) 100%);
+      border-radius: 22px 22px 30px 30px;
+      padding: 18px 18px 18px;
+      box-shadow:
+        0 26px 52px rgba(15, 20, 28, 0.4),
+        0 8px 18px rgba(15, 20, 28, 0.25),
+        inset 0 2px 3px rgba(255,255,255,0.12),
+        inset 0 -3px 6px rgba(0,0,0,0.48);
+      border: 1px solid #141619;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .calc-inner {
+      border-radius: 14px 14px 20px 20px;
+      padding: 12px 12px 14px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.05) 100%);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.05);
+    }
+
+    /* ===== LCD Display ===== */
+    .lcd-bezel {
+      background: #131618;
+      border-radius: 8px;
+      padding: 8px 10px 7px;
+      box-shadow:
+        inset 0 3px 7px rgba(0,0,0,0.8),
+        0 1px 0 rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+    }
+
+    .lcd-screen {
+      position: relative;
+      background: linear-gradient(180deg, var(--lcd-bg) 0%, var(--lcd-bg-dark) 100%);
+      border-radius: 4px;
+      padding: 6px 8px 5px;
+      box-shadow:
+        inset 0 2px 6px rgba(0,0,0,0.28),
+        inset 0 -1px 2px rgba(255,255,255,0.22);
+      color: var(--lcd-on);
+      overflow: hidden;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 45%, transparent 62%);
+      pointer-events: none;
+    }
+
+    .lcd-content {
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.14s linear;
+    }
+
+    .lcd-row-top,
+    .lcd-row-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .lcd-ann {
+      color: var(--lcd-ghost);
+      white-space: nowrap;
+      transition: color 0.05s linear;
+    }
+
+    .lcd-ann.active {
+      color: var(--lcd-on);
+    }
+
+    /* Hauptzeile: Vorzeichen + 10 Ziffern mit anhängendem Dezimalpunkt + Exponent */
+    .lcd-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      height: 40px;
+      margin: 3px 0;
+    }
+
+    .lcd-mantissa {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1;
+      gap: 0px;
+    }
+
+    .lcd-sign {
+      width: 11px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1px;
+      flex-shrink: 0;
+    }
+
+    .lcd-cell {
+      position: relative;
+      width: 18px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Dezimalpunkt exakt rechts neben der zugehörigen Ziffer */
+    .lcd-dp {
+      position: absolute;
+      right: -2.5px;
+      bottom: 2px;
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: var(--lcd-ghost);
+      z-index: 2;
+    }
+
+    .lcd-dp.active {
+      background: var(--lcd-on);
+    }
+
+    .lcd-exp-group {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      margin-left: 6px;
+      margin-bottom: 9px;
+      width: 38px;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+
+    .lcd-exp-sign {
+      width: 8px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lcd-exp-slot {
+      width: 13px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg.seg-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    svg.seg-svg .seg {
+      fill: var(--lcd-ghost);
+    }
+
+    svg.seg-svg .seg.on {
+      fill: var(--lcd-on);
+    }
+
+    /* ===== Branding + Solar + ON/AC ===== */
+    .mid-bar {
+      display: grid;
+      grid-template-columns: 1fr 112px 54px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 2px 2px 0;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-ti {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #d6dae0;
+    }
+
+    .ti-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 13px;
+      background: #e1e5ea;
+      color: #1f2328;
+      font-size: 7px;
+      font-weight: 900;
+      border-radius: 2px;
+    }
+
+    .brand-model {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand-model span {
+      color: #f3c845;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .solar-cell {
+      position: relative;
+      height: 28px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #1a1514 0%, #2a1f1c 50%, #161210 100%);
+      border: 1px solid #0e0f10;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.08);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+    }
+
+    .solar-seg {
+      border-right: 1px solid rgba(150, 120, 110, 0.28);
+      background: linear-gradient(180deg, rgba(80, 48, 42, 0.25) 0%, rgba(40, 26, 24, 0.4) 100%);
+    }
+    .solar-seg:last-child { border-right: none; }
+
+    .solar-cover {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(20, 22, 26, 0.94), #131518);
+      border-left: 2px solid #535a63;
+      transition: width 0.14s linear;
+      pointer-events: none;
+    }
+
+    .solar-label {
+      font-size: 6px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9ba3ad;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* ===== Tastenfeld (8 × 5) ===== */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px 8px;
+      align-items: end;
+    }
+
+    .key-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+
+    .key-cell.span-2-rows {
+      grid-column: 5;
+      grid-row: 7 / span 2;
+      height: 100%;
+    }
+
+    .label-2nd {
+      font-size: 8.8px;
+      font-weight: 700;
+      color: var(--key-2nd-text);
+      text-align: center;
+      line-height: 1.05;
+      min-height: 11px;
+      white-space: nowrap;
+    }
+
+    .label-2nd.empty { visibility: hidden; }
+
+    button.calc-key {
+      position: relative;
+      height: 31px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    button.calc-key:focus-visible {
+      outline: 2px solid #f7dc81;
+      outline-offset: 1px;
+    }
+
+    button.calc-key.key-tall {
+      height: 100%;
+      min-height: 82px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    button.calc-key.key-on-btn {
+      height: 29px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    button.calc-key.key-small { font-size: 10px; }
+
+    .key-2nd {
+      background: linear-gradient(180deg, #f3ca46 0%, var(--key-2nd) 100%);
+      color: #211b07;
+      box-shadow: 0 3px 0 var(--key-2nd-dark), 0 4px 6px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .key-2nd:active, .key-2nd.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-2nd-dark); }
+
+    .key-on {
+      background: linear-gradient(180deg, #3da873 0%, var(--key-on) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--key-on-dark), 0 4px 6px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .key-on:active, .key-on.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-on-dark); }
+
+    .key-ce {
+      background: linear-gradient(180deg, #d85a50 0%, var(--key-ce) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--key-ce-dark), 0 4px 6px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .key-ce:active, .key-ce.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-ce-dark); }
+
+    .key-eq {
+      background: linear-gradient(180deg, #4393cf 0%, var(--key-eq) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--key-eq-dark), 0 4px 6px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.32);
+    }
+    .key-eq:active, .key-eq.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-eq-dark); }
+
+    .key-func {
+      background: linear-gradient(180deg, #434850 0%, var(--key-func) 100%);
+      color: #f3f5f8;
+      font-size: 11px;
+      box-shadow: 0 3px 0 var(--key-func-dark), 0 4px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .key-func:active, .key-func.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-func-dark); }
+
+    .key-op {
+      background: linear-gradient(180deg, #32373e 0%, var(--key-op) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      box-shadow: 0 3px 0 var(--key-op-dark), 0 4px 6px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .key-op:active, .key-op.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-op-dark); }
+
+    .key-num {
+      background: linear-gradient(180deg, #eef1f5 0%, var(--key-num) 100%);
+      color: #1c2026;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 3px 0 var(--key-num-dark), 0 4px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .key-num:active, .key-num.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-num-dark); }
+
+    .eco-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 8px;
+      color: #939ca7;
+    }
+
+    .eco-badge {
+      padding: 1px 6px;
+      border-radius: 99px;
+      border: 1px solid rgba(90, 174, 224, 0.5);
+      color: #7cc7f0;
+      font-size: 7px;
+      font-weight: 700;
+    }
+
+    .caption-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 356px;
+    }
+
+    /* ===== Rechtes Seiten-UI ===== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(20, 28, 38, 0.05);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #e6f4ea;
+      color: #1c6b39;
+      white-space: nowrap;
+    }
+    .pill.warn { background: #fef3d6; color: #8c5a00; }
+    .pill.off { background: #fae2e2; color: #9c2424; }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-row input[type="range"] {
+      flex: 1;
+      accent-color: #2f7db8;
+      cursor: pointer;
+    }
+
+    .btn-ui {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd2dc;
+      background: #f5f7fa;
+      color: #1d2229;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-ui:hover { background: #e9edf3; border-color: #b4becb; }
+    .btn-ui.primary { background: #2f7db8; border-color: #236291; color: #fff; }
+    .btn-ui.primary:hover { background: #256a9e; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .demo-btn {
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #dce2ea;
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+    .demo-btn:hover { background: #eaf3fa; border-color: #8abce0; }
+    .demo-btn.highlight {
+      border-color: #2f7db8;
+      background: #edf6fc;
+      font-weight: 600;
+    }
+    .demo-btn code {
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      color: #1f5a87;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Format-Diagnose */
+    .diag-box {
+      background: #f6f8fa;
+      border: 1px solid #e1e6ec;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: "Courier New", monospace;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diag-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .diag-row span:first-child { color: #5c6673; }
+    .diag-row span:last-child { font-weight: 700; color: #161d24; text-align: right; }
+
+    .tape-box {
+      max-height: 120px;
+      overflow-y: auto;
+      background: #f6f8fa;
+      border: 1px solid #e1e6ec;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: "Courier New", monospace;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 8px;
+    }
+    .tape-entry {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed #dde2e8;
+      padding-bottom: 2px;
+    }
+    .tape-entry:last-child { border-bottom: none; padding-bottom: 0; }
+    .tape-keys { color: #5b6572; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tape-res { font-weight: 700; white-space: nowrap; }
+
+    .selftest-list {
+      margin-top: 8px;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3px 10px;
+      color: #2c3540;
+    }
+    .st-ok { color: #1c6b39; font-weight: 700; }
+    .st-fail { color: #a12020; font-weight: 700; }
+
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after { content: "▾"; color: #5a6370; font-size: 12px; }
+    details[open] summary::after { content: "▴"; }
+  </style>
+</head>
+<body>
+  <main class="app-wrapper">
+    <!-- ===== Linke Spalte: TI-30 eco RS ===== -->
+    <section class="calc-stage" aria-label="TI-30 eco RS Taschenrechner">
+      <div class="calculator" id="calculator">
+        <div class="calc-inner">
+          <!-- LCD Display -->
+          <div class="lcd-bezel">
+            <div class="lcd-screen" aria-live="polite">
+              <div class="lcd-content" id="lcdContent">
+                <!-- Obere Statusindikatoren -->
+                <div class="lcd-row-top">
+                  <div style="display:flex; gap:5px;">
+                    <span class="lcd-ann" data-ann="M1">M1</span>
+                    <span class="lcd-ann" data-ann="M2">M2</span>
+                    <span class="lcd-ann" data-ann="M3">M3</span>
+                  </div>
+                  <div style="display:flex; gap:5px;">
+                    <span class="lcd-ann" data-ann="2nd">2nd</span>
+                    <span class="lcd-ann" data-ann="HYP">HYP</span>
+                    <span class="lcd-ann" data-ann="SCI">SCI</span>
+                    <span class="lcd-ann" data-ann="ENG">ENG</span>
+                    <span class="lcd-ann" data-ann="FIX">FIX</span>
+                    <span class="lcd-ann" data-ann="STAT">STAT</span>
+                  </div>
+                </div>
+
+                <!-- Hauptzeile: 10 Ziffern + Vorzeichen + 2-stelliger Exponent -->
+                <div class="lcd-main">
+                  <div class="lcd-mantissa" id="lcdMantissa"></div>
+                  <div class="lcd-exp-group" id="lcdExpGroup"></div>
+                </div>
+
+                <!-- Untere Statusindikatoren -->
+                <div class="lcd-row-bottom">
+                  <div style="display:flex; gap:6px;">
+                    <span class="lcd-ann" data-ann="DEG">DEG</span>
+                    <span class="lcd-ann" data-ann="RAD">RAD</span>
+                    <span class="lcd-ann" data-ann="GRAD">GRAD</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <span class="lcd-ann" data-ann="PAREN">(</span>
+                    <span class="lcd-ann" data-ann="ERROR">Error</span>
+                    <span class="lcd-ann" data-ann="K">K</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branding, Solarzelle & ON/AC -->
+          <div class="mid-bar">
+            <div class="brand-block">
+              <div class="brand-ti"><span class="ti-badge">TI</span> TEXAS INSTRUMENTS</div>
+              <div class="brand-model">TI-30 <span>eco RS</span></div>
+            </div>
+            <div>
+              <div class="solar-cell" title="ANYLITE Solarzelle">
+                <div class="solar-seg"></div>
+                <div class="solar-seg"></div>
+                <div class="solar-seg"></div>
+                <div class="solar-seg"></div>
+                <div class="solar-cover" id="solarCover"></div>
+              </div>
+              <div class="solar-label">ANYLITE SOLAR</div>
+            </div>
+            <button type="button" class="calc-key key-on key-on-btn" data-key="ON" title="Einschalten / Komplett-Reset (Entf)">ON/AC</button>
+          </div>
+
+          <!-- 8 × 5 Tastenfeld -->
+          <div class="keypad" id="keypad"></div>
+
+          <div class="eco-footer">
+            <span class="eco-badge">♻ BLAUER ENGEL</span>
+            <span>100% recycelter Kunststoff</span>
+          </div>
+        </div>
+      </div>
+      <div class="caption-hint">Tastatur: <code>0-9</code>, <code>.</code>/<code>,</code>, <code>+ - * / ^ ( )</code>, <code>Enter</code>, <code>Backspace</code>, <code>Esc</code>, <code>Entf</code>, <code>Shift</code> für <code>2nd</code>.</div>
+    </section>
+
+    <!-- ===== Rechte Spalte: Deutsches Seiten-UI ===== -->
+    <aside class="sidebar">
+      <!-- Solarzellen-Abdeckung -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Solarzellen-Abdeckung</h2>
+          <span class="pill" id="solarStatus">100% Licht</span>
+        </div>
+        <div class="control-row">
+          <input type="range" id="solarSlider" min="0" max="100" value="100" aria-label="Lichtintensität" />
+          <button type="button" class="btn-ui" id="solarToggleBtn">Abdecken</button>
+        </div>
+      </div>
+
+      <!-- Schnellbeispiele -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Schnellbeispiele</h2>
+          <span class="pill" id="selftestBadge">Selbsttest …</span>
+        </div>
+        <p class="panel-subtitle">Klicke auf ein Beispiel, um die Tastensequenz live am Rechner auszuführen:</p>
+        <div class="demo-grid" id="demoGrid"></div>
+      </div>
+
+      <!-- Einklappbare Format-Diagnose & Verlauf -->
+      <div class="panel-card">
+        <details open>
+          <summary>Format-Diagnose &amp; Verlauf</summary>
+          <div class="diag-box" style="margin-top:10px;">
+            <div class="diag-row"><span>LCD-String:</span><span id="diagLcd">"0."</span></div>
+            <div class="diag-row"><span>Interner Wert:</span><span id="diagRaw">0</span></div>
+            <div class="diag-row"><span>Modus / FIX:</span><span id="diagMode">DEG · FLO</span></div>
+          </div>
+          <div class="selftest-list" id="selftestList"></div>
+          <div class="tape-box" id="tapeBox">
+            <div style="color:#7d8794; font-family:inherit;">Noch keine Berechnungen.</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- HTML-Export -->
+      <div class="panel-card">
+        <button type="button" class="btn-ui primary" id="exportBtn" style="width:100%;">Als Standalone-HTML speichern (ti30-eco-rs.html)</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TI_PI = 3.14159265359; // Handbuch-Wert des TI-30 eco RS
+
+      /* =====================================================================
+       * 1. 7-SEGMENT SVG RENDERING
+       * ===================================================================== */
+      const SEG_MAP = {
+        "0": ["a", "b", "c", "d", "e", "f"],
+        "1": ["b", "c"],
+        "2": ["a", "b", "g", "e", "d"],
+        "3": ["a", "b", "g", "c", "d"],
+        "4": ["f", "g", "b", "c"],
+        "5": ["a", "f", "g", "c", "d"],
+        "6": ["a", "f", "g", "e", "c", "d"],
+        "7": ["a", "b", "c"],
+        "8": ["a", "b", "c", "d", "e", "f", "g"],
+        "9": ["a", "b", "c", "d", "f", "g"],
+        "E": ["a", "f", "g", "e", "d"],
+        "r": ["e", "g"],
+        "o": ["e", "g", "c", "d"],
+        "⌟": ["frac"],
+        " ": []
+      };
+
+      function createDigitSVG(char) {
+        if (char === "⌟") {
+          return `<svg class="seg-svg" viewBox="0 0 18 32" aria-hidden="true">
+            <polygon class="seg on" points="11,16 14.5,16 14.5,28 11,28"/>
+            <polygon class="seg on" points="3,24.5 14.5,24.5 14.5,28 3,28"/>
+          </svg>`;
+        }
+        const active = new Set(SEG_MAP[char] || []);
+        const cls = (s) => (active.has(s) ? "seg on" : "seg");
+        return `<svg class="seg-svg" viewBox="0 0 18 32" aria-hidden="true">
+          <polygon class="${cls("a")}" points="3,2 15,2 13,5 5,5"/>
+          <polygon class="${cls("f")}" points="2,3 5,5 5,13.5 2,15"/>
+          <polygon class="${cls("b")}" points="16,3 16,15 13,13.5 13,5"/>
+          <polygon class="${cls("g")}" points="3,16 5,14.5 13,14.5 15,16 13,17.5 5,17.5"/>
+          <polygon class="${cls("e")}" points="2,17 5,18.5 5,27 2,29"/>
+          <polygon class="${cls("c")}" points="16,17 16,29 13,27 13,18.5"/>
+          <polygon class="${cls("d")}" points="3,30 5,27 13,27 15,30"/>
+        </svg>`;
+      }
+
+      function createMinusSVG(active) {
+        return `<svg class="seg-svg" viewBox="0 0 10 32" aria-hidden="true">
+          <polygon class="${active ? "seg on" : "seg"}" points="1,14.5 9,14.5 9,17.5 1,17.5"/>
+        </svg>`;
+      }
+
+      /* =====================================================================
+       * 2. EXAKTE 10-STELLIGE TI-30 ECO RS ZAHLENFORMATIERUNG
+       * ===================================================================== */
+      function trimTrailingZeros(str) {
+        if (!str.includes(".")) return str;
+        return str.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, ".");
+      }
+
+      /**
+       * Formatiert eine Zahl exakt nach TI-30 eco RS Regeln:
+       * - 10 Ziffern total (Dezimalpunkt und Minuszeichen belegen KEINE Stelle).
+       * - Führende Null vor dem Punkt bei 0 <= |x| < 1 IMMER vorhanden (z. B. 0.142857143).
+       * - Ganze Zahlen behalten ihren Dezimalpunkt rechts (z. B. 0., 120.).
+       * - Nach-Rundungs-Überlauf (0.9999999999 -> 1., 9.9999999999 -> 10., 9999999999.9 -> 1. 10).
+       */
+      function formatTI30Number(val, mode = "FLO", fixDigits = null) {
+        if (!Number.isFinite(val)) return "Error";
+        if (Math.abs(val) >= 1e100) return "Error";
+
+        // Negative Null bereinigen
+        if (val === 0) {
+          if (mode === "SCI") {
+            const mant = fixDigits !== null ? (0).toFixed(fixDigits) : "0.";
+            return `${mant} 00`;
+          }
+          if (mode === "ENG") {
+            const mant = fixDigits !== null ? (0).toFixed(fixDigits) : "0.";
+            return `${mant} 00`;
+          }
+          if (fixDigits !== null) return fixDigits === 0 ? "0." : `0.${"0".repeat(fixDigits)}`;
+          return "0.";
+        }
+
+        const sign = val < 0 ? "-" : "";
+        let abs = Math.abs(val);
+
+        // Hilfsfunktion für SCI / ENG Ausgabe
+        const formatExp = (expStep = 1) => {
+          let exp = Math.floor(Math.log10(abs) / expStep) * expStep;
+          let mant = abs / Math.pow(10, exp);
+
+          // In SCI/ENG stehen maximal 8 Mantissen-Ziffern zur Verfügung (Standard)
+          const intLen = Math.max(1, Math.floor(Math.log10(Math.max(1, mant))) + 1);
+          const maxDecimals = Math.max(0, 8 - intLen);
+          const dec = fixDigits !== null ? Math.min(fixDigits, maxDecimals) : maxDecimals;
+
+          let mantStr = mant.toFixed(dec);
+          let mantNum = parseFloat(mantStr);
+
+          // Überlauf nach dem Runden (z. B. 9.9999999 -> 10.0000000)
+          const limit = Math.pow(10, expStep);
+          if (expStep === 1 && mantNum >= 10) {
+            mantNum /= 10;
+            exp += 1;
+            mantStr = mantNum.toFixed(dec);
+          } else if (expStep === 3 && mantNum >= limit) {
+            mantNum /= 1000;
+            exp += 3;
+            mantStr = mantNum.toFixed(dec);
+          }
+
+          if (Math.abs(exp) >= 100) return "Error";
+
+          if (fixDigits === null) {
+            mantStr = trimTrailingZeros(mantStr);
+          }
+          if (!mantStr.includes(".")) mantStr += ".";
+
+          const expSign = exp < 0 ? "-" : "";
+          const expAbs = String(Math.abs(exp)).padStart(2, "0");
+          return `${sign}${mantStr} ${expSign}${expAbs}`;
+        };
+
+        if (mode === "SCI") return formatExp(1);
+        if (mode === "ENG") return formatExp(3);
+
+        // FLO (Standard) oder FIX 0..9
+        if (abs >= 1e10 || abs < 1e-9) {
+          return formatExp(1);
+        }
+
+        // Fall 1: 0 < |x| < 1  -> führende Null belegt 1 Stelle -> max. 9 Nachkommastellen
+        if (abs < 1) {
+          const dec = fixDigits !== null ? Math.min(fixDigits, 9) : 9;
+          let s = abs.toFixed(dec);
+
+          // Nach-Rundungs-Überlauf: 0.9999999999 -> 1.
+          if (parseFloat(s) >= 1) {
+            if (fixDigits !== null) {
+              return fixDigits === 0 ? `${sign}1.` : `${sign}1.${"0".repeat(Math.min(fixDigits, 9))}`;
+            }
+            return `${sign}1.`;
+          }
+
+          if (fixDigits === null) s = trimTrailingZeros(s);
+          if (!s.includes(".")) s += ".";
+          return `${sign}${s}`;
+        }
+
+        // Fall 2: 1 <= |x| < 1e10
+        const intDigits = Math.floor(Math.log10(abs)) + 1;
+        const maxDec = Math.max(0, 10 - intDigits);
+        const dec = fixDigits !== null ? Math.min(fixDigits, maxDec) : maxDec;
+
+        let s = abs.toFixed(dec);
+        const roundedVal = parseFloat(s);
+
+        // Nach-Rundungs-Überlauf über 1e10 -> automatischer Wechsel in SCI
+        if (roundedVal >= 1e10) {
+          abs = roundedVal;
+          return formatExp(1);
+        }
+
+        // Nach-Rundungs-Überlauf über eine Zehnerpotenz (z. B. 9.9999999999 -> 10.)
+        const newIntDigits = Math.floor(Math.log10(roundedVal)) + 1;
+        if (newIntDigits > intDigits) {
+          const adjMaxDec = Math.max(0, 10 - newIntDigits);
+          const adjDec = fixDigits !== null ? Math.min(fixDigits, adjMaxDec) : adjMaxDec;
+          s = roundedVal.toFixed(adjDec);
+        }
+
+        if (fixDigits === null) s = trimTrailingZeros(s);
+        if (!s.includes(".")) s += ".";
+        return `${sign}${s}`;
+      }
+
+      /**
+       * Parst einen LCD-String (z. B. "-0.142857143" oder "1. -10") in:
+       * { neg, cells[10]: {char, dot}, expNeg, exp[2] }
+       * Unterdrückt NIEMALS eine '0', die zum Zahlwert gehört!
+       */
+      function parseLCDString(lcdStr) {
+        const result = {
+          neg: false,
+          cells: Array.from({ length: 10 }, () => ({ char: " ", dot: false })),
+          expNeg: false,
+          exp: [" ", " "]
+        };
+
+        if (lcdStr === "Error") {
+          const err = [" ", " ", " ", " ", " ", "E", "r", "r", "o", "r"];
+          result.cells = err.map((c) => ({ char: c, dot: false }));
+          return result;
+        }
+
+        let mantPart = lcdStr;
+        let expPart = "";
+
+        // Exponent abgetrennt durch Leerzeichen (z. B. "1. -10" oder "3.14 05")
+        const spaceIdx = lcdStr.indexOf(" ");
+        if (spaceIdx !== -1) {
+          mantPart = lcdStr.slice(0, spaceIdx);
+          expPart = lcdStr.slice(spaceIdx + 1).trim();
+        }
+
+        if (mantPart.startsWith("-")) {
+          result.neg = true;
+          mantPart = mantPart.slice(1);
+        }
+
+        // Mantisse in { char, dot } Tokens zerlegen
+        const tokens = [];
+        for (let i = 0; i < mantPart.length; i++) {
+          const ch = mantPart[i];
+          if (ch === ".") {
+            if (tokens.length > 0) {
+              tokens[tokens.length - 1].dot = true;
+            } else {
+              tokens.push({ char: "0", dot: true });
+            }
+          } else {
+            tokens.push({ char: ch, dot: false });
+          }
+        }
+
+        const visible = tokens.slice(-10);
+        const offset = 10 - visible.length;
+        for (let i = 0; i < visible.length; i++) {
+          result.cells[offset + i] = visible[i];
+        }
+
+        // Exponent parsen
+        if (expPart) {
+          if (expPart.startsWith("-")) {
+            result.expNeg = true;
+            expPart = expPart.slice(1);
+          }
+          const eDigits = expPart.padStart(2, "0").slice(-2);
+          result.exp = [eDigits[0], eDigits[1]];
+        }
+
+        return result;
+      }
+
+      /* =====================================================================
+       * 3. BRUCH- & STATISTIK-HILFSFUNKTIONEN (BigInt GCD)
+       * ===================================================================== */
+      function bigGcd(a, b) {
+        a = a < 0n ? -a : a;
+        b = b < 0n ? -b : b;
+        while (b !== 0n) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a === 0n ? 1n : a;
+      }
+
+      function normalizeFrac(n, d) {
+        n = BigInt(n);
+        d = BigInt(d);
+        if (d === 0n) return null;
+        if (d < 0n) { n = -n; d = -d; }
+        const g = bigGcd(n, d);
+        return { n: n / g, d: d / g };
+      }
+
+      function floatToFraction(val, maxDenom = 999) {
+        if (!Number.isFinite(val) || Math.abs(val) > 1e7) return null;
+        const sign = val < 0 ? -1 : 1;
+        const x = Math.abs(val);
+        if (Math.abs(x - Math.round(x)) < 1e-10) {
+          return { n: BigInt(sign * Math.round(x)), d: 1n };
+        }
+        let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+        let b = x;
+        for (let i = 0; i < 30; i++) {
+          const a = Math.floor(b);
+          const ah = h1; h1 = a * h1 + h2; h2 = ah;
+          const ak = k1; k1 = a * k1 + k2; k2 = ak;
+          if (k1 > maxDenom) break;
+          if (Math.abs(x - h1 / k1) < 1e-9) {
+            return normalizeFrac(sign * h1, k1);
+          }
+          const frac = b - a;
+          if (frac < 1e-12) break;
+          b = 1 / frac;
+        }
+        return null;
+      }
+
+      function factorial(n) {
+        if (!Number.isInteger(n) || n < 0 || n > 69) return NaN;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      }
+
+      function nPr(n, r) {
+        if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n) return NaN;
+        let res = 1;
+        for (let i = 0; i < r; i++) {
+          res *= (n - i);
+          if (!Number.isFinite(res) || Math.abs(res) >= 1e100) return NaN;
+        }
+        return res;
+      }
+
+      function nCr(n, r) {
+        if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n) return NaN;
+        r = Math.min(r, n - r);
+        let res = 1;
+        for (let i = 1; i <= r; i++) {
+          res = (res * (n - r + i)) / i;
+          if (!Number.isFinite(res) || Math.abs(res) >= 1e100) return NaN;
+        }
+        return Math.round(res);
+      }
+
+      /* =====================================================================
+       * 4. TI-30 ECO RS ZUSTANDSMASCHINE
+       * ===================================================================== */
+      class TI30EcoRS {
+        constructor(onUpdate, onLog) {
+          this.onUpdate = onUpdate;
+          this.onLog = onLog;
+          this.poweredOn = true;
+          this.tapeBuffer = [];
+          this.fullReset(false);
+        }
+
+        fullReset(log = false) {
+          this.second = false;
+          this.hyp = false;
+          this.angleMode = "DEG";
+          this.formatMode = "FLO";
+          this.fixDigits = null;
+
+          this.error = false;
+          this.entering = false;
+          this.entryStr = "0";
+          this.hasDecimal = false;
+          this.inExp = false;
+          this.expStr = "";
+          this.expSign = 1;
+
+          this.fracEntry = [];
+          this.displayFrac = null;
+          this.showImproper = false;
+
+          this.value = 0;
+          this.yReg = 0;
+
+          this.opStack = [];
+          this.parenStack = [];
+          this.lastKeyWasOp = false;
+          this.lastKeyWasCE = false;
+
+          this.kActive = false;
+          this.kOp = null;
+          this.kVal = 0;
+
+          this.memories = [0, 0, 0];
+          this.pendingMemOp = null;
+          this.pendingFix = false;
+
+          this.statN = 0;
+          this.statSumX = 0;
+          this.statSumX2 = 0;
+
+          if (log) this.onLog({ keys: "ON/AC", result: "0." });
+          this.emit();
+        }
+
+        powerOff() {
+          this.poweredOn = false;
+          this.fullReset(false);
+        }
+
+        powerOn() {
+          this.poweredOn = true;
+          this.fullReset(false);
+        }
+
+        getPrecedence(op) {
+          switch (op) {
+            case "+": case "-": return 1;
+            case "*": case "/": return 2;
+            case "nPr": case "nCr": return 3;
+            case "pow": case "xroot": return 4;
+            default: return 0;
+          }
+        }
+
+        toRad(x) {
+          if (this.angleMode === "DEG") return (x * Math.PI) / 180;
+          if (this.angleMode === "GRAD") return (x * Math.PI) / 200;
+          return x;
+        }
+
+        fromRad(r) {
+          if (this.angleMode === "DEG") return (r * 180) / Math.PI;
+          if (this.angleMode === "GRAD") return (r * 200) / Math.PI;
+          return r;
+        }
+
+        setError() {
+          this.error = true;
+          this.entering = false;
+          this.inExp = false;
+          this.second = false;
+          this.hyp = false;
+          this.pendingMemOp = null;
+          this.pendingFix = false;
+          this.emit();
+        }
+
+        getCurrentValue() {
+          if (this.entering) {
+            if (this.fracEntry.length > 0) {
+              const cur = this.entryStr === "" ? 0 : parseInt(this.entryStr, 10);
+              const parts = [...this.fracEntry, cur];
+              if (parts.length === 2) return parts[1] === 0 ? NaN : parts[0] / parts[1];
+              if (parts.length === 3) {
+                if (parts[2] === 0) return NaN;
+                const sign = parts[0] < 0 ? -1 : 1;
+                return sign * (Math.abs(parts[0]) + Math.abs(parts[1]) / Math.abs(parts[2]));
+              }
+            }
+            let num = parseFloat(this.entryStr);
+            if (Number.isNaN(num)) num = 0;
+            if (this.inExp && this.expStr !== "") {
+              num *= Math.pow(10, this.expSign * parseInt(this.expStr, 10));
+            }
+            return num;
+          }
+          return this.value;
+        }
+
+        getCurrentFraction() {
+          if (this.entering && this.fracEntry.length > 0) {
+            const cur = this.entryStr === "" ? 0 : parseInt(this.entryStr, 10);
+            const parts = [...this.fracEntry, cur];
+            if (parts.length === 2) return normalizeFrac(parts[0], parts[1]);
+            if (parts.length === 3) {
+              const sign = parts[0] < 0 ? -1n : 1n;
+              const w = BigInt(Math.abs(parts[0]));
+              const n = BigInt(Math.abs(parts[1]));
+              const d = BigInt(Math.abs(parts[2]));
+              return normalizeFrac(sign * (w * d + n), d);
+            }
+          }
+          return this.displayFrac;
+        }
+
+        commitEntry() {
+          if (this.entering) {
+            const v = this.getCurrentValue();
+            const f = this.getCurrentFraction();
+            if (!Number.isFinite(v) || Math.abs(v) >= 1e100) {
+              this.setError();
+              return false;
+            }
+            this.value = v === 0 ? 0 : v;
+            this.displayFrac = f;
+            this.entering = false;
+            this.inExp = false;
+            this.expStr = "";
+            this.expSign = 1;
+            this.fracEntry = [];
+          }
+          return true;
+        }
+
+        applyBinary(op, a, b, fa, fb) {
+          if (fa && fb && (op === "+" || op === "-" || op === "*" || op === "/")) {
+            let n = 0n, d = 1n;
+            if (op === "+") { n = fa.n * fb.d + fb.n * fa.d; d = fa.d * fb.d; }
+            if (op === "-") { n = fa.n * fb.d - fb.n * fa.d; d = fa.d * fb.d; }
+            if (op === "*") { n = fa.n * fb.n; d = fa.d * fb.d; }
+            if (op === "/") {
+              if (fb.n === 0n) return { val: NaN, frac: null };
+              n = fa.n * fb.d; d = fa.d * fb.n;
+            }
+            const norm = normalizeFrac(n, d);
+            if (norm && norm.d <= 999n) {
+              return { val: Number(norm.n) / Number(norm.d), frac: norm };
+            }
+            return { val: Number(n) / Number(d), frac: null };
+          }
+
+          let r = NaN;
+          switch (op) {
+            case "+": r = a + b; break;
+            case "-": r = a - b; break;
+            case "*": r = a * b; break;
+            case "/": r = b === 0 ? NaN : a / b; break;
+            case "pow":
+              if (a === 0 && b === 0) r = NaN;
+              else if (a < 0 && !Number.isInteger(b)) r = NaN;
+              else r = Math.pow(a, b);
+              break;
+            case "xroot":
+              if (b === 0) r = NaN;
+              else if (a < 0) {
+                r = (Number.isInteger(b) && Math.abs(b % 2) === 1) ? -Math.pow(-a, 1 / b) : NaN;
+              } else r = Math.pow(a, 1 / b);
+              break;
+            case "nPr": r = nPr(a, b); break;
+            case "nCr": r = nCr(a, b); break;
+          }
+          if (!Number.isFinite(r) || Math.abs(r) >= 1e100) return { val: NaN, frac: null };
+          return { val: r === 0 ? 0 : r, frac: null };
+        }
+
+        recordKey(label) {
+          this.tapeBuffer.push(label);
+          if (this.tapeBuffer.length > 26) this.tapeBuffer.shift();
+        }
+
+        press(key) {
+          if (!this.poweredOn) {
+            if (key === "ON") this.powerOn();
+            return;
+          }
+
+          if (key === "ON") {
+            this.fullReset(true);
+            this.tapeBuffer = [];
+            return;
+          }
+
+          if (this.error) {
+            if (key === "CE") {
+              this.error = false;
+              this.value = 0;
+              this.entryStr = "0";
+              this.entering = false;
+              this.displayFrac = null;
+              this.emit();
+            }
+            return;
+          }
+
+          if (this.pendingFix) {
+            this.pendingFix = false;
+            if (/^[0-9]$/.test(key)) {
+              this.fixDigits = parseInt(key, 10);
+              this.emit(); return;
+            }
+            if (key === ".") {
+              this.fixDigits = null;
+              this.emit(); return;
+            }
+          }
+
+          if (this.pendingMemOp) {
+            if (key === "1" || key === "2" || key === "3") {
+              const idx = parseInt(key, 10) - 1;
+              if (!this.commitEntry()) return;
+              if (this.pendingMemOp === "STO") this.memories[idx] = this.value;
+              else if (this.pendingMemOp === "RCL") { this.value = this.memories[idx]; this.displayFrac = null; }
+              else if (this.pendingMemOp === "SUM") {
+                const res = this.memories[idx] + this.value;
+                if (!Number.isFinite(res) || Math.abs(res) >= 1e100) { this.setError(); return; }
+                this.memories[idx] = res;
+              } else if (this.pendingMemOp === "EXC") {
+                const t = this.memories[idx]; this.memories[idx] = this.value; this.value = t; this.displayFrac = null;
+              }
+              this.recordKey(`${this.pendingMemOp} M${idx + 1}`);
+              this.pendingMemOp = null;
+              this.emit();
+              return;
+            }
+            this.pendingMemOp = null;
+          }
+
+          if (key === "2ND") {
+            if (this.second) {
+              if (this.opStack.length > 0) {
+                const top = this.opStack[this.opStack.length - 1];
+                this.kActive = true;
+                this.kOp = top.op;
+                this.kVal = this.lastKeyWasOp ? top.value : this.getCurrentValue();
+                this.recordKey("K");
+              }
+              this.second = false;
+            } else {
+              this.second = true;
+            }
+            this.emit();
+            return;
+          }
+
+          const is2nd = this.second;
+          this.second = false;
+          if (key !== "CE") this.lastKeyWasCE = false;
+
+          if (/^[0-9]$/.test(key) && !is2nd) {
+            this.handleDigit(key);
+            this.lastKeyWasOp = false;
+            this.emit();
+            return;
+          }
+
+          if (key === "." && !is2nd) {
+            this.handleDecimal();
+            this.lastKeyWasOp = false;
+            this.emit();
+            return;
+          }
+
+          if (is2nd) {
+            switch (key) {
+              case "7": this.statN = 0; this.statSumX = 0; this.statSumX2 = 0; this.recordKey("CSR"); this.emit(); return;
+              case "8": this.handleOperator("nCr"); this.recordKey("nCr"); return;
+              case "9": this.handleOperator("nPr"); this.recordKey("nPr"); return;
+              case "4": this.formatMode = "FLO"; this.recordKey("FLO"); this.emit(); return;
+              case "5": this.formatMode = "SCI"; this.recordKey("SCI"); this.emit(); return;
+              case "6": this.formatMode = "ENG"; this.recordKey("ENG"); this.emit(); return;
+              case "1": this.handleUnary(x => x * x * x, "x³"); return;
+              case "2": this.handlePercent(); this.emit(); return;
+              case "3": this.handleUnary(x => factorial(x), "x!"); return;
+              case "0": this.handleUnary(x => Math.cbrt(x), "∛"); return;
+              case ".": this.pendingFix = true; this.emit(); return;
+            }
+          }
+
+          switch (key) {
+            case "CE": this.handleCE(); break;
+            case "BS": is2nd ? this.handleFracToDec() : this.handleBackspace(); break;
+            case "NEG": this.handleNeg(); break;
+            case "EE":
+              if (is2nd) {
+                if (this.statN === 0) { this.setError(); return; }
+                this.entering = false; this.value = this.statN; this.displayFrac = null;
+              } else this.handleEE();
+              break;
+            case "DRG": this.handleDRG(is2nd); break;
+            case "HYP": this.hyp = !this.hyp; break;
+            case "LOG":
+              if (is2nd) this.handleUnary(x => Math.pow(10, x), "10ˣ");
+              else this.handleUnary(x => (x <= 0 ? NaN : Math.log10(x)), "LOG");
+              break;
+            case "LN":
+              if (is2nd) this.handleUnary(x => Math.exp(x), "eˣ");
+              else this.handleUnary(x => (x <= 0 ? NaN : Math.log(x)), "LN");
+              break;
+            case "SIN": this.handleTrig("sin", is2nd); break;
+            case "COS": this.handleTrig("cos", is2nd); break;
+            case "TAN": this.handleTrig("tan", is2nd); break;
+            case "POW":
+              this.handleOperator(is2nd ? "xroot" : "pow");
+              this.recordKey(is2nd ? "ˣ√y" : "yˣ");
+              break;
+            case "PI":
+              if (is2nd) {
+                if (!this.commitEntry()) return;
+                const t = this.value; this.value = this.yReg; this.yReg = t; this.displayFrac = null;
+                this.recordKey("x⇌y");
+              } else {
+                this.entering = false;
+                this.value = TI_PI;
+                this.displayFrac = null;
+                this.lastKeyWasOp = false;
+                this.recordKey("π");
+              }
+              break;
+            case "INV": this.handleUnary(x => (x === 0 ? NaN : 1 / x), "1/x"); break;
+            case "SQ":
+              if (is2nd) {
+                if (this.statN === 0) { this.setError(); return; }
+                this.entering = false; this.value = this.statSumX / this.statN; this.displayFrac = null;
+              } else this.handleUnary(x => x * x, "x²");
+              break;
+            case "SQRT":
+              if (is2nd) {
+                if (this.statN < 2) { this.setError(); return; }
+                const v = (this.statSumX2 - (this.statSumX * this.statSumX) / this.statN) / (this.statN - 1);
+                this.entering = false; this.value = Math.sqrt(Math.max(0, v)); this.displayFrac = null;
+              } else this.handleUnary(x => (x < 0 ? NaN : Math.sqrt(x)), "√x");
+              break;
+            case "DIV":
+              if (is2nd) {
+                if (this.statN === 0) { this.setError(); return; }
+                const v = (this.statSumX2 - (this.statSumX * this.statSumX) / this.statN) / this.statN;
+                this.entering = false; this.value = Math.sqrt(Math.max(0, v)); this.displayFrac = null;
+              } else { this.handleOperator("/"); this.recordKey("÷"); }
+              break;
+            case "MUL":
+              if (is2nd) this.handlePolarToRect();
+              else { this.handleOperator("*"); this.recordKey("×"); }
+              break;
+            case "SUB":
+              if (is2nd) this.handleRectToPolar();
+              else { this.handleOperator("-"); this.recordKey("−"); }
+              break;
+            case "ADD":
+              if (is2nd) this.handleDMStoDD();
+              else { this.handleOperator("+"); this.recordKey("+"); }
+              break;
+            case "EQ":
+              if (is2nd) this.handleDDtoDMS();
+              else this.handleEquals();
+              break;
+            case "LPAREN":
+              if (is2nd) {
+                if (this.statN === 0) { this.setError(); return; }
+                this.entering = false; this.value = this.statSumX; this.displayFrac = null;
+              } else {
+                if (this.parenStack.length >= 15) { this.setError(); return; }
+                this.parenStack.push(this.opStack);
+                this.opStack = [];
+                this.lastKeyWasOp = false;
+                this.recordKey("(");
+              }
+              break;
+            case "RPAREN":
+              if (is2nd) {
+                if (this.statN === 0) { this.setError(); return; }
+                this.entering = false; this.value = this.statSumX2; this.displayFrac = null;
+              } else {
+                this.handleCloseParen();
+                this.recordKey(")");
+              }
+              break;
+            case "SIGMA": this.handleSigma(is2nd); break;
+            case "STO": this.pendingMemOp = is2nd ? "EXC" : "STO"; break;
+            case "RCL": this.pendingMemOp = is2nd ? "SUM" : "RCL"; break;
+            case "ABC":
+              if (is2nd) { this.showImproper = !this.showImproper; this.recordKey("d/c"); }
+              else this.handleFracKey();
+              break;
+          }
+
+          this.emit();
+        }
+
+        handleDigit(d) {
+          this.displayFrac = null;
+          if (!this.entering) {
+            this.entering = true;
+            this.entryStr = d;
+            this.hasDecimal = false;
+            this.inExp = false;
+            this.expStr = "";
+            this.expSign = 1;
+            this.fracEntry = [];
+            this.recordKey(d);
+            return;
+          }
+          if (this.inExp) {
+            if (this.expStr.length < 2) {
+              this.expStr = this.expStr === "0" ? d : this.expStr + d;
+              this.recordKey(d);
+            }
+            return;
+          }
+          const digits = this.entryStr.replace(/[^0-9]/g, "");
+          if (digits.length >= 10) return;
+          if (this.entryStr === "0") this.entryStr = d;
+          else if (this.entryStr === "-0") this.entryStr = "-" + d;
+          else this.entryStr += d;
+          this.recordKey(d);
+        }
+
+        handleDecimal() {
+          this.displayFrac = null;
+          if (this.inExp) return;
+          if (!this.entering) {
+            this.entering = true;
+            this.entryStr = "0.";
+            this.hasDecimal = true;
+            this.recordKey("0.");
+            return;
+          }
+          if (!this.hasDecimal && this.fracEntry.length === 0) {
+            this.entryStr += ".";
+            this.hasDecimal = true;
+            this.recordKey(".");
+          }
+        }
+
+        handleNeg() {
+          if (this.entering && this.inExp) { this.expSign *= -1; return; }
+          if (this.entering) {
+            this.entryStr = this.entryStr.startsWith("-") ? this.entryStr.slice(1) : "-" + this.entryStr;
+          } else {
+            this.value = this.value === 0 ? 0 : -this.value;
+            if (this.displayFrac) this.displayFrac = { n: -this.displayFrac.n, d: this.displayFrac.d };
+          }
+        }
+
+        handleEE() {
+          if (!this.entering) {
+            this.entering = true;
+            this.entryStr = String(this.value || 1);
+            this.hasDecimal = this.entryStr.includes(".");
+          }
+          this.inExp = true;
+          this.expStr = "0";
+          this.expSign = 1;
+          this.recordKey("EE");
+        }
+
+        handleBackspace() {
+          if (!this.entering) return;
+          if (this.inExp) {
+            if (this.expStr.length > 1) this.expStr = this.expStr.slice(0, -1);
+            else { this.inExp = false; this.expStr = ""; this.expSign = 1; }
+            return;
+          }
+          if (this.entryStr.length > 1) {
+            const removed = this.entryStr.slice(-1);
+            this.entryStr = this.entryStr.slice(0, -1);
+            if (removed === ".") this.hasDecimal = false;
+            if (this.entryStr === "-") this.entryStr = "0";
+          } else {
+            this.entryStr = "0";
+          }
+        }
+
+        handleCE() {
+          if (this.kActive) { this.kActive = false; this.kOp = null; return; }
+          if (this.lastKeyWasCE) {
+            this.opStack = [];
+            this.parenStack = [];
+            this.lastKeyWasCE = false;
+          } else {
+            this.lastKeyWasCE = true;
+          }
+          this.entering = false;
+          this.entryStr = "0";
+          this.inExp = false;
+          this.expStr = "";
+          this.fracEntry = [];
+          this.displayFrac = null;
+          this.value = 0;
+        }
+
+        handleDRG(convert) {
+          const order = ["DEG", "RAD", "GRAD"];
+          const next = order[(order.indexOf(this.angleMode) + 1) % 3];
+          if (convert) {
+            if (!this.commitEntry()) return;
+            const rad = this.toRad(this.value);
+            this.angleMode = next;
+            this.value = this.fromRad(rad);
+            this.displayFrac = null;
+          } else {
+            this.angleMode = next;
+          }
+        }
+
+        handleUnary(fn, name) {
+          if (!this.commitEntry()) return;
+          const res = fn(this.value);
+          if (!Number.isFinite(res) || Math.abs(res) >= 1e100) {
+            this.setError();
+            return;
+          }
+          this.value = res === 0 ? 0 : res;
+          this.displayFrac = null;
+          this.lastKeyWasOp = false;
+          this.recordKey(name);
+        }
+
+        handleTrig(fn, inv) {
+          if (!this.commitEntry()) return;
+          const x = this.value;
+          let res = NaN;
+          if (this.hyp) {
+            this.hyp = false;
+            if (!inv) {
+              if (fn === "sin") res = Math.sinh(x);
+              if (fn === "cos") res = Math.cosh(x);
+              if (fn === "tan") res = Math.tanh(x);
+            } else {
+              if (fn === "sin") res = Math.asinh(x);
+              if (fn === "cos") res = x < 1 ? NaN : Math.acosh(x);
+              if (fn === "tan") res = Math.abs(x) >= 1 ? NaN : Math.atanh(x);
+            }
+          } else if (!inv) {
+            const r = this.toRad(x);
+            const norm2 = ((r % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            const norm1 = ((r % Math.PI) + Math.PI) % Math.PI;
+            if (fn === "sin") res = (Math.abs(norm2) < 1e-12 || Math.abs(norm2 - Math.PI) < 1e-12) ? 0 : Math.sin(r);
+            if (fn === "cos") res = (Math.abs(norm2 - Math.PI / 2) < 1e-12 || Math.abs(norm2 - 1.5 * Math.PI) < 1e-12) ? 0 : Math.cos(r);
+            if (fn === "tan") {
+              if (Math.abs(norm1 - Math.PI / 2) < 1e-12) res = NaN;
+              else res = Math.abs(norm1) < 1e-12 ? 0 : Math.tan(r);
+            }
+          } else {
+            let r = NaN;
+            if (fn === "sin") r = Math.abs(x) > 1 ? NaN : Math.asin(x);
+            if (fn === "cos") r = Math.abs(x) > 1 ? NaN : Math.acos(x);
+            if (fn === "tan") r = Math.atan(x);
+            if (Number.isFinite(r)) res = this.fromRad(r);
+          }
+          if (!Number.isFinite(res) || Math.abs(res) >= 1e100) {
+            this.setError();
+            return;
+          }
+          this.value = res === 0 ? 0 : res;
+          this.displayFrac = null;
+          this.lastKeyWasOp = false;
+          this.recordKey((inv ? fn + "⁻¹" : fn).toUpperCase());
+        }
+
+        handleOperator(op) {
+          if (this.lastKeyWasOp && this.opStack.length > 0 && !this.entering) {
+            this.opStack[this.opStack.length - 1].op = op;
+            return;
+          }
+          if (!this.commitEntry()) return;
+          const prec = this.getPrecedence(op);
+          while (this.opStack.length > 0 && this.opStack[this.opStack.length - 1].prec >= prec) {
+            const top = this.opStack.pop();
+            const r = this.applyBinary(top.op, top.value, this.value, top.frac, this.displayFrac);
+            if (!Number.isFinite(r.val)) { this.setError(); return; }
+            this.value = r.val;
+            this.displayFrac = r.frac;
+          }
+          this.opStack.push({ value: this.value, frac: this.displayFrac, op, prec });
+          this.lastKeyWasOp = true;
+        }
+
+        handleCloseParen() {
+          if (!this.commitEntry()) return;
+          while (this.opStack.length > 0) {
+            const top = this.opStack.pop();
+            const r = this.applyBinary(top.op, top.value, this.value, top.frac, this.displayFrac);
+            if (!Number.isFinite(r.val)) { this.setError(); return; }
+            this.value = r.val;
+            this.displayFrac = r.frac;
+          }
+          if (this.parenStack.length > 0) this.opStack = this.parenStack.pop();
+          this.lastKeyWasOp = false;
+        }
+
+        handleEquals() {
+          if (!this.commitEntry()) return;
+          if (this.kActive && this.opStack.length === 0 && this.kOp) {
+            const r = this.applyBinary(this.kOp, this.value, this.kVal, null, null);
+            if (!Number.isFinite(r.val)) { this.setError(); return; }
+            this.value = r.val;
+            this.displayFrac = r.frac;
+            this.onLog({ keys: `K`, result: this.formatDisplayText() });
+            return;
+          }
+          while (this.parenStack.length > 0) {
+            this.handleCloseParen();
+            if (this.error) return;
+          }
+          while (this.opStack.length > 0) {
+            const top = this.opStack.pop();
+            const r = this.applyBinary(top.op, top.value, this.value, top.frac, this.displayFrac);
+            if (!Number.isFinite(r.val)) { this.setError(); return; }
+            this.value = r.val;
+            this.displayFrac = r.frac;
+          }
+          this.lastKeyWasOp = false;
+          this.onLog({ keys: this.tapeBuffer.join(" ") || "=", result: this.formatDisplayText() });
+          this.tapeBuffer = [];
+        }
+
+        handlePercent() {
+          if (!this.commitEntry()) return;
+          if (this.opStack.length > 0) {
+            const top = this.opStack[this.opStack.length - 1];
+            this.value = (top.op === "*" || top.op === "/") ? this.value / 100 : (top.value * this.value) / 100;
+          } else {
+            this.value /= 100;
+          }
+          this.displayFrac = null;
+          this.recordKey("%");
+        }
+
+        handleFracKey() {
+          if (!this.entering) {
+            this.entering = true;
+            this.entryStr = String(Math.trunc(this.value));
+          }
+          if (this.fracEntry.length < 2) {
+            const part = parseInt(this.entryStr, 10);
+            if (Number.isNaN(part)) { this.setError(); return; }
+            this.fracEntry.push(part);
+            this.entryStr = "";
+            this.hasDecimal = false;
+            this.recordKey("⌟");
+          }
+        }
+
+        handleFracToDec() {
+          if (!this.commitEntry()) return;
+          if (this.displayFrac) {
+            this.value = Number(this.displayFrac.n) / Number(this.displayFrac.d);
+            this.displayFrac = null;
+          } else {
+            const f = floatToFraction(this.value, 999);
+            if (f) this.displayFrac = f;
+          }
+          this.recordKey("F↔D");
+        }
+
+        handleSigma(sub) {
+          if (!this.commitEntry()) return;
+          const x = this.value;
+          if (!sub) { this.statN += 1; this.statSumX += x; this.statSumX2 += x * x; }
+          else { this.statN = Math.max(0, this.statN - 1); this.statSumX -= x; this.statSumX2 -= x * x; }
+          this.value = this.statN;
+          this.displayFrac = null;
+        }
+
+        handlePolarToRect() {
+          if (!this.commitEntry()) return;
+          const r = this.yReg, th = this.toRad(this.value);
+          this.value = r * Math.cos(th);
+          this.yReg = r * Math.sin(th);
+          this.displayFrac = null;
+        }
+
+        handleRectToPolar() {
+          if (!this.commitEntry()) return;
+          const x = this.yReg, y = this.value;
+          this.value = Math.hypot(x, y);
+          this.yReg = this.fromRad(Math.atan2(y, x));
+          this.displayFrac = null;
+        }
+
+        handleDMStoDD() {
+          if (!this.commitEntry()) return;
+          const sign = this.value < 0 ? -1 : 1, abs = Math.abs(this.value);
+          const d = Math.floor(abs), rem = (abs - d) * 100, m = Math.floor(rem + 1e-9), s = (rem - m) * 100;
+          this.value = sign * (d + m / 60 + s / 3600);
+          this.displayFrac = null;
+        }
+
+        handleDDtoDMS() {
+          if (!this.commitEntry()) return;
+          const sign = this.value < 0 ? -1 : 1, abs = Math.abs(this.value);
+          const d = Math.floor(abs), mf = (abs - d) * 60, m = Math.floor(mf + 1e-9), s = (mf - m) * 60;
+          this.value = sign * (d + m / 100 + s / 10000);
+          this.displayFrac = null;
+        }
+
+        formatDisplayText() {
+          if (this.error) return "Error";
+          if (this.entering) {
+            if (this.fracEntry.length > 0) return [...this.fracEntry, this.entryStr].join("⌟");
+            if (this.inExp) {
+              const eStr = `${this.expSign < 0 ? "-" : ""}${this.expStr.padStart(2, "0")}`;
+              return `${this.entryStr.includes(".") ? this.entryStr : this.entryStr + "."} ${eStr}`;
+            }
+            return this.entryStr.includes(".") ? this.entryStr : `${this.entryStr}.`;
+          }
+          if (this.displayFrac) {
+            const { n, d } = this.displayFrac;
+            if (d === 1n) return formatTI30Number(Number(n), this.formatMode, this.fixDigits);
+            const sign = n < 0n ? "-" : "";
+            const an = n < 0n ? -n : n;
+            if (!this.showImproper && an >= d) {
+              const w = an / d, r = an % d;
+              return r === 0n ? `${sign}${w}.` : `${sign}${w}⌟${r}⌟${d}`;
+            }
+            return `${sign}${an}⌟${d}`;
+          }
+          return formatTI30Number(this.value, this.formatMode, this.fixDigits);
+        }
+
+        emit() {
+          this.onUpdate({
+            poweredOn: this.poweredOn,
+            text: this.formatDisplayText(),
+            raw: this.getCurrentValue(),
+            modeLabel: `${this.angleMode} · ${this.formatMode}${this.fixDigits !== null ? " FIX " + this.fixDigits : ""}`,
+            annunciators: {
+              M1: this.memories[0] !== 0,
+              M2: this.memories[1] !== 0,
+              M3: this.memories[2] !== 0,
+              "2nd": this.second,
+              HYP: this.hyp,
+              SCI: this.formatMode === "SCI",
+              ENG: this.formatMode === "ENG",
+              FIX: this.fixDigits !== null,
+              STAT: this.statN > 0,
+              DEG: this.angleMode === "DEG",
+              RAD: this.angleMode === "RAD",
+              GRAD: this.angleMode === "GRAD",
+              PAREN: this.parenStack.length > 0,
+              ERROR: this.error,
+              K: this.kActive
+            }
+          });
+        }
+      }
+
+      /* =====================================================================
+       * 5. TASTENFELD-LAYOUT (8 × 5)
+       * ===================================================================== */
+      const KEYPAD_LAYOUT = [
+        { key: "2ND", label: "2nd", sec: "K", cls: "key-2nd" },
+        { key: "DRG", label: "DRG", sec: "DRG▸", cls: "key-func" },
+        { key: "LOG", label: "LOG", sec: "10ˣ", cls: "key-func" },
+        { key: "LN", label: "LN", sec: "eˣ", cls: "key-func" },
+        { key: "CE", label: "CE/C", sec: "", cls: "key-ce key-small" },
+
+        { key: "HYP", label: "HYP", sec: "", cls: "key-func" },
+        { key: "SIN", label: "SIN", sec: "SIN⁻¹", cls: "key-func" },
+        { key: "COS", label: "COS", sec: "COS⁻¹", cls: "key-func" },
+        { key: "TAN", label: "TAN", sec: "TAN⁻¹", cls: "key-func" },
+        { key: "POW", label: "yˣ", sec: "ˣ√y", cls: "key-func" },
+
+        { key: "PI", label: "π", sec: "x⇌y", cls: "key-func" },
+        { key: "INV", label: "1/x", sec: "", cls: "key-func" },
+        { key: "SQ", label: "x²", sec: "x̄", cls: "key-func" },
+        { key: "SQRT", label: "√x", sec: "σxn-1", cls: "key-func" },
+        { key: "DIV", label: "÷", sec: "σxn", cls: "key-op" },
+
+        { key: "SIGMA", label: "Σ+", sec: "Σ−", cls: "key-func" },
+        { key: "EE", label: "EE", sec: "n", cls: "key-func" },
+        { key: "LPAREN", label: "(", sec: "Σx", cls: "key-func" },
+        { key: "RPAREN", label: ")", sec: "Σx²", cls: "key-func" },
+        { key: "MUL", label: "×", sec: "P▸R", cls: "key-op" },
+
+        { key: "STO", label: "STO", sec: "EXC", cls: "key-func" },
+        { key: "7", label: "7", sec: "CSR", cls: "key-num" },
+        { key: "8", label: "8", sec: "nCr", cls: "key-num" },
+        { key: "9", label: "9", sec: "nPr", cls: "key-num" },
+        { key: "SUB", label: "−", sec: "R▸P", cls: "key-op" },
+
+        { key: "RCL", label: "RCL", sec: "SUM", cls: "key-func" },
+        { key: "4", label: "4", sec: "FLO", cls: "key-num" },
+        { key: "5", label: "5", sec: "SCI", cls: "key-num" },
+        { key: "6", label: "6", sec: "ENG", cls: "key-num" },
+        { key: "ADD", label: "+", sec: "DMS▸DD", cls: "key-op" },
+
+        { key: "ABC", label: "a b/c", sec: "d/c", cls: "key-func key-small" },
+        { key: "1", label: "1", sec: "x³", cls: "key-num" },
+        { key: "2", label: "2", sec: "%", cls: "key-num" },
+        { key: "3", label: "3", sec: "x!", cls: "key-num" },
+        { key: "EQ", label: "=", sec: "DD▸DMS", cls: "key-eq key-tall", span2: true },
+
+        { key: "BS", label: "←", sec: "F↔D", cls: "key-func" },
+        { key: "0", label: "0", sec: "∛", cls: "key-num" },
+        { key: ".", label: ".", sec: "FIX", cls: "key-num" },
+        { key: "NEG", label: "+/−", sec: "", cls: "key-num" }
+      ];
+
+      /* =====================================================================
+       * 6. UI-VERBINDUNG, SELBSTTEST & DEMOS
+       * ===================================================================== */
+      const lcdContent = document.getElementById("lcdContent");
+      const lcdMantissa = document.getElementById("lcdMantissa");
+      const lcdExpGroup = document.getElementById("lcdExpGroup");
+      const diagLcd = document.getElementById("diagLcd");
+      const diagRaw = document.getElementById("diagRaw");
+      const diagMode = document.getElementById("diagMode");
+      const tapeBox = document.getElementById("tapeBox");
+      const annNodes = Array.from(document.querySelectorAll(".lcd-ann"));
+
+      function renderDisplay(state) {
+        if (!state.poweredOn) {
+          lcdContent.style.opacity = "0";
+          diagLcd.textContent = "(aus)";
+          return;
+        }
+        annNodes.forEach((n) => n.classList.toggle("active", Boolean(state.annunciators[n.dataset.ann])));
+
+        const parsed = parseLCDString(state.text);
+        let mHTML = `<div class="lcd-sign">${createMinusSVG(parsed.neg)}</div>`;
+        for (const c of parsed.cells) {
+          mHTML += `<div class="lcd-cell">${createDigitSVG(c.char)}<div class="lcd-dp${c.dot ? " active" : ""}"></div></div>`;
+        }
+        lcdMantissa.innerHTML = mHTML;
+
+        lcdExpGroup.innerHTML = `
+          <div class="lcd-exp-sign">${createMinusSVG(parsed.expNeg)}</div>
+          <div class="lcd-exp-slot">${createDigitSVG(parsed.exp[0])}</div>
+          <div class="lcd-exp-slot">${createDigitSVG(parsed.exp[1])}</div>
+        `;
+
+        diagLcd.textContent = `"${state.text}"`;
+        diagRaw.textContent = Number.isFinite(state.raw) ? String(state.raw) : "Error";
+        diagMode.textContent = state.modeLabel;
+      }
+
+      const tape = [];
+      function addTape(entry) {
+        tape.unshift(entry);
+        if (tape.length > 30) tape.pop();
+        tapeBox.innerHTML = tape.map((e) =>
+          `<div class="tape-entry"><span class="tape-keys">${e.keys}</span><span class="tape-res">= ${e.result}</span></div>`
+        ).join("");
+      }
+
+      const calc = new TI30EcoRS(renderDisplay, addTape);
+
+      // Tasten rendern
+      const keypadEl = document.getElementById("keypad");
+      KEYPAD_LAYOUT.forEach((d) => {
+        const cell = document.createElement("div");
+        cell.className = d.span2 ? "key-cell span-2-rows" : "key-cell";
+        const sec = document.createElement("div");
+        sec.className = d.sec ? "label-2nd" : "label-2nd empty";
+        sec.textContent = d.sec || ".";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `calc-key ${d.cls}`;
+        btn.dataset.key = d.key;
+        btn.textContent = d.label;
+        cell.appendChild(sec);
+        cell.appendChild(btn);
+        keypadEl.appendChild(cell);
+      });
+
+      document.getElementById("calculator").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("button[data-key]");
+        if (btn) calc.press(btn.dataset.key);
+      });
+
+      // Tastatursteuerung
+      const KEY_MAP = {
+        "0": "0", "1": "1", "2": "2", "3": "3", "4": "4",
+        "5": "5", "6": "6", "7": "7", "8": "8", "9": "9",
+        ".": ".", ",": ".", "+": "ADD", "-": "SUB", "*": "MUL", "/": "DIV",
+        "^": "POW", "(": "LPAREN", ")": "RPAREN",
+        "Enter": "EQ", "=": "EQ", "Backspace": "BS",
+        "Escape": "CE", "Delete": "ON", "Shift": "2ND"
+      };
+      window.addEventListener("keydown", (ev) => {
+        if (ev.target.tagName === "INPUT") return;
+        const k = KEY_MAP[ev.key];
+        if (!k) return;
+        ev.preventDefault();
+        const btn = document.querySelector(`button[data-key="${k}"]`);
+        if (btn) { btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 90); }
+        calc.press(k);
+      });
+
+      // Solar-Simulation
+      const solarSlider = document.getElementById("solarSlider");
+      const solarCover = document.getElementById("solarCover");
+      const solarToggleBtn = document.getElementById("solarToggleBtn");
+      const solarStatus = document.getElementById("solarStatus");
+
+      function updateSolar(level) {
+        const v = Number(level);
+        solarCover.style.width = `${100 - v}%`;
+        if (v <= 0) {
+          solarStatus.textContent = "0% (Aus)";
+          solarStatus.className = "pill off";
+          solarToggleBtn.textContent = "Öffnen";
+          calc.powerOff();
+        } else if (v < 35) {
+          solarStatus.textContent = `${v}% (Schwach)`;
+          solarStatus.className = "pill warn";
+          solarToggleBtn.textContent = "Abdecken";
+          if (!calc.poweredOn) calc.powerOn();
+          lcdContent.style.opacity = String(0.28 + (v / 35) * 0.72);
+        } else {
+          solarStatus.textContent = `${v}% Licht`;
+          solarStatus.className = "pill";
+          solarToggleBtn.textContent = "Abdecken";
+          if (!calc.poweredOn) calc.powerOn();
+          lcdContent.style.opacity = "1";
+        }
+      }
+      solarSlider.addEventListener("input", (e) => updateSolar(e.target.value));
+      solarToggleBtn.addEventListener("click", () => {
+        const next = Number(solarSlider.value) > 0 ? 0 : 100;
+        solarSlider.value = next;
+        updateSolar(next);
+      });
+
+      // Schnellbeispiele
+      const DEMOS = [
+        { title: "1 ÷ 7 = (0.142857143)", code: "1 ÷ 7 =", highlight: true, seq: ["ON", "1", "DIV", "7", "EQ"] },
+        { title: "2 ÷ 3 = (0.666666667)", code: "2 ÷ 3 =", seq: ["ON", "2", "DIV", "3", "EQ"] },
+        { title: "509/990 → F↔D", code: "0.514141414", seq: ["ON", "5", "0", "9", "ABC", "9", "9", "0", "EQ", "2ND", "BS"] },
+        { title: "60 + 5 × 12 =", code: "120.", seq: ["ON", "6", "0", "ADD", "5", "MUL", "1", "2", "EQ"] },
+        { title: "π", code: "3.141592654", seq: ["ON", "PI"] },
+        { title: "1 ÷ 10⁹", code: "0.000000001", seq: ["ON", "1", "DIV", "1", "0", "POW", "9", "EQ"] },
+        { title: "1 ÷ 10¹⁰", code: "1. -10", seq: ["ON", "1", "DIV", "1", "0", "POW", "1", "0", "EQ"] },
+        { title: "55 a b/c 24 =", code: "2⌟7⌟24", seq: ["ON", "5", "5", "ABC", "2", "4", "EQ"] },
+        { title: "69!", code: "1.7112245 98", seq: ["ON", "6", "9", "2ND", "3"] }
+      ];
+
+      const demoGrid = document.getElementById("demoGrid");
+      let demoTimer = null;
+      DEMOS.forEach((d) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = d.highlight ? "demo-btn highlight" : "demo-btn";
+        b.innerHTML = `<span>${d.title}</span><code>${d.code}</code>`;
+        b.addEventListener("click", () => {
+          if (demoTimer) clearInterval(demoTimer);
+          if (Number(solarSlider.value) === 0) { solarSlider.value = 100; updateSolar(100); }
+          let i = 0;
+          demoTimer = setInterval(() => {
+            if (i >= d.seq.length) { clearInterval(demoTimer); demoTimer = null; return; }
+            const k = d.seq[i++];
+            const btn = document.querySelector(`button[data-key="${k}"]`);
+            if (btn) { btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 120); }
+            calc.press(k);
+          }, 220);
+        });
+        demoGrid.appendChild(b);
+      });
+
+      // Automatischer Formatierungs-Selbsttest
+      const SELF_TESTS = [
+        ["1/7", formatTI30Number(1 / 7), "0.142857143"],
+        ["2/3", formatTI30Number(2 / 3), "0.666666667"],
+        ["509/990", formatTI30Number(509 / 990), "0.514141414"],
+        ["1e-9", formatTI30Number(1e-9), "0.000000001"],
+        ["1e-10", formatTI30Number(1e-10), "1. -10"],
+        ["120", formatTI30Number(120), "120."],
+        ["0", formatTI30Number(0), "0."]
+      ];
+      const allPass = SELF_TESTS.every(([, got, exp]) => got === exp);
+      const badge = document.getElementById("selftestBadge");
+      badge.textContent = allPass ? "Selbsttest OK" : "Selbsttest Fehler";
+      badge.className = allPass ? "pill" : "pill off";
+      document.getElementById("selftestList").innerHTML = SELF_TESTS.map(([lbl, got, exp]) =>
+        `<span>${lbl} → ${got}</span><span class="${got === exp ? "st-ok" : "st-fail"}">${got === exp ? "OK" : "SOLL " + exp}</span>`
+      ).join("");
+
+      // Export
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ti30-eco-rs.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      updateSolar(100);
+    })();
+  </script>
+</body>
+</html>
