@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Welcome Home, McGrun!</title>
 
   <!-- Inline SVG-Favicon -->
@@ -77,6 +79,12 @@
       margin: 0;
       font-size: clamp(1.35rem, 4vw, 2.1rem);
       letter-spacing: -0.02em;
+    }
+
+    .grid-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
     }
 
     .grid-main {
@@ -263,6 +271,7 @@
       font-weight: 600;
       text-align: left;
       cursor: pointer;
+      text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
@@ -290,6 +299,12 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .ext-indicator {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      opacity: 0.75;
     }
 
     .sidebar-footer {
@@ -422,9 +437,12 @@
   <div class="grid-view" id="grid-view">
     <header class="grid-header">
       <h1>Welcome Home, McGrun!</h1>
-      <button type="button" class="icon-btn accent" id="switch-to-split-btn" title="Zum 2-Spalten-Modus wechseln">
-        ◫ 2-Spalten-Modus
-      </button>
+      <div class="grid-header-actions">
+        <button type="button" class="icon-btn" id="fullscreen-grid-btn" title="Vollbild ein-/ausschalten">⛶ Vollbild</button>
+        <button type="button" class="icon-btn accent" id="switch-to-split-btn" title="Zum 2-Spalten-Modus wechseln">
+          ◫ 2-Spalten-Modus
+        </button>
+      </div>
     </header>
 
     <main class="grid-main" id="grid-main"></main>
@@ -472,6 +490,7 @@
           <span class="active-app-title" id="active-app-title">🏠 Start</span>
         </div>
         <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="fullscreen-split-btn" title="Vollbild ein-/ausschalten">⛶</button>
           <button type="button" class="icon-btn accent" id="switch-to-grid-btn" title="Zum Kachelmodus wechseln">
             ⊞ Kachelmodus
           </button>
@@ -487,14 +506,16 @@
   </div>
 
   <script>
-    // Reihenfolge der Kategorien: Planung - Mathe - Outdoor
+    // Reihenfolge der Kategorien: Planung - Mathe - Server - Outdoor
     const CATEGORIES = [
       "Planung & Notizen",
       "Mathe, Code & Daten",
+      "Server",
       "Outdoor & Unterwegs"
     ];
 
     // Zentrale App-Liste – neue Apps einfach hier mit passender Kategorie ergänzen
+    // Mit external: true wird die Seite direkt in einem neuen Tab geöffnet (z. B. bei Frame-Blockade)
     const APPS = [
       { category: "Planung & Notizen",   label: "UPlan",           icon: "📅", href: "uplan.html",                   color: "#facc15" },
       { category: "Planung & Notizen",   label: "Workspace",       icon: "🗂️", href: "workspace.html",               color: "#818cf8" },
@@ -510,6 +531,8 @@
       { category: "Mathe, Code & Daten", label: "Calc",            icon: "📊", href: "web-calc.html",                color: "#fb7185" },
       { category: "Mathe, Code & Daten", label: "DataSheet",       icon: "📋", href: "datasheet.html",               color: "#2dd4bf" },
       { category: "Mathe, Code & Daten", label: "Datei.Manager",   icon: "📁", href: "github_data_manager.html",     color: "#22d3ee" },
+
+      { category: "Server",              label: "Server",          icon: "🖥️", href: "https://app.termax.app",       color: "#38bdf8", external: true },
 
       { category: "Outdoor & Unterwegs", label: "Fahrradkarte",    icon: "🗺️", href: "map.html",                     color: "#38bdf8" },
       { category: "Outdoor & Unterwegs", label: "Wetter & Radar",  icon: "🌦️", href: "wetter.html",                  color: "#fbbf24" },
@@ -528,9 +551,66 @@
     const reloadBtn = document.getElementById("reload-btn");
     const toggleSidebarBtn = document.getElementById("toggle-sidebar-btn");
     const searchInput = document.getElementById("app-search");
+    const fullscreenGridBtn = document.getElementById("fullscreen-grid-btn");
+    const fullscreenSplitBtn = document.getElementById("fullscreen-split-btn");
 
     const sidebarButtons = [];
     const sidebarGroups = [];
+
+    // Vollbild-Logik
+    let autoFullscreenTried = false;
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function enterFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req && !isFullscreen()) {
+        req.call(el).catch(() => {});
+      }
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreen()) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) exit.call(document).catch(() => {});
+      } else {
+        enterFullscreen();
+      }
+    }
+
+    function updateFullscreenButtons() {
+      const active = isFullscreen();
+      fullscreenGridBtn.textContent = active ? "✕ Vollbild beenden" : "⛶ Vollbild";
+      fullscreenSplitBtn.textContent = active ? "✕" : "⛶";
+      fullscreenSplitBtn.title = active ? "Vollbild beenden" : "Vollbild einschalten";
+    }
+
+    fullscreenGridBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      autoFullscreenTried = true;
+      toggleFullscreen();
+    });
+
+    fullscreenSplitBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      autoFullscreenTried = true;
+      toggleFullscreen();
+    });
+
+    document.addEventListener("fullscreenchange", updateFullscreenButtons);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenButtons);
+
+    // Einmaliger automatischer Vollbild-Start bei der ersten Nutzeraktion
+    function tryAutoFullscreenOnce() {
+      if (autoFullscreenTried || isFullscreen()) return;
+      autoFullscreenTried = true;
+      enterFullscreen();
+    }
+
+    document.addEventListener("click", tryAutoFullscreenOnce, { once: true });
 
     // Beide Ansichten gruppiert nach Kategorie aufbauen
     CATEGORIES.forEach((category) => {
@@ -559,23 +639,47 @@
         tile.href = app.href;
         tile.className = "nav-btn";
         tile.style.setProperty("--item-color", app.color);
-        tile.textContent = `${app.icon} ${app.label}`;
+        if (app.external) {
+          tile.target = "_blank";
+          tile.rel = "noopener noreferrer";
+          tile.textContent = `${app.icon} ${app.label} ↗`;
+        } else {
+          tile.textContent = `${app.icon} ${app.label}`;
+        }
         gridWrap.appendChild(tile);
 
-        // Sidebar-Button
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "app-item";
-        btn.dataset.src = app.href;
-        btn.dataset.title = `${app.icon} ${app.label}`;
-        btn.style.setProperty("--item-color", app.color);
-        btn.innerHTML = `
-          <span class="app-icon">${app.icon}</span>
-          <span class="app-label">${app.label}</span>
-        `;
-        btn.addEventListener("click", () => selectApp(btn, true));
-        sideGroup.appendChild(btn);
-        sidebarButtons.push(btn);
+        // Sidebar-Eintrag
+        if (app.external) {
+          const link = document.createElement("a");
+          link.href = app.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "app-item";
+          link.style.setProperty("--item-color", app.color);
+          link.innerHTML = `
+            <span class="app-icon">${app.icon}</span>
+            <span class="app-label">${app.label}</span>
+            <span class="ext-indicator" title="Öffnet in neuem Tab">↗</span>
+          `;
+          link.addEventListener("click", () => {
+            sidebar.classList.remove("mobile-open");
+          });
+          sideGroup.appendChild(link);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "app-item";
+          btn.dataset.src = app.href;
+          btn.dataset.title = `${app.icon} ${app.label}`;
+          btn.style.setProperty("--item-color", app.color);
+          btn.innerHTML = `
+            <span class="app-icon">${app.icon}</span>
+            <span class="app-label">${app.label}</span>
+          `;
+          btn.addEventListener("click", () => selectApp(btn, true));
+          sideGroup.appendChild(btn);
+          sidebarButtons.push(btn);
+        }
       });
 
       gridSection.appendChild(gridHeading);
@@ -660,11 +764,11 @@
     searchInput.addEventListener("input", () => {
       const term = searchInput.value.trim().toLowerCase();
       sidebarGroups.forEach((group) => {
-        const buttons = Array.from(group.querySelectorAll(".app-item"));
+        const items = Array.from(group.querySelectorAll(".app-item"));
         let visibleCount = 0;
-        buttons.forEach((btn) => {
-          const match = btn.textContent.toLowerCase().includes(term);
-          btn.style.display = match ? "flex" : "none";
+        items.forEach((el) => {
+          const match = el.textContent.toLowerCase().includes(term);
+          el.style.display = match ? "flex" : "none";
           if (match) visibleCount++;
         });
         group.style.display = visibleCount > 0 ? "flex" : "none";
