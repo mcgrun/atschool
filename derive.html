@@ -2413,22 +2413,55 @@
         return AST.vec([AST.eq('=', AST.sym(v), x1), AST.eq('=', AST.sym(v), x2)]);
       }
       if (deg >= 3) {
-        // Faktorisierung nutzen!
+        // Faktorisierung nutzen (nur wenn sich der Grad tatsächlich reduziert -> verhindert Endlosrekursion!)
         const pQ = astToUniPoly(target, v);
         if (pQ) {
           const factored = factorUniPoly(pQ, v);
           const factors = factored.type === 'mul' ? factored.args : [factored];
-          const sols = [];
-          for (const f of factors) {
-            const base = f.type === 'pow' ? f.base : f;
-            if (!AST.hasVar(base, v)) continue;
-            const sub = solveSingleEquation(base, v);
-            if (sub.type === 'eq') {
-              if (!sols.some(s => AST.equals(s, sub))) sols.push(sub);
-            } else if (sub.type === 'vec') {
-              for (const s of sub.items) {
-                if (!sols.some(x => AST.equals(x, s))) sols.push(s);
+          const varFactors = factors
+            .map(f => f.type === 'pow' ? f.base : f)
+            .filter(base => AST.hasVar(base, v));
+          const allStrictlySmaller = varFactors.length > 0 && varFactors.every(base => {
+            const sp = extractSymbolicPoly(base, v);
+            return sp && (sp.length - 1) < deg;
+          });
+          if (allStrictlySmaller) {
+            const sols = [];
+            for (const base of varFactors) {
+              const sub = solveSingleEquation(base, v);
+              if (sub.type === 'eq' || (sub.type === 'fn' && sub.name === 'solve')) {
+                if (!sols.some(s => AST.equals(s, sub))) sols.push(sub);
+              } else if (sub.type === 'vec') {
+                for (const s of sub.items) {
+                  if (!sols.some(x => AST.equals(x, s))) sols.push(s);
+                }
               }
+            }
+            if (sols.length > 0) return sols.length === 1 ? sols[0] : AST.vec(sols);
+          }
+        }
+        // Kubische Gleichungen (Grad 3) exakt via Cardano / trigonometrischer Formel lösen
+        if (deg === 3) {
+          const cubicSol = solveCubicPoly(symPoly, v);
+          if (cubicSol) return cubicSol;
+        }
+        // Biquadratische Gleichungen a*x^4 + b*x^2 + c = 0
+        if (deg === 4 && AST.isZero(symPoly[1]) && AST.isZero(symPoly[3])) {
+          const [c, , b, , a] = symPoly;
+          const uEq = AST.add([AST.mul([a, AST.pow(AST.sym('__u'), AST.num(2))]), AST.mul([b, AST.sym('__u')]), c]);
+          const uRes = solveSingleEquation(uEq, '__u');
+          const uVals = uRes.type === 'vec' ? uRes.items.map(it => it.right) : (uRes.type === 'eq' ? [uRes.right] : []);
+          const sols = [];
+          for (const u of uVals) {
+            if (AST.isZero(u)) {
+              const s0 = AST.eq('=', AST.sym(v), AST.num(0));
+              if (!sols.some(s => AST.equals(s, s0))) sols.push(s0);
+            } else {
+              const sr = simplifyAST(AST.pow(u, AST.num(new Rational(1n, 2n))));
+              const s1 = AST.eq('=', AST.sym(v), sr);
+              const s2 = AST.eq('=', AST.sym(v), simplifyAST(AST.neg(sr)));
+              if (!sols.some(s => AST.equals(s, s1))) sols.push(s1);
+              if (!sols.some(s => AST.equals(s, s2))) sols.push(s2);
             }
           }
           if (sols.length > 0) return sols.length === 1 ? sols[0] : AST.vec(sols);
@@ -2445,6 +2478,126 @@
     }
 
     return AST.fn('solve', [eqNode, AST.sym(v)]);
+  }
+
+  function cbrtBigInt(n) {
+    if (n < 0n) return null;
+    if (n < 2n) return n;
+    let lo = 1n, hi = n;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1n;
+      const cube = mid * mid * mid;
+      if (cube === n) return mid;
+      if (cube < n) lo = mid + 1n;
+      else hi = mid - 1n;
+    }
+    return null;
+  }
+
+  function realCbrtAST(expr) {
+    expr = simplifyAST(expr);
+    if (AST.isZero(expr)) return AST.num(0);
+    if (expr.type === 'num') {
+      const neg = expr.val.isNeg();
+      const absVal = expr.val.abs();
+      const cn = cbrtBigInt(absVal.n);
+      const cd = cbrtBigInt(absVal.d);
+      if (cn !== null && cd !== null) {
+        return AST.num(new Rational(neg ? -cn : cn, cd));
+      }
+      const posRoot = AST.pow(AST.num(absVal), AST.num(new Rational(1n, 3n)));
+      return neg ? simplifyAST(AST.neg(posRoot)) : posRoot;
+    }
+    const numVal = evalNumericScalar(expr);
+    if (Number.isFinite(numVal) && numVal < 0) {
+      return simplifyAST(AST.neg(AST.pow(simplifyAST(AST.neg(expr)), AST.num(new Rational(1n, 3n)))));
+    }
+    return AST.pow(expr, AST.num(new Rational(1n, 3n)));
+  }
+
+  // Exakter Löser für kubische Gleichungen a*x^3 + b*x^2 + c*x + d = 0 (Cardano & Vieta)
+  function solveCubicPoly(symPoly, v) {
+    const [d, c, b, a] = symPoly;
+    const shift = simplifyAST(AST.div(AST.neg(b), AST.mul([AST.num(3), a])));
+    const p = simplifyAST(expandAST(AST.div(
+      AST.sub(AST.mul([AST.num(3), a, c]), AST.pow(b, AST.num(2))),
+      AST.mul([AST.num(3), AST.pow(a, AST.num(2))])
+    )));
+    const q = simplifyAST(expandAST(AST.div(
+      AST.add([
+        AST.mul([AST.num(2), AST.pow(b, AST.num(3))]),
+        AST.neg(AST.mul([AST.num(9), a, b, c])),
+        AST.mul([AST.num(27), AST.pow(a, AST.num(2)), d])
+      ]),
+      AST.mul([AST.num(27), AST.pow(a, AST.num(3))])
+    )));
+
+    const halfNegQ = simplifyAST(AST.div(AST.neg(q), AST.num(2)));
+    const disc = simplifyAST(expandAST(AST.add([
+      AST.pow(halfNegQ, AST.num(2)),
+      AST.pow(AST.div(p, AST.num(3)), AST.num(3))
+    ])));
+    const discNum = evalNumericScalar(disc);
+
+    // Fall 1: Diskriminante = 0 (mehrfache reelle Nullstellen)
+    if (AST.isZero(disc) || (Number.isFinite(discNum) && Math.abs(discNum) < 1e-13)) {
+      if (AST.isZero(p)) {
+        return AST.eq('=', AST.sym(v), shift);
+      }
+      const x1 = simplifyAST(AST.add([shift, AST.div(AST.mul([AST.num(3), q]), p)]));
+      const x2 = simplifyAST(AST.sub(shift, AST.div(AST.mul([AST.num(3), q]), AST.mul([AST.num(2), p]))));
+      return AST.equals(x1, x2)
+        ? AST.eq('=', AST.sym(v), x1)
+        : AST.vec([AST.eq('=', AST.sym(v), x1), AST.eq('=', AST.sym(v), x2)]);
+    }
+
+    // Fall 2: Diskriminante > 0 (1 reelle + 2 konjugiert komplexe Lösungen via Cardano)
+    if (Number.isFinite(discNum) && discNum > 0) {
+      const sqrtD = simplifyAST(AST.pow(disc, AST.num(new Rational(1n, 2n))));
+      const u = realCbrtAST(simplifyAST(AST.add([halfNegQ, sqrtD])));
+      const w = realCbrtAST(simplifyAST(AST.sub(halfNegQ, sqrtD)));
+      const x1 = simplifyAST(AST.add([shift, u, w]));
+      const realPart = simplifyAST(AST.sub(shift, AST.div(AST.add([u, w]), AST.num(2))));
+      const imagPart = simplifyAST(AST.mul([
+        AST.div(AST.pow(AST.num(3), AST.num(new Rational(1n, 2n))), AST.num(2)),
+        AST.sub(u, w),
+        AST.sym('i')
+      ]));
+      const x2 = simplifyAST(AST.add([realPart, imagPart]));
+      const x3 = simplifyAST(AST.sub(realPart, imagPart));
+      return AST.vec([
+        AST.eq('=', AST.sym(v), x1),
+        AST.eq('=', AST.sym(v), x2),
+        AST.eq('=', AST.sym(v), x3)
+      ]);
+    }
+
+    // Fall 3: Diskriminante < 0 (Casus irreducibilis: 3 reelle Lösungen via Vieta-Trigonometrie)
+    if (Number.isFinite(discNum) && discNum < 0) {
+      const negP3 = simplifyAST(AST.div(AST.neg(p), AST.num(3)));
+      const sqrtNegP3 = simplifyAST(AST.pow(negP3, AST.num(new Rational(1n, 2n))));
+      const r = simplifyAST(AST.mul([AST.num(2), sqrtNegP3]));
+      const cosArg = simplifyAST(AST.div(halfNegQ, AST.mul([negP3, sqrtNegP3])));
+      const phi = simplifyAST(AST.div(AST.fn('acos', [cosArg]), AST.num(3)));
+      const sols = [0, 1, 2].map(k => {
+        const angle = k === 0
+          ? phi
+          : simplifyAST(AST.sub(phi, AST.div(AST.mul([AST.num(2 * k), AST.sym('pi')]), AST.num(3))));
+        const xk = simplifyAST(AST.add([shift, AST.mul([r, AST.fn('cos', [angle])])]));
+        return AST.eq('=', AST.sym(v), xk);
+      });
+      return AST.vec(sols);
+    }
+
+    // Fall 4: Symbolische Parameter (allgemeine Cardano-Hauptlösung)
+    if (AST.isZero(p)) {
+      const t = AST.pow(simplifyAST(AST.neg(q)), AST.num(new Rational(1n, 3n)));
+      return AST.eq('=', AST.sym(v), simplifyAST(AST.add([shift, t])));
+    }
+    const sqrtD = simplifyAST(AST.pow(disc, AST.num(new Rational(1n, 2n))));
+    const u = AST.pow(simplifyAST(AST.add([halfNegQ, sqrtD])), AST.num(new Rational(1n, 3n)));
+    const w = AST.pow(simplifyAST(AST.sub(halfNegQ, sqrtD)), AST.num(new Rational(1n, 3n)));
+    return AST.eq('=', AST.sym(v), simplifyAST(AST.add([shift, u, w])));
   }
 
   function isolateVar(lhs, rhs, v) {
@@ -2657,8 +2810,13 @@
         const b = approxAST(node.base, digits);
         const e = approxAST(node.exp, digits);
         if (b.type === 'float' && e.type === 'float') {
-          if (b.val >= 0 || Number.isInteger(e.val)) {
-            return AST.float(roundFloat(Math.pow(b.val, e.val)));
+          const eExact = node.exp.type === 'num' ? node.exp.val.toNumber() : e.val;
+          if (b.val >= 0 || Number.isInteger(eExact)) {
+            return AST.float(roundFloat(Math.pow(b.val, eExact)));
+          }
+          if (node.exp.type === 'num' && node.exp.val.d % 2n === 1n) {
+            const sign = (node.exp.val.n % 2n === 0n) ? 1 : -1;
+            return AST.float(roundFloat(sign * Math.pow(Math.abs(b.val), eExact)));
           }
         }
         return simplifyAST(AST.pow(b, e));
@@ -3228,6 +3386,12 @@
         if (node.exp.type === 'num' && node.exp.val.equals(new Rational(-1n, 2n))) {
           return `\\frac{1}{\\sqrt{${toLatex(node.base, 0)}}}`;
         }
+        if (node.exp.type === 'num' && node.exp.val.equals(new Rational(1n, 3n))) {
+          return `\\sqrt[3]{${toLatex(node.base, 0)}}`;
+        }
+        if (node.exp.type === 'num' && node.exp.val.equals(new Rational(-1n, 3n))) {
+          return `\\frac{1}{\\sqrt[3]{${toLatex(node.base, 0)}}}`;
+        }
         if (node.exp.type === 'num' && node.exp.val.isNeg()) {
           const posExp = node.exp.val.neg();
           const den = posExp.isOne() ? toLatex(node.base, 0) : toLatex(AST.pow(node.base, AST.num(posExp)), 0);
@@ -3306,8 +3470,10 @@
         if (node.exp.type === 'num' && node.exp.val.equals(new Rational(1n, 2n))) {
           return `SQRT(${toDeriveString(node.base, 0)})`;
         }
-        const b = toDeriveString(node.base, 30);
-        const e = toDeriveString(node.exp, 30);
+        const rawB = toDeriveString(node.base, 30);
+        const b = (node.base.type === 'num' && (!node.base.val.isInt() || node.base.val.isNeg())) ? `(${rawB})` : rawB;
+        const rawE = toDeriveString(node.exp, 30);
+        const e = (node.exp.type === 'num' && !node.exp.val.isInt()) ? `(${rawE})` : rawE;
         const res = `${b}^${e}`;
         return parentPrec > 30 ? `(${res})` : res;
       }
