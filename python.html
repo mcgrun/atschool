@@ -1,152 +1,968 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="h-full">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Python-Konsole im Browser</title>
-  <!-- Lädt Pyodide vom offiziellen CDN -->
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #1e1e1e;
-      color: #d4d4d4;
-      max-width: 800px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-    }
-    h1 {
-      font-size: 1.4rem;
-      color: #ffffff;
-    }
-    #console-output {
-      background-color: #0d0d0d;
-      border: 1px solid #333;
-      border-radius: 6px;
-      padding: 1rem;
-      height: 350px;
-      overflow-y: auto;
-      font-family: "Fira Code", Consolas, monospace;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
-      margin-bottom: 0.75rem;
-      line-height: 1.4;
-    }
-    .input-row {
-      display: flex;
-      gap: 0.5rem;
-    }
-    #code-input {
-      flex: 1;
-      background-color: #252526;
-      color: #ffffff;
-      border: 1px solid #444;
-      border-radius: 6px;
-      padding: 0.6rem 0.8rem;
-      font-family: "Fira Code", Consolas, monospace;
-      font-size: 0.95rem;
-    }
-    #code-input:focus {
-      outline: none;
-      border-color: #007acc;
-    }
-    button {
-      background-color: #007acc;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0 1.2rem;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    button:disabled {
-      background-color: #444;
-      cursor: not-allowed;
-    }
-    button:hover:not(:disabled) {
-      background-color: #005f9e;
-    }
-    .error { color: #f48771; }
-    .prompt { color: #4ec9b0; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PythonIDE - Thonny-inspired Web IDE</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- CodeMirror 5 for Python Editor -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    
+    <!-- Skulpt (Client-side Python 3 execution) -->
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+
+    <style>
+        /* Custom adjustments for CodeMirror */
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .cm-s-eclipse .CodeMirror-gutters {
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+        }
+        .cm-s-dracula .CodeMirror-gutters {
+            background: #1e293b;
+            border-right: 1px solid #334155;
+        }
+        .cm-s-dracula.CodeMirror {
+            background: #0f172a;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
 </head>
-<body>
+<body class="h-full bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col font-sans overflow-hidden select-none">
 
-  <h1>Interaktive Python-Konsole (Pyodide)</h1>
-  <div id="console-output">Lade Python-Laufzeitumgebung (WebAssembly)... Bitte kurz warten.\n</div>
+    <!-- Top Navigation / Thonny-style Toolbar -->
+    <header class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 sm:px-4 flex items-center justify-between shrink-0 z-20">
+        <!-- Left: Logo & File Actions -->
+        <div class="flex items-center gap-2 sm:gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="terminal" class="w-5 h-5"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight hidden sm:inline">Python<span class="text-indigo-600 dark:text-indigo-400">IDE</span></span>
+            </div>
 
-  <div class="input-row">
-    <input type="text" id="code-input" placeholder="Python-Code eingeben (z. B. 2**10 oder import math; math.pi)..." disabled />
-    <button id="run-btn" disabled>Ausführen</button>
-  </div>
+            <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
 
-  <script>
-    const outputEl = document.getElementById("console-output");
-    const inputEl = document.getElementById("code-input");
-    const runBtn = document.getElementById("run-btn");
-    let pyodide = null;
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1">
+                <button id="btn-new" title="Neue Datei" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-sm font-medium">
+                    <i data-lucide="file-plus" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Neu</span>
+                </button>
+                <button id="btn-open-local" title="Lokale Datei öffnen" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-sm font-medium">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Öffnen</span>
+                </button>
+                <input type="file" id="local-file-input" class="hidden" accept=".py,.txt,.json,.csv">
+                
+                <button id="btn-save" title="Speichern (Lokal oder GitHub)" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-sm font-medium">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Speichern</span>
+                </button>
+            </div>
+        </div>
 
-    // Hilfsfunktion zum Schreiben in das Ausgabefenster
-    function appendOutput(text, className = "") {
-      const span = document.createElement("span");
-      if (className) span.className = className;
-      span.textContent = text;
-      outputEl.appendChild(span);
-      outputEl.scrollTop = outputEl.scrollHeight;
-    }
+        <!-- Center: Run / Stop Controls (Thonny Style) -->
+        <div class="flex items-center gap-2">
+            <button id="btn-run" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-2 text-sm font-semibold active:scale-95">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span>Ausführen</span>
+            </button>
+            <button id="btn-stop" disabled class="p-1.5 px-2.5 rounded-lg bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 hover:bg-rose-200 dark:hover:bg-rose-900/50 transition disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1 text-sm font-medium" title="Stopp">
+                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                <span class="hidden sm:inline">Stopp</span>
+            </button>
+        </div>
 
-    // Pyodide initialisieren und Standardausgabe (print) umleiten
-    async function initPython() {
-      try {
-        pyodide = await loadPyodide({
-          stdout: (text) => appendOutput(text + "\n"),
-          stderr: (text) => appendOutput(text + "\n", "error")
+        <!-- Right: Theme & Settings -->
+        <div class="flex items-center gap-1 sm:gap-2">
+            <button id="btn-toggle-sidebar" title="Seitenleiste umschalten" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition lg:hidden">
+                <i data-lucide="panel-left" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-github-settings" title="GitHub Einstellungen" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-sm font-medium">
+                <i data-lucide="github" class="w-4 h-4"></i>
+                <span class="hidden xl:inline text-xs font-mono bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">mcgrun/data</span>
+            </button>
+            <button id="btn-theme" title="Design wechseln" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex overflow-hidden relative">
+        
+        <!-- Left Sidebar: File Explorer (Local & GitHub) -->
+        <aside id="sidebar" class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0 transition-all duration-200 absolute lg:relative z-10 h-full -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+            <!-- Tabs: Local vs GitHub -->
+            <div class="flex border-b border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                <button id="tab-github" class="flex-1 py-2.5 px-3 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5">
+                    <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                    GitHub
+                </button>
+                <button id="tab-local" class="flex-1 py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1.5">
+                    <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+                    Lokal
+                </button>
+            </div>
+
+            <!-- GitHub Explorer Panel -->
+            <div id="panel-github" class="flex-1 flex flex-col overflow-hidden">
+                <div class="p-2.5 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <i data-lucide="git-branch" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                        <span id="gh-repo-label" class="text-xs font-mono font-medium truncate text-slate-600 dark:text-slate-300">mcgrun/data</span>
+                    </div>
+                    <button id="btn-gh-refresh" title="Aktualisieren" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                
+                <!-- Breadcrumbs for GitHub folders -->
+                <div id="gh-breadcrumbs" class="px-2.5 py-1.5 text-[11px] font-mono text-slate-500 border-b border-slate-100 dark:border-slate-700/50 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+                    <button class="hover:text-indigo-600 font-semibold" onclick="loadGithubContents('')">/</button>
+                </div>
+
+                <!-- File List -->
+                <div id="gh-file-list" class="flex-1 overflow-y-auto p-1.5 space-y-0.5 text-sm">
+                    <div class="p-4 text-center text-xs text-slate-400">
+                        Lade Dateien von GitHub...
+                    </div>
+                </div>
+                
+                <!-- GitHub Status Footer -->
+                <div class="p-2 border-t border-slate-200 dark:border-slate-700 text-[11px] flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
+                    <span id="gh-token-status" class="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                        <i data-lucide="shield-alert" class="w-3 h-3"></i>
+                        <span>Nur Lesen (kein Token)</span>
+                    </span>
+                    <button onclick="openGithubModal()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Token</button>
+                </div>
+            </div>
+
+            <!-- Local Files Panel -->
+            <div id="panel-local" class="flex-1 flex flex-col overflow-hidden hidden">
+                <div class="p-2.5 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                    <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Arbeitsbereich</span>
+                    <button id="btn-local-add" title="Datei hinzufügen" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div id="local-file-list" class="flex-1 overflow-y-auto p-1.5 space-y-0.5 text-sm">
+                    <!-- Populated via JS -->
+                </div>
+                <div class="p-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-400 text-center">
+                    Lokale Dateien werden im Browser zwischengespeichert.
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center & Bottom: Editor + Shell (Console) -->
+        <main class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-slate-900 overflow-hidden">
+            
+            <!-- Active File Tab Bar -->
+            <div class="h-10 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center px-2 justify-between shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="bg-white dark:bg-slate-900 border border-b-0 border-slate-200 dark:border-slate-700 rounded-t-lg px-3 py-1.5 mt-1.5 flex items-center gap-2 text-xs font-mono font-medium max-w-xs sm:max-w-md shadow-sm">
+                        <span id="active-file-source" class="w-2 h-2 rounded-full bg-indigo-500 shrink-0" title="Quelle"></span>
+                        <span id="active-file-name" class="truncate">unbenannt.py</span>
+                        <span id="unsaved-indicator" class="hidden w-1.5 h-1.5 rounded-full bg-amber-500" title="Ungespeicherte Änderungen"></span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500 font-mono pr-2">
+                    <span id="cursor-pos" class="hidden sm:inline">Zeile 1, Sp 1</span>
+                </div>
+            </div>
+
+            <!-- Editor Area -->
+            <div class="flex-1 relative overflow-hidden">
+                <textarea id="code-editor"></textarea>
+            </div>
+
+            <!-- Resizer Handle (Visual) -->
+            <div class="h-1.5 bg-slate-200 dark:bg-slate-700 border-y border-slate-300 dark:border-slate-600 cursor-row-resize flex items-center justify-center shrink-0">
+                <div class="w-12 h-0.5 rounded-full bg-slate-400 dark:bg-slate-500"></div>
+            </div>
+
+            <!-- Bottom Panel: Shell / Console (Thonny Style) -->
+            <div class="h-56 sm:h-64 bg-white dark:bg-slate-950 flex flex-col shrink-0">
+                <div class="h-8 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="terminal-square" class="w-3.5 h-3.5"></i>
+                        <span>Shell / Ausgabe</span>
+                    </div>
+                    <button id="btn-clear-console" class="p-1 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 flex items-center gap-1 font-normal">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        Leeren
+                    </button>
+                </div>
+                
+                <!-- Console Output -->
+                <div id="console-output" class="flex-1 overflow-y-auto p-3 font-mono text-xs sm:text-sm leading-relaxed select-text whitespace-pre-wrap break-words bg-white dark:bg-slate-950">
+<span class="text-indigo-600 dark:text-indigo-400 font-semibold">Python 3 (Skulpt Web Runtime)</span>
+Bereit. Drücke <span class="bg-slate-100 dark:bg-slate-800 px-1 rounded">Ausführen</span> oder <span class="bg-slate-100 dark:bg-slate-800 px-1 rounded">F5</span>, um deinen Code zu starten.
+------------------------------------------------------------
+</div>
+
+                <!-- Interactive Input Field (Shown when Python calls input()) -->
+                <div id="console-input-container" class="hidden border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-2 flex items-center gap-2">
+                    <span id="console-input-prompt" class="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">>>></span>
+                    <input type="text" id="console-input" class="flex-1 bg-transparent font-mono text-xs sm:text-sm focus:outline-none text-slate-800 dark:text-slate-100" placeholder="Eingabe hier eintippen und Enter drücken...">
+                    <button id="btn-console-submit" class="px-3 py-1 bg-indigo-600 text-white rounded text-xs font-medium hover:bg-indigo-700">Senden</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: Variable Inspector (Signature Thonny Feature) -->
+        <aside class="w-64 xl:w-72 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 hidden md:flex flex-col shrink-0">
+            <div class="h-10 border-b border-slate-200 dark:border-slate-700 px-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <i data-lucide="boxes" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
+                    <span>Variablen</span>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400 uppercase">Globals</span>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 sticky top-0 border-b border-slate-200 dark:border-slate-700">
+                        <tr>
+                            <th class="py-1.5 px-2.5 font-medium">Name</th>
+                            <th class="py-1.5 px-2.5 font-medium">Wert</th>
+                        </tr>
+                    </thead>
+                    <tbody id="variables-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        <tr>
+                            <td colspan="2" class="p-4 text-center text-slate-400 font-sans italic">
+                                Führe ein Skript aus, um Variablen zu sehen.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal: GitHub Settings -->
+    <div id="modal-github" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-semibold">
+                    <i data-lucide="github" class="w-5 h-5"></i>
+                    <span>GitHub Integration</span>
+                </div>
+                <button onclick="closeGithubModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Repository</label>
+                    <input type="text" id="input-gh-repo" value="mcgrun/data" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Branch</label>
+                    <input type="text" id="input-gh-branch" value="main" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Personal Access Token (Optional zum Speichern)</label>
+                    <input type="password" id="input-gh-token" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        Wird nur lokal in deinem Browser gespeichert. Für öffentliche Repositories ist kein Token nötig, um Dateien zu <b>lesen</b>. Zum <b>Speichern/Committen</b> wird ein Token mit <code>repo</code>-Rechten benötigt.
+                    </p>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2">
+                <button onclick="closeGithubModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Abbrechen</button>
+                <button onclick="saveGithubSettings()" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Übernehmen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Commit / Save Message -->
+    <div id="modal-commit" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-semibold">
+                    <i data-lucide="git-commit" class="w-5 h-5 text-indigo-600"></i>
+                    <span>Auf GitHub speichern</span>
+                </div>
+                <button onclick="closeCommitModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-3 text-sm">
+                <p class="text-slate-600 dark:text-slate-300">
+                    Datei: <span id="commit-file-path" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400"></span>
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Commit-Nachricht</label>
+                    <input type="text" id="input-commit-msg" value="Update über PythonIDE" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2">
+                <button onclick="closeCommitModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Abbrechen</button>
+                <button onclick="executeGithubCommit()" class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Committen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // --- State Management ---
+        const DEFAULT_CODE = `# Willkommen in der PythonIDE (inspiriert von Thonny)
+# Du kannst lokalen Code schreiben oder Dateien von GitHub (mcgrun/data) laden.
+
+name = "Entwickler"
+version = 1.0
+werte = [10, 20, 30, 40]
+
+def begruessung(person):
+    return f"Hallo {person}! Viel Spaß beim Programmieren."
+
+print(begruessung(name))
+print("Summe der Werte:", sum(werte))
+
+# Schau rechts in den Variablen-Inspektor, um alle Werte zu sehen!
+`;
+
+        const state = {
+            activeFile: {
+                name: 'willkommen.py',
+                source: 'local', // 'local' or 'github'
+                path: 'willkommen.py',
+                sha: null,
+                content: DEFAULT_CODE
+            },
+            isDirty: false,
+            localFiles: JSON.parse(localStorage.getItem('pythonide_local_files') || 'null') || {
+                'willkommen.py': DEFAULT_CODE
+            },
+            github: {
+                repo: localStorage.getItem('pythonide_gh_repo') || 'mcgrun/data',
+                branch: localStorage.getItem('pythonide_gh_branch') || 'main',
+                token: localStorage.getItem('pythonide_gh_token') || '',
+                currentPath: ''
+            },
+            theme: localStorage.getItem('pythonide_theme') || 'light',
+            isRunning: false,
+            inputResolve: null
+        };
+
+        // --- Initialize UI & CodeMirror ---
+        lucide.createIcons();
+
+        const editor = CodeMirror.fromTextArea(document.getElementById('code-editor'), {
+            mode: 'python',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            theme: state.theme === 'dark' ? 'dracula' : 'eclipse',
+            extraKeys: {
+                "Tab": function(cm) {
+                    cm.replaceSelection("    ", "end");
+                },
+                "F5": function() {
+                    runPythonCode();
+                },
+                "Ctrl-S": function() {
+                    handleSave();
+                },
+                "Cmd-S": function() {
+                    handleSave();
+                }
+            }
         });
 
-        outputEl.textContent = ""; // Ladehinweis entfernen
-        appendOutput(`Python ${pyodide.runPython("import sys; sys.version.split()[0]")} bereit.\n\n`, "prompt");
+        editor.setValue(state.activeFile.content);
 
-        // Eingabefeld aktivieren
-        inputEl.disabled = false;
-        runBtn.disabled = false;
-        inputEl.focus();
-      } catch (err) {
-        appendOutput(`Fehler beim Laden von Pyodide: ${err}\n`, "error");
-      }
-    }
+        // Track changes & cursor
+        editor.on('change', () => {
+            if (!state.isDirty) {
+                state.isDirty = true;
+                document.getElementById('unsaved-indicator').classList.remove('hidden');
+            }
+        });
 
-    // Eingegebenen Python-Code ausführen
-    async function executeCode() {
-      const code = inputEl.value.trim();
-      if (!code || !pyodide) return;
+        editor.on('cursorActivity', () => {
+            const pos = editor.getCursor();
+            document.getElementById('cursor-pos').textContent = `Zeile ${pos.line + 1}, Sp ${pos.ch + 1}`;
+        });
 
-      appendOutput(`>>> ${code}\n`, "prompt");
-      inputEl.value = "";
-
-      try {
-        // Führt den Code asynchron aus und fängt Rückgabewerte ab
-        const result = await pyodide.runPythonAsync(code);
-        
-        // Wenn ein Ausdruck direkt einen Wert liefert (wie z.B. "5 + 5" ohne print)
-        if (result !== undefined) {
-          appendOutput(`${result}\n`);
+        // Apply initial theme
+        if (state.theme === 'dark') {
+            document.documentElement.classList.add('dark');
         }
-      } catch (err) {
-        appendOutput(`${err}\n`, "error");
-      }
-    }
 
-    // Event-Listener für Button und Enter-Taste
-    runBtn.addEventListener("click", executeCode);
-    inputEl.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        executeCode();
-      }
-    });
+        // --- Helper: Toast Notifications ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 text-white dark:bg-slate-700',
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white'
+            };
+            toast.className = `${colors[type]} px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
 
-    // Starten
-    initPython();
-  </script>
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
 
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- Helper: Console Output ---
+        const consoleOut = document.getElementById('console-output');
+        function appendConsole(text, isError = false, isSystem = false) {
+            const span = document.createElement('span');
+            if (isError) span.className = 'text-rose-600 dark:text-rose-400';
+            else if (isSystem) span.className = 'text-indigo-600 dark:text-indigo-400 font-semibold';
+            span.textContent = text;
+            consoleOut.appendChild(span);
+            consoleOut.scrollTop = consoleOut.scrollHeight;
+        }
+
+        document.getElementById('btn-clear-console').addEventListener('click', () => {
+            consoleOut.innerHTML = '';
+        });
+
+        // --- Python Execution Engine (Skulpt) ---
+        function builtinRead(x) {
+            if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+                throw "File not found: '" + x + "'";
+            }
+            return Sk.builtinFiles["files"][x];
+        }
+
+        function handlePythonInput(promptText) {
+            return new Promise((resolve) => {
+                const container = document.getElementById('console-input-container');
+                const promptEl = document.getElementById('console-input-prompt');
+                const inputEl = document.getElementById('console-input');
+                
+                promptEl.textContent = promptText || '>>>';
+                container.classList.remove('hidden');
+                inputEl.value = '';
+                inputEl.focus();
+                
+                appendConsole(promptText);
+                state.inputResolve = resolve;
+            });
+        }
+
+        function submitConsoleInput() {
+            if (!state.inputResolve) return;
+            const inputEl = document.getElementById('console-input');
+            const val = inputEl.value;
+            document.getElementById('console-input-container').classList.add('hidden');
+            appendConsole(val + '\n');
+            const resolve = state.inputResolve;
+            state.inputResolve = null;
+            resolve(val);
+        }
+
+        document.getElementById('btn-console-submit').addEventListener('click', submitConsoleInput);
+        document.getElementById('console-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitConsoleInput();
+        });
+
+        function updateVariableInspector(globals) {
+            const tbody = document.getElementById('variables-table-body');
+            tbody.innerHTML = '';
+
+            if (!globals) return;
+
+            const keys = Object.keys(globals).filter(k => !k.startsWith('__') && !k.startsWith('$'));
+            if (keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-slate-400 font-sans italic">Keine globalen Variablen definiert.</td></tr>`;
+                return;
+            }
+
+            keys.forEach(key => {
+                const val = globals[key];
+                // Skip functions and modules to keep it clean like Thonny's beginner view
+                if (val && (val.tp$name === 'function' || val.tp$name === 'module')) return;
+                
+                let displayVal = '';
+                try {
+                    displayVal = Sk.ffi.remapToJs(val);
+                    if (typeof displayVal === 'string') displayVal = `'${displayVal}'`;
+                    else displayVal = JSON.stringify(displayVal);
+                } catch (e) {
+                    displayVal = String(val);
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition';
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2.5 font-semibold text-indigo-600 dark:text-indigo-400 align-top break-all">${key}</td>
+                    <td class="py-1.5 px-2.5 text-slate-700 dark:text-slate-300 align-top break-all">${displayVal}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function runPythonCode() {
+            const code = editor.getValue();
+            consoleOut.innerHTML = '';
+            appendConsole(`>>> Ausführen: ${state.activeFile.name}\n`, false, true);
+            
+            state.isRunning = true;
+            document.getElementById('btn-run').disabled = true;
+            document.getElementById('btn-stop').disabled = false;
+
+            Sk.configure({
+                output: (text) => appendConsole(text),
+                read: builtinRead,
+                inputfun: handlePythonInput,
+                inputfunTakesPrompt: true,
+                __future__: Sk.python3
+            });
+
+            try {
+                const myPromise = Sk.misceval.asyncToPromise(() => {
+                    return Sk.importMainWithBody("<stdin>", false, code, true);
+                });
+                const mod = await myPromise;
+                updateVariableInspector(mod.$d);
+                appendConsole(`\n>>> Fertig.`, false, true);
+            } catch (err) {
+                appendConsole('\n' + err.toString() + '\n', true);
+            } finally {
+                state.isRunning = false;
+                document.getElementById('btn-run').disabled = false;
+                document.getElementById('btn-stop').disabled = true;
+                document.getElementById('console-input-container').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('btn-run').addEventListener('click', runPythonCode);
+        document.getElementById('btn-stop').addEventListener('click', () => {
+            if (state.inputResolve) {
+                document.getElementById('console-input-container').classList.add('hidden');
+                state.inputResolve('');
+                state.inputResolve = null;
+            }
+            appendConsole('\n>>> Ausführung abgebrochen.\n', true);
+            state.isRunning = false;
+            document.getElementById('btn-run').disabled = false;
+            document.getElementById('btn-stop').disabled = true;
+        });
+
+        // --- Active File UI Update ---
+        function setActiveFile(name, source, path, content, sha = null) {
+            state.activeFile = { name, source, path, content, sha };
+            editor.setValue(content);
+            state.isDirty = false;
+            
+            document.getElementById('active-file-name').textContent = name;
+            document.getElementById('unsaved-indicator').classList.add('hidden');
+            
+            const dot = document.getElementById('active-file-source');
+            if (source === 'github') {
+                dot.className = 'w-2 h-2 rounded-full bg-indigo-500 shrink-0';
+                dot.title = 'GitHub: ' + path;
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+                dot.title = 'Lokale Datei';
+            }
+            
+            // Close sidebar on mobile after selecting a file
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+        }
+
+        // --- Local File Management ---
+        function renderLocalFiles() {
+            const list = document.getElementById('local-file-list');
+            list.innerHTML = '';
+            const names = Object.keys(state.localFiles).sort();
+            
+            names.forEach(name => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/70 transition group ${state.activeFile.source === 'local' && state.activeFile.name === name ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-medium' : ''}`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="file-code-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                        <span class="truncate text-xs font-mono">${name}</span>
+                    </div>
+                    <button class="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-600 transition" title="Löschen">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                
+                div.querySelector('div').addEventListener('click', () => {
+                    setActiveFile(name, 'local', name, state.localFiles[name]);
+                    renderLocalFiles();
+                });
+
+                div.querySelector('button').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    delete state.localFiles[name];
+                    localStorage.setItem('pythonide_local_files', JSON.stringify(state.localFiles));
+                    renderLocalFiles();
+                    showToast(`${name} gelöscht`, 'info');
+                });
+                
+                list.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        document.getElementById('btn-new').addEventListener('click', () => {
+            const name = `script_${Object.keys(state.localFiles).length + 1}.py`;
+            state.localFiles[name] = '# Neues Python-Skript\n';
+            localStorage.setItem('pythonide_local_files', JSON.stringify(state.localFiles));
+            setActiveFile(name, 'local', name, state.localFiles[name]);
+            switchSidebarTab('local');
+            renderLocalFiles();
+        });
+
+        document.getElementById('btn-local-add').addEventListener('click', () => {
+            document.getElementById('btn-new').click();
+        });
+
+        document.getElementById('btn-open-local').addEventListener('click', () => {
+            document.getElementById('local-file-input').click();
+        });
+
+        document.getElementById('local-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const content = ev.target.result;
+                state.localFiles[file.name] = content;
+                localStorage.setItem('pythonide_local_files', JSON.stringify(state.localFiles));
+                setActiveFile(file.name, 'local', file.name, content);
+                switchSidebarTab('local');
+                renderLocalFiles();
+                showToast(`${file.name} geladen`, 'success');
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        function downloadLocalFile(name, content) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- Save Handler (Local vs GitHub) ---
+        function handleSave() {
+            const content = editor.getValue();
+            if (state.activeFile.source === 'local') {
+                state.localFiles[state.activeFile.name] = content;
+                localStorage.setItem('pythonide_local_files', JSON.stringify(state.localFiles));
+                state.isDirty = false;
+                document.getElementById('unsaved-indicator').classList.add('hidden');
+                downloadLocalFile(state.activeFile.name, content);
+                showToast(`Lokal gespeichert & heruntergeladen`, 'success');
+            } else {
+                if (!state.github.token) {
+                    showToast('Bitte erst einen GitHub Token hinterlegen, um zu speichern.', 'warning');
+                    openGithubModal();
+                    return;
+                }
+                document.getElementById('commit-file-path').textContent = state.activeFile.path;
+                document.getElementById('modal-commit').classList.remove('hidden');
+                document.getElementById('modal-commit').classList.add('flex');
+            }
+        }
+
+        document.getElementById('btn-save').addEventListener('click', handleSave);
+
+        // --- GitHub API Integration ---
+        function updateGithubTokenUI() {
+            const el = document.getElementById('gh-token-status');
+            if (state.github.token) {
+                el.className = 'flex items-center gap-1 text-emerald-600 dark:text-emerald-400';
+                el.innerHTML = `<i data-lucide="shield-check" class="w-3 h-3"></i><span>Token aktiv (Lesen/Schreiben)</span>`;
+            } else {
+                el.className = 'flex items-center gap-1 text-amber-600 dark:text-amber-400';
+                el.innerHTML = `<i data-lucide="shield-alert" class="w-3 h-3"></i><span>Nur Lesen (kein Token)</span>`;
+            }
+            document.getElementById('gh-repo-label').textContent = state.github.repo;
+            lucide.createIcons();
+        }
+
+        async function loadGithubContents(path = '') {
+            state.github.currentPath = path;
+            const list = document.getElementById('gh-file-list');
+            list.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Lade...</div>`;
+            lucide.createIcons();
+
+            // Update Breadcrumbs
+            const bc = document.getElementById('gh-breadcrumbs');
+            bc.innerHTML = `<button class="hover:text-indigo-600 font-semibold" onclick="loadGithubContents('')">/</button>`;
+            if (path) {
+                const parts = path.split('/');
+                let acc = '';
+                parts.forEach((p, idx) => {
+                    acc += (idx > 0 ? '/' : '') + p;
+                    const currentAcc = acc;
+                    bc.innerHTML += `<span>/</span><button class="hover:text-indigo-600" onclick="loadGithubContents('${currentAcc}')">${p}</button>`;
+                });
+            }
+
+            const headers = { 'Accept': 'application/vnd.github.v3+json' };
+            if (state.github.token) {
+                headers['Authorization'] = `token ${state.github.token}`;
+            }
+
+            try {
+                const url = `https://api.github.com/repos/${state.github.repo}/contents/${path}?ref=${state.github.branch}`;
+                const res = await fetch(url, { headers });
+                if (!res.ok) throw new Error(`GitHub API Fehler (${res.status})`);
+                const data = await res.json();
+                
+                list.innerHTML = '';
+                const items = Array.isArray(data) ? data : [data];
+                
+                // Sort folders first, then files
+                items.sort((a, b) => {
+                    if (a.type === b.type) return a.name.localeCompare(b.name);
+                    return a.type === 'dir' ? -1 : 1;
+                });
+
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/70 transition';
+                    if (item.type === 'dir') {
+                        div.innerHTML = `<i data-lucide="folder" class="w-4 h-4 text-amber-500 shrink-0"></i><span class="truncate text-xs font-medium">${item.name}</span>`;
+                        div.addEventListener('click', () => loadGithubContents(item.path));
+                    } else {
+                        const isPy = item.name.endsWith('.py');
+                        div.innerHTML = `<i data-lucide="${isPy ? 'file-code-2' : 'file-text'}" class="w-4 h-4 ${isPy ? 'text-indigo-500' : 'text-slate-400'} shrink-0"></i><span class="truncate text-xs font-mono">${item.name}</span>`;
+                        div.addEventListener('click', () => loadGithubFile(item.path));
+                    }
+                    list.appendChild(div);
+                });
+                lucide.createIcons();
+            } catch (err) {
+                list.innerHTML = `<div class="p-3 text-xs text-rose-500 bg-rose-50 dark:bg-rose-900/20 rounded-lg m-1">Fehler beim Laden von <b>${state.github.repo}</b>:<br>${err.message}</div>`;
+            }
+        }
+
+        async function loadGithubFile(path) {
+            const headers = { 'Accept': 'application/vnd.github.v3+json' };
+            if (state.github.token) {
+                headers['Authorization'] = `token ${state.github.token}`;
+            }
+
+            try {
+                showToast(`Lade ${path}...`, 'info');
+                const url = `https://api.github.com/repos/${state.github.repo}/contents/${path}?ref=${state.github.branch}`;
+                const res = await fetch(url, { headers });
+                if (!res.ok) throw new Error(`Fehler (${res.status})`);
+                const data = await res.json();
+                
+                // Decode Base64 safely with UTF-8 support
+                const binString = atob(data.content.replace(/\s/g, ''));
+                const bytes = Uint8Array.from(binString, (m) => m.codePointAt(0));
+                const decoded = new TextDecoder().decode(bytes);
+                
+                setActiveFile(data.name, 'github', data.path, decoded, data.sha);
+                showToast(`${data.name} von GitHub geladen`, 'success');
+            } catch (err) {
+                showToast(`Fehler beim Laden: ${err.message}`, 'error');
+            }
+        }
+
+        async function executeGithubCommit() {
+            const msg = document.getElementById('input-commit-msg').value || 'Update über PythonIDE';
+            const content = editor.getValue();
+            
+            // Encode UTF-8 string to Base64
+            const utf8Bytes = new TextEncoder().encode(content);
+            let binString = '';
+            utf8Bytes.forEach(b => binString += String.fromCharCode(b));
+            const base64Content = btoa(binString);
+
+            try {
+                const url = `https://api.github.com/repos/${state.github.repo}/contents/${state.activeFile.path}`;
+                const res = await fetch(url, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${state.github.token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: msg,
+                        content: base64Content,
+                        sha: state.activeFile.sha,
+                        branch: state.github.branch
+                    })
+                });
+                
+                if (!res.ok) {
+                    const errData = await res.json();
+                    throw new Error(errData.message || `HTTP ${res.status}`);
+                }
+                
+                const data = await res.json();
+                state.activeFile.sha = data.content.sha;
+                state.isDirty = false;
+                document.getElementById('unsaved-indicator').classList.add('hidden');
+                closeCommitModal();
+                showToast('Erfolgreich auf GitHub gespeichert!', 'success');
+            } catch (err) {
+                showToast(`Commit fehlgeschlagen: ${err.message}`, 'error');
+            }
+        }
+
+        document.getElementById('btn-gh-refresh').addEventListener('click', () => loadGithubContents(state.github.currentPath));
+
+        // --- Modals ---
+        function openGithubModal() {
+            document.getElementById('input-gh-repo').value = state.github.repo;
+            document.getElementById('input-gh-branch').value = state.github.branch;
+            document.getElementById('input-gh-token').value = state.github.token;
+            document.getElementById('modal-github').classList.remove('hidden');
+            document.getElementById('modal-github').classList.add('flex');
+        }
+        function closeGithubModal() {
+            document.getElementById('modal-github').classList.add('hidden');
+            document.getElementById('modal-github').classList.remove('flex');
+        }
+        function saveGithubSettings() {
+            state.github.repo = document.getElementById('input-gh-repo').value.trim();
+            state.github.branch = document.getElementById('input-gh-branch').value.trim() || 'main';
+            state.github.token = document.getElementById('input-gh-token').value.trim();
+            
+            localStorage.setItem('pythonide_gh_repo', state.github.repo);
+            localStorage.setItem('pythonide_gh_branch', state.github.branch);
+            localStorage.setItem('pythonide_gh_token', state.github.token);
+            
+            updateGithubTokenUI();
+            closeGithubModal();
+            loadGithubContents('');
+            showToast('GitHub Einstellungen gespeichert', 'success');
+        }
+        function closeCommitModal() {
+            document.getElementById('modal-commit').classList.add('hidden');
+            document.getElementById('modal-commit').classList.remove('flex');
+        }
+
+        document.getElementById('btn-github-settings').addEventListener('click', openGithubModal);
+
+        // --- Sidebar Tabs & Mobile Toggle ---
+        function switchSidebarTab(tab) {
+            const tabGh = document.getElementById('tab-github');
+            const tabLoc = document.getElementById('tab-local');
+            const panelGh = document.getElementById('panel-github');
+            const panelLoc = document.getElementById('panel-local');
+
+            if (tab === 'github') {
+                tabGh.className = 'flex-1 py-2.5 px-3 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5';
+                tabLoc.className = 'flex-1 py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1.5';
+                panelGh.classList.remove('hidden');
+                panelLoc.classList.add('hidden');
+            } else {
+                tabLoc.className = 'flex-1 py-2.5 px-3 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5';
+                tabGh.className = 'flex-1 py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1.5';
+                panelLoc.classList.remove('hidden');
+                panelGh.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('tab-github').addEventListener('click', () => switchSidebarTab('github'));
+        document.getElementById('tab-local').addEventListener('click', () => switchSidebarTab('local'));
+        document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+
+        // --- Theme Toggle ---
+        document.getElementById('btn-theme').addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            state.theme = isDark ? 'dark' : 'light';
+            localStorage.setItem('pythonide_theme', state.theme);
+            editor.setOption('theme', isDark ? 'dracula' : 'eclipse');
+        });
+
+        // --- Initial Load ---
+        updateGithubTokenUI();
+        renderLocalFiles();
+        loadGithubContents('');
+    </script>
 </body>
 </html>
