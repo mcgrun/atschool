@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOD AUF DECK 9 – Der Fall MS Nordstern</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & MARITIME NOIR THEME
+       ========================================================================== */
+    :root {
+      --bg-deep: #070d17;
+      --bg-navy: #0b1320;
+      --bg-panel: #121e33;
+      --bg-panel-hover: #192844;
+      --border-subtle: rgba(212, 175, 55, 0.22);
+      --border-strong: rgba(212, 175, 55, 0.55);
+      --gold: #d4af37;
+      --gold-light: #f0d57a;
+      --gold-dim: #9c7f24;
+      --text-main: #e8edf5;
+      --text-muted: #9aa9c1;
+      --paper-bg: #f6f1e7;
+      --paper-bg-alt: #ede5d5;
+      --paper-ink: #1e242b;
+      --paper-muted: #57606a;
+      --stamp-red: #a32626;
+      --stamp-blue: #1f4e79;
+      --term-bg: #0a1017;
+      --term-panel: #101924;
+      --term-cyan: #38bdf8;
+      --term-green: #34d399;
+      --term-amber: #fbbf24;
+      --term-red: #f87171;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-doc: Georgia, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", Georgia, cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: radial-gradient(circle at top, #13223b 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & NAVIGATION
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 19, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, #1b2c4a, #0b1320);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.32rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stat-pill strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(212, 175, 55, 0.09);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--gold-light);
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .timer-display.urgent {
+      color: var(--term-red);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-mini:hover {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn-danger-mini {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger-mini:hover {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: var(--term-red);
+      color: #fff;
+    }
+
+    /* Main Tab Navigation */
+    .main-nav {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 1rem 0.6rem;
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-muted);
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-panel-hover);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
+      border-color: var(--gold);
+      color: var(--gold-light);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & TAB PANELS
+       ========================================================================== */
+    .app-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-intro {
+      background: linear-gradient(135deg, rgba(18, 30, 51, 0.9), rgba(11, 19, 32, 0.9));
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .section-intro h2 {
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 0.2rem;
+    }
+
+    .section-intro p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       TAB 1: FALLAKTE & BEWEISE
+       ========================================================================== */
+    .casefile-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .casefile-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .doc-sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .doc-filter-bar {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .filter-chip {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-chip.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .doc-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: left;
+      width: 100%;
+      color: var(--text-main);
+    }
+
+    .doc-item:hover {
+      background: var(--bg-panel-hover);
+      border-color: var(--border-subtle);
+    }
+
+    .doc-item.active {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--gold);
+    }
+
+    .doc-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .doc-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.3;
+      display: block;
+    }
+
+    .doc-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.2rem;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .badge-read {
+      color: var(--term-green);
+      font-size: 0.72rem;
+    }
+
+    .badge-unread {
+      color: var(--gold-dim);
+      font-size: 0.68rem;
+    }
+
+    /* Realistic Paper Document Viewer */
+    .doc-viewer-shell {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .doc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .doc-toolbar-title {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--gold-light);
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-action {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-action:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn-action.starred {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn-action.checked {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--term-green);
+      color: var(--term-green);
+    }
+
+    .paper-sheet {
+      background: var(--paper-bg);
+      color: var(--paper-ink);
+      font-family: var(--font-doc);
+      border-radius: 4px;
+      padding: 2rem 2.2rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(139, 115, 85, 0.12);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #d5cab6;
+    }
+
+    @media (max-width: 640px) {
+      .paper-sheet {
+        padding: 1.25rem 1rem;
+      }
+    }
+
+    .paper-header {
+      border-bottom: 2px solid #2b3440;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .paper-letterhead {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4a5568;
+      font-weight: 700;
+    }
+
+    .paper-title {
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: #141a21;
+      margin-top: 0.2rem;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.65rem;
+      border: 2.5px solid var(--stamp-red);
+      color: var(--stamp-red);
+      border-radius: 4px;
+      transform: rotate(-4deg);
+      opacity: 0.88;
+      user-select: none;
+    }
+
+    .stamp.blue {
+      border-color: var(--stamp-blue);
+      color: var(--stamp-blue);
+      transform: rotate(3deg);
+    }
+
+    .paper-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.5rem;
+      background: rgba(30, 36, 43, 0.05);
+      border: 1px solid rgba(30, 36, 43, 0.12);
+      padding: 0.7rem 0.9rem;
+      border-radius: 4px;
+      margin-bottom: 1.2rem;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+    }
+
+    .paper-sheet p {
+      margin-bottom: 0.85rem;
+      font-size: 0.96rem;
+    }
+
+    .paper-sheet h3 {
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #1f334d;
+      margin: 1.25rem 0 0.5rem;
+      border-bottom: 1px solid rgba(30, 36, 43, 0.18);
+      padding-bottom: 0.25rem;
+    }
+
+    .paper-quote {
+      border-left: 3px solid #6b7280;
+      background: rgba(0, 0, 0, 0.035);
+      padding: 0.7rem 1rem;
+      margin: 0.85rem 0;
+      font-style: italic;
+    }
+
+    .post-it {
+      background: #fef08a;
+      color: #3b2f0b;
+      font-family: var(--font-hand);
+      padding: 0.9rem 1.1rem;
+      border-radius: 2px;
+      box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.18);
+      transform: rotate(-1.2deg);
+      max-width: 340px;
+      margin: 1.2rem 0 0.4rem auto;
+      border-top: 14px solid #fde047;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .paper-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0 1rem;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+    }
+
+    .paper-table th, .paper-table td {
+      border: 1px solid rgba(30, 36, 43, 0.22);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+
+    .paper-table th {
+      background: rgba(30, 36, 43, 0.09);
+      font-weight: 700;
+    }
+
+    .suspect-dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .dossier-card {
+      background: #fbf8f1;
+      border: 1px solid #cfc4ae;
+      border-radius: 6px;
+      padding: 0.85rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      font-family: var(--font-ui);
+    }
+
+    .dossier-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      background: #24344d;
+      flex-shrink: 0;
+      border: 1px solid #9ca3af;
+      overflow: hidden;
+    }
+
+    .dossier-card h4 {
+      font-size: 0.92rem;
+      color: #111827;
+      margin-bottom: 0.15rem;
+    }
+
+    .dossier-card .role {
+      font-size: 0.76rem;
+      color: #7c2d12;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+
+    .dossier-card p {
+      font-size: 0.8rem;
+      margin: 0;
+      color: #374151;
+    }
+
+    /* Receipts & Notebook Styles */
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .receipt-box {
+      background: #ffffff;
+      border: 1px dashed #9ca3af;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #111827;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .receipt-box h4 {
+      text-align: center;
+      border-bottom: 1px dashed #6b7280;
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    .receipt-alert {
+      margin-top: 0.6rem;
+      padding: 0.35rem 0.5rem;
+      background: #fef3c7;
+      border: 1px solid #d97706;
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.73rem;
+    }
+
+    .newspaper-clip {
+      background: #e8e2d5;
+      border: 1px solid #b5ab99;
+      padding: 1.1rem;
+      margin-bottom: 1.2rem;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.07);
+    }
+
+    .newspaper-mast {
+      font-family: Georgia, serif;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      border-bottom: 2px double #2b2b2b;
+      padding-bottom: 0.3rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .flyer-box {
+      background: linear-gradient(135deg, #16243d, #0f192b);
+      color: #f8f1dc;
+      border: 2px solid var(--gold);
+      padding: 1.25rem;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .flyer-box h3 {
+      color: var(--gold-light);
+      border: none;
+      margin-top: 0;
+      font-size: 1.15rem;
+    }
+
+    .notebook-page {
+      background: repeating-linear-gradient(
+        #fdfaf0,
+        #fdfaf0 29px,
+        #cbd5e1 30px
+      );
+      border-left: 3px solid #ef4444;
+      padding: 1rem 1.4rem;
+      font-family: var(--font-hand);
+      font-size: 1.02rem;
+      line-height: 30px;
+      color: #1e293b;
+      border-radius: 4px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ==========================================================================
+       TAB 2: DECKPLAN & TATORT (INTERACTIVE SVG)
+       ========================================================================== */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .map-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 1.25rem;
+    }
+
+    .map-card h3 {
+      font-size: 1rem;
+      color: var(--gold-light);
+      margin-bottom: 0.35rem;
+    }
+
+    .map-card .hint-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .svg-wrap {
+      background: #09111d;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      padding: 0.5rem;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-clickable {
+      cursor: pointer;
+      transition: opacity 0.18s, filter 0.18s;
+    }
+
+    .svg-clickable:hover {
+      filter: brightness(1.25);
+    }
+
+    .inspector-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-card);
+      position: sticky;
+      top: 130px;
+    }
+
+    .inspector-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .inspector-box h3 {
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 0.65rem;
+    }
+
+    .inspector-box p {
+      font-size: 0.9rem;
+      color: #d6dfec;
+      margin-bottom: 0.7rem;
+    }
+
+    .clue-highlight {
+      background: rgba(212, 175, 55, 0.12);
+      border-left: 3px solid var(--gold);
+      padding: 0.65rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--gold-light);
+    }
+
+    /* ==========================================================================
+       TAB 3: BORD-INTRANET (NORDSTERN-OS v4.2)
+       ========================================================================== */
+    .terminal-shell {
+      background: var(--term-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      font-family: var(--font-mono);
+    }
+
+    .terminal-topbar {
+      background: #132030;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--term-cyan);
+    }
+
+    .terminal-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1rem;
+      background: #0d1622;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .term-tab {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #94a3b8;
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .term-tab:hover {
+      border-color: var(--term-cyan);
+      color: #e2e8f0;
+    }
+
+    .term-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--term-cyan);
+      color: var(--term-cyan);
+    }
+
+    .term-tab.unlocked {
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .terminal-body {
+      padding: 1.25rem;
+      color: #d8e4f0;
+      font-size: 0.85rem;
+    }
+
+    .lock-screen {
+      max-width: 480px;
+      margin: 1.5rem auto;
+      background: var(--term-panel);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .lock-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .lock-screen h3 {
+      color: var(--term-amber);
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+    }
+
+    .lock-screen p {
+      color: #94a3b8;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+
+    .lock-form {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .term-input {
+      background: #070c12;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--term-green);
+      padding: 0.55rem 0.8rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      min-width: 200px;
+      outline: none;
+    }
+
+    .term-input:focus {
+      border-color: var(--term-cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-term {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid var(--term-cyan);
+      color: var(--term-cyan);
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-term:hover {
+      background: var(--term-cyan);
+      color: #071019;
+    }
+
+    .lock-error {
+      color: var(--term-red);
+      font-size: 0.78rem;
+      margin-top: 0.65rem;
+      min-height: 1.2em;
+    }
+
+    .log-block {
+      background: var(--term-panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .log-block h4 {
+      color: var(--term-cyan);
+      font-size: 0.88rem;
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      padding-bottom: 0.35rem;
+    }
+
+    .log-line {
+      padding: 0.28rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .log-time {
+      color: var(--term-amber);
+      font-weight: 700;
+      min-width: 95px;
+    }
+
+    .log-warn {
+      color: var(--term-red);
+      font-weight: 700;
+    }
+
+    .log-ok {
+      color: var(--term-green);
+      font-weight: 700;
+    }
+
+    .email-card {
+      background: #111c29;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      font-family: var(--font-ui);
+    }
+
+    .email-head {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .email-head strong {
+      color: #e2e8f0;
+    }
+
+    .email-body {
+      font-size: 0.9rem;
+      color: #e5edf7;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       TAB 4: ERMITTLUNGS-PINNWAND & NOTIZEN
+       ========================================================================== */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .suspect-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .suspect-card.status-verdaechtig {
+      border-color: #f59e0b;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+    }
+
+    .suspect-card.status-hauptverdaechtig {
+      border-color: #ef4444;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.22);
+    }
+
+    .suspect-card.status-entlastet {
+      border-color: #10b981;
+      opacity: 0.88;
+    }
+
+    .suspect-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .suspect-head h3 {
+      font-size: 1rem;
+      color: var(--gold-light);
+    }
+
+    .suspect-head span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .status-select {
+      width: 100%;
+      background: #0b1320;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mmg-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mmg-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.3rem 0.55rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .note-textarea {
+      width: 100%;
+      background: #0a111d;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .note-textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .general-notes-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+
+    .general-notes-box h3 {
+      color: var(--gold-light);
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .general-notes-box textarea {
+      min-height: 170px;
+    }
+
+    /* ==========================================================================
+       TAB 5: HINWEISSYSTEM
+       ========================================================================== */
+    .hint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .hint-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+    }
+
+    .hint-card h3 {
+      font-size: 0.98rem;
+      color: var(--gold-light);
+      margin-bottom: 0.65rem;
+    }
+
+    .hint-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .hint-reveal {
+      display: none;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--gold);
+      padding: 0.75rem 0.95rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      margin-top: 0.5rem;
+      color: #e2e8f0;
+    }
+
+    .hint-reveal.stage2 {
+      border-left-color: var(--term-cyan);
+    }
+
+    .hint-reveal.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* ==========================================================================
+       TAB 6: ANKLAGE & FALLABSCHLUSS
+       ========================================================================== */
+    .verdict-form {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .question-block {
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .question-block h3 {
+      font-size: 0.98rem;
+      color: var(--gold-light);
+      margin-bottom: 0.7rem;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+
+    .option-item:hover {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #b68e23);
+      color: #0b1320;
+      border: none;
+      padding: 0.78rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+    }
+
+    .result-box {
+      margin-top: 1.4rem;
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-box.success {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(11, 19, 32, 0.95));
+      border: 2px solid var(--term-green);
+    }
+
+    .result-box.partial {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(11, 19, 32, 0.95));
+      border: 2px solid var(--term-amber);
+    }
+
+    .timeline-recap {
+      margin-top: 1rem;
+      padding-left: 1.1rem;
+      border-left: 2px solid var(--gold);
+    }
+
+    .timeline-recap li {
+      margin-bottom: 0.55rem;
+      font-size: 0.88rem;
+      list-style: none;
+    }
+
+    /* ==========================================================================
+       MODALS (BRIEFING & CONFIRMATION)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 15, 0.84);
+      backdrop-filter: blur(6px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #16243d, #0b1320);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg);
+      max-width: 600px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--term-red);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .modal-card h2 {
+      color: var(--gold-light);
+      font-size: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-card p {
+      font-size: 0.93rem;
+      color: #dbe4f0;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY HEADER
+       ======================================================================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-emblem">⚓</div>
+        <div>
+          <div class="brand-title">MS NORDSTERN – FALLAKTE #901</div>
+          <div class="brand-sub">Tod auf Deck 9 • Einzelerrmittlung auf hoher See</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="stat-pill">Gelesene Akten: <strong id="stat-docs">0/10</strong></div>
+        <div class="stat-pill">Systeme: <strong id="stat-sys">0/3</strong></div>
+
+        <div class="timer-box" id="timer-container">
+          <span style="color:var(--text-muted);font-size:0.75rem;">Bis zum Hafen:</span>
+          <span class="timer-display" id="timer-display">90:00</span>
+          <button class="btn-mini" id="btn-timer-toggle" title="Timer pausieren/fortsetzen">Pause</button>
+          <button class="btn-mini" id="btn-timer-hide" title="Timer ausblenden">Aus</button>
+        </div>
+        <button class="btn-mini" id="btn-timer-show" style="display:none;">⏱️ Timer</button>
+        <button class="btn-mini btn-danger-mini" id="btn-reset">Zurücksetzen</button>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <button class="nav-tab active" data-tab="tab-akten">📁 Fallakte &amp; Beweise</button>
+      <button class="nav-tab" data-tab="tab-deckplan">🗺️ Deckplan &amp; Tatort</button>
+      <button class="nav-tab" data-tab="tab-intranet">💻 Bord-Intranet</button>
+      <button class="nav-tab" data-tab="tab-pinnwand">📌 Pinnwand &amp; Notizen</button>
+      <button class="nav-tab" data-tab="tab-hinweise">💡 Hinweise</button>
+      <button class="nav-tab" data-tab="tab-anklage">⚖️ Anklage</button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APP CONTENT
+       ======================================================================== -->
+  <main class="app-container">
+
+    <!-- ==================== TAB 1: FALLAKTE & BEWEISE ==================== -->
+    <section id="tab-akten" class="tab-panel active">
+      <div class="section-intro">
+        <div>
+          <h2>📁 Fallakte &amp; sichergestellte Beweismittel</h2>
+          <p>Prüfe alle 10 Dokumente sorgfältig. Achte auf Uhrzeiten, Widersprüche, Schuhgrößen und versteckte Zugangscodes für das Bord-Intranet.</p>
+        </div>
+      </div>
+
+      <div class="casefile-layout">
+        <aside class="doc-sidebar">
+          <div class="doc-filter-bar">
+            <button class="filter-chip active" data-filter="all">Alle (10)</button>
+            <button class="filter-chip" data-filter="starred">★ Favoriten</button>
+            <button class="filter-chip" data-filter="unread">Ungelesen</button>
+          </div>
+          <div class="doc-list" id="doc-list"></div>
+        </aside>
+
+        <div class="doc-viewer-shell">
+          <div class="doc-toolbar">
+            <span class="doc-toolbar-title" id="viewer-code">DOK-01</span>
+            <div class="doc-actions">
+              <button class="btn-action" id="btn-star-doc">☆ Favorit</button>
+              <button class="btn-action" id="btn-check-doc">✓ Als geprüft markieren</button>
+            </div>
+          </div>
+          <div id="doc-viewer-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DECKPLAN & TATORT ==================== -->
+    <section id="tab-deckplan" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>🗺️ Interaktiver Deckplan (Deck 9) &amp; Tatort-Spurensicherung</h2>
+          <p>Klicke auf Räume, Kameras, Balkon-Trennwände oder Spurensicherungs-Marker, um die exakten Befunde einzusehen.</p>
+        </div>
+      </div>
+
+      <div class="map-grid">
+        <div>
+          <!-- SVG 1: Deck 9 Grundriss -->
+          <div class="map-card">
+            <h3>1. Grundriss Deck 9 – Steuerbord-Suiten &amp; Korridor</h3>
+            <p class="hint-sub">Achte genau auf den roten Sichtkegel der Sicherheitskamera CAM-9A und den Versatz an der Brandschutztür.</p>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 820 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grundriss Deck 9">
+                <!-- Background -->
+                <rect x="0" y="0" width="820" height="390" fill="#0b1524"/>
+                <!-- Direction labels -->
+                <text x="20" y="24" fill="#9aa9c1" font-size="12" font-family="monospace">◀ BUG (Vorn)</text>
+                <text x="690" y="24" fill="#9aa9c1" font-size="12" font-family="monospace">HECK (Hinten) ▶</text>
+
+                <!-- Backbord Rooms (Top) -->
+                <g class="svg-clickable" data-spot="aufzug-a">
+                  <rect x="20" y="40" width="95" height="78" rx="4" fill="#182a45" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="67" y="75" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="bold">Aufzug A</text>
+                  <text x="67" y="93" text-anchor="middle" fill="#94a3b8" font-size="10">(Bug)</text>
+                </g>
+
+                <g class="svg-clickable" data-spot="cab-c902">
+                  <rect x="135" y="40" width="175" height="78" rx="4" fill="#1a2c47" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="222" y="73" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="bold">Crew-Kabine C-902</text>
+                  <text x="222" y="91" text-anchor="middle" fill="#94a3b8" font-size="10">Jonas Bergmann (1. Offizier)</text>
+                </g>
+
+                <rect x="325" y="40" width="190" height="78" rx="4" fill="#111d30" stroke="#334155" stroke-width="1"/>
+                <text x="420" y="83" text-anchor="middle" fill="#475569" font-size="11">Technik- &amp; Lüftungsschacht</text>
+
+                <g class="svg-clickable" data-spot="wartung">
+                  <rect x="530" y="40" width="135" height="78" rx="4" fill="#2b2416" stroke="#d4af37" stroke-width="1.5"/>
+                  <text x="597" y="72" text-anchor="middle" fill="#f0d57a" font-size="11" font-weight="bold">Wartungsschrank</text>
+                  <text x="597" y="89" text-anchor="middle" fill="#fbbf24" font-size="10">⚠ Schlüssel Nr. 4 fehlt</text>
+                </g>
+
+                <g class="svg-clickable" data-spot="treppe-b">
+                  <rect x="680" y="40" width="120" height="145" rx="4" fill="#1d322b" stroke="#34d399" stroke-width="1.8"/>
+                  <text x="740" y="98" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">Treppenhaus B</text>
+                  <text x="740" y="116" text-anchor="middle" fill="#a7f3d0" font-size="10">(Heck)</text>
+                  <text x="740" y="138" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">KEINE KAMERA!</text>
+                </g>
+
+                <!-- Main Corridor -->
+                <rect x="20" y="128" width="650" height="57" fill="#152338" stroke="#475569" stroke-width="1"/>
+                <text x="275" y="160" fill="#64748b" font-size="11" font-family="monospace" letter-spacing="2">KORRIDOR DECK 9</text>
+
+                <!-- Camera Sight Cone (blocked at x=472 by Fire Door / Offset) -->
+                <polygon points="48,156 472,128 472,185" fill="rgba(239, 68, 68, 0.22)" stroke="rgba(248, 113, 113, 0.65)" stroke-dasharray="5,4"/>
+
+                <!-- Fire Door / Offset -->
+                <g class="svg-clickable" data-spot="brandschutz">
+                  <rect x="468" y="124" width="14" height="65" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+                  <text x="475" y="119" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="bold">Brandschutztür</text>
+                </g>
+
+                <!-- Blind Spot Label -->
+                <text x="578" y="159" text-anchor="middle" fill="#f87171" font-size="10" font-family="monospace">TOTER WINKEL CAM-9A</text>
+
+                <!-- Camera CAM-9A -->
+                <g class="svg-clickable" data-spot="cam-9a">
+                  <circle cx="48" cy="156" r="13" fill="#dc2626" stroke="#fecaca" stroke-width="2"/>
+                  <text x="48" y="160" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">CAM</text>
+                  <text x="48" y="182" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="bold">CAM-9A</text>
+                </g>
+
+                <!-- Steuerbord Cabins (Bottom) -->
+                <g class="svg-clickable" data-spot="suite-901">
+                  <rect x="20" y="195" width="235" height="108" rx="4" fill="#231c24" stroke="#f87171" stroke-width="2"/>
+                  <text x="137" y="232" text-anchor="middle" fill="#fecaca" font-size="13" font-weight="bold">EIGNER-SUITE 901 (TATORT)</text>
+                  <text x="137" y="251" text-anchor="middle" fill="#e2e8f0" font-size="11">Dr. Henrik Lindqvist (Opfer)</text>
+                  <text x="137" y="272" text-anchor="middle" fill="#fbbf24" font-size="10">Safe offen • Astrolabium fehlt</text>
+                </g>
+
+                <g class="svg-clickable" data-spot="cab-903">
+                  <rect x="265" y="195" width="195" height="108" rx="4" fill="#192a45" stroke="#60a5fa" stroke-width="1.5"/>
+                  <text x="362" y="238" text-anchor="middle" fill="#bfdbfe" font-size="12.5" font-weight="bold">Kabine 903</text>
+                  <text x="362" y="257" text-anchor="middle" fill="#cbd5e1" font-size="11">Clara Lindqvist (Nichte)</text>
+                </g>
+
+                <g class="svg-clickable" data-spot="cab-905">
+                  <rect x="490" y="195" width="205" height="108" rx="4" fill="#1f2937" stroke="#d4af37" stroke-width="1.8"/>
+                  <text x="592" y="238" text-anchor="middle" fill="#f0d57a" font-size="12.5" font-weight="bold">Kabine 905</text>
+                  <text x="592" y="257" text-anchor="middle" fill="#cbd5e1" font-size="11">Prof. Dr. Victor Sterling</text>
+                </g>
+
+                <!-- Balconies -->
+                <rect x="20" y="308" width="235" height="58" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                <text x="137" y="341" text-anchor="middle" fill="#cbd5e1" font-size="11">Balkon 901 (Fundort)</text>
+
+                <rect x="265" y="308" width="195" height="58" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                <text x="362" y="341" text-anchor="middle" fill="#cbd5e1" font-size="11">Balkon 903</text>
+
+                <rect x="490" y="308" width="205" height="58" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-dasharray="4,3"/>
+                <text x="592" y="341" text-anchor="middle" fill="#cbd5e1" font-size="11">Balkon 905</text>
+
+                <!-- Balcony Dividers (Clickable) -->
+                <g class="svg-clickable" data-spot="trenn-901-903">
+                  <rect x="255" y="305" width="10" height="64" fill="#d97706" stroke="#fef08a" stroke-width="1.2"/>
+                  <circle cx="260" cy="337" r="9" fill="#f59e0b"/>
+                  <text x="260" y="341" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">!</text>
+                </g>
+
+                <g class="svg-clickable" data-spot="trenn-903-905">
+                  <rect x="470" y="305" width="12" height="64" fill="#d97706" stroke="#fef08a" stroke-width="1.2"/>
+                  <circle cx="476" cy="337" r="9" fill="#f59e0b"/>
+                  <text x="476" y="341" text-anchor="middle" fill="#000" font-size="10" font-weight="bold">!</text>
+                </g>
+
+                <text x="410" y="383" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-family="monospace">~~~ NORDSEE / STEUERBORD-AUSSENSEITE ~~~</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- SVG 2: Tatort-Detail Balkon 901 & 903 -->
+          <div class="map-card">
+            <h3>2. Spurensicherung: Detailansicht Balkon 901 &amp; Balkon 903</h3>
+            <p class="hint-sub">Klicke auf die 5 nummerierten Beweis-Marker (1–5) für die forensischen Detailbefunde.</p>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tatort-Detail Balkon 901 und 903">
+                <!-- Teak Wood Deck -->
+                <rect x="15" y="20" width="790" height="205" rx="6" fill="#2c241b" stroke="#786349" stroke-width="2"/>
+                <!-- Plank lines -->
+                <line x1="15" y1="60" x2="805" y2="60" stroke="#3f3326" stroke-width="1"/>
+                <line x1="15" y1="100" x2="805" y2="100" stroke="#3f3326" stroke-width="1"/>
+                <line x1="15" y1="140" x2="805" y2="140" stroke="#3f3326" stroke-width="1"/>
+                <line x1="15" y1="180" x2="805" y2="180" stroke="#3f3326" stroke-width="1"/>
+
+                <!-- Labels -->
+                <text x="195" y="45" text-anchor="middle" fill="#e2d4c0" font-size="13" font-weight="bold">BALKON SUITE 901 (Dr. Lindqvist)</text>
+                <text x="595" y="45" text-anchor="middle" fill="#e2d4c0" font-size="13" font-weight="bold">BALKON KABINE 903 (Clara)</text>
+
+                <!-- Wicker Chair & Table on 901 -->
+                <rect x="65" y="75" width="70" height="65" rx="10" fill="#4b3d2d" stroke="#a68a64" stroke-width="1.5"/>
+                <text x="100" y="112" text-anchor="middle" fill="#e5d5bc" font-size="10">Korbsessel</text>
+                <circle cx="190" cy="110" r="28" fill="#524130" stroke="#c0a47d" stroke-width="1.5"/>
+                <text x="190" y="114" text-anchor="middle" fill="#f5e9d6" font-size="10">Tisch</text>
+
+                <!-- Divider 901-903 -->
+                <rect x="392" y="20" width="16" height="205" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+                <!-- Divider 903-905 (right edge) -->
+                <rect x="789" y="20" width="16" height="205" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+
+                <!-- Outer Railing -->
+                <rect x="15" y="218" width="790" height="10" fill="#94a3b8"/>
+                <text x="410" y="248" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="monospace">AUSSENRELING (ÜBER DEM MEER)</text>
+
+                <!-- Marker 1: Reling 901 -->
+                <g class="svg-clickable" data-spot="spur-1">
+                  <circle cx="120" cy="212" r="15" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+                  <text x="120" y="217" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">1</text>
+                </g>
+
+                <!-- Marker 2: Balkontisch 901 -->
+                <g class="svg-clickable" data-spot="spur-2">
+                  <circle cx="190" cy="110" r="15" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+                  <text x="190" y="115" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">2</text>
+                </g>
+
+                <!-- Marker 3: Trennwand 901-903 -->
+                <g class="svg-clickable" data-spot="spur-3">
+                  <circle cx="400" cy="125" r="15" fill="#d97706" stroke="#fff" stroke-width="2"/>
+                  <text x="400" y="130" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">3</text>
+                </g>
+
+                <!-- Marker 4: Schuhabdruck 903 -->
+                <g class="svg-clickable" data-spot="spur-4">
+                  <circle cx="585" cy="145" r="15" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+                  <text x="585" y="150" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">4</text>
+                </g>
+
+                <!-- Marker 5: Trennwand 903-905 -->
+                <g class="svg-clickable" data-spot="spur-5">
+                  <circle cx="792" cy="125" r="15" fill="#d97706" stroke="#fff" stroke-width="2"/>
+                  <text x="792" y="130" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">5</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Details Sidebar -->
+        <aside class="inspector-box" id="map-inspector">
+          <span class="inspector-tag">SPURENSICHERUNG &amp; OBJEKTINFO</span>
+          <h3>Wähle einen Bereich auf der Karte</h3>
+          <p>Klicke auf eine Kabine, die Kamera CAM-9A, Treppenhaus B, die Trennwände oder die nummerierten Tatort-Marker (1–5), um die exakten Ermittlungsergebnisse anzuzeigen.</p>
+          <div class="clue-highlight">
+            Tipp: Vergleiche die gefundenen Spuren auf Balkon 903 mit der Schuhgrößen-Liste in DOK-02 und den Kamera-Logs im Bord-Intranet.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BORD-INTRANET ==================== -->
+    <section id="tab-intranet" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>💻 Bord-Intranet: NORDSTERN-OS v4.2</h2>
+          <p>Greife auf Sicherheitsprotokolle, WLAN-Logs, das Postfach des Opfers und den Toxikologie-Bericht zu. Die nötigen Codes findest du in der Fallakte.</p>
+        </div>
+      </div>
+
+      <div class="terminal-shell">
+        <div class="terminal-topbar">
+          <span>NORDSTERN-OS v4.2 // SECURITY TERMINAL // IMO 9482716</span>
+          <span id="term-status">STATUS: VERBUNDEN (BRÜCKEN-NETZ)</span>
+        </div>
+
+        <div class="terminal-nav">
+          <button class="term-tab active unlocked" data-mod="mod-logs">🔓 1. Tür-, Kamera- &amp; Wachlogs</button>
+          <button class="term-tab" id="tab-btn-it" data-mod="mod-it">🔒 2. Bord-IT &amp; Bibliothek</button>
+          <button class="term-tab" id="tab-btn-mail" data-mod="mod-mail">🔒 3. Postfach &amp; Smartwatch</button>
+          <button class="term-tab" id="tab-btn-tox" data-mod="mod-tox">🔒 4. Bordklinik Toxikologie</button>
+        </div>
+
+        <div class="terminal-body" id="terminal-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PINNWAND & NOTIZEN ==================== -->
+    <section id="tab-pinnwand" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>📌 Ermittlungs-Pinnwand &amp; Notizbuch</h2>
+          <p>Dein papierloser Arbeitsplatz: Bewerte alle 5 Verdächtigen nach Motiv, Mittel und Gelegenheit. Alle Eingaben werden automatisch gespeichert.</p>
+        </div>
+      </div>
+
+      <div class="board-grid" id="suspect-board"></div>
+
+      <div class="general-notes-box">
+        <h3>📝 Freies Ermittler-Notizbuch (Zeitleiste, Passwörter, Theorien)</h3>
+        <textarea id="general-notes" class="note-textarea" placeholder="Notiere hier z. B. Codes, Alibi-Zeiten oder Widersprüche..."></textarea>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: HINWEISE ==================== -->
+    <section id="tab-hinweise" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>💡 Gestuftes Hinweissystem (Spoilerfrei)</h2>
+          <p>Steckst du fest? Öffne zuerst nur „Stufe 1: Sanfter Hinweis“. Erst wenn du danach noch Hilfe brauchst, klicke auf „Stufe 2: Konkreter Tipp“.</p>
+        </div>
+      </div>
+
+      <div class="hint-list" id="hint-list"></div>
+    </section>
+
+    <!-- ==================== TAB 6: ANKLAGE ==================== -->
+    <section id="tab-anklage" class="tab-panel">
+      <div class="section-intro">
+        <div>
+          <h2>⚖️ Abschlussbericht an Kapitän Holger Brandt</h2>
+          <p>Bist du sicher, den Fall geknackt zu haben? Beantworte alle 5 Fragen, um den Täter noch vor dem Anlegen in Bergen zu stellen.</p>
+        </div>
+      </div>
+
+      <form class="verdict-form" id="verdict-form">
+        <div class="question-block">
+          <h3>1. Wer hat Dr. Henrik Lindqvist ermordet?</h3>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="q1" value="clara"> Clara Lindqvist (Nichte)</label>
+            <label class="option-item"><input type="radio" name="q1" value="sterling"> Prof. Dr. Victor Sterling (Kunsthistoriker &amp; Gutachter)</label>
+            <label class="option-item"><input type="radio" name="q1" value="elena"> Elena Novak (Restauratorin &amp; Versicherungsbeauftragte)</label>
+            <label class="option-item"><input type="radio" name="q1" value="bergmann"> Jonas Bergmann (Erster Offizier)</label>
+            <label class="option-item"><input type="radio" name="q1" value="marek"> Marek Kowalski (Kabinensteward)</label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <h3>2. Was war das wahre Motiv für den Mord?</h3>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="q2" value="enterbung"> Verhinderung der Enterbung wegen 420.000 € Schulden</label>
+            <label class="option-item"><input type="radio" name="q2" value="raub"> Raub des Astrolabiums zum Weiterverkauf auf dem Schwarzmarkt</label>
+            <label class="option-item"><input type="radio" name="q2" value="faelschung"> Vertuschung einer Fälschung &amp; seines betrügerischen Echtheitszertifikats</label>
+            <label class="option-item"><input type="radio" name="q2" value="rache"> Rache für die öffentliche Rufschädigung vor vier Jahren</label>
+            <label class="option-item"><input type="radio" name="q2" value="uhren"> Vertuschung des Luxusuhren-Schmuggels in Lagerraum 4</label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <h3>3. Womit wurde Dr. Lindqvist getötet?</h3>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="q3" value="schlaf"> Mit einer Überdosis Schlaftabletten im Rotwein</label>
+            <label class="option-item"><input type="radio" name="q3" value="kcn"> Mit gestohlener Kaliumcyanid-Lösung (5 %) aus der Restaurierungskiste im Whisky</label>
+            <label class="option-item"><input type="radio" name="q3" value="herz"> Mit einem Herzmedikament aus der Bordklinik</label>
+            <label class="option-item"><input type="radio" name="q3" value="stoss"> Durch einen gewaltsamen Stoß gegen das Balkongeländer</label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <h3>4. Wie gelangte der Täter ungesehen von Kamera CAM-9A in Suite 901?</h3>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="q4" value="cam"> Durch Manipulation der Sicherheitskamera CAM-9A im Bord-Intranet</label>
+            <label class="option-item"><input type="radio" name="q4" value="keycard"> Mit der gestohlenen Steward-Keycard über den vorderen Flur</label>
+            <label class="option-item"><input type="radio" name="q4" value="balkon"> Über das kamerafreie Treppenhaus B in Kabine 905 und per Dreikantschlüssel über die Balkone 905 → 903 → 901</label>
+            <label class="option-item"><input type="radio" name="q4" value="schacht"> Über einen Wartungsschacht direkt von Deck 8 in die Suite</label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <h3>5. Welche Kombination widerlegt das Alibi des Täters eindeutig?</h3>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="q5" value="video"> Der Videoanruf war nur eine vorab aufgezeichnete Schleife</label>
+            <label class="option-item"><input type="radio" name="q5" value="bib"> 38 Minuten Inaktivität am Bibliotheks-PC (23:03–23:41), vorbestellter Tee ohne Sichtung + Mareks Beobachtung um 23:07 ohne Jackett</label>
+            <label class="option-item"><input type="radio" name="q5" value="bar"> Der Kassenbon der Sternenbar wurde mit einer falschen Uhrzeit gedruckt</label>
+            <label class="option-item"><input type="radio" name="q5" value="bruecke"> Im Brücken-Wachbuch fehlt die Kursbestätigung um 23:15 Uhr</label>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+          <button type="submit" class="btn-primary">⚖️ Anklage an Kapitän Brandt übermitteln</button>
+          <span id="verdict-warning" style="color:var(--term-amber); font-size:0.84rem;"></span>
+        </div>
+      </form>
+
+      <div class="result-box" id="verdict-result"></div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       BRIEFING MODAL (FIRST OPEN)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="briefing-modal" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+    <div class="modal-card">
+      <span class="modal-tag">EILMELDUNG VON DER BRÜCKE • MS NORDSTERN</span>
+      <h2 id="briefing-title">Tod auf Deck 9 – Du bist auf dich allein gestellt</h2>
+      <p>Heute Morgen um <strong>06:45 Uhr</strong> wurde der berühmte Meeresarchäologe und Kunstsammler <strong>Dr. Henrik Lindqvist (58)</strong> tot auf dem Balkon seiner Eigner-Suite 901 aufgefunden. Sein Safe steht offen – das legendäre <strong>„Astrolabium von Bergen“ (1584, Wert 1,8 Mio. €)</strong> ist verschwunden.</p>
+      <p>Kapitän Holger Brandt hat dich heimlich mit den Ermittlungen beauftragt. In <strong>90 Minuten</strong> läuft die MS Nordstern im Hafen von Bergen ein. Sobald die Gangway fällt, verschwindet der Täter in der Menge.</p>
+      <p style="color:var(--gold-light); font-size:0.88rem;">Du brauchst weder Stift noch Papier: Alle Akten, der interaktive Deckplan, das Bord-Intranet und deine Ermittlungs-Pinnwand sind direkt hier verfügbar.</p>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-start-game">🔎 Ermittlung starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CUSTOM CONFIRMATION MODAL (NO alert/confirm!)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:460px;">
+      <span class="modal-tag" id="confirm-tag">BESTÄTIGUNG</span>
+      <h2 id="confirm-title">Aktion bestätigen</h2>
+      <p id="confirm-text"></p>
+      <div class="modal-actions">
+        <button class="btn-action" id="btn-confirm-cancel">Abbrechen</button>
+        <button class="btn-primary" id="btn-confirm-ok">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (VANILLA JS)
+       ======================================================================== -->
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "ms_nordstern_fall901_v1";
+
+      /* ----------------------------------------------------------------------
+         1. GAME DATA: 10 CASE DOCUMENTS
+         ---------------------------------------------------------------------- */
+      const DOCUMENTS = [
+        {
+          id: "DOK-01",
+          title: "Einsatzbericht & Erstbefund (06:45 Uhr)",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">MS NORDSTERN | REEDEREI NORDLINIE | IMO 9482716 | KAPITÄN HOLGER BRANDT</div>
+                  <div class="paper-title">Einsatzbericht &amp; Medizinischer Erstbefund</div>
+                </div>
+                <div class="stamp">VERTRAULICH</div>
+              </div>
+              <div class="paper-meta">
+                <div><strong>Aktenzeichen:</strong> NS-901/26</div>
+                <div><strong>Fundzeit:</strong> Heute, 06:45 Uhr</div>
+                <div><strong>Fundort:</strong> Eigner-Suite 901, Balkon (Deck 9)</div>
+                <div><strong>Verfasser:</strong> Dr. Amira Al-Mansoor (Schiffsärztin) &amp; Sicherheitschef</div>
+              </div>
+              <h3>1. Sachverhalt am Fundort</h3>
+              <p>Um 06:45 Uhr betrat Kabinensteward Marek Kowalski nach ausbleibender Reaktion auf den bestellten Morgenkaffee die Eigner-Suite 901 mittels Crew-Karte. Er fand den alleinreisenden Passagier <strong>Dr. Henrik Lindqvist (58)</strong> leblos in einem Korbsessel auf dem privaten Steuerbord-Balkon.</p>
+              <p>Die Balkontür stand einen Spalt offen; die Suite-Eingangstür zum Korridor war nicht von innen verriegelt. Es finden sich keinerlei äußere Kampfspuren, keine Stich-, Schlag- oder Schussverletzungen.</p>
+              <p>Auf dem kleinen Balkontisch neben dem Sessel steht ein halb ausgetrunkenes Whiskyglas sowie ein zweites, unbenutztes Glas. Im Arbeitszimmer der Suite steht der Wand-Safe offen (keine Aufbruchspuren). Das gepolsterte blaue Samt-Etui liegt leer auf dem Schreibtisch – das historische <strong>„Astrolabium von Bergen“ (vergoldetes Messing, datiert 1584, Wert 1,8 Mio. €)</strong> fehlt.</p>
+              <h3>2. Vorläufiger medizinischer Befund</h3>
+              <p>Leichenstarre und Körperkerntemperatur deuten grob auf einen Todeszeitpunkt zwischen <strong>22:30 Uhr und 00:30 Uhr</strong> hin. Auffällig ist eine leichte bläuliche Verfärbung der Lippen sowie der Nagelbetten.</p>
+              <p>Eine Blutprobe des Verstorbenen sowie Flüssigkeitsrückstände aus dem benutzten Whiskyglas wurden gesichert und unter der Proben-ID <strong>TOX-901</strong> in das Bordlabor gegeben. Das Ergebnis ist nach Freigabe direkt im Bord-Intranet abrufbar.</p>
+              <div class="post-it">
+                <strong>Notiz IT-Abteilung (für den Ermittler):</strong><br>
+                Für den geschützten IT-/WLAN-Zugang im Bord-Intranet nutzen Sie bitte unseren Schiffs-Notfallcode: die <strong>letzten 4 Ziffern unserer IMO-Nummer</strong>.
+              </div>
+            </div>
+          `
+        },
+        {
+          id: "DOK-02",
+          title: "Personendossiers & Ausflugs-Größenliste",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">MS NORDSTERN | PASSAGIER- &amp; CREWREGISTER</div>
+                  <div class="paper-title">Personendossiers der 5 Verdächtigen</div>
+                </div>
+                <div class="stamp blue">BEWEISMITTEL</div>
+              </div>
+              <div class="suspect-dossier-grid">
+                <div class="dossier-card">
+                  <div class="dossier-avatar"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#2c2233"/><circle cx="30" cy="22" r="11" fill="#e2c7b3"/><path d="M12 56 C12 40 48 40 48 56" fill="#6d28d9"/><path d="M18 22 C18 9 42 9 42 22 L44 32 L16 32 Z" fill="#271812" opacity="0.85"/></svg></div>
+                  <div>
+                    <h4>Clara Lindqvist (34)</h4>
+                    <span class="role">Nichte • Kunstgaleristin (München) • Kabine 903</span>
+                    <p>Reiste auf Einladung ihres Onkels mit. Verfügte über Zweitkarte #901-B zur Suite.</p>
+                  </div>
+                </div>
+                <div class="dossier-card">
+                  <div class="dossier-avatar"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1e293b"/><circle cx="30" cy="23" r="11" fill="#e6cbb8"/><path d="M12 56 C12 39 48 39 48 56" fill="#334155"/><path d="M19 18 C22 11 38 11 41 18" stroke="#cbd5e1" stroke-width="5" fill="none"/><rect x="22" y="21" width="6" height="4" stroke="#111" fill="none"/><rect x="32" y="21" width="6" height="4" stroke="#111" fill="none"/></svg></div>
+                  <div>
+                    <h4>Prof. Dr. Victor Sterling (62)</h4>
+                    <span class="role">Kunsthistoriker &amp; Gutachter • Kabine 905</span>
+                    <p>Renommierter Experte. Stellte vor 3 Monaten das Echtheitszertifikat für das Astrolabium aus.</p>
+                  </div>
+                </div>
+                <div class="dossier-card">
+                  <div class="dossier-avatar"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1b3033"/><circle cx="30" cy="22" r="11" fill="#ebd2c0"/><path d="M12 56 C12 40 48 40 48 56" fill="#0f766e"/><path d="M19 20 C20 10 40 10 41 20 L42 27 L18 27 Z" fill="#451a03"/></svg></div>
+                  <div>
+                    <h4>Elena Novak (29)</h4>
+                    <span class="role">Restauratorin (Versicherung Zürich) • Kabine 814</span>
+                    <p>Sicherheitsbeauftragte der Kunstversicherung. Zuständig für die Ausstellung auf Deck 6.</p>
+                  </div>
+                </div>
+                <div class="dossier-card">
+                  <div class="dossier-avatar"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#172554"/><circle cx="30" cy="23" r="11" fill="#dfbda7"/><path d="M12 56 C12 39 48 39 48 56" fill="#1e3a8a"/><rect x="22" y="45" width="16" height="3" fill="#d4af37"/></svg></div>
+                  <div>
+                    <h4>Jonas Bergmann (44)</h4>
+                    <span class="role">Erster Offizier • Crew-Kabine C-902 (Deck 9)</span>
+                    <p>Verantwortlich für Bordsicherheit, Schiffsbetrieb und Deck-Wartung.</p>
+                  </div>
+                </div>
+                <div class="dossier-card">
+                  <div class="dossier-avatar"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#27272a"/><circle cx="30" cy="23" r="11" fill="#e5c5b0"/><path d="M12 56 C12 39 48 39 48 56" fill="#52525b"/></svg></div>
+                  <div>
+                    <h4>Marek Kowalski (38)</h4>
+                    <span class="role">Kabinensteward Deck 9 • Crew-Kabine C-412</span>
+                    <p>Zuständig für Kabinen 901–910. Entdeckte die Leiche heute Morgen um 06:45 Uhr.</p>
+                  </div>
+                </div>
+              </div>
+
+              <h3>Anlage: Ausleihliste Wetterfeste Deck- &amp; Landgang-Stiefel</h3>
+              <p style="font-size:0.86rem; color:#4b5563;">Fjord-Ausflug, gestern Vormittag an der Ausflugs-Rezeption (Deck 4) ausgegeben:</p>
+              <table class="paper-table">
+                <thead>
+                  <tr><th>Name</th><th>Kabine</th><th>Ausgegebenes Modell</th><th>Schuhgröße (EU)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Clara Lindqvist</td><td>903</td><td>Nordic Grip Profilstiefel</td><td><strong>Gr. 38</strong></td></tr>
+                  <tr><td>Prof. Dr. Victor Sterling</td><td>905</td><td>Nordic Grip Profilstiefel</td><td><strong>Gr. 43</strong></td></tr>
+                  <tr><td>Elena Novak</td><td>814</td><td>Nordic Grip Profilstiefel</td><td><strong>Gr. 39</strong></td></tr>
+                  <tr><td>Jonas Bergmann</td><td>C-902</td><td>Crew-Sicherheitsstiefel</td><td><strong>Gr. 45</strong></td></tr>
+                  <tr><td>Marek Kowalski</td><td>C-412</td><td>Crew-Deckstiefel</td><td><strong>Gr. 42</strong></td></tr>
+                  <tr><td>Dr. Henrik Lindqvist (Opfer)</td><td>901</td><td>Nordic Grip Profilstiefel</td><td><strong>Gr. 44</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          `
+        },
+        {
+          id: "DOK-03",
+          title: "Verhörprotokoll: Clara Lindqvist (Kabine 903)",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">BORD-ERMITTLUNG MS NORDSTERN | VERNEHMUNGSPROTOKOLL</div>
+                  <div class="paper-title">Befragung: Clara Lindqvist</div>
+                </div>
+                <div class="stamp blue">PROTOKOLL #01</div>
+              </div>
+              <div class="paper-meta">
+                <div><strong>Person:</strong> Clara Lindqvist (34, Nichte)</div>
+                <div><strong>Kabine:</strong> 903 (Deck 9)</div>
+                <div><strong>Zeitpunkt:</strong> Heute, 07:35 Uhr</div>
+              </div>
+              <p><strong>Zum Streit in der Panorama-Bar (21:30 Uhr):</strong> Frau Lindqvist räumt den lautstarken Streit ein. Ihre Münchner Galerie stecke mit <strong>420.000 €</strong> in den Schulden. Dr. Lindqvist habe jede weitere Hilfe abgelehnt und gedroht, sie komplett zu enterben.</p>
+              <p><strong>Zum Besuch in Suite 901:</strong> Sie bestätigt, um <strong>22:48 Uhr</strong> mit ihrer Gastkarte #901-B in die Suite gegangen zu sein, um ihn noch einmal anzuflehen. Um <strong>23:05 Uhr</strong> habe sie die Suite wütend verlassen.</p>
+              <div class="paper-quote">
+                „Als ich um 23:05 Uhr ging, war Onkel Henrik kerngesund und wütend. Sein Whiskyglas stand noch leer auf dem Tisch. Er sagte mir, ich solle verschwinden, er habe um <strong>23:15 Uhr</strong> noch einen wichtigen späten Termin, bei dem endlich Klartext geredet werde.“
+              </div>
+              <p><strong>Zum Alibi ab 23:05 Uhr:</strong> Sie sei direkt mit Aufzug A hoch in die <strong>Sternenbar (Deck 11)</strong> gefahren, habe dort auf ihrem iPhone Nachrichten gelesen und einen Espresso Martini getrunken – mindestens bis 23:45 Uhr.</p>
+              <p><strong>Auf Vorhalt (2.000 € Barzahlung an Steward Marek Kowalski):</strong> Frau Lindqvist wird sichtlich nervös und gesteht: Sie habe Marek 2.000 € gegeben, damit er ihr Bescheid sagt, wann Henrik allein ist, und ihr den neuen Testaments-Entwurf aus Henriks Papierkorb besorgt. <em>„Ja, das war erbärmlich – aber mit seinem Tod habe ich nichts zu tun!“</em></p>
+            </div>
+          `
+        },
+        {
+          id: "DOK-04",
+          title: "Verhörprotokoll: Prof. Dr. Victor Sterling (905)",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">BORD-ERMITTLUNG MS NORDSTERN | VERNEHMUNGSPROTOKOLL</div>
+                  <div class="paper-title">Befragung: Prof. Dr. Victor Sterling</div>
+                </div>
+                <div class="stamp blue">PROTOKOLL #02</div>
+              </div>
+              <div class="paper-meta">
+                <div><strong>Person:</strong> Prof. Dr. Victor Sterling (62)</div>
+                <div><strong>Kabine:</strong> 905 (Deck 9)</div>
+                <div><strong>Zeitpunkt:</strong> Heute, 08:00 Uhr</div>
+              </div>
+              <p>Prof. Sterling tritt kultiviert, ruhig und leicht indigniert auf. Er betont seine langjährige akademische Freundschaft mit dem Verstorbenen.</p>
+              <div class="paper-quote">
+                „Das Astrolabium von Bergen ist ein Jahrhundertfund aus dem Jahr 1584! Ich habe die Echtheit vor drei Monaten persönlich zertifiziert. Vermutlich war ein professioneller Kunstdieb an Bord, der Henrik überrascht hat.“
+              </div>
+              <p><strong>Zu seinem Aufenthaltsort (Alibi):</strong></p>
+              <div class="paper-quote">
+                „Nach dem Abendessen war ich kurz auf Deck 6. Ab <strong>22:45 Uhr bis nach Mitternacht</strong> habe ich ununterbrochen in der <strong>Schiffsbibliothek auf Deck 7</strong> an meiner morgigen Festrede gearbeitet. Ich habe den Raum kein einziges Mal verlassen! Kellner Lukas hat mir gegen <strong>23:20 Uhr</strong> sogar einen Kamillentee gebracht – das steht garantiert auf meiner Kabinenrechnung.“
+              </div>
+              <p><strong>Auf Nachfrage nach einem Treffen mit Dr. Lindqvist um 23:15 Uhr:</strong></p>
+              <div class="paper-quote">
+                „Völliger Unsinn! Ich habe Henrik seit dem frühen Abend nicht mehr gesehen und hatte keinerlei Termin mit ihm.“
+              </div>
+            </div>
+          `
+        },
+        {
+          id: "DOK-05",
+          title: "Verhörprotokoll: Elena Novak (Kabine 814)",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">BORD-ERMITTLUNG MS NORDSTERN | VERNEHMUNGSPROTOKOLL</div>
+                  <div class="paper-title">Befragung: Elena Novak</div>
+                </div>
+                <div class="stamp blue">PROTOKOLL #03</div>
+              </div>
+              <div class="paper-meta">
+                <div><strong>Person:</strong> Elena Novak (29, Restauratorin)</div>
+                <div><strong>Kabine:</strong> 814 (Deck 8)</div>
+                <div><strong>Zeitpunkt:</strong> Heute, 08:25 Uhr</div>
+              </div>
+              <p>Frau Novak wirkt professionell, aber angespannt. Auf den alten Zeitungsartikel (Skandal vor 4 Jahren) angesprochen, reagiert sie gefasst:</p>
+              <div class="paper-quote">
+                „Ja, Dr. Lindqvist hat damals meinen Ruf fast ruiniert, weil er mir einen Transportschaden in die Schuhe schob. Aber die Versicherung hat mich vollständig rehabilitiert. Deshalb bringe ich niemanden um.“
+              </div>
+              <p><strong>Zu gestern Nachmittag (Ausstellungsraum Deck 6):</strong></p>
+              <div class="paper-quote">
+                „Um <strong>17:40 Uhr</strong> habe ich gemeinsam mit Prof. Sterling das Astrolabium im Ausstellungsraum auf Deck 6 für die Vitrine vorbereitet. Meine Restaurierungskiste stand offen auf dem Arbeitstisch. Um <strong>17:48 Uhr</strong> musste ich wegen eines dringenden Anrufs kurz vor die Tür – ich war etwa zehn Minuten weg. Prof. Sterling blieb währenddessen allein im Raum.“
+              </div>
+              <p><strong>Zum Alibi am späten Abend:</strong> „Ich war ab 22:30 Uhr durchgehend in meiner Kabine 814. Von <strong>23:00 bis 23:45 Uhr</strong> hatte ich ein langes Video-Meeting mit der Versicherungszentrale in Zürich über das Schiffs-WLAN.“</p>
+            </div>
+          `
+        },
+        {
+          id: "DOK-06",
+          title: "Verhörprotokolle: J. Bergmann & M. Kowalski",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">BORD-ERMITTLUNG MS NORDSTERN | CREW-VERNEHMUNGEN</div>
+                  <div class="paper-title">Befragungen: 1. Offizier Bergmann &amp; Steward Kowalski</div>
+                </div>
+                <div class="stamp blue">PROTOKOLL #04</div>
+              </div>
+              <h3>A) Jonas Bergmann (Erster Offizier, Crew-Kabine C-902)</h3>
+              <p><strong>Besuch in Suite 901:</strong> Gibt zu, von <strong>22:12 bis 22:28 Uhr</strong> bei Dr. Lindqvist gewesen zu sein. Henrik habe ihm vorgeworfen, unverzollte Luxusuhren in Lagerraum 4 zu verstecken, und gedroht, ihn Kapitän Brandt zu melden. „Ich habe um eine Chance gebeten, wir haben heftig diskutiert. Um 22:28 Uhr bin ich gegangen.“</p>
+              <p><strong>Alibi:</strong> „Um <strong>23:00 Uhr</strong> habe ich pünktlich die Nachtwache auf der <strong>Brücke (Deck 12)</strong> übernommen und sie bis 02:00 Uhr nicht verlassen. Der Zweite Offizier war die ganze Zeit neben mir.“</p>
+              <p><strong>Wichtiger Hinweis zur Wartung:</strong> „Mir ist heute Morgen aufgefallen, dass aus dem Wartungsschrank beim hinteren Treppenhaus B auf Deck 9 der <strong>Ersatz-Dreikantschlüssel Nr. 4</strong> für die Balkon-Trennwände fehlt. Gestern um 19:00 Uhr hing er noch an seinem Haken.“</p>
+
+              <h3>B) Marek Kowalski (Kabinensteward Deck 9, Crew-Kabine C-412)</h3>
+              <p><strong>Zahlung von Clara Lindqvist:</strong> Gesteht kleinlaut, 2.000 € angenommen zu haben, um nach einem neuen Testaments-Entwurf Ausschau zu halten.</p>
+              <p><strong>Alibi:</strong> „Um 23:06 Uhr traf ich Frau Lindqvist im Flur von Deck 9. Ich wollte danach Feierabend machen und ging zum hinteren Treppenhaus B. Um <strong>23:10 Uhr</strong> habe ich unten in der <strong>Crew-Messe (Deck 3)</strong> eingestempelt und bis 00:15 Uhr mit drei Kollegen Skat gespielt.“</p>
+              <div class="paper-quote">
+                <strong>Entscheidende Beobachtung:</strong> „Bevor ich um <strong>23:07 Uhr</strong> ins hintere Treppenhaus B ging, kam mir dort <strong>Prof. Sterling</strong> ziemlich hastig entgegen und verschwand schnell in seiner Kabine 905. Ich fand das seltsam, weil er <strong>kein Jackett anhatte</strong> – nur ein weißes Hemd, obwohl es auf den Gängen nachts recht kühl ist.“
+              </div>
+            </div>
+          `
+        },
+        {
+          id: "DOK-07",
+          title: "Zeugenaussagen Gastronomie (Lukas & Mira)",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">BORD-ERMITTLUNG MS NORDSTERN | ZEUGENBEFRAGUNG</div>
+                  <div class="paper-title">Aussagen Service-Personal (Deck 7 &amp; Deck 11)</div>
+                </div>
+                <div class="stamp blue">ZEUGEN</div>
+              </div>
+              <h3>1. Lukas Weber (Kellner, Café-Lounge neben Bibliothek, Deck 7)</h3>
+              <div class="paper-quote">
+                „Prof. Sterling kam kurz nach <strong>23:00 Uhr</strong> aus der Bibliothek zu meinem Tresen und sagte, er sei tief in seine Rede vertieft. Er bat mich, ihm in etwa 20 Minuten einen Kamillentee rüberzustellen und den Betrag einfach <strong>manuell auf Kabine 905</strong> zu buchen – ich solle ihn nicht ansprechen, falls er gerade nachdenke.<br><br>
+                Als ich um <strong>23:22 Uhr</strong> den Tee abgerechnet und in die Bibliothek gebracht habe, <strong>saß allerdings niemand am Tisch!</strong> Sein Jackett hing über dem Stuhl, seine Brille lag neben dem offenen, leuchtenden Laptop. Ich dachte, er sei kurz auf der Toilette, habe den Tee abgestellt und bin wieder gegangen.“
+              </div>
+
+              <h3>2. Mira Jensen (Barkeeperin, Sternenbar, Deck 11)</h3>
+              <div class="paper-quote">
+                „Ja, Frau Clara Lindqvist war ab etwa <strong>23:08 Uhr</strong> allein an der Bar, ziemlich aufgelöst. Sie hat um <strong>23:19 Uhr</strong> einen Espresso Martini mit ihrer Bordkarte bezahlt und saß durchgehend bis mindestens <strong>23:45 Uhr</strong> an meinem Tresen. Sie hat die Bar zwischendurch nicht verlassen.“
+              </div>
+            </div>
+          `
+        },
+        {
+          id: "DOK-08",
+          title: "Belege, Kassenbons & Inventarlisten",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">MS NORDSTERN | SICHERGESTELLTE BELEGE &amp; INVENTAR</div>
+                  <div class="paper-title">Kassenbons, Chemikalien- &amp; Verlustprotokoll</div>
+                </div>
+                <div class="stamp">BEWEISMITTEL</div>
+              </div>
+              <div class="receipt-grid">
+                <div class="receipt-box">
+                  <h4>CAFÉ-LOUNGE DECK 7<br>MS NORDSTERN</h4>
+                  <div class="receipt-row"><span>Datum:</span><span>Gestern</span></div>
+                  <div class="receipt-row"><span>Uhrzeit:</span><span><strong>23:22 Uhr</strong></span></div>
+                  <div class="receipt-row"><span>Bedienung:</span><span>Lukas W.</span></div>
+                  <hr style="border:none;border-top:1px dashed #999;margin:0.4rem 0;">
+                  <div class="receipt-row"><span>1x Kamillentee</span><span>4,50 €</span></div>
+                  <div class="receipt-row"><span>Gebucht auf:</span><span><strong>Kabine 905</strong></span></div>
+                  <div class="receipt-alert">MANUELLE ZIMMERBUCHUNG<br>(KEINE KARTE GESCANNT)</div>
+                </div>
+
+                <div class="receipt-box">
+                  <h4>STERNENBAR DECK 11<br>MS NORDSTERN</h4>
+                  <div class="receipt-row"><span>Datum:</span><span>Gestern</span></div>
+                  <div class="receipt-row"><span>Uhrzeit:</span><span><strong>23:19 Uhr</strong></span></div>
+                  <div class="receipt-row"><span>Bedienung:</span><span>Mira J.</span></div>
+                  <hr style="border:none;border-top:1px dashed #999;margin:0.4rem 0;">
+                  <div class="receipt-row"><span>1x Espresso Martini</span><span>13,50 €</span></div>
+                  <div class="receipt-row"><span>Gebucht auf:</span><span><strong>Kabine 903</strong></span></div>
+                  <div class="receipt-alert" style="background:#dcfce7;border-color:#16a34a;">BORDKARTE #903<br>PHYSISCH GESCANNT</div>
+                </div>
+              </div>
+
+              <h3>Inventarprotokoll Restaurierungskiste (Ausstellungsraum Deck 6)</h3>
+              <p style="font-size:0.84rem;">Verantwortlich: Elena Novak (Kunstversicherung Zürich)</p>
+              <table class="paper-table">
+                <thead>
+                  <tr><th>Position</th><th>Einschiffung</th><th>Kontrolle heute 08:00</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Feinmechanik-Werkzeugset &amp; Lupe</td><td>1 Set</td><td>1 Set</td><td>Vollständig</td></tr>
+                  <tr><td>Polierpaste &amp; destilliertes Wasser</td><td>250 ml</td><td>240 ml</td><td>Normalverbrauch</td></tr>
+                  <tr style="background:#fee2e2;">
+                    <td><strong>Kaliumcyanid-Lösung 5 %</strong><br><small>(für galvanische Edelmetall-Prüfung)</small></td>
+                    <td><strong>50 ml</strong></td>
+                    <td><strong>38 ml</strong></td>
+                    <td style="color:#b91c1c;font-weight:700;">FEHLMENGE: 12 ml!</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <h3>Wartungs-Verlustmeldung Deck 9</h3>
+              <p><strong>Meldung 07:15 Uhr (Technik/Deck 9):</strong> Dreikantschlüssel Nr. 4 (Passend für Balkon-Trennwände Deck 9) seit gestern Abend 19:00 Uhr aus dem Wartungsschrank vermisst.</p>
+            </div>
+          `
+        },
+        {
+          id: "DOK-09",
+          title: "Zeitungsarchiv & Ausstellungs-Flyer",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">ARCHIVMATERIAL &amp; BORD-PROGRAMM</div>
+                  <div class="paper-title">Hintergrund-Dokumente zum Fall</div>
+                </div>
+              </div>
+              <div class="newspaper-clip">
+                <div class="newspaper-mast">
+                  <span>NORDDEUTSCHE RUNDSCHAU • KULTUR</span>
+                  <span>ARCHIV (VOR 4 JAHREN)</span>
+                </div>
+                <h3 style="margin-top:0.2rem; border:none; color:#111;">Eklat im Kunstmuseum: Sammler Lindqvist beschuldigt junge Restauratorin</h3>
+                <p style="margin-bottom:0;">Nach einem Transportschaden an einer wertvollen Renaissance-Schale machte der bekannte Sammler Dr. Henrik Lindqvist die damals 25-jährige Restauratorin <strong>Elena Novak</strong> öffentlich verantwortlich. Eine spätere Untersuchung der Versicherung sprach Novak jedoch vollständig frei – der Schaden war bereits vor der Übergabe entstanden.</p>
+              </div>
+
+              <div class="flyer-box">
+                <div style="font-size:0.75rem; letter-spacing:0.18em; color:#d4af37; margin-bottom:0.4rem;">EXKLUSIVE BORD-GALA • MORGEN IM HAFEN VON BERGEN</div>
+                <h3>SENSATION AUF DER MS NORDSTERN!</h3>
+                <p style="color:#e2e8f0; margin-bottom:0.6rem;">Feierliche Übergabe des legendären <strong>Astrolabiums von Bergen (datiert 1584)</strong> aus der Sammlung Dr. Henrik Lindqvist.</p>
+                <p style="font-size:0.86rem; color:#f0d57a; margin:0;">Wissenschaftlich authentifiziert von <strong>Prof. Dr. Victor Sterling</strong> • Versicherungswert: <strong>1,8 Millionen Euro</strong></p>
+              </div>
+            </div>
+          `
+        },
+        {
+          id: "DOK-10",
+          title: "Auszug aus Dr. Henriks Notizbuch (Suite 901)",
+          html: `
+            <div class="paper-sheet">
+              <div class="paper-header">
+                <div>
+                  <div class="paper-letterhead">SICHERGESTELLT AUF SCHREIBTISCH SUITE 901</div>
+                  <div class="paper-title">Handschriftliche Notizen – Dr. Henrik Lindqvist</div>
+                </div>
+                <div class="stamp">ASST-901</div>
+              </div>
+              <div class="notebook-page">
+                <p>• <strong>J.B. um 22:15 zur Rede gestellt.</strong> Weiß von den Kisten in Lagerraum 4. Wenn er bis zum Hafen nicht reinen Tisch macht, melde ich es Kapitän Brandt.</p>
+                <p>• <strong>Clara will wieder Geld.</strong> 420.000 € Schulden! Ich werde das Testament ändern lassen, sobald wir anlegen.</p>
+                <p>• <strong>Merkhilfe neues Passwort für Bord-Mail &amp; Smartwatch-Sync:</strong><br>
+                Das Jahr meines Schatzes (4 Ziffern) + meine Suite-Nummer (3 Ziffern), ohne Leerzeichen.</p>
+                <p style="color:#7f1d1d;">• Merkwürdige Dichte am Rand des Astrolabiums... habe Messwerte um 16:30 an Dr. Baumgartner nach Kiel gemailt. Warte auf Antwort.</p>
+              </div>
+            </div>
+          `
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. MAP & CRIME SCENE HOTSPOT DATA
+         ---------------------------------------------------------------------- */
+      const MAP_SPOTS = {
+        "aufzug-a": {
+          tag: "DECK 9 • BUG",
+          title: "Aufzug A (Vorderes Treppenhaus)",
+          text: "Liegt direkt im Sichtfeld von Überwachungskamera CAM-9A. Sowohl Jonas Bergmann (22:28 Uhr) als auch Clara Lindqvist (23:05 Uhr) verließen Deck 9 über diesen Aufzug.",
+          clue: "Wer hier langgeht, wird garantiert von CAM-9A aufgezeichnet."
+        },
+        "cam-9a": {
+          tag: "SICHERHEITSTECHNIK",
+          title: "Überwachungskamera CAM-9A",
+          text: "Erfasst den vorderen Korridor inklusive der Türen von Suite 901 und Kabine 903. Ab der Brandschutztür (Korridor-Versatz) endet das Sichtfeld komplett.",
+          clue: "Zwischen 23:07 Uhr und 06:45 Uhr hat CAM-9A KEINE einzige Person aufgezeichnet."
+        },
+        "brandschutz": {
+          tag: "BAULICHE BESONDERHEIT",
+          title: "Brandschutztür & Korridor-Versatz",
+          text: "Der bauliche Versatz an der Brandschutztür blockiert das Sichtfeld von Kamera CAM-9A. Alles dahinter (Kabine 905, Wartungsschrank und Treppenhaus B) liegt im toten Winkel.",
+          clue: "Ein Zugang zu Kabine 905 über Treppenhaus B bleibt für CAM-9A völlig unsichtbar."
+        },
+        "cab-c902": {
+          tag: "CREW-BEREICH",
+          title: "Crew-Kabine C-902 (Jonas Bergmann)",
+          text: "Dienstkabine des Ersten Offiziers. Liegt schräg gegenüber von Suite 901 im Sichtbereich von CAM-9A.",
+          clue: "Bergmann war ab 23:00 Uhr nachweislich auf der Brücke (Deck 12)."
+        },
+        "wartung": {
+          tag: "SPUR • DECK 9",
+          title: "Wartungsschrank Deck 9",
+          text: "Unverschlossener Technikschrank direkt im toten Winkel nahe Treppenhaus B. Hier hängen die Ersatzschlüssel für Balkon-Trennwände.",
+          clue: "Der Ersatz-Dreikantschlüssel Nr. 4 für die Balkon-Trennwände von Deck 9 fehlt seit gestern Abend 19:00 Uhr!"
+        },
+        "treppe-b": {
+          tag: "ZUGANGSWEG • TOTER WINKEL",
+          title: "Treppenhaus B (Heck – Keine Kamera!)",
+          text: "Verbindet alle Decks direkt mit dem hinteren Teil von Deck 9 – ohne jede Videoüberwachung. Direkt daneben liegt Kabine 905.",
+          clue: "Steward Marek Kowalski begegnete hier um 23:07 Uhr einem hastigen Prof. Sterling ohne Jackett!"
+        },
+        "suite-901": {
+          tag: "TATORT",
+          title: "Eigner-Suite 901 (Dr. Henrik Lindqvist)",
+          text: "Die Eingangstür zum Korridor wurde nach Claras Weggang (23:05 Uhr) bis 06:45 Uhr kein einziges Mal geöffnet. Der Safe steht offen, das Astrolabium fehlt.",
+          clue: "Da die Korridortür geschlossen blieb, muss der Täter über den Balkon gekommen sein!"
+        },
+        "cab-903": {
+          tag: "PASSAGIERKABINE",
+          title: "Kabine 903 (Clara Lindqvist)",
+          text: "Liegt direkt zwischen Suite 901 und Kabine 905. Clara war ab 23:08 Uhr durchgehend in der Sternenbar (Deck 11).",
+          clue: "Ihr leerer Balkon diente dem Täter als Durchgang zwischen 905 und 901."
+        },
+        "cab-905": {
+          tag: "PASSAGIERKABINE",
+          title: "Kabine 905 (Prof. Dr. Victor Sterling)",
+          text: "Liegt im toten Winkel von CAM-9A direkt neben Treppenhaus B. Der Balkon grenzt unmittelbar an Balkon 903.",
+          clue: "Marek sah Prof. Sterling um 23:07 Uhr eilig in genau dieser Kabine verschwinden."
+        },
+        "trenn-901-903": {
+          tag: "SPUR • BALKENVERBINDUNG",
+          title: "Balkon-Trennwand 901 ↔ 903",
+          text: "Sichtschutz-Trennwand mit Dreikantschloss für Reinigungsarbeiten. Zeigt frische metallische Kratzspuren am Schloss.",
+          clue: "Wurde mit dem gestohlenen Dreikantschlüssel Nr. 4 geöffnet."
+        },
+        "trenn-903-905": {
+          tag: "SPUR • BALKENVERBINDUNG",
+          title: "Balkon-Trennwand 903 ↔ 905",
+          text: "Frische Kratzspuren am Dreikantschloss – und ein winziger blauer Samtfaden am Metallriegel.",
+          clue: "Identischer blauer Samt wie im leeren Astrolabium-Etui! Der Täter kam aus Kabine 905."
+        },
+        "spur-1": {
+          tag: "MARKER 1 • RELING BALKON 901",
+          title: "Abgerissener blauer Samtfaden an der Außenreling",
+          text: "An einem Metallhaken der äußeren Reling von Balkon 901 hängt ein abgerissener blauer Samtfaden – mikroskopisch identisch mit dem Innenfutter der leeren Astrolabium-Schatulle.",
+          clue: "Das Astrolabium wurde nicht zum Verkauf gestohlen, sondern direkt hier über Bord geworfen!"
+        },
+        "spur-2": {
+          tag: "MARKER 2 • BALKONTISCH 901",
+          title: "Zwei Whiskygläser (Probe TOX-901)",
+          text: "Ein halb ausgetrunkenes Whiskyglas (Fingerabdrücke des Opfers, Probe TOX-901 im Bordlabor) und ein zweites, unberührtes Glas.",
+          clue: "Dr. Lindqvist erwartete seinen 23:15-Uhr-Gast zum Gespräch auf dem Balkon."
+        },
+        "spur-3": {
+          tag: "MARKER 3 • TRENNWAND 901 ↔ 903",
+          title: "Frische Kratzspuren am Dreikantschloss",
+          text: "Metallischer Abrieb rund um den Dreikant-Riegel beweist, dass die Trennwand erst vor wenigen Stunden entriegelt wurde.",
+          clue: "Passt exakt zum vermissten Dreikantschlüssel Nr. 4 aus dem Wartungsschrank."
+        },
+        "spur-4": {
+          tag: "MARKER 4 • BODEN BALKON 903",
+          title: "Feuchter Schuhabdruck (Profilsohle, Größe 43)",
+          text: "Auf dem taunassen Teakholz von Claras Balkon 903 befindet sich ein deutlicher Stiefelabdruck der Größe 43 – obwohl Clara Lindqvist Schuhgröße 38 trägt!",
+          clue: "Prüfe die Ausleihliste in DOK-02: Wer genau trägt Schuhgröße 43?"
+        },
+        "spur-5": {
+          tag: "MARKER 5 • TRENNWAND 903 ↔ 905",
+          title: "Kratzer & blauer Samtfaden am Metallriegel",
+          text: "Auch das Schloss zwischen 903 und 905 wurde frisch geöffnet. Am scharfen Metallriegel klemmt ein winziger blauer Samtfaden.",
+          clue: "Beweist den direkten Weg des Täters von Kabine 905 über 903 zu Suite 901 (und zurück)."
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         3. SUSPECTS & HINTS DATA
+         ---------------------------------------------------------------------- */
+      const SUSPECTS = [
+        { id: "clara", name: "Clara Lindqvist", sub: "Nichte • Kabine 903 • Gr. 38" },
+        { id: "sterling", name: "Prof. Dr. Victor Sterling", sub: "Kunsthistoriker • Kabine 905 • Gr. 43" },
+        { id: "elena", name: "Elena Novak", sub: "Restauratorin • Kabine 814 • Gr. 39" },
+        { id: "bergmann", name: "Jonas Bergmann", sub: "1. Offizier • C-902 • Gr. 45" },
+        { id: "marek", name: "Marek Kowalski", sub: "Steward • C-412 • Gr. 42" }
+      ];
+
+      const HINTS = [
+        {
+          title: "1. Wie entsperre ich die Bereiche im Bord-Intranet?",
+          s1: "Schau dir den Briefkopf und den gelben Haftzettel in DOK-01 sowie die Passwort-Merkhilfe in Dr. Henriks Notizbuch (DOK-10) ganz genau an.",
+          s2: "IT-Code = letzte 4 Ziffern der IMO-Nummer 9482716 → <strong>2716</strong>. Toxikologie-Proben-ID = <strong>TOX-901</strong>. Mail-Passwort = Jahr des Astrolabiums (1584) + Suite-Nummer (901) → <strong>1584901</strong>."
+        },
+        {
+          title: "2. Wann genau geschah der Mord – und wer hat ein echtes Alibi?",
+          s1: "Die Smartwatch im entsperrten Postfach-Modul zeigt den exakten Todeszeitpunkt. Vergleiche dieses Zeitfenster mit den digitalen Logs und Zeugenaussagen für alle 5 Verdächtigen.",
+          s2: "Tod um <strong>23:27 Uhr</strong>. Clara (Sternenbar Deck 11 + WLAN), Elena (Videocall 420 MB aus Kabine 814), Bergmann (Brückenwache Deck 12) und Marek (Crew-Messe Deck 3) sind alle sicher entlastet. Nur ein Alibi hat eine 38-minütige Lücke!"
+        },
+        {
+          title: "3. Wie kann jemand ein Alibi in der Bibliothek fälschen?",
+          s1: "Vergleiche Kellner Lukas' Aussage (DOK-07), den Kassenbon von 23:22 Uhr (DOK-08) und das Bibliotheks-IT-Log BIB-02 im Intranet.",
+          s2: "Prof. Sterlings PC war von <strong>23:03 bis 23:41 Uhr</strong> völlig inaktiv. Er bestellte den Tee vorher ohne Kartenscan und ließ Jackett und Brille am leeren Tisch zurück – genau deshalb sah Marek ihn um 23:07 Uhr ohne Jackett auf Deck 9!"
+        },
+        {
+          title: "4. Wie kam der Täter ungesehen in Suite 901?",
+          s1: "Schau dir den roten Sichtkegel von Kamera CAM-9A auf dem Deckplan genau an – und prüfe die Spuren auf Balkon 903.",
+          s2: "Über das kamerafreie Treppenhaus B gelangte Prof. Sterling in Kabine 905 und mit dem gestohlenen Dreikantschlüssel Nr. 4 über Balkon 903 zu Suite 901 – bewiesen durch den <strong>Schuhabdruck Gr. 43</strong> und die blauen Samtfäden."
+        },
+        {
+          title: "5. Woher kam das Gift und warum verschwand das Astrolabium?",
+          s1: "Lies die E-Mail aus Kiel (20:14 Uhr) im Postfach und vergleiche das Zugangslog von Deck 6 mit Elenas Inventarliste (DOK-08).",
+          s2: "Das Astrolabium war eine moderne Fälschung, die Sterling betrügerisch zertifiziert hatte. Um 17:48–17:59 Uhr war er allein bei Elenas Kiste und stahl 12 ml Kaliumcyanid. Nach dem Mord warf er das Astrolabium über Bord, um den Betrug zu vernichten."
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         4. STATE MANAGEMENT (localStorage)
+         ---------------------------------------------------------------------- */
+      const defaultState = () => ({
+        briefingSeen: false,
+        activeTab: "tab-akten",
+        activeDoc: "DOK-01",
+        docFilter: "all",
+        readDocs: ["DOK-01"],
+        starredDocs: [],
+        checkedDocs: [],
+        activeMod: "mod-logs",
+        unlocked: { it: false, mail: false, tox: false },
+        timerSeconds: 90 * 60,
+        timerPaused: false,
+        timerHidden: false,
+        suspects: {
+          clara: { status: "offen", m: false, mi: false, g: false, note: "" },
+          sterling: { status: "offen", m: false, mi: false, g: false, note: "" },
+          elena: { status: "offen", m: false, mi: false, g: false, note: "" },
+          bergmann: { status: "offen", m: false, mi: false, g: false, note: "" },
+          marek: { status: "offen", m: false, mi: false, g: false, note: "" }
+        },
+        generalNotes: "",
+        solved: false
+      });
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return { ...defaultState(), ...parsed, unlocked: { ...defaultState().unlocked, ...(parsed.unlocked || {}) } };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+        updateHeaderStats();
+      }
+
+      function updateHeaderStats() {
+        document.getElementById("stat-docs").textContent = `${state.readDocs.length}/10`;
+        const unlockedCount = [state.unlocked.it, state.unlocked.mail, state.unlocked.tox].filter(Boolean).length;
+        document.getElementById("stat-sys").textContent = `${unlockedCount}/3`;
+
+        document.getElementById("tab-btn-it").textContent = (state.unlocked.it ? "🔓 " : "🔒 ") + "2. Bord-IT & Bibliothek";
+        document.getElementById("tab-btn-it").classList.toggle("unlocked", state.unlocked.it);
+
+        document.getElementById("tab-btn-mail").textContent = (state.unlocked.mail ? "🔓 " : "🔒 ") + "3. Postfach & Smartwatch";
+        document.getElementById("tab-btn-mail").classList.toggle("unlocked", state.unlocked.mail);
+
+        document.getElementById("tab-btn-tox").textContent = (state.unlocked.tox ? "🔓 " : "🔒 ") + "4. Bordklinik Toxikologie";
+        document.getElementById("tab-btn-tox").classList.toggle("unlocked", state.unlocked.tox);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. CUSTOM CONFIRMATION MODAL
+         ---------------------------------------------------------------------- */
+      let confirmCallback = null;
+      const confirmModal = document.getElementById("confirm-modal");
+
+      function openConfirm(tag, title, text, onOk) {
+        document.getElementById("confirm-tag").textContent = tag;
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-text").textContent = text;
+        confirmCallback = onOk;
+        confirmModal.classList.add("open");
+      }
+
+      document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+        confirmModal.classList.remove("open");
+        confirmCallback = null;
+      });
+
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        confirmModal.classList.remove("open");
+        if (typeof confirmCallback === "function") confirmCallback();
+        confirmCallback = null;
+      });
+
+      /* ----------------------------------------------------------------------
+         6. NAVIGATION & TIMER
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          renderTabs();
+          saveState();
+        });
+      });
+
+      function renderTabs() {
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === state.activeTab));
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function renderTimer() {
+        const disp = document.getElementById("timer-display");
+        disp.textContent = formatTime(state.timerSeconds);
+        disp.classList.toggle("urgent", state.timerSeconds <= 600);
+        document.getElementById("btn-timer-toggle").textContent = state.timerPaused ? "Weiter" : "Pause";
+        document.getElementById("timer-container").style.display = state.timerHidden ? "none" : "flex";
+        document.getElementById("btn-timer-show").style.display = state.timerHidden ? "inline-block" : "none";
+      }
+
+      setInterval(() => {
+        if (!state.timerPaused && state.briefingSeen && !state.solved && state.timerSeconds > 0) {
+          state.timerSeconds--;
+          renderTimer();
+          if (state.timerSeconds % 5 === 0) saveState();
+        }
+      }, 1000);
+
+      document.getElementById("btn-timer-toggle").addEventListener("click", () => {
+        state.timerPaused = !state.timerPaused;
+        renderTimer();
+        saveState();
+      });
+
+      document.getElementById("btn-timer-hide").addEventListener("click", () => {
+        state.timerHidden = true;
+        renderTimer();
+        saveState();
+      });
+
+      document.getElementById("btn-timer-show").addEventListener("click", () => {
+        state.timerHidden = false;
+        renderTimer();
+        saveState();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        openConfirm(
+          "SPIELSTAND ZURÜCKSETZEN",
+          "Ermittlung komplett neu starten?",
+          "Alle gelesenen Akten, entsperrten Systeme, Notizen und der Timer werden zurückgesetzt.",
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            state = defaultState();
+            state.briefingSeen = true;
+            initAll();
+            saveState();
+          }
+        );
+      });
+
+      /* ----------------------------------------------------------------------
+         7. TAB 1: CASE DOCUMENTS
+         ---------------------------------------------------------------------- */
+      function renderDocList() {
+        const container = document.getElementById("doc-list");
+        container.innerHTML = "";
+
+        DOCUMENTS.forEach(doc => {
+          const isRead = state.readDocs.includes(doc.id);
+          const isStar = state.starredDocs.includes(doc.id);
+          const isCheck = state.checkedDocs.includes(doc.id);
+
+          if (state.docFilter === "starred" && !isStar) return;
+          if (state.docFilter === "unread" && isRead) return;
+
+          const btn = document.createElement("button");
+          btn.className = "doc-item" + (state.activeDoc === doc.id ? " active" : "");
+          btn.innerHTML = `
+            <div>
+              <span class="doc-code">${doc.id}</span>
+              <span class="doc-name">${doc.title}</span>
+            </div>
+            <div class="doc-badges">
+              <span>${isStar ? "★" : ""}</span>
+              <span class="${isCheck ? "badge-read" : isRead ? "badge-read" : "badge-unread"}">
+                ${isCheck ? "✓ Geprüft" : isRead ? "Gelesen" : "● Neu"}
+              </span>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            state.activeDoc = doc.id;
+            if (!state.readDocs.includes(doc.id)) state.readDocs.push(doc.id);
+            renderDocList();
+            renderDocViewer();
+            saveState();
+          });
+          container.appendChild(btn);
+        });
+
+        if (!container.children.length) {
+          container.innerHTML = `<div style="padding:1rem;color:var(--text-muted);font-size:0.84rem;text-align:center;">Keine Dokumente in diesem Filter.</div>`;
+        }
+      }
+
+      function renderDocViewer() {
+        const doc = DOCUMENTS.find(d => d.id === state.activeDoc) || DOCUMENTS[0];
+        document.getElementById("viewer-code").textContent = `${doc.id} — ${doc.title}`;
+        document.getElementById("doc-viewer-content").innerHTML = doc.html;
+
+        const isStar = state.starredDocs.includes(doc.id);
+        const isCheck = state.checkedDocs.includes(doc.id);
+
+        const starBtn = document.getElementById("btn-star-doc");
+        starBtn.classList.toggle("starred", isStar);
+        starBtn.textContent = isStar ? "★ Favorit" : "☆ Favorit";
+
+        const checkBtn = document.getElementById("btn-check-doc");
+        checkBtn.classList.toggle("checked", isCheck);
+        checkBtn.textContent = isCheck ? "✓ Geprüft" : "✓ Als geprüft markieren";
+      }
+
+      document.querySelectorAll(".filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.docFilter = chip.dataset.filter;
+          document.querySelectorAll(".filter-chip").forEach(c => c.classList.toggle("active", c === chip));
+          renderDocList();
+        });
+      });
+
+      document.getElementById("btn-star-doc").addEventListener("click", () => {
+        const id = state.activeDoc;
+        if (state.starredDocs.includes(id)) {
+          state.starredDocs = state.starredDocs.filter(x => x !== id);
+        } else {
+          state.starredDocs.push(id);
+        }
+        renderDocList();
+        renderDocViewer();
+        saveState();
+      });
+
+      document.getElementById("btn-check-doc").addEventListener("click", () => {
+        const id = state.activeDoc;
+        if (state.checkedDocs.includes(id)) {
+          state.checkedDocs = state.checkedDocs.filter(x => x !== id);
+        } else {
+          state.checkedDocs.push(id);
+        }
+        renderDocList();
+        renderDocViewer();
+        saveState();
+      });
+
+      /* ----------------------------------------------------------------------
+         8. TAB 2: INTERACTIVE DECKPLAN & CRIME SCENE
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".svg-clickable").forEach(el => {
+        el.addEventListener("click", () => {
+          const spot = MAP_SPOTS[el.dataset.spot];
+          if (!spot) return;
+          const box = document.getElementById("map-inspector");
+          box.innerHTML = `
+            <span class="inspector-tag">${spot.tag}</span>
+            <h3>${spot.title}</h3>
+            <p>${spot.text}</p>
+            <div class="clue-highlight"><strong>Ermittlungshinweis:</strong> ${spot.clue}</div>
+          `;
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         9. TAB 3: BORD-INTRANET (NORDSTERN-OS v4.2)
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".term-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeMod = btn.dataset.mod;
+          renderTerminal();
+          saveState();
+        });
+      });
+
+      function renderTerminal() {
+        document.querySelectorAll(".term-tab").forEach(b => b.classList.toggle("active", b.dataset.mod === state.activeMod));
+        const body = document.getElementById("terminal-body");
+
+        if (state.activeMod === "mod-logs") {
+          body.innerHTML = `
+            <div class="log-block">
+              <h4>[1] TÜRSCHLOSS-LOG: EIGNER-SUITE 901 (DECK 9)</h4>
+              <div class="log-line"><span class="log-time">22:12</span><span>Öffnung (von innen nach Klopfen / Türkontakt offen)</span></div>
+              <div class="log-line"><span class="log-time">22:28</span><span>Tür geschlossen</span></div>
+              <div class="log-line"><span class="log-time">22:48</span><span>Öffnung via Gast-Bordkarte #901-B (Clara Lindqvist)</span></div>
+              <div class="log-line"><span class="log-time">23:05</span><span>Tür geschlossen</span></div>
+              <div class="log-line"><span class="log-time">23:05–06:45</span><span class="log-warn">KEINE Karten-Scans oder Korridor-Türöffnungen registriert!</span></div>
+              <div class="log-line"><span class="log-time">06:45</span><span>Öffnung via Steward-Karte #CREW-09 (Marek Kowalski)</span></div>
+            </div>
+
+            <div class="log-block">
+              <h4>[2] KAMERA-LOG: CAM-9A (FLUR DECK 9 BUG – SICHTFELD 901 &amp; 903)</h4>
+              <div class="log-line"><span class="log-time">22:12</span><span>Jonas Bergmann betritt Suite 901</span></div>
+              <div class="log-line"><span class="log-time">22:28</span><span>Jonas Bergmann verlässt Suite 901 Richtung Aufzug A</span></div>
+              <div class="log-line"><span class="log-time">22:48</span><span>Clara Lindqvist betritt Suite 901</span></div>
+              <div class="log-line"><span class="log-time">23:05</span><span>Clara Lindqvist verlässt Suite 901, begegnet um 23:06 Marek Kowalski, geht Richtung Aufzug A</span></div>
+              <div class="log-line"><span class="log-time">23:07</span><span>Marek Kowalski geht Richtung Brandschutztür / Treppenhaus B</span></div>
+              <div class="log-line"><span class="log-time">23:07–06:45</span><span class="log-warn">KEINE Personen im Kamerabereich CAM-9A!</span></div>
+            </div>
+
+            <div class="log-block">
+              <h4>[3] ZUGANGSLOG: AUSSTELLUNGSRAUM (DECK 6 – GESTERN NACHMITTAG)</h4>
+              <div class="log-line"><span class="log-time">17:40</span><span>Eintritt: Elena Novak (#814) &amp; Prof. Victor Sterling (#905)</span></div>
+              <div class="log-line"><span class="log-time">17:48</span><span>Austritt: Elena Novak (#814)</span></div>
+              <div class="log-line"><span class="log-time">17:59</span><span class="log-warn">Wiedereintritt: Elena Novak (#814) → Prof. Sterling war 11 Minuten allein im Raum!</span></div>
+              <div class="log-line"><span class="log-time">18:05</span><span>Austritt: Beide, Raum verriegelt.</span></div>
+            </div>
+
+            <div class="log-block">
+              <h4>[4] BRÜCKEN-WACHBUCH (DECK 12) &amp; CREW-MESSE (DECK 3)</h4>
+              <div class="log-line"><span class="log-time">BRÜCKE</span><span class="log-ok">23:00 Dienstantritt 1. Offizier Jonas Bergmann. Manuelle Kursbestätigungen per Brücken-PIN um 23:15 &amp; 23:30. Zweiter Offizier bestätigt durchgehende Anwesenheit 23:00–02:00.</span></div>
+              <div class="log-line"><span class="log-time">CREW-MESSE</span><span class="log-ok">23:10 Einstempeln Marek Kowalski (#CREW-09), Ausstempeln 00:15. Bestätigt durch 3 Kollegen (Skatrunde).</span></div>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.activeMod === "mod-it") {
+          if (!state.unlocked.it) {
+            body.innerHTML = renderLockScreen("it", "BORD-IT, WLAN & BIBLIOTHEKS-TERMINALS", "IT-Notfallcode erforderlich (4 Ziffern)", "z. B. 0000");
+            bindLockHandler("it", val => val.replace(/\s+/g, "") === "2716");
+            return;
+          }
+          body.innerHTML = `
+            <div class="log-block">
+              <h4>[WLAN-AKTIVITÄTSPROTOKOLL • GESTERN 22:30 – 00:30]</h4>
+              <div class="log-line"><span class="log-time">22:58–23:47</span><span><strong>MacBook-Elena-N (Kabine 814)</strong> | AP-DECK8-MITTE | <span class="log-ok">Aktiver Video-Stream / Conferencing (420 MB Upload, unterbrechungsfrei)</span></span></div>
+              <div class="log-line"><span class="log-time">23:08–23:44</span><span><strong>iPhone-Clara-L (Kabine 903)</strong> | AP-DECK11-STERNENBAR | <span class="log-ok">Aktive Nutzung (Messaging/Web)</span></span></div>
+            </div>
+
+            <div class="log-block">
+              <h4>[BIBLIOTHEKS-TERMINAL-LOG: BIB-02 (DECK 7)]</h4>
+              <div class="log-line"><span class="log-time">22:52</span><span>Login: <strong>v.sterling</strong></span></div>
+              <div class="log-line"><span class="log-time">22:53</span><span>Datei geöffnet: <code>rede_bergen.docx</code></span></div>
+              <div class="log-line"><span class="log-time">22:53–23:03</span><span>Aktivität: 1.420 Tastenanschläge</span></div>
+              <div class="log-line"><span class="log-time">23:03–23:41</span><span class="log-warn">⚠️ WARNUNG: 38 MINUTEN KOMPLETTE INAKTIVITÄT (0 Tastenanschläge, 0 Mausbewegungen; Bildschirmschoner deaktiviert)</span></div>
+              <div class="log-line"><span class="log-time">23:41–00:08</span><span>Aktivität: 890 Tastenanschläge, Datei gespeichert</span></div>
+              <div class="log-line"><span class="log-time">00:08</span><span>Logout: <strong>v.sterling</strong></span></div>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.activeMod === "mod-mail") {
+          if (!state.unlocked.mail) {
+            body.innerHTML = renderLockScreen("mail", "DR. LINDQVISTS POSTFACH & SMARTWATCH-CLOUD", "Persönliches Passwort von Dr. Henrik Lindqvist", "Passwort eingeben...");
+            bindLockHandler("mail", val => val.replace(/[\s\-]+/g, "") === "1584901");
+            return;
+          }
+          body.innerHTML = `
+            <div class="email-card">
+              <div class="email-head">
+                <strong>Von:</strong> Dr. Martin Baumgartner (Metallurgie-Institut Kiel) &nbsp;|&nbsp; <strong>Eingang:</strong> Gestern, 20:14 Uhr<br>
+                <strong>Betreff:</strong> <span style="color:#f87171;">DRINGEND: Deine Messdaten zum Astrolabium</span>
+              </div>
+              <div class="email-body">
+                Henrik, ich habe deine Röntgenfluoreszenz- und Dichtewerte sofort ausgewertet. Es tut mir leid, aber das „Astrolabium von Bergen“ ist eine <strong>100%ige moderne Fälschung</strong>! Die Messinglegierung enthält 38 % Zink und wurde modern galvanisch vergoldet – das ist für das Jahr 1584 metallurgisch unmöglich.<br><br>
+                Noch schlimmer: Jeder Fachmann hätte das bei einer echten Prüfung sofort sehen müssen. <strong>Prof. Sterlings Echtheitszertifikat kann kein Versehen sein</strong> – er steckt mit ziemlicher Sicherheit mit dem Verkäufer unter einer Decke! Melde das sofort den Behörden, sobald ihr anlegt!
+              </div>
+            </div>
+
+            <div class="email-card">
+              <div class="email-head">
+                <strong>Gesendet an:</strong> Prof. Dr. Victor Sterling (Kabine 905) &nbsp;|&nbsp; <strong>Zeit:</strong> Gestern, 20:35 Uhr<br>
+                <strong>Betreff:</strong> Dringendes Gespräch heute Abend
+              </div>
+              <div class="email-body">
+                Victor, ich habe soeben die Laborauswertung aus Kiel erhalten. Wir müssen dringend über Ihr Zertifikat sprechen. Kommen Sie heute um <strong>23:15 Uhr in Suite 901</strong>. Allein – kein Wort zu den anderen.
+              </div>
+            </div>
+
+            <div class="log-block">
+              <h4>[SMARTWATCH-VITALDATEN • DR. HENRIK LINDQVIST]</h4>
+              <div style="background:#08101a;border:1px solid rgba(56,189,248,0.2);border-radius:6px;padding:0.75rem;margin-bottom:0.75rem;">
+                <svg viewBox="0 0 640 175" style="width:100%;height:auto;display:block;">
+                  <line x1="45" y1="20" x2="45" y2="145" stroke="#334155" stroke-width="1"/>
+                  <line x1="45" y1="145" x2="610" y2="145" stroke="#334155" stroke-width="1"/>
+                  <text x="10" y="30" fill="#94a3b8" font-size="10">140</text>
+                  <text x="16" y="85" fill="#94a3b8" font-size="10">70</text>
+                  <text x="22" y="145" fill="#94a3b8" font-size="10">0</text>
+                  <!-- Pulse Line -->
+                  <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="65,86 175,60 285,82 395,28 495,103 585,145"/>
+                  <!-- Points -->
+                  <circle cx="65" cy="86" r="5" fill="#34d399"/><text x="65" y="162" text-anchor="middle" fill="#cbd5e1" font-size="10">22:40 (68)</text>
+                  <circle cx="175" cy="60" r="5" fill="#fbbf24"/><text x="175" y="162" text-anchor="middle" fill="#cbd5e1" font-size="10">22:55 (98)</text>
+                  <circle cx="285" cy="82" r="5" fill="#34d399"/><text x="285" y="162" text-anchor="middle" fill="#cbd5e1" font-size="10">23:10 (72)</text>
+                  <circle cx="395" cy="28" r="6" fill="#f87171"/><text x="395" y="16" text-anchor="middle" fill="#f87171" font-size="10" font-weight="bold">23:18: 132 bpm!</text>
+                  <circle cx="495" cy="103" r="5" fill="#f87171"/><text x="495" y="162" text-anchor="middle" fill="#fca5a5" font-size="10">23:23 (48)</text>
+                  <circle cx="585" cy="145" r="6" fill="#ef4444"/><text x="585" y="132" text-anchor="middle" fill="#ef4444" font-size="10.5" font-weight="bold">23:27: 0 bpm</text>
+                </svg>
+              </div>
+              <div class="log-line"><span class="log-time">23:18</span><span class="log-warn">Plötzlicher extremer Anstieg: 132 bpm (akute Atemnot / Vergiftungsreaktion)</span></div>
+              <div class="log-line"><span class="log-time">23:27</span><span class="log-warn">0 bpm – EXAKTER TODESZEITPUNKT: 23:27 UHR</span></div>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.activeMod === "mod-tox") {
+          if (!state.unlocked.tox) {
+            body.innerHTML = renderLockScreen("tox", "BORDKLINIK TOXIKOLOGIE-BERICHT", "Proben-ID aus dem Arztbericht eingeben", "z. B. TOX-000");
+            bindLockHandler("tox", val => val.trim().toUpperCase().replace(/\s+/g, "") === "TOX-901" || val.trim().toUpperCase().replace(/\s+/g, "") === "TOX901");
+            return;
+          }
+          body.innerHTML = `
+            <div class="log-block">
+              <h4>[BORDKLINIK LABORBEFUND: TOX-901 • DR. AMIRA AL-MANSOOR]</h4>
+              <div class="log-line"><span class="log-time">PROBE A</span><span>Blutprobe Dr. Henrik Lindqvist → <span class="log-warn">HOCHPOSITIV auf Kaliumcyanid (KCN)</span></span></div>
+              <div class="log-line"><span class="log-time">PROBE B</span><span>Rückstände Whiskyglas (Balkon 901) → <span class="log-warn">HOCHPOSITIV auf Kaliumcyanid (KCN)</span></span></div>
+              <div class="log-line"><span class="log-time">BEWERTUNG</span><span>Flüssige KCN-Lösung (ca. 10–15 ml, ca. 5 % Konzentration) wurde unbemerkt ins Whiskyglas gemischt. Wirkungseintritt nach 2–5 Minuten (starke Atemnot, Herzrasen), Tod durch innere Erstickung innerhalb von ca. 8–10 Minuten nach Einnahme.</span></div>
+            </div>
+          `;
+        }
+      }
+
+      function renderLockScreen(key, title, subtitle, placeholder) {
+        return `
+          <div class="lock-screen">
+            <div class="lock-icon">🔒</div>
+            <h3>${title}</h3>
+            <p>${subtitle}</p>
+            <form class="lock-form" id="lock-form-${key}">
+              <input type="text" class="term-input" id="lock-input-${key}" placeholder="${placeholder}" autocomplete="off" required>
+              <button type="submit" class="btn-term">ENTSPERREN</button>
+            </form>
+            <div class="lock-error" id="lock-err-${key}"></div>
+          </div>
+        `;
+      }
+
+      function bindLockHandler(key, validator) {
+        const form = document.getElementById(`lock-form-${key}`);
+        if (!form) return;
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const val = document.getElementById(`lock-input-${key}`).value;
+          if (validator(val)) {
+            state.unlocked[key] = true;
+            saveState();
+            renderTerminal();
+          } else {
+            document.getElementById(`lock-err-${key}`).textContent = "ZUGRIFF VERWEIGERT: Ungültiger Code. Prüfe die Fallakte!";
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         10. TAB 4: PINNWAND & NOTIZEN
+         ---------------------------------------------------------------------- */
+      function renderSuspectBoard() {
+        const board = document.getElementById("suspect-board");
+        board.innerHTML = "";
+
+        SUSPECTS.forEach(s => {
+          const d = state.suspects[s.id];
+          const card = document.createElement("div");
+          card.className = `suspect-card status-${d.status}`;
+          card.innerHTML = `
+            <div class="suspect-head">
+              <div>
+                <h3>${s.name}</h3>
+                <span>${s.sub}</span>
+              </div>
+            </div>
+            <select class="status-select" data-id="${s.id}">
+              <option value="offen" ${d.status === "offen" ? "selected" : ""}>Status: Noch offen</option>
+              <option value="verdaechtig" ${d.status === "verdaechtig" ? "selected" : ""}>Status: Verdächtig</option>
+              <option value="hauptverdaechtig" ${d.status === "hauptverdaechtig" ? "selected" : ""}>Status: Hauptverdächtig</option>
+              <option value="entlastet" ${d.status === "entlastet" ? "selected" : ""}>Status: Entlastet (Alibi geprüft)</option>
+            </select>
+            <div class="mmg-checks">
+              <label class="mmg-label"><input type="checkbox" data-id="${s.id}" data-field="m" ${d.m ? "checked" : ""}> Motiv?</label>
+              <label class="mmg-label"><input type="checkbox" data-id="${s.id}" data-field="mi" ${d.mi ? "checked" : ""}> Mittel?</label>
+              <label class="mmg-label"><input type="checkbox" data-id="${s.id}" data-field="g" ${d.g ? "checked" : ""}> Gelegenheit (23:15–23:30)?</label>
+            </div>
+            <textarea class="note-textarea" data-id="${s.id}" placeholder="Notizen zu ${s.name}...">${d.note}</textarea>
+          `;
+          board.appendChild(card);
+        });
+
+        board.querySelectorAll(".status-select").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const id = sel.dataset.id;
+            state.suspects[id].status = sel.value;
+            sel.closest(".suspect-card").className = `suspect-card status-${sel.value}`;
+            saveState();
+          });
+        });
+
+        board.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener("change", () => {
+            state.suspects[cb.dataset.id][cb.dataset.field] = cb.checked;
+            saveState();
+          });
+        });
+
+        board.querySelectorAll("textarea").forEach(ta => {
+          ta.addEventListener("input", () => {
+            state.suspects[ta.dataset.id].note = ta.value;
+            saveState();
+          });
+        });
+
+        const genNotes = document.getElementById("general-notes");
+        genNotes.value = state.generalNotes || "";
+        genNotes.oninput = () => {
+          state.generalNotes = genNotes.value;
+          saveState();
+        };
+      }
+
+      /* ----------------------------------------------------------------------
+         11. TAB 5: HINWEISSYSTEM
+         ---------------------------------------------------------------------- */
+      function renderHints() {
+        const list = document.getElementById("hint-list");
+        list.innerHTML = "";
+        HINTS.forEach((h, idx) => {
+          const card = document.createElement("div");
+          card.className = "hint-card";
+          card.innerHTML = `
+            <h3>${h.title}</h3>
+            <div class="hint-buttons">
+              <button class="btn-action" data-target="h-${idx}-1">Stufe 1: Sanfter Hinweis</button>
+              <button class="btn-action" data-target="h-${idx}-2">Stufe 2: Konkreter Tipp</button>
+            </div>
+            <div class="hint-reveal" id="h-${idx}-1"><strong>Stufe 1:</strong> ${h.s1}</div>
+            <div class="hint-reveal stage2" id="h-${idx}-2"><strong>Stufe 2:</strong> ${h.s2}</div>
+          `;
+          card.querySelectorAll("button").forEach(b => {
+            b.addEventListener("click", () => {
+              document.getElementById(b.dataset.target).classList.toggle("visible");
+            });
+          });
+          list.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         12. TAB 6: ANKLAGE & AUSWERTUNG
+         ---------------------------------------------------------------------- */
+      const CORRECT_ANSWERS = {
+        q1: "sterling",
+        q2: "faelschung",
+        q3: "kcn",
+        q4: "balkon",
+        q5: "bib"
+      };
+
+      function buildFullResolutionHtml(isSolvedByPlayer) {
+        const usedSec = (90 * 60) - state.timerSeconds;
+        const usedMin = Math.floor(usedSec / 60);
+        return `
+          <h2 style="color:${isSolvedByPlayer ? "var(--term-green)" : "var(--gold-light)"}; margin-bottom:0.6rem;">
+            ${isSolvedByPlayer ? "🏆 FALL GELÖST! HERAUSRAGENDE ERMITTLUNG!" : "📜 OFFIZIELLE FALLAUFLÖSUNG"}
+          </h2>
+          ${isSolvedByPlayer ? `<p style="color:var(--gold-light);font-weight:600;">Ermittlungszeit: ${usedMin} Minuten • Rang: Meisterdetektiv der Nordlinie</p>` : ""}
+          <p style="margin:0.75rem 0;">
+            Kurz vor der Einfahrt in den Hafen von Bergen lässt Kapitän Holger Brandt die Gangway sperren. Auf dem Oberdeck stellst du <strong>Prof. Dr. Victor Sterling</strong> vor den Augen der Schiffsführung. Als du ihm das Kieler Metallurgie-Gutachten, das Bibliotheks-Log und den Schuhabdruck der Größe 43 vorhältst, verliert er seine kultivierte Fassade und gesteht.
+          </p>
+          <h3 style="color:var(--gold-light);font-size:0.95rem;margin-top:1rem;">Chronologische Tatrekonstruktion:</h3>
+          <ul class="timeline-recap">
+            <li><strong>17:48–17:59 Uhr (Deck 6):</strong> Während Elena Novak kurz telefoniert, stiehlt Prof. Sterling 12 ml der 5%igen Kaliumcyanid-Lösung aus ihrer offenen Restaurierungskiste – und nimmt später auch den Dreikantschlüssel Nr. 4 aus dem Wartungsschrank auf Deck 9.</li>
+            <li><strong>20:14 &amp; 20:35 Uhr:</strong> Dr. Lindqvist erfährt per Mail aus Kiel, dass das Astrolabium eine moderne Fälschung ist, und bestellt Sterling für 23:15 Uhr allein in Suite 901.</li>
+            <li><strong>23:03 Uhr (Bibliothek Deck 7):</strong> Sterling präpariert sein Alibi: Er lässt den Laptop offen, legt Brille und Jackett auf den Stuhl und bestellt bei Kellner Lukas einen Kamillentee für in 20 Minuten (manuelle Buchung ohne Kartenscan).</li>
+            <li><strong>23:07 Uhr (Deck 9):</strong> Er eilt ohne Jackett über das kamerafreie Treppenhaus B in seine Kabine 905 (gesehen von Marek Kowalski) und gelangt mit Dreikantschlüssel Nr. 4 über Balkon 903 (Schuhabdruck Gr. 43) zu Suite 901.</li>
+            <li><strong>23:15–23:27 Uhr (Balkon 901):</strong> Sterling mischt das Cyanid unbemerkt in Henriks Whisky. Um 23:18 Uhr schnellt der Puls auf 132 bpm; um 23:27 Uhr tritt der Tod ein. Sterling öffnet den Safe, wirft das gefälschte Astrolabium über Bord (blauer Samtfaden an Reling &amp; Trennwand) und kehrt um 23:41 Uhr an seinen PC in der Bibliothek zurück.</li>
+          </ul>
+        `;
+      }
+
+      document.getElementById("verdict-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const warn = document.getElementById("verdict-warning");
+        const resBox = document.getElementById("verdict-result");
+
+        let score = 0;
+        for (const q of Object.keys(CORRECT_ANSWERS)) {
+          const checked = document.querySelector(`input[name="${q}"]:checked`);
+          if (!checked) {
+            warn.textContent = "Bitte beantworte zuerst alle 5 Fragen!";
+            return;
+          }
+          if (checked.value === CORRECT_ANSWERS[q]) score++;
+        }
+
+        warn.textContent = "";
+        resBox.classList.add("visible");
+
+        if (score === 5) {
+          state.solved = true;
+          saveState();
+          resBox.className = "result-box visible success";
+          resBox.innerHTML = buildFullResolutionHtml(true);
+        } else {
+          resBox.className = "result-box visible partial";
+          resBox.innerHTML = `
+            <h3 style="color:var(--term-amber);margin-bottom:0.45rem;">Noch nicht ganz lückenlos: ${score} von 5 Antworten sind korrekt.</h3>
+            <p style="font-size:0.9rem;margin-bottom:0.9rem;">Kapitän Brandt zögert noch mit der Festnahme. Prüfe deine Beweise im Bord-Intranet und auf dem Deckplan noch einmal genau – oder schau in das gestufte Hinweissystem.</p>
+            <button type="button" class="btn-action" id="btn-give-up">Aufgeben &amp; komplette Auflösung anzeigen</button>
+          `;
+          document.getElementById("btn-give-up").addEventListener("click", () => {
+            openConfirm(
+              "AUFLÖSUNG ANZEIGEN",
+              "Wirklich aufgeben?",
+              "Möchtest du die komplette Lösung inklusive Täter, Motiv und Ablauf jetzt einblenden?",
+              () => {
+                state.solved = true;
+                saveState();
+                resBox.className = "result-box visible success";
+                resBox.innerHTML = buildFullResolutionHtml(false);
+              }
+            );
+          });
+        }
+        resBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      /* ----------------------------------------------------------------------
+         13. BRIEFING MODAL & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      const briefingModal = document.getElementById("briefing-modal");
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        state.briefingSeen = true;
+        briefingModal.classList.remove("open");
+        saveState();
+      });
+
+      function initAll() {
+        renderTabs();
+        renderTimer();
+        renderDocList();
+        renderDocViewer();
+        renderTerminal();
+        renderSuspectBoard();
+        renderHints();
+        updateHeaderStats();
+
+        if (!state.briefingSeen) {
+          briefingModal.classList.add("open");
+        }
+      }
+
+      window.onload = initAll;
+    })();
+  </script>
+</body>
+</html>
