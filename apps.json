@@ -19,6 +19,7 @@
     { "category": "Mathe, Code & Daten", "label": "Derive",          "icon": "∫",  "href": "derive.html",                  "color": "#a78bfa" },
     { "category": "Mathe, Code & Daten", "label": "Python",          "icon": "🐍", "href": "python.html",                  "color": "#60a5fa" },
     { "category": "Mathe, Code & Daten", "label": "Calc",            "icon": "📊", "href": "web-calc.html",                "color": "#fb7185" },
+    { "category": "Mathe, Code & Daten", "label": "TI-30",           "icon": "📊", "href": "ti30.html",                    "color": "#fb7185" },
     { "category": "Mathe, Code & Daten", "label": "DataSheet",       "icon": "📋", "href": "datasheet.html",               "color": "#2dd4bf" },
     { "category": "Mathe, Code & Daten", "label": "Datei.Manager",   "icon": "📁", "href": "github_data_manager.html",     "color": "#22d3ee" },
 
