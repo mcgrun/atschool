@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PythonIDE - Thonny-inspired Web IDE</title>
+    <title>PythonIDE - Thonny-inspired Web IDE (Pyodide)</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -38,12 +38,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
     
-    <!-- Skulpt (Client-side Python 3 execution) -->
-    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+    <!-- Pyodide (Full CPython 3.12 WebAssembly Runtime with micropip & numpy/pandas support) -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
 
     <style>
-        /* Custom adjustments for CodeMirror */
         .CodeMirror {
             height: 100% !important;
             font-family: 'JetBrains Mono', 'Fira Code', monospace;
@@ -62,7 +60,6 @@
             background: #0f172a;
         }
         
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -87,7 +84,7 @@
     <!-- Top Navigation / Thonny-style Toolbar -->
     <header class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 sm:px-4 flex items-center justify-between shrink-0 z-20">
         <!-- Left: Logo & File Actions -->
-        <div class="flex items-center gap-2 sm:gap-4">
+        <div class="flex items-center gap-2 sm:gap-3">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
                     <i data-lucide="terminal" class="w-5 h-5"></i>
@@ -116,15 +113,16 @@
             </div>
         </div>
 
-        <!-- Center: Run / Stop Controls (Thonny Style) -->
+        <!-- Center: Run / Stop Controls -->
         <div class="flex items-center gap-2">
-            <button id="btn-run" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-2 text-sm font-semibold active:scale-95">
-                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                <span>Ausführen</span>
+            <button id="btn-run" disabled class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white shadow-sm transition flex items-center gap-2 text-sm font-semibold active:scale-95">
+                <i data-lucide="loader-2" id="run-icon-loading" class="w-4 h-4 animate-spin"></i>
+                <i data-lucide="play" id="run-icon-play" class="w-4 h-4 fill-current hidden"></i>
+                <span id="run-btn-text">Lade Python...</span>
             </button>
-            <button id="btn-stop" disabled class="p-1.5 px-2.5 rounded-lg bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 hover:bg-rose-200 dark:hover:bg-rose-900/50 transition disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1 text-sm font-medium" title="Stopp">
-                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
-                <span class="hidden sm:inline">Stopp</span>
+            <button id="btn-packages" title="Pakete & Bibliotheken verwalten" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800 transition flex items-center gap-1.5 text-sm font-medium">
+                <i data-lucide="package" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Pakete</span>
             </button>
         </div>
 
@@ -149,7 +147,6 @@
         
         <!-- Left Sidebar: File Explorer (Local & GitHub) -->
         <aside id="sidebar" class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0 transition-all duration-200 absolute lg:relative z-10 h-full -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
-            <!-- Tabs: Local vs GitHub -->
             <div class="flex border-b border-slate-200 dark:border-slate-700 text-xs font-semibold">
                 <button id="tab-github" class="flex-1 py-2.5 px-3 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5">
                     <i data-lucide="github" class="w-3.5 h-3.5"></i>
@@ -173,19 +170,16 @@
                     </button>
                 </div>
                 
-                <!-- Breadcrumbs for GitHub folders -->
                 <div id="gh-breadcrumbs" class="px-2.5 py-1.5 text-[11px] font-mono text-slate-500 border-b border-slate-100 dark:border-slate-700/50 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
                     <button class="hover:text-indigo-600 font-semibold" onclick="loadGithubContents('')">/</button>
                 </div>
 
-                <!-- File List -->
                 <div id="gh-file-list" class="flex-1 overflow-y-auto p-1.5 space-y-0.5 text-sm">
                     <div class="p-4 text-center text-xs text-slate-400">
                         Lade Dateien von GitHub...
                     </div>
                 </div>
                 
-                <!-- GitHub Status Footer -->
                 <div class="p-2 border-t border-slate-200 dark:border-slate-700 text-[11px] flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
                     <span id="gh-token-status" class="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                         <i data-lucide="shield-alert" class="w-3 h-3"></i>
@@ -207,7 +201,7 @@
                     <!-- Populated via JS -->
                 </div>
                 <div class="p-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-400 text-center">
-                    Lokale Dateien werden im Browser zwischengespeichert.
+                    Dateien stehen auch im virtuellen Dateisystem (<code>./datei.py</code>) bereit!
                 </div>
             </div>
         </aside>
@@ -220,11 +214,15 @@
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="bg-white dark:bg-slate-900 border border-b-0 border-slate-200 dark:border-slate-700 rounded-t-lg px-3 py-1.5 mt-1.5 flex items-center gap-2 text-xs font-mono font-medium max-w-xs sm:max-w-md shadow-sm">
                         <span id="active-file-source" class="w-2 h-2 rounded-full bg-indigo-500 shrink-0" title="Quelle"></span>
-                        <span id="active-file-name" class="truncate">unbenannt.py</span>
+                        <span id="active-file-name" class="truncate">willkommen.py</span>
                         <span id="unsaved-indicator" class="hidden w-1.5 h-1.5 rounded-full bg-amber-500" title="Ungespeicherte Änderungen"></span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 text-xs text-slate-500 font-mono pr-2">
+                <div class="flex items-center gap-3 text-xs text-slate-500 font-mono pr-2">
+                    <span id="pyodide-status" class="hidden sm:inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        Pyodide lädt...
+                    </span>
                     <span id="cursor-pos" class="hidden sm:inline">Zeile 1, Sp 1</span>
                 </div>
             </div>
@@ -234,17 +232,17 @@
                 <textarea id="code-editor"></textarea>
             </div>
 
-            <!-- Resizer Handle (Visual) -->
+            <!-- Resizer Handle -->
             <div class="h-1.5 bg-slate-200 dark:bg-slate-700 border-y border-slate-300 dark:border-slate-600 cursor-row-resize flex items-center justify-center shrink-0">
                 <div class="w-12 h-0.5 rounded-full bg-slate-400 dark:bg-slate-500"></div>
             </div>
 
-            <!-- Bottom Panel: Shell / Console (Thonny Style) -->
+            <!-- Bottom Panel: Shell / Console -->
             <div class="h-56 sm:h-64 bg-white dark:bg-slate-950 flex flex-col shrink-0">
                 <div class="h-8 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
                     <div class="flex items-center gap-2">
                         <i data-lucide="terminal-square" class="w-3.5 h-3.5"></i>
-                        <span>Shell / Ausgabe</span>
+                        <span>Shell / Ausgabe (CPython 3.12 WebAssembly)</span>
                     </div>
                     <button id="btn-clear-console" class="p-1 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 flex items-center gap-1 font-normal">
                         <i data-lucide="trash-2" class="w-3 h-3"></i>
@@ -253,24 +251,16 @@
                 </div>
                 
                 <!-- Console Output -->
-                <div id="console-output" class="flex-1 overflow-y-auto p-3 font-mono text-xs sm:text-sm leading-relaxed select-text whitespace-pre-wrap break-words bg-white dark:bg-slate-950">
-<span class="text-indigo-600 dark:text-indigo-400 font-semibold">Python 3 (Skulpt Web Runtime)</span>
-Bereit. Drücke <span class="bg-slate-100 dark:bg-slate-800 px-1 rounded">Ausführen</span> oder <span class="bg-slate-100 dark:bg-slate-800 px-1 rounded">F5</span>, um deinen Code zu starten.
-------------------------------------------------------------
+                <div id="console-output" class="flex-1 overflow-y-auto p-3 font-mono text-xs sm:text-sm leading-relaxed select-text whitespace-pre-wrap break-words bg-white dark:bg-slate-950"><span class="text-indigo-600 dark:text-indigo-400 font-semibold">Python 3.12 (Pyodide WebAssembly Runtime)</span>
+Initialisiere Laufzeitumgebung & Paketmanager (micropip)...
 </div>
-
-                <!-- Interactive Input Field (Shown when Python calls input()) -->
-                <div id="console-input-container" class="hidden border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-2 flex items-center gap-2">
-                    <span id="console-input-prompt" class="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">>>></span>
-                    <input type="text" id="console-input" class="flex-1 bg-transparent font-mono text-xs sm:text-sm focus:outline-none text-slate-800 dark:text-slate-100" placeholder="Eingabe hier eintippen und Enter drücken...">
-                    <button id="btn-console-submit" class="px-3 py-1 bg-indigo-600 text-white rounded text-xs font-medium hover:bg-indigo-700">Senden</button>
-                </div>
             </div>
         </main>
 
-        <!-- Right Sidebar: Variable Inspector (Signature Thonny Feature) -->
+        <!-- Right Sidebar: Variable Inspector & Installed Packages -->
         <aside class="w-64 xl:w-72 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 hidden md:flex flex-col shrink-0">
-            <div class="h-10 border-b border-slate-200 dark:border-slate-700 px-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+            <!-- Variables Section -->
+            <div class="h-10 border-b border-slate-200 dark:border-slate-700 px-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50 shrink-0">
                 <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
                     <i data-lucide="boxes" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
                     <span>Variablen</span>
@@ -295,7 +285,85 @@ Bereit. Drücke <span class="bg-slate-100 dark:bg-slate-800 px-1 rounded">Ausfü
                     </tbody>
                 </table>
             </div>
+
+            <!-- Quick Loaded Packages Indicator -->
+            <div class="border-t border-slate-200 dark:border-slate-700 p-2.5 bg-slate-50/50 dark:bg-slate-900/30 shrink-0">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Aktive Pakete</span>
+                    <button onclick="openPackagesModal()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium">+ Verwalten</button>
+                </div>
+                <div id="active-packages-badges" class="flex flex-wrap gap-1">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-mono text-slate-600 dark:text-slate-300">stdlib</span>
+                </div>
+            </div>
         </aside>
+    </div>
+
+    <!-- Modal: Package Manager (Thonny-style "Pakete verwalten") -->
+    <div id="modal-packages" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2 font-semibold">
+                    <i data-lucide="package" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                    <span>Python-Pakete verwalten (PyPI / micropip)</span>
+                </div>
+                <button onclick="closePackagesModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-4 space-y-4 overflow-y-auto text-sm">
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Gib den Namen eines PyPI-Pakets ein (z. B. <code class="bg-slate-100 dark:bg-slate-900 px-1 rounded">numpy</code>, <code class="bg-slate-100 dark:bg-slate-900 px-1 rounded">pandas</code>, <code class="bg-slate-100 dark:bg-slate-900 px-1 rounded">sympy</code>, <code class="bg-slate-100 dark:bg-slate-900 px-1 rounded">beautifulsoup4</code>). Hinweis: <code>import</code> im Code lädt bekannte Pakete auch automatisch nach!
+                </p>
+
+                <!-- Install input -->
+                <div class="flex gap-2">
+                    <input type="text" id="input-pkg-name" placeholder="Paketname eingeben (z.B. numpy)..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <button id="btn-install-pkg" onclick="installPackageFromInput()" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Installieren</span>
+                    </button>
+                </div>
+
+                <!-- Popular Quick-Install Chips -->
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Beliebte Bibliotheken (1-Klick-Installation)</span>
+                    <div class="flex flex-wrap gap-1.5" id="quick-packages">
+                        <button onclick="installPackage('numpy')" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-xs font-mono flex items-center gap-1 transition">
+                            <span>+ numpy</span>
+                        </button>
+                        <button onclick="installPackage('pandas')" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-xs font-mono flex items-center gap-1 transition">
+                            <span>+ pandas</span>
+                        </button>
+                        <button onclick="installPackage('scipy')" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-xs font-mono flex items-center gap-1 transition">
+                            <span>+ scipy</span>
+                        </button>
+                        <button onclick="installPackage('sympy')" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-xs font-mono flex items-center gap-1 transition">
+                            <span>+ sympy</span>
+                        </button>
+                        <button onclick="installPackage('beautifulsoup4')" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-xs font-mono flex items-center gap-1 transition">
+                            <span>+ beautifulsoup4</span>
+                        </button>
+                        <button onclick="installPackage('requests')" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-xs font-mono flex items-center gap-1 transition">
+                            <span>+ requests</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Installed List -->
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Installierte Pakete in dieser Sitzung</span>
+                    <div id="installed-packages-list" class="bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-2.5 max-h-40 overflow-y-auto font-mono text-xs space-y-1">
+                        <div class="text-slate-400 italic">Noch keine zusätzlichen Pakete installiert.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 flex justify-end shrink-0">
+                <button onclick="closePackagesModal()" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600">Schließen</button>
+            </div>
+        </div>
     </div>
 
     <!-- Modal: GitHub Settings -->
@@ -370,33 +438,34 @@ Bereit. Drücke <span class="bg-slate-100 dark:bg-slate-800 px-1 rounded">Ausfü
 
     <script>
         // --- State Management ---
-        const DEFAULT_CODE = `# Willkommen in der PythonIDE (inspiriert von Thonny)
-# Du kannst lokalen Code schreiben oder Dateien von GitHub (mcgrun/data) laden.
+        const DEFAULT_CODE = `# Willkommen in der PythonIDE (mit Pyodide & Paket-Support!)
+# Externe Bibliotheken wie numpy oder pandas werden beim Import automatisch geladen.
 
-name = "Entwickler"
-version = 1.0
-werte = [10, 20, 30, 40]
+import numpy as np
 
-def begruessung(person):
-    return f"Hallo {person}! Viel Spaß beim Programmieren."
+daten = np.array([10, 20, 30, 40, 50])
+mittelwert = np.mean(daten)
+standardabweichung = np.std(daten)
 
-print(begruessung(name))
-print("Summe der Werte:", sum(werte))
+print("Array:", daten)
+print(f"Mittelwert: {mittelwert}")
+print(f"Standardabweichung: {standardabweichung:.2f}")
 
-# Schau rechts in den Variablen-Inspektor, um alle Werte zu sehen!
+# Tipp: Klicke oben auf "Pakete", um weitere PyPI-Bibliotheken zu installieren!
 `;
 
         const state = {
             activeFile: {
                 name: 'willkommen.py',
-                source: 'local', // 'local' or 'github'
+                source: 'local',
                 path: 'willkommen.py',
                 sha: null,
                 content: DEFAULT_CODE
             },
             isDirty: false,
             localFiles: JSON.parse(localStorage.getItem('pythonide_local_files') || 'null') || {
-                'willkommen.py': DEFAULT_CODE
+                'willkommen.py': DEFAULT_CODE,
+                'hilfsfunktionen.py': 'def quadrat(x):\n    return x * x\n'
             },
             github: {
                 repo: localStorage.getItem('pythonide_gh_repo') || 'mcgrun/data',
@@ -405,8 +474,9 @@ print("Summe der Werte:", sum(werte))
                 currentPath: ''
             },
             theme: localStorage.getItem('pythonide_theme') || 'light',
-            isRunning: false,
-            inputResolve: null
+            pyodide: null,
+            pyodideReady: false,
+            installedPackages: new Set()
         };
 
         // --- Initialize UI & CodeMirror ---
@@ -439,7 +509,6 @@ print("Summe der Werte:", sum(werte))
 
         editor.setValue(state.activeFile.content);
 
-        // Track changes & cursor
         editor.on('change', () => {
             if (!state.isDirty) {
                 state.isDirty = true;
@@ -452,7 +521,6 @@ print("Summe der Werte:", sum(werte))
             document.getElementById('cursor-pos').textContent = `Zeile ${pos.line + 1}, Sp ${pos.ch + 1}`;
         });
 
-        // Apply initial theme
         if (state.theme === 'dark') {
             document.documentElement.classList.add('dark');
         }
@@ -496,128 +564,213 @@ print("Summe der Werte:", sum(werte))
             consoleOut.innerHTML = '';
         });
 
-        // --- Python Execution Engine (Skulpt) ---
-        function builtinRead(x) {
-            if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
-                throw "File not found: '" + x + "'";
+        // --- Initialize Pyodide Runtime ---
+        async function initPyodideRuntime() {
+            try {
+                state.pyodide = await loadPyodide({
+                    stdout: (text) => appendConsole(text + '\n'),
+                    stderr: (text) => appendConsole(text + '\n', true)
+                });
+                
+                // Load micropip for PyPI package installations
+                await state.pyodide.loadPackage("micropip");
+                
+                // Configure browser prompt() for Python input()
+                state.pyodide.runPython(`
+                    import builtins
+                    import js
+                    def _browser_input(prompt=""):
+                        res = js.prompt(str(prompt))
+                        if res is None:
+                            raise KeyboardInterrupt("Eingabe abgebrochen")
+                        print(f"{prompt}{res}")
+                        return res
+                    builtins.input = _browser_input
+                `);
+
+                state.pyodideReady = true;
+                
+                // Update UI Ready State
+                const runBtn = document.getElementById('btn-run');
+                runBtn.disabled = false;
+                document.getElementById('run-icon-loading').classList.add('hidden');
+                document.getElementById('run-icon-play').classList.remove('hidden');
+                document.getElementById('run-btn-text').textContent = 'Ausführen';
+
+                const statusEl = document.getElementById('pyodide-status');
+                statusEl.className = 'hidden sm:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400';
+                statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Python 3.12 Bereit`;
+
+                appendConsole('Bereit. Drücke Ausführen (oder F5), um deinen Code zu starten.\n------------------------------------------------------------\n', false, true);
+            } catch (err) {
+                appendConsole('Fehler beim Laden von Pyodide: ' + err.message + '\n', true);
             }
-            return Sk.builtinFiles["files"][x];
         }
 
-        function handlePythonInput(promptText) {
-            return new Promise((resolve) => {
-                const container = document.getElementById('console-input-container');
-                const promptEl = document.getElementById('console-input-prompt');
-                const inputEl = document.getElementById('console-input');
-                
-                promptEl.textContent = promptText || '>>>';
-                container.classList.remove('hidden');
-                inputEl.value = '';
-                inputEl.focus();
-                
-                appendConsole(promptText);
-                state.inputResolve = resolve;
-            });
+        // --- Sync Local Files to Pyodide Virtual Filesystem ---
+        // Allows importing local modules like `import hilfsfunktionen`
+        function syncFilesToVirtualFS() {
+            if (!state.pyodideReady) return;
+            for (const [filename, content] of Object.entries(state.localFiles)) {
+                state.pyodide.FS.writeFile(filename, content);
+            }
+            // Also write currently active file if it's from GitHub
+            if (state.activeFile.source === 'github') {
+                state.pyodide.FS.writeFile(state.activeFile.name, editor.getValue());
+            }
         }
 
-        function submitConsoleInput() {
-            if (!state.inputResolve) return;
-            const inputEl = document.getElementById('console-input');
-            const val = inputEl.value;
-            document.getElementById('console-input-container').classList.add('hidden');
-            appendConsole(val + '\n');
-            const resolve = state.inputResolve;
-            state.inputResolve = null;
-            resolve(val);
-        }
-
-        document.getElementById('btn-console-submit').addEventListener('click', submitConsoleInput);
-        document.getElementById('console-input').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') submitConsoleInput();
-        });
-
-        function updateVariableInspector(globals) {
-            const tbody = document.getElementById('variables-table-body');
-            tbody.innerHTML = '';
-
-            if (!globals) return;
-
-            const keys = Object.keys(globals).filter(k => !k.startsWith('__') && !k.startsWith('$'));
-            if (keys.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-slate-400 font-sans italic">Keine globalen Variablen definiert.</td></tr>`;
+        // --- Package Management (micropip & loadPackagesFromImports) ---
+        function updatePackagesUI() {
+            const listEl = document.getElementById('installed-packages-list');
+            const badgesEl = document.getElementById('active-packages-badges');
+            
+            if (state.installedPackages.size === 0) {
+                listEl.innerHTML = '<div class="text-slate-400 italic">Noch keine zusätzlichen Pakete installiert.</div>';
+                badgesEl.innerHTML = '<span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-mono text-slate-600 dark:text-slate-300">stdlib</span>';
                 return;
             }
 
-            keys.forEach(key => {
-                const val = globals[key];
-                // Skip functions and modules to keep it clean like Thonny's beginner view
-                if (val && (val.tp$name === 'function' || val.tp$name === 'module')) return;
-                
-                let displayVal = '';
-                try {
-                    displayVal = Sk.ffi.remapToJs(val);
-                    if (typeof displayVal === 'string') displayVal = `'${displayVal}'`;
-                    else displayVal = JSON.stringify(displayVal);
-                } catch (e) {
-                    displayVal = String(val);
-                }
+            listEl.innerHTML = '';
+            badgesEl.innerHTML = '';
+            
+            state.installedPackages.forEach(pkg => {
+                // Modal list item
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between py-1 px-2 rounded bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700';
+                row.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ ${pkg}</span><span class="text-[10px] text-slate-400">geladen</span>`;
+                listEl.appendChild(row);
 
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition';
-                tr.innerHTML = `
-                    <td class="py-1.5 px-2.5 font-semibold text-indigo-600 dark:text-indigo-400 align-top break-all">${key}</td>
-                    <td class="py-1.5 px-2.5 text-slate-700 dark:text-slate-300 align-top break-all">${displayVal}</td>
-                `;
-                tbody.appendChild(tr);
+                // Sidebar badge
+                const badge = document.createElement('span');
+                badge.className = 'px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/40 text-[10px] font-mono text-indigo-700 dark:text-indigo-300';
+                badge.textContent = pkg;
+                badgesEl.appendChild(badge);
             });
         }
 
+        async function installPackage(pkgName) {
+            if (!state.pyodideReady) {
+                showToast('Bitte warte, bis Python geladen ist.', 'warning');
+                return;
+            }
+            const cleanName = pkgName.trim();
+            if (!cleanName) return;
+
+            showToast(`Installiere ${cleanName}...`, 'info');
+            appendConsole(`>>> Installiere Paket '${cleanName}' über micropip...\n`, false, true);
+
+            try {
+                const micropip = state.pyodide.pyimport("micropip");
+                await micropip.install(cleanName);
+                state.installedPackages.add(cleanName);
+                updatePackagesUI();
+                showToast(`${cleanName} erfolgreich installiert!`, 'success');
+                appendConsole(`>>> Paket '${cleanName}' ist jetzt verfügbar.\n`, false, true);
+            } catch (err) {
+                showToast(`Installation von ${cleanName} fehlgeschlagen`, 'error');
+                appendConsole(`Fehler bei Paketinstallation (${cleanName}): ${err.message}\n`, true);
+            }
+        }
+
+        function installPackageFromInput() {
+            const input = document.getElementById('input-pkg-name');
+            const name = input.value;
+            if (name) {
+                installPackage(name);
+                input.value = '';
+            }
+        }
+
+        document.getElementById('input-pkg-name').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') installPackageFromInput();
+        });
+
+        // --- Variable Inspector (Pyodide Globals) ---
+        function updateVariableInspector() {
+            const tbody = document.getElementById('variables-table-body');
+            tbody.innerHTML = '';
+
+            try {
+                // Extract user-defined variables using Python introspection
+                const varsJson = state.pyodide.runPython(`
+                    import json, types
+                    _res = []
+                    for _k, _v in list(globals().items()):
+                        if _k.startswith('_') or isinstance(_v, (types.ModuleType, types.FunctionType, type)):
+                            continue
+                        try:
+                            _repr = repr(_v)
+                            if len(_repr) > 120:
+                                _repr = _repr[:117] + "..."
+                            _res.append({"name": _k, "val": _repr})
+                        except Exception:
+                            pass
+                    json.dumps(_res)
+                `);
+                
+                const vars = JSON.parse(varsJson);
+                if (vars.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-slate-400 font-sans italic">Keine globalen Variablen definiert.</td></tr>`;
+                    return;
+                }
+
+                vars.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition';
+                    tr.innerHTML = `
+                        <td class="py-1.5 px-2.5 font-semibold text-indigo-600 dark:text-indigo-400 align-top break-all">${item.name}</td>
+                        <td class="py-1.5 px-2.5 text-slate-700 dark:text-slate-300 align-top break-all">${item.val}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                console.error("Inspector error:", e);
+            }
+        }
+
+        // --- Execute Python Code ---
         async function runPythonCode() {
+            if (!state.pyodideReady) return;
+            
             const code = editor.getValue();
             consoleOut.innerHTML = '';
             appendConsole(`>>> Ausführen: ${state.activeFile.name}\n`, false, true);
-            
-            state.isRunning = true;
-            document.getElementById('btn-run').disabled = true;
-            document.getElementById('btn-stop').disabled = false;
 
-            Sk.configure({
-                output: (text) => appendConsole(text),
-                read: builtinRead,
-                inputfun: handlePythonInput,
-                inputfunTakesPrompt: true,
-                __future__: Sk.python3
-            });
+            const runBtn = document.getElementById('btn-run');
+            runBtn.disabled = true;
 
             try {
-                const myPromise = Sk.misceval.asyncToPromise(() => {
-                    return Sk.importMainWithBody("<stdin>", false, code, true);
+                // 1. Sync local files to virtual FS so local imports work
+                syncFilesToVirtualFS();
+
+                // 2. Automatically detect & load Pyodide packages referenced in `import ...`
+                await state.pyodide.loadPackagesFromImports(code, {
+                    messageCallback: (msg) => {
+                        appendConsole(`[Paket-Loader] ${msg}\n`, false, true);
+                        // Track loaded package names roughly
+                        const match = msg.match(/Loading\s+([a-zA-Z0-9_-]+)/i);
+                        if (match && match[1]) {
+                            state.installedPackages.add(match[1]);
+                            updatePackagesUI();
+                        }
+                    }
                 });
-                const mod = await myPromise;
-                updateVariableInspector(mod.$d);
+
+                // 3. Run the Python script asynchronously
+                await state.pyodide.runPythonAsync(code);
+                
+                // 4. Update Thonny-style Variable Inspector
+                updateVariableInspector();
                 appendConsole(`\n>>> Fertig.`, false, true);
             } catch (err) {
                 appendConsole('\n' + err.toString() + '\n', true);
             } finally {
-                state.isRunning = false;
-                document.getElementById('btn-run').disabled = false;
-                document.getElementById('btn-stop').disabled = true;
-                document.getElementById('console-input-container').classList.add('hidden');
+                runBtn.disabled = false;
             }
         }
 
         document.getElementById('btn-run').addEventListener('click', runPythonCode);
-        document.getElementById('btn-stop').addEventListener('click', () => {
-            if (state.inputResolve) {
-                document.getElementById('console-input-container').classList.add('hidden');
-                state.inputResolve('');
-                state.inputResolve = null;
-            }
-            appendConsole('\n>>> Ausführung abgebrochen.\n', true);
-            state.isRunning = false;
-            document.getElementById('btn-run').disabled = false;
-            document.getElementById('btn-stop').disabled = true;
-        });
 
         // --- Active File UI Update ---
         function setActiveFile(name, source, path, content, sha = null) {
@@ -637,7 +790,6 @@ print("Summe der Werte:", sum(werte))
                 dot.title = 'Lokale Datei';
             }
             
-            // Close sidebar on mobile after selecting a file
             if (window.innerWidth < 1024) {
                 document.getElementById('sidebar').classList.add('-translate-x-full');
             }
@@ -726,7 +878,7 @@ print("Summe der Werte:", sum(werte))
             URL.revokeObjectURL(url);
         }
 
-        // --- Save Handler (Local vs GitHub) ---
+        // --- Save Handler ---
         function handleSave() {
             const content = editor.getValue();
             if (state.activeFile.source === 'local') {
@@ -770,7 +922,6 @@ print("Summe der Werte:", sum(werte))
             list.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Lade...</div>`;
             lucide.createIcons();
 
-            // Update Breadcrumbs
             const bc = document.getElementById('gh-breadcrumbs');
             bc.innerHTML = `<button class="hover:text-indigo-600 font-semibold" onclick="loadGithubContents('')">/</button>`;
             if (path) {
@@ -797,7 +948,6 @@ print("Summe der Werte:", sum(werte))
                 list.innerHTML = '';
                 const items = Array.isArray(data) ? data : [data];
                 
-                // Sort folders first, then files
                 items.sort((a, b) => {
                     if (a.type === b.type) return a.name.localeCompare(b.name);
                     return a.type === 'dir' ? -1 : 1;
@@ -835,7 +985,6 @@ print("Summe der Werte:", sum(werte))
                 if (!res.ok) throw new Error(`Fehler (${res.status})`);
                 const data = await res.json();
                 
-                // Decode Base64 safely with UTF-8 support
                 const binString = atob(data.content.replace(/\s/g, ''));
                 const bytes = Uint8Array.from(binString, (m) => m.codePointAt(0));
                 const decoded = new TextDecoder().decode(bytes);
@@ -851,7 +1000,6 @@ print("Summe der Werte:", sum(werte))
             const msg = document.getElementById('input-commit-msg').value || 'Update über PythonIDE';
             const content = editor.getValue();
             
-            // Encode UTF-8 string to Base64
             const utf8Bytes = new TextEncoder().encode(content);
             let binString = '';
             utf8Bytes.forEach(b => binString += String.fromCharCode(b));
@@ -893,6 +1041,16 @@ print("Summe der Werte:", sum(werte))
         document.getElementById('btn-gh-refresh').addEventListener('click', () => loadGithubContents(state.github.currentPath));
 
         // --- Modals ---
+        function openPackagesModal() {
+            document.getElementById('modal-packages').classList.remove('hidden');
+            document.getElementById('modal-packages').classList.add('flex');
+        }
+        function closePackagesModal() {
+            document.getElementById('modal-packages').classList.add('hidden');
+            document.getElementById('modal-packages').classList.remove('flex');
+        }
+        document.getElementById('btn-packages').addEventListener('click', openPackagesModal);
+
         function openGithubModal() {
             document.getElementById('input-gh-repo').value = state.github.repo;
             document.getElementById('input-gh-branch').value = state.github.branch;
@@ -963,6 +1121,7 @@ print("Summe der Werte:", sum(werte))
         updateGithubTokenUI();
         renderLocalFiles();
         loadGithubContents('');
+        initPyodideRuntime();
     </script>
 </body>
 </html>
