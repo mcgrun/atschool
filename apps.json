@@ -1,0 +1,31 @@
+{
+  "categories": [
+    "Planung & Notizen",
+    "Mathe, Code & Daten",
+    "Server",
+    "Outdoor & Unterwegs"
+  ],
+  "apps": [
+    { "category": "Planung & Notizen",   "label": "UPlan",           "icon": "📅", "href": "uplan.html",                   "color": "#facc15" },
+    { "category": "Planung & Notizen",   "label": "Workspace",       "icon": "🗂️", "href": "workspace.html",               "color": "#818cf8" },
+    { "category": "Planung & Notizen",   "label": "Notizen",         "icon": "🗒️", "href": "notizen.html",                 "color": "#fde047" },
+    { "category": "Planung & Notizen",   "label": "Markdown-Editor", "icon": "📝", "href": "markdown.html",                "color": "#c084fc" },
+    { "category": "Planung & Notizen",   "label": "MindMap",         "icon": "🧠", "href": "hybrid_mindmap_editor-4.html", "color": "#fb923c" },
+    { "category": "Planung & Notizen",   "label": "Pinnwand",        "icon": "📌", "href": "pinnwand.html",                "color": "#a3e635" },
+    { "category": "Planung & Notizen",   "label": "Tagebuch",        "icon": "📔", "href": "tagebuch.html",                "color": "#f472b6" },
+    { "category": "Planung & Notizen",   "label": "BucketList",      "icon": "🎯", "href": "blist.html",                   "color": "#4ade80" },
+
+    { "category": "Mathe, Code & Daten", "label": "Newton Web",      "icon": "🧮", "href": "newton.html",                  "color": "#34d399" },
+    { "category": "Mathe, Code & Daten", "label": "Derive",          "icon": "∫",  "href": "derive.html",                  "color": "#a78bfa" },
+    { "category": "Mathe, Code & Daten", "label": "Python",          "icon": "🐍", "href": "python.html",                  "color": "#60a5fa" },
+    { "category": "Mathe, Code & Daten", "label": "Calc",            "icon": "📊", "href": "web-calc.html",                "color": "#fb7185" },
+    { "category": "Mathe, Code & Daten", "label": "DataSheet",       "icon": "📋", "href": "datasheet.html",               "color": "#2dd4bf" },
+    { "category": "Mathe, Code & Daten", "label": "Datei.Manager",   "icon": "📁", "href": "github_data_manager.html",     "color": "#22d3ee" },
+
+    { "category": "Server",              "label": "Server",          "icon": "🖥️", "href": "https://app.termax.app",       "color": "#38bdf8", "external": true },
+
+    { "category": "Outdoor & Unterwegs", "label": "Fahrradkarte",    "icon": "🗺️", "href": "map.html",                     "color": "#38bdf8" },
+    { "category": "Outdoor & Unterwegs", "label": "Wetter & Radar",  "icon": "🌦️", "href": "wetter.html",                  "color": "#fbbf24" },
+    { "category": "Outdoor & Unterwegs", "label": "CamperLog",       "icon": "🚐", "href": "camperlog.html",               "color": "#f59e0b" }
+  ]
+}
