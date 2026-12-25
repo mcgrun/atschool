@@ -138,6 +138,8 @@
             <button type="button" data-action="export-json" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt speichern (.dfw.json)</span></button>
             <button type="button" data-action="import-json" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt öffnen…</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <button type="button" data-action="reset-storage" class="w-full text-left px-3 py-2 hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 flex justify-between"><span>Speicher zurücksetzen</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="open-settings" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Einstellungen…</span><span class="text-slate-400">⚙</span></button>
           </div>
         </div>
@@ -3319,12 +3321,73 @@
   /* ============================================================================
    * MODUL 11: INTERAKTIVES 2D-GRAFIKFENSTER (Canvas mit Pan, Zoom & Trace)
    * ============================================================================ */
+  const STORAGE_KEY = 'derivejs-state-v1';
+
+  function serializeAST(node) {
+    if (!node) return null;
+    switch (node.type) {
+      case 'num':
+        return { type: 'num', n: node.val.n.toString(), d: node.val.d.toString() };
+      case 'float':
+        return { type: 'float', val: Number.isFinite(node.val) ? node.val : String(node.val) };
+      case 'sym':
+        return { type: 'sym', name: node.name };
+      case 'str':
+        return { type: 'str', val: node.val };
+      case 'add':
+      case 'mul':
+        return { type: node.type, args: node.args.map(serializeAST) };
+      case 'pow':
+        return { type: 'pow', base: serializeAST(node.base), exp: serializeAST(node.exp) };
+      case 'fn':
+        return { type: 'fn', name: node.name, args: node.args.map(serializeAST) };
+      case 'eq':
+        return { type: 'eq', op: node.op, left: serializeAST(node.left), right: serializeAST(node.right) };
+      case 'vec':
+        return { type: 'vec', items: node.items.map(serializeAST) };
+      case 'def':
+        return { type: 'def', target: serializeAST(node.target), value: serializeAST(node.value) };
+      default:
+        return null;
+    }
+  }
+
+  function deserializeAST(data) {
+    if (!data || typeof data !== 'object') return null;
+    switch (data.type) {
+      case 'num':
+        return AST.num(new Rational(BigInt(data.n), BigInt(data.d)));
+      case 'float':
+        return AST.float(Number(data.val));
+      case 'sym':
+        return AST.sym(data.name);
+      case 'str':
+        return AST.str(data.val);
+      case 'add':
+      case 'mul':
+        return { type: data.type, args: (data.args || []).map(deserializeAST) };
+      case 'pow':
+        return AST.pow(deserializeAST(data.base), deserializeAST(data.exp));
+      case 'fn':
+        return AST.fn(data.name, (data.args || []).map(deserializeAST));
+      case 'eq':
+        return AST.eq(data.op, deserializeAST(data.left), deserializeAST(data.right));
+      case 'vec':
+        return AST.vec((data.items || []).map(deserializeAST));
+      case 'def':
+        return AST.def(deserializeAST(data.target), deserializeAST(data.value));
+      default:
+        return null;
+    }
+  }
+
   class Plotter2D {
-    constructor(canvas, hudEl, legendEl) {
+    constructor(canvas, hudEl, legendEl, onChange = null) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.hudEl = hudEl;
       this.legendEl = legendEl;
+      this.onChange = onChange;
       this.curves = []; // { id, exprStr, ast, fn, isParam, fx, fy, color, visible }
       this.palette = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#db2777'];
       this.centerX = 0;
@@ -3336,6 +3399,48 @@
       this.mousePos = null;
       this.pinchDist = null;
       this.bindEvents();
+    }
+
+    notifyChange() {
+      if (this.onChange) this.onChange();
+    }
+
+    getState() {
+      return {
+        centerX: this.centerX,
+        centerY: this.centerY,
+        scale: this.scale,
+        curves: this.curves.map(c => ({
+          id: c.id,
+          exprStr: c.exprStr,
+          ast: serializeAST(c.ast),
+          color: c.color,
+          visible: c.visible
+        }))
+      };
+    }
+
+    restoreState(state) {
+      if (!state) return;
+      if (Number.isFinite(state.centerX)) this.centerX = state.centerX;
+      if (Number.isFinite(state.centerY)) this.centerY = state.centerY;
+      if (Number.isFinite(state.scale)) this.scale = state.scale;
+      this.curves = [];
+      if (Array.isArray(state.curves)) {
+        state.curves.forEach(c => {
+          const ast = deserializeAST(c.ast);
+          if (ast) {
+            this.addCurve(c.exprStr, ast, {
+              id: c.id,
+              color: c.color,
+              visible: c.visible !== false,
+              silent: true
+            });
+          }
+        });
+      }
+      this.renderLegend();
+      this.draw();
     }
 
     resize() {
@@ -3350,22 +3455,24 @@
       this.draw();
     }
 
-    addCurve(exprStr, ast) {
-      const color = this.palette[this.curves.length % this.palette.length];
+    addCurve(exprStr, ast, options = {}) {
+      const color = options.color || this.palette[this.curves.length % this.palette.length];
+      const id = options.id ?? (Date.now() + Math.random());
+      const visible = options.visible !== false;
       let curve;
       // Parametrische Kurve [x(t), y(t)]
       if (ast.type === 'vec' && ast.items.length === 2) {
         const vars = [...AST.getFreeVars(ast)];
         const tVar = vars.includes('t') ? 't' : (vars[0] || 't');
         curve = {
-          id: Date.now() + Math.random(),
+          id,
           exprStr,
           ast,
           isParam: true,
           fx: compileNumericFn(ast.items[0], [tVar]),
           fy: compileNumericFn(ast.items[1], [tVar]),
           color,
-          visible: true
+          visible
         };
       } else {
         // y = f(x) oder f(x)
@@ -3376,31 +3483,34 @@
           else plotAst = AST.sub(ast.left, ast.right);
         }
         curve = {
-          id: Date.now() + Math.random(),
+          id,
           exprStr,
           ast: plotAst,
           isParam: false,
           fn: compileNumericFn(plotAst, ['x']),
           color,
-          visible: true
+          visible
         };
       }
       this.curves.push(curve);
       this.renderLegend();
       this.draw();
+      if (!options.silent) this.notifyChange();
     }
 
-    clear() {
+    clear(silent = false) {
       this.curves = [];
       this.renderLegend();
       this.draw();
+      if (!silent) this.notifyChange();
     }
 
-    reset() {
+    reset(silent = false) {
       this.centerX = 0;
       this.centerY = 0;
       this.scale = 55;
       this.draw();
+      if (!silent) this.notifyChange();
     }
 
     zoom(factor, pivotX = this.width / 2, pivotY = this.height / 2) {
@@ -3410,6 +3520,7 @@
       this.centerX = wxBefore - (pivotX - this.width / 2) / this.scale;
       this.centerY = wyBefore + (pivotY - this.height / 2) / this.scale;
       this.draw();
+      this.notifyChange();
     }
 
     worldToScreenX(wx) { return this.width / 2 + (wx - this.centerX) * this.scale; }
@@ -3445,7 +3556,12 @@
           this.draw();
         }
       });
-      window.addEventListener('mouseup', () => { this.isDragging = false; });
+      window.addEventListener('mouseup', () => {
+        if (this.isDragging) {
+          this.isDragging = false;
+          this.notifyChange();
+        }
+      });
       this.canvas.addEventListener('mouseleave', () => {
         this.mousePos = null;
         this.draw();
@@ -3494,6 +3610,7 @@
         }
       }, { passive: false });
       this.canvas.addEventListener('touchend', () => {
+        if (this.isDragging || this.pinchDist) this.notifyChange();
         this.isDragging = false;
         this.pinchDist = null;
       });
@@ -3514,11 +3631,13 @@
           c.visible = !c.visible;
           this.renderLegend();
           this.draw();
+          this.notifyChange();
         });
         removeBtn.addEventListener('click', () => {
           this.curves = this.curves.filter(item => item.id !== c.id);
           this.renderLegend();
           this.draw();
+          this.notifyChange();
         });
         this.legendEl.appendChild(row);
       });
@@ -3704,9 +3823,10 @@
    * MODUL 12: INTERAKTIVES 3D-GRAFIKFENSTER (Three.js z = f(x, y))
    * ============================================================================ */
   class Plotter3D {
-    constructor(mountEl, hudEl) {
+    constructor(mountEl, hudEl, onChange = null) {
       this.mountEl = mountEl;
       this.hudEl = hudEl;
+      this.onChange = onChange;
       this.scene = null;
       this.camera = null;
       this.renderer = null;
@@ -3726,6 +3846,57 @@
       this.lastX = 0;
       this.lastY = 0;
       this.initialized = false;
+    }
+
+    notifyChange() {
+      if (this.onChange) this.onChange();
+    }
+
+    getState() {
+      return {
+        currentExprStr: this.currentExprStr,
+        currentAst: serializeAST(this.currentAst),
+        range: this.range,
+        segments: this.segments,
+        showWireframe: this.showWireframe,
+        theta: this.theta,
+        phi: this.phi,
+        radius: this.radius
+      };
+    }
+
+    restoreState(state) {
+      if (!state) return;
+      if (typeof state.currentExprStr === 'string') this.currentExprStr = state.currentExprStr;
+      if (state.currentAst) this.currentAst = deserializeAST(state.currentAst);
+      if (Number.isFinite(state.range)) this.range = state.range;
+      if (Number.isFinite(state.segments)) this.segments = state.segments;
+      if (typeof state.showWireframe === 'boolean') this.showWireframe = state.showWireframe;
+      if (Number.isFinite(state.theta)) this.theta = state.theta;
+      if (Number.isFinite(state.phi)) this.phi = state.phi;
+      if (Number.isFinite(state.radius)) this.radius = state.radius;
+      if (this.initialized) this.updateCameraPosition();
+    }
+
+    resetAll() {
+      this.showWireframe = true;
+      this.currentAst = null;
+      this.currentExprStr = 'SIN(SQRT(x^2 + y^2)) / SQRT(x^2 + y^2 + 0.1)';
+      this.range = 5;
+      this.segments = 48;
+      if (this.surfaceMesh && this.scene) {
+        this.scene.remove(this.surfaceMesh);
+        this.surfaceMesh.geometry.dispose();
+        this.surfaceMesh.material.dispose();
+        this.surfaceMesh = null;
+      }
+      if (this.wireMesh && this.scene) {
+        this.scene.remove(this.wireMesh);
+        this.wireMesh.geometry.dispose();
+        this.wireMesh.material.dispose();
+        this.wireMesh = null;
+      }
+      this.resetCamera(true);
     }
 
     init() {
@@ -3782,11 +3953,17 @@
         this.lastY = e.clientY;
         this.updateCameraPosition();
       });
-      window.addEventListener('mouseup', () => { this.isDragging = false; });
+      window.addEventListener('mouseup', () => {
+        if (this.isDragging) {
+          this.isDragging = false;
+          this.notifyChange();
+        }
+      });
       dom.addEventListener('wheel', (e) => {
         e.preventDefault();
         this.radius = Math.max(4, Math.min(45, this.radius * (e.deltaY > 0 ? 1.1 : 0.9)));
         this.updateCameraPosition();
+        this.notifyChange();
       }, { passive: false });
 
       // Touch-Unterstützung
@@ -3809,7 +3986,12 @@
           this.updateCameraPosition();
         }
       }, { passive: false });
-      dom.addEventListener('touchend', () => { this.isDragging = false; });
+      dom.addEventListener('touchend', () => {
+        if (this.isDragging) {
+          this.isDragging = false;
+          this.notifyChange();
+        }
+      });
     }
 
     updateCameraPosition() {
@@ -3822,16 +4004,18 @@
       this.camera.lookAt(0, 0, 0);
     }
 
-    resetCamera() {
+    resetCamera(silent = false) {
       this.theta = Math.PI / 4;
       this.phi = Math.PI / 3;
       this.radius = 16;
       this.updateCameraPosition();
+      if (!silent) this.notifyChange();
     }
 
     toggleWireframe() {
       this.showWireframe = !this.showWireframe;
       if (this.wireMesh) this.wireMesh.visible = this.showWireframe;
+      this.notifyChange();
     }
 
     resize() {
@@ -3845,7 +4029,7 @@
       this.renderer.setSize(w, h);
     }
 
-    setSurface(exprStr, ast, range = this.range, segments = this.segments) {
+    setSurface(exprStr, ast, range = this.range, segments = this.segments, silent = false) {
       if (!this.initialized) this.init();
       this.currentExprStr = exprStr;
       this.currentAst = ast;
@@ -3944,6 +4128,7 @@
       this.scene.add(this.wireMesh);
 
       this.hudEl.textContent = `z = ${exprStr} · Bereich: [-${R}, ${R}]² · Ziehen zum Drehen · Scrollen zum Zoomen`;
+      if (!silent) this.notifyChange();
     }
 
     renderFrame() {
@@ -4034,21 +4219,35 @@
       this.defsBarEl = document.getElementById('defs-bar');
       this.defsListEl = document.getElementById('defs-list');
 
+      this.storageKey = STORAGE_KEY;
+      this.isRestoring = false;
+      this._saveTimer = null;
+
       // Grafik-Module
       this.plotter2D = new Plotter2D(
         document.getElementById('canvas-2d'),
         document.getElementById('hud-2d'),
-        document.getElementById('legend-2d')
+        document.getElementById('legend-2d'),
+        () => this.scheduleSave()
       );
       this.plotter3D = new Plotter3D(
         document.getElementById('three-mount'),
-        document.getElementById('hud-3d')
+        document.getElementById('hud-3d'),
+        () => this.scheduleSave()
       );
 
+      this.isRestoring = true;
       this.initTheme();
       this.bindUI();
-      this.setViewMode(this.viewMode);
-      this.loadDemoWorksheet();
+      const restored = this.loadState();
+      if (!restored) {
+        this.setViewMode(this.viewMode);
+        this.loadDemoWorksheet();
+      }
+      this.isRestoring = false;
+      this.saveState();
+
+      window.addEventListener('beforeunload', () => this.saveState());
     }
 
     initTheme() {
@@ -4288,6 +4487,7 @@
           this.plotter3D.resize();
         });
       }
+      this.saveState();
     }
 
     setGraphicsTab(tab) {
@@ -4317,11 +4517,22 @@
           this.plotter2D.resize();
         } else {
           this.plotter3D.resize();
-          if (!this.plotter3D.currentAst) {
-            this.plot3DFromString(this.plotter3D.currentExprStr, false);
+          if (!this.plotter3D.surfaceMesh) {
+            if (this.plotter3D.currentAst) {
+              this.plotter3D.setSurface(
+                this.plotter3D.currentExprStr,
+                this.plotter3D.currentAst,
+                this.plotter3D.range,
+                this.plotter3D.segments,
+                true
+              );
+            } else {
+              this.plot3DFromString(this.plotter3D.currentExprStr, false);
+            }
           }
         }
       });
+      this.saveState();
     }
 
     getSelectedExprLine() {
@@ -4343,6 +4554,7 @@
         el.classList.toggle('bg-derive-50/70', isSel);
         el.classList.toggle('dark:bg-derive-900/20', isSel);
       });
+      this.saveState();
     }
 
     addLine(entry) {
@@ -4355,6 +4567,7 @@
       this.lines.push(line);
       this.nextBadgeEl.textContent = `#${this.nextNum}`;
       this.renderWorksheet();
+      this.saveState();
       requestAnimationFrame(() => {
         this.worksheetEl.scrollTop = this.worksheetEl.scrollHeight;
       });
@@ -4368,6 +4581,7 @@
         this.selectedId = last ? last.id : null;
       }
       this.renderWorksheet();
+      this.saveState();
     }
 
     updateDefsBar() {
@@ -4393,6 +4607,7 @@
           if (item.kind === 'var') this.env.vars.delete(item.key);
           else this.env.funcs.delete(item.key);
           this.updateDefsBar();
+          this.saveState();
           showToast(`Definition "${item.key}" gelöscht`, 'info');
         });
         this.defsListEl.appendChild(chip);
@@ -4537,6 +4752,7 @@
           inputLine.opTag = 'Definition';
           this.updateDefsBar();
           this.renderWorksheet();
+          this.saveState();
           showToast('Definition gespeichert', 'success');
           return;
         }
@@ -4642,7 +4858,11 @@
           this.selectedId = null;
           this.nextBadgeEl.textContent = '#1';
           this.renderWorksheet();
+          this.saveState();
           showToast('Neues Arbeitsblatt erstellt', 'info');
+          break;
+        case 'reset-storage':
+          this.resetStorage();
           break;
         case 'load-demo':
           this.loadDemoWorksheet();
@@ -4660,6 +4880,7 @@
           this.env.vars.clear();
           this.env.funcs.clear();
           this.updateDefsBar();
+          this.saveState();
           showToast('Alle Variablen- und Funktionsdefinitionen gelöscht', 'info');
           break;
 
@@ -5039,6 +5260,7 @@
             this.env.settings.precision = Math.min(15, Math.max(2, parseInt(el.querySelector('#s-prec').value, 10) || 10));
             this.env.settings.singleCharVars = el.querySelector('#s-single').checked;
             this.updateStatusBar();
+            this.saveState();
             showToast('Einstellungen übernommen', 'success');
           }
         }
@@ -5063,6 +5285,148 @@
           </div>
         </div>
       `, [{ label: 'Schließen', primary: true }]);
+    }
+
+    /* ==================== LOCALSTORAGE PERSISTENZ ==================== */
+    scheduleSave(delay = 250) {
+      if (this.isRestoring) return;
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.saveState(), delay);
+    }
+
+    saveState() {
+      if (this.isRestoring) return;
+      clearTimeout(this._saveTimer);
+      try {
+        const payload = {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          nextNum: this.nextNum,
+          selectedId: this.selectedId,
+          viewMode: this.viewMode,
+          graphicsTab: this.graphicsTab,
+          history: this.history.slice(-100),
+          settings: { ...this.env.settings },
+          vars: [...this.env.vars.entries()].map(([k, v]) => [k, serializeAST(v)]),
+          funcs: [...this.env.funcs.entries()].map(([k, d]) => [k, d.params, serializeAST(d.body)]),
+          lines: this.lines.map(l => ({
+            id: l.id,
+            num: l.num,
+            type: l.type,
+            raw: l.raw,
+            ast: l.type === 'expr' ? serializeAST(l.ast) : undefined,
+            opTag: l.opTag,
+            text: l.text,
+            message: l.message
+          })),
+          plot2D: this.plotter2D.getState(),
+          plot3D: this.plotter3D.getState()
+        };
+        localStorage.setItem(this.storageKey, JSON.stringify(payload));
+      } catch (err) {
+        console.warn('Speichern im localStorage fehlgeschlagen:', err);
+      }
+    }
+
+    loadState() {
+      try {
+        const raw = localStorage.getItem(this.storageKey);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return false;
+
+        this.lines = [];
+        this.env.vars.clear();
+        this.env.funcs.clear();
+
+        if (data.settings) Object.assign(this.env.settings, data.settings);
+        if (Array.isArray(data.history)) this.history = data.history;
+
+        if (Array.isArray(data.vars)) {
+          data.vars.forEach(([k, v]) => {
+            const ast = deserializeAST(v);
+            if (ast) this.env.vars.set(k, ast);
+          });
+        }
+
+        if (Array.isArray(data.funcs)) {
+          data.funcs.forEach(([k, params, body]) => {
+            const ast = deserializeAST(body);
+            if (ast) this.env.funcs.set(k, { params, body: ast });
+          });
+        }
+
+        let maxNum = 0;
+        if (Array.isArray(data.lines)) {
+          data.lines.forEach(item => {
+            if (item.type === 'expr') {
+              const ast = deserializeAST(item.ast);
+              if (!ast) return;
+              const num = Number.isInteger(item.num) ? item.num : (++maxNum);
+              if (num > maxNum) maxNum = num;
+              this.lines.push({
+                id: item.id ?? (Date.now() + Math.floor(Math.random() * 100000)),
+                num,
+                type: 'expr',
+                raw: item.raw || toDeriveString(ast),
+                ast,
+                opTag: item.opTag || ''
+              });
+            } else if (item.type === 'text') {
+              this.lines.push({
+                id: item.id ?? (Date.now() + Math.floor(Math.random() * 100000)),
+                type: 'text',
+                text: item.text || ''
+              });
+            } else if (item.type === 'error') {
+              this.lines.push({
+                id: item.id ?? (Date.now() + Math.floor(Math.random() * 100000)),
+                type: 'error',
+                message: item.message || ''
+              });
+            }
+          });
+        }
+
+        this.nextNum = Math.max(maxNum + 1, Number.isInteger(data.nextNum) ? data.nextNum : 1);
+        this.selectedId = data.selectedId ?? null;
+        this.nextBadgeEl.textContent = `#${this.nextNum}`;
+
+        if (data.plot2D) this.plotter2D.restoreState(data.plot2D);
+        if (data.plot3D) {
+          this.plotter3D.restoreState(data.plot3D);
+          document.getElementById('range-3d').value = this.plotter3D.range;
+          document.getElementById('grid-3d').value = this.plotter3D.segments;
+          document.getElementById('quick-plot-3d-input').value = this.plotter3D.currentExprStr || '';
+        }
+
+        this.updateDefsBar();
+        this.updateStatusBar();
+        this.renderWorksheet();
+
+        const targetView = data.viewMode || this.viewMode;
+        const targetTab = data.graphicsTab || '2d';
+        this.setViewMode(targetView);
+        if (targetView === 'split') this.setGraphicsTab(targetTab);
+
+        return true;
+      } catch (err) {
+        console.warn('Wiederherstellen aus localStorage fehlgeschlagen:', err);
+        return false;
+      }
+    }
+
+    resetStorage() {
+      localStorage.removeItem(this.storageKey);
+      this.history = [];
+      this.historyIdx = -1;
+      this.plotter2D.reset(true);
+      this.plotter3D.resetAll();
+      document.getElementById('range-3d').value = this.plotter3D.range;
+      document.getElementById('grid-3d').value = this.plotter3D.segments;
+      document.getElementById('quick-plot-3d-input').value = '';
+      this.loadDemoWorksheet();
+      showToast('Gespeicherte Daten zurückgesetzt', 'info');
     }
 
     /* ==================== SPEICHERN, LADEN & DEMO-ARBEITSBLATT ==================== */
@@ -5095,6 +5459,8 @@
     importWorksheetJSON(file) {
       const reader = new FileReader();
       reader.onload = () => {
+        const prevRestoring = this.isRestoring;
+        this.isRestoring = true;
         try {
           const data = JSON.parse(reader.result);
           this.lines = [];
@@ -5119,8 +5485,11 @@
           }
           this.updateDefsBar();
           this.updateStatusBar();
+          this.isRestoring = prevRestoring;
+          this.saveState();
           showToast('Arbeitsblatt erfolgreich geladen', 'success');
         } catch (err) {
+          this.isRestoring = prevRestoring;
           showToast(`Import fehlgeschlagen: ${err.message}`, 'error');
         }
       };
@@ -5128,32 +5497,39 @@
     }
 
     loadDemoWorksheet() {
-      this.lines = [];
-      this.nextNum = 1;
-      this.selectedId = null;
-      this.env.vars.clear();
-      this.env.funcs.clear();
-      this.updateDefsBar();
-
-      this.addLine({
-        type: 'text',
-        text: 'Willkommen bei DeriveJS 6.1 – inspiriert vom klassischen Computeralgebrasystem Derive. Nachfolgend findest du die beiden Originalbeispiele aus dem Wikipedia-Artikel sowie eine Beispielkurve im 2D-Grafikfenster:'
-      });
-
-      this.submitExpression('SOLVE([2a^2x + 3y = 7, x - 5y = 0], [x, y])', 'simplify');
-      this.submitExpression('DIF(SIN(a x^2), x)', 'simplify');
-      this.submitExpression('f(x) := x^3 - 3x', 'simplify');
-      this.submitExpression('DIF(f(x), x)', 'simplify');
-
-      // Beispielkurven im 2D-Plotter anzeigen
-      this.plotter2D.clear();
+      const prevRestoring = this.isRestoring;
+      this.isRestoring = true;
       try {
-        const fx = evaluateCAS(parseExpression('f(x)', this.env), this.env);
-        const dfx = evaluateCAS(parseExpression('DIF(f(x), x)', this.env), this.env);
-        this.plotter2D.addCurve('f(x) = x^3 - 3x', fx);
-        this.plotter2D.addCurve("f'(x) = 3x^2 - 3", dfx);
-      } catch (_) {}
-      this.updateStatusBar();
+        this.lines = [];
+        this.nextNum = 1;
+        this.selectedId = null;
+        this.env.vars.clear();
+        this.env.funcs.clear();
+        this.updateDefsBar();
+
+        this.addLine({
+          type: 'text',
+          text: 'Willkommen bei DeriveJS 6.1 – inspiriert vom klassischen Computeralgebrasystem Derive. Nachfolgend findest du die beiden Originalbeispiele aus dem Wikipedia-Artikel sowie eine Beispielkurve im 2D-Grafikfenster:'
+        });
+
+        this.submitExpression('SOLVE([2a^2x + 3y = 7, x - 5y = 0], [x, y])', 'simplify');
+        this.submitExpression('DIF(SIN(a x^2), x)', 'simplify');
+        this.submitExpression('f(x) := x^3 - 3x', 'simplify');
+        this.submitExpression('DIF(f(x), x)', 'simplify');
+
+        // Beispielkurven im 2D-Plotter anzeigen
+        this.plotter2D.clear(true);
+        try {
+          const fx = evaluateCAS(parseExpression('f(x)', this.env), this.env);
+          const dfx = evaluateCAS(parseExpression('DIF(f(x), x)', this.env), this.env);
+          this.plotter2D.addCurve('f(x) = x^3 - 3x', fx, { silent: true });
+          this.plotter2D.addCurve("f'(x) = 3x^2 - 3", dfx, { silent: true });
+        } catch (_) {}
+        this.updateStatusBar();
+      } finally {
+        this.isRestoring = prevRestoring;
+      }
+      this.saveState();
     }
   }
 
