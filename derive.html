@@ -363,6 +363,7 @@
           <button id="btn-zoom-in-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold" title="Vergrößern">+</button>
           <button id="btn-zoom-out-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold" title="Verkleinern">−</button>
           <button id="btn-reset-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="Ansicht zurücksetzen">Reset</button>
+          <button id="btn-export-png-2d" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium" title="2D-Plot als PNG-Datei speichern">PNG</button>
           <button id="btn-clear-2d" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/50 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 text-xs" title="Alle Kurven löschen">Leeren</button>
         </div>
 
@@ -4952,25 +4953,79 @@
       }
       ctx.stroke();
 
-      // Koordinatenachsen
+      // Koordinatenachsen mit Pfeilspitzen & Ticks
       const axisX = this.worldToScreenY(0);
       const axisY = this.worldToScreenX(0);
-      ctx.strokeStyle = isDark ? '#94a3b8' : '#334155';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      if (axisX >= 0 && axisX <= this.height) {
-        ctx.moveTo(0, axisX); ctx.lineTo(this.width, axisX);
+      const axisColor = isDark ? '#94a3b8' : '#334155';
+      const arrowLen = 11;
+      const arrowHalfW = 4.5;
+      const arrowMargin = 2;
+      const hasXAxis = axisX >= 0 && axisX <= this.height;
+      const hasYAxis = axisY >= 0 && axisY <= this.width;
+
+      ctx.strokeStyle = axisColor;
+      ctx.fillStyle = axisColor;
+      ctx.lineWidth = 1.6;
+
+      if (hasXAxis) {
+        const tipX = this.width - arrowMargin;
+        ctx.beginPath();
+        ctx.moveTo(0, axisX);
+        ctx.lineTo(tipX - arrowLen + 2, axisX);
+        ctx.stroke();
+
+        // Pfeilspitze rechts (+x)
+        ctx.beginPath();
+        ctx.moveTo(tipX, axisX);
+        ctx.lineTo(tipX - arrowLen, axisX - arrowHalfW);
+        ctx.lineTo(tipX - arrowLen, axisX + arrowHalfW);
+        ctx.closePath();
+        ctx.fill();
       }
-      if (axisY >= 0 && axisY <= this.width) {
-        ctx.moveTo(axisY, 0); ctx.lineTo(axisY, this.height);
+      if (hasYAxis) {
+        const tipY = arrowMargin;
+        ctx.beginPath();
+        ctx.moveTo(axisY, this.height);
+        ctx.lineTo(axisY, tipY + arrowLen - 2);
+        ctx.stroke();
+
+        // Pfeilspitze oben (+y)
+        ctx.beginPath();
+        ctx.moveTo(axisY, tipY);
+        ctx.lineTo(axisY - arrowHalfW, tipY + arrowLen);
+        ctx.lineTo(axisY + arrowHalfW, tipY + arrowLen);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Feine Skalenstriche (Ticks) an beiden Achsen
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      if (hasXAxis) {
+        for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+          if (Math.abs(x) < step * 1e-6) continue;
+          const sx = this.worldToScreenX(x);
+          if (sx > this.width - arrowLen - 6) continue;
+          ctx.moveTo(sx, axisX - 3.5);
+          ctx.lineTo(sx, axisX + 3.5);
+        }
+      }
+      if (hasYAxis) {
+        for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+          if (Math.abs(y) < step * 1e-6) continue;
+          const sy = this.worldToScreenY(y);
+          if (sy < arrowLen + 6) continue;
+          ctx.moveTo(axisY - 3.5, sy);
+          ctx.lineTo(axisY + 3.5, sy);
+        }
       }
       ctx.stroke();
 
-      // Achsenbeschriftung
+      // Achsenbeschriftung (Zahlenwerte + x/y an den Pfeilspitzen)
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = '11px "JetBrains Mono", monospace';
-      const labelYPos = Math.min(this.height - 14, Math.max(14, axisX + 14));
-      const labelXPos = Math.min(this.width - 36, Math.max(6, axisY + 6));
+      const labelYPos = Math.min(this.height - 14, Math.max(14, axisX + 16));
+      const labelXPos = Math.min(this.width - 36, Math.max(8, axisY + 8));
       const formatTick = (v) => {
         if (Math.abs(v) < step * 1e-6) return '0';
         return Number(v.toPrecision(6)).toString();
@@ -4980,13 +5035,29 @@
       for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
         if (Math.abs(x) < step * 1e-6) continue;
         const sx = this.worldToScreenX(x);
+        if (hasXAxis && sx > this.width - 28) continue;
         ctx.fillText(formatTick(x), sx, labelYPos);
       }
       ctx.textAlign = 'left';
       for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
         if (Math.abs(y) < step * 1e-6) continue;
         const sy = this.worldToScreenY(y);
+        if (hasYAxis && sy < 24) continue;
         ctx.fillText(formatTick(y), labelXPos, sy + 4);
+      }
+
+      // Beschriftung "x" und "y" direkt an den Achsenpfeilen
+      ctx.fillStyle = axisColor;
+      ctx.font = 'italic 600 13px "Inter", Georgia, serif';
+      if (hasXAxis) {
+        ctx.textAlign = 'right';
+        const xLblY = axisX > 22 ? axisX - 9 : axisX + 18;
+        ctx.fillText('x', this.width - 8, xLblY);
+      }
+      if (hasYAxis) {
+        const placeRight = axisY < this.width - 24;
+        ctx.textAlign = placeRight ? 'left' : 'right';
+        ctx.fillText('y', placeRight ? axisY + 9 : axisY - 9, 15);
       }
 
       // Funktionskurven zeichnen
@@ -5070,6 +5141,40 @@
             }
           } catch (_) {}
         }
+      }
+    }
+
+    exportPNG(filename = 'derive-2d-plot.png') {
+      if (!this.width || !this.height) this.resize();
+      const savedMouse = this.mousePos;
+      this.mousePos = null;
+      this.draw();
+
+      const triggerDownload = (url, revoke = false) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
+      try {
+        if (this.canvas.toBlob) {
+          this.canvas.toBlob((blob) => {
+            if (blob) {
+              triggerDownload(URL.createObjectURL(blob), true);
+            } else {
+              triggerDownload(this.canvas.toDataURL('image/png'), false);
+            }
+          }, 'image/png');
+        } else {
+          triggerDownload(this.canvas.toDataURL('image/png'), false);
+        }
+      } finally {
+        this.mousePos = savedMouse;
+        this.draw();
       }
     }
   }
@@ -6193,6 +6298,10 @@
       document.getElementById('btn-zoom-in-2d').addEventListener('click', () => this.plotter2D.zoom(1.25));
       document.getElementById('btn-zoom-out-2d').addEventListener('click', () => this.plotter2D.zoom(0.8));
       document.getElementById('btn-reset-2d').addEventListener('click', () => this.plotter2D.reset());
+      document.getElementById('btn-export-png-2d').addEventListener('click', () => {
+        this.plotter2D.exportPNG();
+        showToast('2D-Plot als PNG gespeichert', 'success');
+      });
       document.getElementById('btn-clear-2d').addEventListener('click', () => this.plotter2D.clear());
 
       // 3D-Plotter-Steuerung
