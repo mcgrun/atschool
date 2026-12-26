@@ -366,7 +366,7 @@
 
         <!-- 2D Controls -->
         <div id="controls-2d" class="flex items-center gap-1.5 flex-wrap">
-          <input id="quick-plot-2d-input" type="text" placeholder="f(x) oder [cos(t), sin(t)]…" class="w-40 sm:w-48 px-2.5 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-derive-500" />
+          <input id="quick-plot-2d-input" type="text" placeholder="f(x), POINT(x,y) oder [cos(t), sin(t)]…" class="w-40 sm:w-48 px-2.5 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-derive-500" />
           <button id="btn-add-plot2d" class="px-2.5 py-1 rounded-lg bg-derive-600 hover:bg-derive-700 text-white text-xs font-medium">+ Plot</button>
           <button id="btn-zoom-in-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold" title="Vergrößern">+</button>
           <button id="btn-zoom-out-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold" title="Verkleinern">−</button>
@@ -431,7 +431,7 @@
       <button data-insert="LIM(, x, 0)" data-cursor="-7" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono text-[11px]">LIM()</button>
       <button data-insert="FACTOR()" data-cursor="-1" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono text-[11px]">FACTOR()</button>
       <button data-insert="EXPAND()" data-cursor="-1" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono text-[11px]">EXPAND()</button>
-      <button data-insert="POINT(, , )" data-cursor="-5" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">POINT()</button>
+      <button data-insert="POINT()" data-cursor="-1" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">POINT()</button>
       <button data-insert="LINE([, , ], [, , ])" data-cursor="-14" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">LINE()</button>
       <button data-insert="PLANE([, , ], [, , ], [, , ])" data-cursor="-22" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">PLANE()</button>
       <button data-insert="CROSS(, )" data-cursor="-3" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">CROSS()</button>
@@ -821,8 +821,13 @@
           while (k < n && /\s/.test(src[k])) k++;
           return src[k] === '(';
         })();
+        const nextIsDef = (() => {
+          let k = j;
+          while (k < n && /\s/.test(src[k])) k++;
+          return src.slice(k, k + 2) === ':=';
+        })();
 
-        if (BUILTIN_FUNCTIONS.has(low) || KNOWN_SYMBOLS.has(low) || userNames.has(raw) || userNames.has(low) || !singleCharMode || raw.includes('_') || /^\w+\d+$/.test(raw)) {
+        if (BUILTIN_FUNCTIONS.has(low) || KNOWN_SYMBOLS.has(low) || userNames.has(raw) || userNames.has(low) || !singleCharMode || raw.includes('_') || /^\w+\d+$/.test(raw) || nextIsDef) {
           // Spezialfall: z.B. "sin", "pi", "x1", "alpha", oder Wortvariablen-Modus
           const normalized = (BUILTIN_FUNCTIONS.has(low) || KNOWN_SYMBOLS.has(low)) ? (low === 'infty' || low === 'infinity' ? 'inf' : low) : raw;
           tokens.push({ type: 'ident', value: normalized, isCallCandidate: nextIsParen });
@@ -3390,6 +3395,7 @@
         return node;
       case 'vec': return AST.vec(node.items.map(it => approxAST(it, digits)));
       case 'eq': return AST.eq(node.op, approxAST(node.left, digits), approxAST(node.right, digits));
+      case 'def': return AST.def(node.target, approxAST(node.value, digits));
       case 'add': {
         const res = simplifyAST(AST.add(node.args.map(a => approxAST(a, digits))));
         return res.type === 'float' ? AST.float(roundFloat(res.val)) : res;
@@ -4005,7 +4011,7 @@
           if (args.length >= 2 && args.length <= 4) {
             return AST.fn('point', args.map(evalRec));
           }
-          throw new Error('POINT erwartet 2 oder 3 Koordinaten, z. B. POINT(1, 2, 3)');
+          throw new Error('POINT erwartet 2 oder 3 Koordinaten, z. B. POINT(1, 2) oder POINT(1, 2, 3)');
         }
         case 'vec': {
           if (args.length === 2) {
@@ -4736,7 +4742,8 @@
           exprStr: c.exprStr,
           ast: serializeAST(c.ast),
           color: c.color,
-          visible: c.visible
+          visible: c.visible,
+          pointName: c.pointName || null
         }))
       };
     }
@@ -4755,6 +4762,7 @@
               id: c.id,
               color: c.color,
               visible: c.visible !== false,
+              pointName: c.pointName || null,
               silent: true
             });
           }
@@ -4785,6 +4793,19 @@
         if (pt.y < minY) minY = pt.y;
         if (pt.y > maxY) maxY = pt.y;
       }
+      if (points.length === 1) {
+        const pt = points[0];
+        if (Math.hypot(pt.x, pt.y) <= 1000) {
+          minX = Math.min(minX, 0);
+          maxX = Math.max(maxX, 0);
+          minY = Math.min(minY, 0);
+          maxY = Math.max(maxY, 0);
+        } else {
+          this.centerX = pt.x;
+          this.centerY = pt.y;
+          return;
+        }
+      }
       this.centerX = (minX + maxX) / 2;
       this.centerY = (minY + maxY) / 2;
       const spanX = Math.max(2, maxX - minX);
@@ -4799,8 +4820,41 @@
       const id = options.id ?? (Date.now() + Math.random());
       const visible = options.visible !== false;
       let curve;
-      // Wertetabelle -> Punkte als 'x' plotten
-      if (ast.type === 'fn' && ast.name === 'tabledata' && ast.args.length >= 4 && ast.args[2].type === 'vec' && ast.args[3].type === 'vec') {
+      // 2D-Punkt POINT(x, y) -> als Punkt (optional mit Namen) plotten
+      if (ast.type === 'fn' && (ast.name === 'point' || ast.name === 'pkt')) {
+        const coords = (ast.args.length === 1 && ast.args[0].type === 'vec') ? ast.args[0].items : ast.args;
+        if (coords.length !== 2) {
+          throw new Error('Im 2D-Plot werden nur 2D-Punkte POINT(x, y) unterstützt (für 3D-Punkte bitte 3D-Plot verwenden)');
+        }
+        if (isComplexAST(coords[0]) || isComplexAST(coords[1])) {
+          throw new Error('Punktkoordinaten müssen reelle Zahlen sein');
+        }
+        const xv = evalNumericScalar(coords[0]);
+        const yv = evalNumericScalar(coords[1]);
+        if (!Number.isFinite(xv) || !Number.isFinite(yv)) {
+          throw new Error('Punktkoordinaten müssen reelle Zahlenwerte sein');
+        }
+        const pointName = options.pointName || null;
+        const points = [{ x: xv, y: yv, name: pointName }];
+        curve = {
+          id,
+          exprStr,
+          ast,
+          isParam: false,
+          isPoints: true,
+          isGeomPoint: true,
+          pointName,
+          points,
+          color,
+          visible
+        };
+        if (!options.silent && this.width && this.height) {
+          const sx = this.worldToScreenX(xv);
+          const sy = this.worldToScreenY(yv);
+          const isVisible = sx >= 15 && sx <= this.width - 15 && sy >= 15 && sy <= this.height - 15;
+          if (!isVisible) this.fitPoints(points);
+        }
+      } else if (ast.type === 'fn' && ast.name === 'tabledata' && ast.args.length >= 4 && ast.args[2].type === 'vec' && ast.args[3].type === 'vec') {
         const xs = ast.args[2].items;
         const ys = ast.args[3].items;
         const points = [];
@@ -4998,9 +5052,11 @@
       this.curves.forEach((c) => {
         const row = document.createElement('div');
         row.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-700 text-[11px] font-mono shadow-xs';
-        const markerBtn = c.isPoints
-          ? `<button class="w-3.5 h-3.5 flex items-center justify-center shrink-0 font-bold text-sm leading-none transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="color:${c.color}" title="Ein-/Ausblenden">×</button>`
-          : `<button class="w-3 h-3 rounded-full shrink-0 border border-black/20 transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="background:${c.color}" title="Ein-/Ausblenden"></button>`;
+        const markerBtn = c.isGeomPoint
+          ? `<button class="w-3 h-3 rounded-full shrink-0 border-2 border-white dark:border-slate-900 ring-1 ring-slate-400/50 transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="background:${c.color}" title="Ein-/Ausblenden"></button>`
+          : c.isPoints
+            ? `<button class="w-3.5 h-3.5 flex items-center justify-center shrink-0 font-bold text-sm leading-none transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="color:${c.color}" title="Ein-/Ausblenden">×</button>`
+            : `<button class="w-3 h-3 rounded-full shrink-0 border border-black/20 transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="background:${c.color}" title="Ein-/Ausblenden"></button>`;
         row.innerHTML = `
           ${markerBtn}
           <span class="truncate flex-1 ${c.visible ? 'text-slate-800 dark:text-slate-200' : 'line-through text-slate-400'}" title="${escapeHtml(c.exprStr)}">${escapeHtml(c.exprStr)}</span>
@@ -5021,6 +5077,51 @@
         });
         this.legendEl.appendChild(row);
       });
+    }
+
+    drawPointLabel(ctx, name, sx, sy, color, isDark) {
+      if (!name) return;
+      ctx.save();
+      const parts = String(name).split('_');
+      const mainText = parts[0];
+      const subText = parts.length > 1 ? parts.slice(1).join('_') : '';
+
+      const mainFont = '600 13px "Inter", system-ui, sans-serif';
+      const subFont = '600 10px "Inter", system-ui, sans-serif';
+
+      ctx.font = mainFont;
+      const mainW = ctx.measureText(mainText).width;
+      let subW = 0;
+      if (subText) {
+        ctx.font = subFont;
+        subW = ctx.measureText(subText).width;
+      }
+      const totalW = mainW + subW;
+
+      let lx = sx + 9;
+      let ly = sy - 7;
+      if (lx + totalW + 6 > this.width) lx = sx - 9 - totalW;
+      if (ly - 13 < 6) ly = sy + 17;
+
+      const halo = isDark ? 'rgba(2, 6, 23, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = halo;
+      ctx.fillStyle = color;
+
+      ctx.font = mainFont;
+      ctx.strokeText(mainText, lx, ly);
+      ctx.fillText(mainText, lx, ly);
+
+      if (subText) {
+        ctx.font = subFont;
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(subText, lx + mainW, ly + 3.5);
+        ctx.fillText(subText, lx + mainW, ly + 3.5);
+      }
+      ctx.restore();
     }
 
     niceStep(minWorldStep) {
@@ -5188,6 +5289,27 @@
       for (const c of this.curves) {
         if (!c.visible) continue;
         if (c.isPoints && Array.isArray(c.points)) {
+          if (c.isGeomPoint) {
+            const r = 5;
+            ctx.save();
+            for (const pt of c.points) {
+              const sx = this.worldToScreenX(pt.x);
+              const sy = this.worldToScreenY(pt.y);
+              if (sx < -30 || sx > this.width + 30 || sy < -30 || sy > this.height + 30) continue;
+              ctx.beginPath();
+              ctx.arc(sx, sy, r, 0, Math.PI * 2);
+              ctx.fillStyle = c.color;
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = isDark ? '#020617' : '#ffffff';
+              ctx.stroke();
+              if (pt.name) {
+                this.drawPointLabel(ctx, pt.name, sx, sy, c.color, isDark);
+              }
+            }
+            ctx.restore();
+            continue;
+          }
           const r = 5;
           ctx.save();
           ctx.strokeStyle = c.color;
@@ -5280,7 +5402,8 @@
                 ctx.beginPath();
                 ctx.arc(sx, sy, 8, 0, Math.PI * 2);
                 ctx.stroke();
-                const coordTxt = `(${Number(pt.x.toPrecision(6))} | ${Number(pt.y.toPrecision(6))})`;
+                const coordPart = `(${Number(pt.x.toPrecision(6))} | ${Number(pt.y.toPrecision(6))})`;
+                const coordTxt = pt.name ? `${pt.name}${coordPart}` : coordPart;
                 ctx.font = '11px "JetBrains Mono", monospace';
                 const tw = ctx.measureText(coordTxt).width + 10;
                 const bx = Math.max(6, Math.min(this.width - tw - 6, sx + 10));
@@ -6851,6 +6974,11 @@
         );
         const shouldMaskComplex = REAL_ONLY_MODE && !isInputWithResult && line.opTag !== 'Eingabe';
         const isTableLine = line.ast && line.ast.type === 'fn' && (line.ast.name === 'tabledata' || line.ast.name === 'table' || line.ast.name === 'wertetabelle');
+        const pointValAst = line.ast && line.ast.type === 'def' ? line.ast.value : line.ast;
+        const isPoint2DLine = Boolean(
+          pointValAst && pointValAst.type === 'fn' && (pointValAst.name === 'point' || pointValAst.name === 'pkt') &&
+          ((pointValAst.args.length === 2) || (pointValAst.args.length === 1 && pointValAst.args[0].type === 'vec' && pointValAst.args[0].items.length === 2))
+        );
 
         const latexStr = toLatex(line.ast, 0, shouldMaskComplex);
         const deriveStr = toDeriveString(line.ast, 0, shouldMaskComplex);
@@ -6868,7 +6996,7 @@
             </div>
             <div class="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
               <button class="act-simp p-1.5 rounded-lg hover:bg-derive-100 dark:hover:bg-slate-700 text-derive-600 dark:text-blue-400 text-xs font-bold" title="Vereinfachen (=)">=</button>
-              <button class="act-plot p-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 text-xs" title="${isTableLine ? 'Tabellenpunkte im 2D-Plot als × zeichnen' : '2D-Plot'}">📈</button>
+              <button class="act-plot p-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 text-xs" title="${isTableLine ? 'Tabellenpunkte im 2D-Plot als × zeichnen' : isPoint2DLine ? 'Punkt im 2D-Plot darstellen' : '2D-Plot'}">📈</button>
               <button class="act-plot3d p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-slate-700 text-purple-600 dark:text-purple-400 text-xs" title="In 3D-Ansicht plotten">🧊</button>
               <button class="act-latex p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-mono" title="LaTeX kopieren">TeX</button>
               <button class="act-del p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-950/50 text-slate-400 hover:text-red-600 text-xs" title="Zeile löschen">✕</button>
@@ -6990,14 +7118,65 @@
 
     plot2DAST(ast, label) {
       try {
-        const expanded = evaluateCAS(ast, this.env);
+        let targetAst = ast;
+        let explicitName = null;
+        if (ast && ast.type === 'def') {
+          if (ast.target.type === 'sym') explicitName = ast.target.name;
+          targetAst = ast.value;
+        } else if (ast && ast.type === 'sym' && this.env.vars.has(ast.name)) {
+          explicitName = ast.name;
+        }
+
+        // Liste von 2D-Punkten wie [P, Q] oder [POINT(1,2), POINT(3,4)]
+        if (targetAst && targetAst.type === 'vec' && targetAst.items.length > 0) {
+          const evalItems = targetAst.items.map(it => {
+            let nm = null;
+            let sub = it;
+            if (it.type === 'def' && it.target.type === 'sym') {
+              nm = it.target.name;
+              sub = it.value;
+            } else if (it.type === 'sym' && this.env.vars.has(it.name)) {
+              nm = it.name;
+            }
+            return { name: nm, ast: evaluateCAS(sub, this.env) };
+          });
+          const all2DPoints = evalItems.every(item => {
+            if (!item.ast || item.ast.type !== 'fn' || (item.ast.name !== 'point' && item.ast.name !== 'pkt')) return false;
+            const coords = (item.ast.args.length === 1 && item.ast.args[0].type === 'vec') ? item.ast.args[0].items : item.ast.args;
+            return coords.length === 2;
+          });
+          if (all2DPoints) {
+            if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '2d');
+            this.setGraphicsTab('2d');
+            this.plotter2D.resize();
+            evalItems.forEach(item => {
+              const coords = (item.ast.args.length === 1 && item.ast.args[0].type === 'vec') ? item.ast.args[0].items : item.ast.args;
+              const cStr = coords.map(c => toDeriveString(c)).join(' | ');
+              const pLabel = item.name ? `${item.name}(${cStr})` : `(${cStr})`;
+              this.plotter2D.addCurve(pLabel, item.ast, { pointName: item.name });
+            });
+            requestAnimationFrame(() => this.plotter2D.resize());
+            showToast(`${evalItems.length} Punkte im 2D-Fenster geplottet`, 'success');
+            return;
+          }
+        }
+
+        const expanded = evaluateCAS(targetAst, this.env);
         if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '2d');
         this.setGraphicsTab('2d');
         this.plotter2D.resize();
 
         const isTable = expanded.type === 'fn' && expanded.name === 'tabledata';
+        const isPoint = expanded.type === 'fn' && (expanded.name === 'point' || expanded.name === 'pkt');
         let plotLabel = label || toDeriveString(expanded);
-        if (isTable) {
+        let curveOptions = {};
+
+        if (isPoint) {
+          const coords = (expanded.args.length === 1 && expanded.args[0].type === 'vec') ? expanded.args[0].items : expanded.args;
+          const cStr = coords.map(c => toDeriveString(c)).join(' | ');
+          plotLabel = explicitName ? `${explicitName}(${cStr})` : `(${cStr})`;
+          curveOptions = { pointName: explicitName };
+        } else if (isTable) {
           const rawLbl = expanded.args[1] && expanded.args[1].type === 'str' ? expanded.args[1].val : '';
           const cleanLbl = rawLbl
             .replace(new RegExp('\\\\(?:mathrm|text)\\{([^}]*)\\}', 'g'), '$1')
@@ -7008,9 +7187,11 @@
           plotLabel = `${prefix}${cleanLbl || 'Tabelle'}`;
         }
 
-        const added = this.plotter2D.addCurve(plotLabel, expanded);
+        const added = this.plotter2D.addCurve(plotLabel, expanded, curveOptions);
         requestAnimationFrame(() => this.plotter2D.resize());
-        if (isTable && added && added.points) {
+        if (isPoint) {
+          showToast(explicitName ? `Punkt ${explicitName} im 2D-Fenster geplottet` : 'Punkt im 2D-Fenster geplottet', 'success');
+        } else if (isTable && added && added.points) {
           showToast(`${added.points.length} Tabellenpunkte als × im 2D-Fenster geplottet`, 'success');
         } else {
           showToast('Kurve im 2D-Fenster geplottet', 'success');
@@ -7594,13 +7775,13 @@
         <div class="space-y-3 text-xs">
           <div class="flex flex-wrap gap-3">
             <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="vec" checked /> Ortsvektor [x,y,z]</label>
-            <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="point" /> Punkt POINT(x,y,z)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="point" /> Punkt POINT(x,y[,z])</label>
             <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="arrow" /> Gebundener Pfeil ARROW</label>
             <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="seg" /> Strecke SEG</label>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <label class="block space-y-1"><span class="font-medium">Name (optional, z. B. A oder v):</span><input id="gv-name" placeholder="v" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
-            <label class="flex items-center gap-2 pt-5 cursor-pointer"><input id="gv-plot" type="checkbox" checked class="rounded" /> Direkt im 3D-Fenster anzeigen</label>
+            <label class="block space-y-1"><span class="font-medium">Name (optional, z. B. P, A oder v):</span><input id="gv-name" placeholder="v" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="flex items-center gap-2 pt-5 cursor-pointer"><input id="gv-plot" type="checkbox" checked class="rounded" /> Direkt im 2D/3D-Fenster anzeigen</label>
           </div>
           <label class="block space-y-1"><span id="gv-lbl1" class="font-medium">Koordinaten [x, y, z]:</span><input id="gv-v1" value="[2, 3, 1]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
           <label id="gv-row2" class="hidden space-y-1"><span id="gv-lbl2" class="font-medium">Richtung / Endpunkt [x, y, z]:</span><input id="gv-v2" value="[1, -2, 3]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
@@ -7622,7 +7803,13 @@
             this.submitExpression(expr, 'simplify');
             if (doPlot) {
               const last = this.getSelectedExprLine();
-              if (last) this.plot3DAST(last.ast, name ? `${name}: ${body}` : body);
+              if (last) {
+                const valAst = last.ast.type === 'def' ? last.ast.value : last.ast;
+                const is2DPt = valAst && valAst.type === 'fn' && (valAst.name === 'point' || valAst.name === 'pkt') &&
+                  ((valAst.args.length === 2) || (valAst.args.length === 1 && valAst.args[0].type === 'vec' && valAst.args[0].items.length === 2));
+                if (is2DPt) this.plot2DAST(last.ast, name ? `${name}: ${body}` : body);
+                else this.plot3DAST(last.ast, name ? `${name}: ${body}` : body);
+              }
             }
           }
         }
@@ -7636,7 +7823,7 @@
           const lbl2 = body.querySelector('#gv-lbl2');
           row2.classList.toggle('hidden', k === 'vec' || k === 'point');
           row2.classList.toggle('block', k === 'arrow' || k === 'seg');
-          lbl1.textContent = k === 'arrow' ? 'Aufpunkt / Startpunkt:' : (k === 'seg' ? 'Startpunkt A:' : 'Koordinaten [x, y, z]:');
+          lbl1.textContent = k === 'arrow' ? 'Aufpunkt / Startpunkt:' : (k === 'seg' ? 'Startpunkt A:' : (k === 'point' ? 'Koordinaten [x, y] oder [x, y, z]:' : 'Koordinaten [x, y, z]:'));
           lbl2.textContent = k === 'arrow' ? 'Richtungsvektor:' : 'Endpunkt B:';
         });
       });
@@ -8033,7 +8220,7 @@
             <div><strong>Analysis:</strong> DIF(e, x[, n]), INT(e, x[, a, b]), LIM(e, x, x0), TAYLOR(e, x, x0, n), SUM(e, k, a, b), TABLE(f(x), Start, Ende, Step)</div>
             <div><strong>Matrizen:</strong> DET(M), INV(M), TRANSPOSE(M), RREF(M), EIGENVALUES(M)</div>
             <div><strong>Vektoren:</strong> [1,2,3], DOT(u,v), CROSS(u,v), NORM(v), UNIT(v), PROJ(u,v), TRIPLE(u,v,w), ANGLEDEG(u,v), AREA(A,B,C), VOL(u,v,w)</div>
-            <div><strong>Analyt. Geometrie:</strong> POINT(x,y,z), ARROW(p,v), SEG(A,B), LINE(p,u), LINE2P(A,B), PLANE(p,u,v), PLANE3P(A,B,C), PLANEN(p,n), SPHERE(M,r)</div>
+            <div><strong>Analyt. Geometrie:</strong> POINT(x,y), POINT(x,y,z), ARROW(p,v), SEG(A,B), LINE(p,u), LINE2P(A,B), PLANE(p,u,v), PLANE3P(A,B,C), PLANEN(p,n), SPHERE(M,r)</div>
             <div><strong>Lage &amp; Schnitt:</strong> INTERSECT(a,b), DIST(a,b), FOOT(P,obj), REFLECT(P,obj), POS(a,b), COORD(E), PARAM(E), NORMAL(E), HESSE(E)</div>
             <div><strong>Zahlentheorie:</strong> GCD(a,b), LCM(a,b), MOD(a,b), PRIME(n), FACTORS(n), COMB(n,k), n!</div>
           </div>
