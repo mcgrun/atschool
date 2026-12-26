@@ -1375,6 +1375,84 @@
     return { coeff: Rational.ONE, isFloat: false, rest: term };
   }
 
+  const ADD_CONST_SYMS = new Set(['pi', 'e', 'i', 'inf', 'true', 'false']);
+  const ADD_MAIN_VAR_RANK = { x: 0, y: 1, z: 2, t: 3, lambda: 4 };
+
+  function compareVarNamesForAdd(va, vb) {
+    const aMain = Object.prototype.hasOwnProperty.call(ADD_MAIN_VAR_RANK, va);
+    const bMain = Object.prototype.hasOwnProperty.call(ADD_MAIN_VAR_RANK, vb);
+    if (aMain && bMain) return ADD_MAIN_VAR_RANK[va] - ADD_MAIN_VAR_RANK[vb];
+    if (aMain) return -1;
+    if (bMain) return 1;
+    return va.localeCompare(vb);
+  }
+
+  function getAddTermSortKey(term) {
+    const rest = splitCoeffAndBase(term).rest;
+    const freeVars = AST.getFreeVars(rest);
+    const hasFreeVar = freeVars.size > 0 ? 1 : 0;
+    const varExps = new Map();
+    let hasSymExp = 0;
+    let otherDeg = 0;
+
+    if (hasFreeVar) {
+      const factors = rest.type === 'mul' ? rest.args : [rest];
+      for (const f of factors) {
+        if (f.type === 'sym' && !ADD_CONST_SYMS.has(f.name)) {
+          varExps.set(f.name, (varExps.get(f.name) || 0) + 1);
+        } else if (f.type === 'pow' && f.base.type === 'sym' && !ADD_CONST_SYMS.has(f.base.name)) {
+          let eNum = NaN;
+          if (f.exp.type === 'num') eNum = f.exp.val.toNumber();
+          else if (f.exp.type === 'float') eNum = f.exp.val;
+          else if (AST.getFreeVars(f.exp).size === 0) eNum = evalNumericScalar(f.exp);
+          if (Number.isFinite(eNum)) {
+            varExps.set(f.base.name, (varExps.get(f.base.name) || 0) + eNum);
+          } else {
+            hasSymExp = 1;
+          }
+        } else if (f.type === 'pow' && AST.getFreeVars(f).size > 0) {
+          let eNum = 1;
+          if (f.exp.type === 'num') eNum = f.exp.val.toNumber();
+          else if (f.exp.type === 'float') eNum = f.exp.val;
+          otherDeg += Number.isFinite(eNum) ? eNum : 1;
+        } else if ((f.type === 'fn' || f.type === 'add') && AST.getFreeVars(f).size > 0) {
+          otherDeg += 1;
+        }
+      }
+    }
+
+    let mainVarDeg = 0;
+    let totalVarDeg = 0;
+    for (const [vName, exp] of varExps.entries()) {
+      totalVarDeg += exp;
+      if (Object.prototype.hasOwnProperty.call(ADD_MAIN_VAR_RANK, vName)) {
+        mainVarDeg += exp;
+      }
+    }
+
+    return { rest, hasFreeVar, hasSymExp, mainVarDeg, totalVarDeg, otherDeg, varExps };
+  }
+
+  // Polynom- & Summen-Ordnung: höchster Exponent zuerst, Konstanten am Ende
+  function compareAddTerms(a, b) {
+    const ka = getAddTermSortKey(a);
+    const kb = getAddTermSortKey(b);
+    if (ka.hasFreeVar !== kb.hasFreeVar) return kb.hasFreeVar - ka.hasFreeVar;
+    if (!ka.hasFreeVar) return AST.compare(ka.rest, kb.rest);
+    if (ka.hasSymExp !== kb.hasSymExp) return kb.hasSymExp - ka.hasSymExp;
+    if (Math.abs(ka.mainVarDeg - kb.mainVarDeg) > 1e-12) return kb.mainVarDeg - ka.mainVarDeg;
+    if (Math.abs(ka.totalVarDeg - kb.totalVarDeg) > 1e-12) return kb.totalVarDeg - ka.totalVarDeg;
+    if (Math.abs(ka.otherDeg - kb.otherDeg) > 1e-12) return kb.otherDeg - ka.otherDeg;
+
+    const allVars = [...new Set([...ka.varExps.keys(), ...kb.varExps.keys()])].sort(compareVarNamesForAdd);
+    for (const v of allVars) {
+      const ea = ka.varExps.get(v) || 0;
+      const eb = kb.varExps.get(v) || 0;
+      if (Math.abs(ea - eb) > 1e-12) return eb - ea;
+    }
+    return AST.compare(ka.rest, kb.rest);
+  }
+
   // Prüft ob ein Ausdruck eine exakte Rationale Zahl als Nenner hat und trennt Zähler/Nenner
   function splitFraction(node) {
     if (node.type === 'num') {
@@ -1841,7 +1919,7 @@
           }
         }
 
-        out.sort((a, b) => AST.compare(splitCoeffAndBase(a).rest, splitCoeffAndBase(b).rest));
+        out.sort(compareAddTerms);
 
         if (floatSum !== null) {
           if (Math.abs(floatSum) > 1e-14 || out.length === 0) out.push(AST.float(floatSum));
