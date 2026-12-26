@@ -323,6 +323,14 @@
       <button data-action="modal-text" title="Textobjekt (Notiz) einfügen" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">T</button>
     </div>
 
+    <!-- Gruppe: Zahlenbereich (Reell ℝ / Komplex ℂ) -->
+    <div class="flex items-center gap-1 pl-2 ml-1 border-l border-slate-200 dark:border-slate-700 shrink-0" title="Zahlendarstellung umschalten: Reell (komplexe Werte als NN) oder Komplex">
+      <div class="flex items-center bg-slate-200/80 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-semibold">
+        <button id="btn-domain-real" type="button" class="px-2 py-1 rounded-md transition-all" title="Reelle Zahlen (ℝ): Komplexe Zahlen werden als NN angezeigt">ℝ</button>
+        <button id="btn-domain-complex" type="button" class="px-2 py-1 rounded-md transition-all" title="Komplexe Zahlen (ℂ): Komplexe Zahlen vollständig anzeigen">ℂ</button>
+      </div>
+    </div>
+
     <!-- Statusanzeige rechts -->
     <div class="ml-auto hidden xl:flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 pl-2">
       <span id="status-precision" class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800">Stellen: 10</span>
@@ -4263,9 +4271,64 @@
   };
 
   let USE_COLUMN_VECTORS = true;
+  let REAL_ONLY_MODE = false;
   let VECTOR_VAR_NAMES = new Set();
   const GEOM_FN_NAMES = new Set(['point', 'pkt', 'arrow', 'seg', 'line', 'plane', 'planen', 'planec', 'sphere']);
   const VECTOR_RESULT_FNS = new Set(['arrow', 'vektor', 'cross', 'unit', 'normalize', 'proj', 'normal', 'vec']);
+  const NON_SCALAR_FNS = new Set([
+    'tabledata', 'table', 'wertetabelle', 'point', 'pkt', 'arrow', 'seg',
+    'line', 'gerade', 'plane', 'ebene', 'planen', 'planec', 'sphere', 'kugel',
+    'dif', 'diff', 'd', 'int', 'integrate', 'lim', 'limit', 'taylor',
+    'sum', 'product', 'prod', 'solve', 'nsolve', 'simplify', 'approx',
+    'expand', 'factor', 'subst', 'sub', 'vector'
+  ]);
+
+  function isComplexAST(node) {
+    if (!node) return false;
+    switch (node.type) {
+      case 'sym':
+        return node.name === 'i';
+      case 'num':
+      case 'float':
+      case 'str':
+        return false;
+      case 'add':
+      case 'mul':
+        return node.args.some(isComplexAST);
+      case 'pow': {
+        if (isComplexAST(node.base) || isComplexAST(node.exp)) return true;
+        if (AST.getFreeVars(node.base).size === 0 && AST.getFreeVars(node.exp).size === 0) {
+          const bNum = evalNumericScalar(node.base);
+          if (Number.isFinite(bNum) && bNum < 0) {
+            if (node.exp.type === 'num') {
+              if (!node.exp.val.isInt() && node.exp.val.d % 2n === 0n) return true;
+            } else {
+              const eNum = evalNumericScalar(node.exp);
+              if (Number.isFinite(eNum) && Math.abs(eNum - Math.round(eNum)) > 1e-12) return true;
+            }
+          }
+        }
+        return false;
+      }
+      case 'fn': {
+        if (NON_SCALAR_FNS.has(node.name)) return false;
+        if (node.args.some(isComplexAST)) return true;
+        if (node.args.length === 1 && AST.getFreeVars(node.args[0]).size === 0) {
+          const v = evalNumericScalar(node.args[0]);
+          if (Number.isFinite(v)) {
+            if (node.name === 'sqrt' && v < 0) return true;
+            if ((node.name === 'ln' || node.name === 'log') && v < 0) return true;
+            if ((node.name === 'asin' || node.name === 'arcsin' || node.name === 'acos' || node.name === 'arccos') && Math.abs(v) > 1 + 1e-12) return true;
+            if (node.name === 'acosh' && v < 1 - 1e-12) return true;
+            if (node.name === 'atanh' && Math.abs(v) > 1 + 1e-12) return true;
+          }
+        }
+        return false;
+      }
+      default:
+        return false;
+    }
+  }
 
   function isMathVectorAST(node) {
     if (!node) return false;
@@ -4303,13 +4366,14 @@
     return name.length > 1 ? `\\overrightarrow{\\mathrm{${name}}}` : `\\vec{${name}}`;
   }
 
-  function toLatexColVec(vecNode) {
-    if (!vecNode || vecNode.type !== 'vec') return toLatex(vecNode, 0);
-    return `\\begin{pmatrix} ${vecNode.items.map(it => toLatex(it, 0)).join(' \\\\ ')} \\end{pmatrix}`;
+  function toLatexColVec(vecNode, maskComplex = false) {
+    if (!vecNode || vecNode.type !== 'vec') return toLatex(vecNode, 0, maskComplex);
+    return `\\begin{pmatrix} ${vecNode.items.map(it => toLatex(it, 0, maskComplex)).join(' \\\\ ')} \\end{pmatrix}`;
   }
 
-  function toLatex(node, parentPrec = 0) {
+  function toLatex(node, parentPrec = 0, maskComplex = false) {
     if (!node) return '';
+    if (maskComplex && isComplexAST(node)) return '\\text{NN}';
     switch (node.type) {
       case 'num': {
         if (node.val.isInt()) return node.val.n.toString();
@@ -4338,14 +4402,14 @@
             ? formatVectorSymLatex(node.target.name)
             : formatPlainSymLatex(node.target.name);
         } else {
-          lhs = toLatex(node.target);
+          lhs = toLatex(node.target, 0, false);
         }
-        return `${lhs} := ${toLatex(node.value)}`;
+        return `${lhs} := ${toLatex(node.value, 0, maskComplex)}`;
       }
       case 'eq': {
         const opMap = { '=': '=', '<': '<', '<=': '\\le', '>': '>', '>=': '\\ge', '!=': '\\neq' };
-        let lhs = toLatex(node.left);
-        let rhs = toLatex(node.right);
+        let lhs = toLatex(node.left, 0, maskComplex);
+        let rhs = toLatex(node.right, 0, maskComplex);
         if (node.op === '=' && node.left.type === 'sym' && isMathVectorAST(node.right)) {
           lhs = formatVectorSymLatex(node.left.name);
         } else if (node.op === '=' && node.right.type === 'sym' && isMathVectorAST(node.left)) {
@@ -4355,16 +4419,16 @@
       }
       case 'vec': {
         if (AST.isMatrix(node)) {
-          const rows = node.items.map(r => r.items.map(el => toLatex(el)).join(' & ')).join(' \\\\ ');
+          const rows = node.items.map(r => r.items.map(el => toLatex(el, 0, maskComplex)).join(' & ')).join(' \\\\ ');
           return `\\begin{pmatrix} ${rows} \\end{pmatrix}`;
         }
         const isPureMathVec = USE_COLUMN_VECTORS && node.items.length >= 2 && node.items.length <= 4 &&
           node.items.every(it => it.type !== 'eq' && it.type !== 'vec' && it.type !== 'def' && it.type !== 'str' &&
             !(it.type === 'fn' && GEOM_FN_NAMES.has(it.name)));
         if (isPureMathVec) {
-          return `\\begin{pmatrix} ${node.items.map(it => toLatex(it, 0)).join(' \\\\ ')} \\end{pmatrix}`;
+          return `\\begin{pmatrix} ${node.items.map(it => toLatex(it, 0, maskComplex)).join(' \\\\ ')} \\end{pmatrix}`;
         }
-        return `\\left[${node.items.map(it => toLatex(it)).join(',\\; ')}\\right]`;
+        return `\\left[${node.items.map(it => toLatex(it, 0, maskComplex)).join(',\\; ')}\\right]`;
       }
       case 'add': {
         let out = '';
@@ -4451,25 +4515,25 @@
         if (node.name === 'sqrt') return `\\sqrt{${toLatex(a[0], 0)}}`;
         if ((node.name === 'point' || node.name === 'pkt') && a.length >= 1) {
           const coords = (a.length === 1 && a[0].type === 'vec') ? a[0].items : a;
-          return `\\left(${coords.map(c => toLatex(c, 0)).join('\\,\\middle|\\,')}\\right)`;
+          return `\\left(${coords.map(c => toLatex(c, 0, maskComplex)).join('\\,\\middle|\\,')}\\right)`;
         }
         if (node.name === 'arrow' && a.length === 2) {
-          const pCoords = a[0].type === 'vec' ? a[0].items.map(c => toLatex(c, 0)).join('\\mid ') : toLatex(a[0], 0);
-          return `\\overrightarrow{${toLatexColVec(a[1])}}_{\\;\\text{ab }(${pCoords})}`;
+          const pCoords = a[0].type === 'vec' ? a[0].items.map(c => toLatex(c, 0, maskComplex)).join('\\mid ') : toLatex(a[0], 0, maskComplex);
+          return `\\overrightarrow{${toLatexColVec(a[1], maskComplex)}}_{\\;\\text{ab }(${pCoords})}`;
         }
         if (node.name === 'seg' && a.length === 2) {
-          const pA = a[0].type === 'vec' ? a[0].items.map(c => toLatex(c, 0)).join('\\mid ') : toLatex(a[0], 0);
-          const pB = a[1].type === 'vec' ? a[1].items.map(c => toLatex(c, 0)).join('\\mid ') : toLatex(a[1], 0);
+          const pA = a[0].type === 'vec' ? a[0].items.map(c => toLatex(c, 0, maskComplex)).join('\\mid ') : toLatex(a[0], 0, maskComplex);
+          const pB = a[1].type === 'vec' ? a[1].items.map(c => toLatex(c, 0, maskComplex)).join('\\mid ') : toLatex(a[1], 0, maskComplex);
           return `\\overline{(${pA})\\,(${pB})}`;
         }
         if ((node.name === 'line' || node.name === 'gerade') && a.length === 2) {
-          return `\\vec{x} = ${toLatexColVec(a[0])} + t \\cdot ${toLatexColVec(a[1])}`;
+          return `\\vec{x} = ${toLatexColVec(a[0], maskComplex)} + t \\cdot ${toLatexColVec(a[1], maskComplex)}`;
         }
         if ((node.name === 'plane' || node.name === 'ebene') && a.length === 3) {
-          return `\\vec{x} = ${toLatexColVec(a[0])} + r \\cdot ${toLatexColVec(a[1])} + s \\cdot ${toLatexColVec(a[2])}`;
+          return `\\vec{x} = ${toLatexColVec(a[0], maskComplex)} + r \\cdot ${toLatexColVec(a[1], maskComplex)} + s \\cdot ${toLatexColVec(a[2], maskComplex)}`;
         }
         if (node.name === 'planen' && a.length === 2) {
-          return `\\left(\\vec{x} - ${toLatexColVec(a[0])}\\right) \\cdot ${toLatexColVec(a[1])} = 0`;
+          return `\\left(\\vec{x} - ${toLatexColVec(a[0], maskComplex)}\\right) \\cdot ${toLatexColVec(a[1], maskComplex)} = 0`;
         }
         if (node.name === 'planec' && a.length === 4) {
           const lhs = simplifyAST(AST.add([
@@ -4477,10 +4541,10 @@
             AST.mul([a[1], AST.sym('y')]),
             AST.mul([a[2], AST.sym('z')])
           ]));
-          return `${toLatex(lhs, 0)} = ${toLatex(a[3], 0)}`;
+          return `${toLatex(lhs, 0, maskComplex)} = ${toLatex(a[3], 0, maskComplex)}`;
         }
         if ((node.name === 'sphere' || node.name === 'kugel') && a.length === 2) {
-          return `\\left|\\vec{x} - ${toLatexColVec(a[0])}\\right| = ${toLatex(a[1], 0)}`;
+          return `\\left|\\vec{x} - ${toLatexColVec(a[0], maskComplex)}\\right| = ${toLatex(a[1], 0, maskComplex)}`;
         }
         if (node.name === 'dif' && a.length >= 2) {
           const ord = a[2] ? `^{${toLatex(a[2])}}` : '';
@@ -4503,8 +4567,8 @@
           const xs = a[2].items;
           const ys = a[3].items;
           const colSpec = 'c|' + xs.map(() => 'c').join('|');
-          const xRow = `${varTex} & ${xs.map(x => toLatex(x, 0)).join(' & ')}`;
-          const yRow = `${labelTex} & ${ys.map(y => toLatex(y, 0)).join(' & ')}`;
+          const xRow = `${varTex} & ${xs.map(x => toLatex(x, 0, maskComplex)).join(' & ')}`;
+          const yRow = `${labelTex} & ${ys.map(y => toLatex(y, 0, maskComplex)).join(' & ')}`;
           return `\\begin{array}{${colSpec}} ${xRow} \\\\ \\hline ${yRow} \\end{array}`;
         }
         const stdFns = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'ln', 'log', 'exp', 'det', 'min', 'max']);
@@ -4515,16 +4579,17 @@
     return '';
   }
 
-  function toDeriveString(node, parentPrec = 0) {
+  function toDeriveString(node, parentPrec = 0, maskComplex = false) {
     if (!node) return '';
+    if (maskComplex && isComplexAST(node)) return 'NN';
     switch (node.type) {
       case 'num': return node.val.toString();
       case 'float': return String(node.val);
       case 'sym': return node.name;
       case 'str': return node.val;
-      case 'def': return `${toDeriveString(node.target)} := ${toDeriveString(node.value)}`;
-      case 'eq': return `${toDeriveString(node.left)} ${node.op} ${toDeriveString(node.right)}`;
-      case 'vec': return `[${node.items.map(it => toDeriveString(it)).join(', ')}]`;
+      case 'def': return `${toDeriveString(node.target, 0, false)} := ${toDeriveString(node.value, 0, maskComplex)}`;
+      case 'eq': return `${toDeriveString(node.left, 0, maskComplex)} ${node.op} ${toDeriveString(node.right, 0, maskComplex)}`;
+      case 'vec': return `[${node.items.map(it => toDeriveString(it, 0, maskComplex)).join(', ')}]`;
       case 'add': {
         let out = '';
         node.args.forEach((arg, idx) => {
@@ -4567,7 +4632,7 @@
         if (node.name === 'tabledata' && node.args.length >= 4 && node.args[2].type === 'vec' && node.args[3].type === 'vec') {
           const xs = node.args[2].items;
           const ys = node.args[3].items;
-          return `[${xs.map((x, idx) => `[${toDeriveString(x, 0)}, ${toDeriveString(ys[idx], 0)}]`).join(', ')}]`;
+          return `[${xs.map((x, idx) => `[${toDeriveString(x, 0, maskComplex)}, ${toDeriveString(ys[idx], 0, maskComplex)}]`).join(', ')}]`;
         }
         return `${node.name.toUpperCase()}(${node.args.map(a => toDeriveString(a, 0)).join(', ')})`;
     }
@@ -4711,13 +4776,66 @@
       this.draw();
     }
 
+    fitPoints(points) {
+      if (!points || points.length === 0 || !this.width || !this.height) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const pt of points) {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      this.centerX = (minX + maxX) / 2;
+      this.centerY = (minY + maxY) / 2;
+      const spanX = Math.max(2, maxX - minX);
+      const spanY = Math.max(2, maxY - minY);
+      const sx = (this.width * 0.72) / spanX;
+      const sy = (this.height * 0.72) / spanY;
+      this.scale = Math.min(200, Math.max(4, Math.min(sx, sy)));
+    }
+
     addCurve(exprStr, ast, options = {}) {
       const color = options.color || this.palette[this.curves.length % this.palette.length];
       const id = options.id ?? (Date.now() + Math.random());
       const visible = options.visible !== false;
       let curve;
-      // Parametrische Kurve [x(t), y(t)]
-      if (ast.type === 'vec' && ast.items.length === 2) {
+      // Wertetabelle -> Punkte als 'x' plotten
+      if (ast.type === 'fn' && ast.name === 'tabledata' && ast.args.length >= 4 && ast.args[2].type === 'vec' && ast.args[3].type === 'vec') {
+        const xs = ast.args[2].items;
+        const ys = ast.args[3].items;
+        const points = [];
+        const len = Math.min(xs.length, ys.length);
+        for (let i = 0; i < len; i++) {
+          if (isComplexAST(xs[i]) || isComplexAST(ys[i]) || xs[i].type === 'str' || ys[i].type === 'str') continue;
+          const xv = evalNumericScalar(xs[i]);
+          const yv = evalNumericScalar(ys[i]);
+          if (Number.isFinite(xv) && Number.isFinite(yv)) {
+            points.push({ x: xv, y: yv });
+          }
+        }
+        if (points.length === 0) {
+          throw new Error('Keine reellen Punkte in der Wertetabelle zum Plotten vorhanden');
+        }
+        curve = {
+          id,
+          exprStr,
+          ast,
+          isParam: false,
+          isPoints: true,
+          points,
+          color,
+          visible
+        };
+        if (!options.silent && this.width && this.height) {
+          const anyVisible = points.some(pt => {
+            const sx = this.worldToScreenX(pt.x);
+            const sy = this.worldToScreenY(pt.y);
+            return sx >= 15 && sx <= this.width - 15 && sy >= 15 && sy <= this.height - 15;
+          });
+          if (!anyVisible) this.fitPoints(points);
+        }
+      } else if (ast.type === 'vec' && ast.items.length === 2) {
+        // Parametrische Kurve [x(t), y(t)]
         const vars = [...AST.getFreeVars(ast)];
         const tVar = vars.includes('t') ? 't' : (vars[0] || 't');
         curve = {
@@ -4725,6 +4843,7 @@
           exprStr,
           ast,
           isParam: true,
+          isPoints: false,
           fx: compileNumericFn(ast.items[0], [tVar]),
           fy: compileNumericFn(ast.items[1], [tVar]),
           color,
@@ -4743,6 +4862,7 @@
           exprStr,
           ast: plotAst,
           isParam: false,
+          isPoints: false,
           fn: compileNumericFn(plotAst, ['x']),
           color,
           visible
@@ -4752,6 +4872,7 @@
       this.renderLegend();
       this.draw();
       if (!options.silent) this.notifyChange();
+      return curve;
     }
 
     clear(silent = false) {
@@ -4877,10 +4998,13 @@
       this.curves.forEach((c) => {
         const row = document.createElement('div');
         row.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-700 text-[11px] font-mono shadow-xs';
+        const markerBtn = c.isPoints
+          ? `<button class="w-3.5 h-3.5 flex items-center justify-center shrink-0 font-bold text-sm leading-none transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="color:${c.color}" title="Ein-/Ausblenden">×</button>`
+          : `<button class="w-3 h-3 rounded-full shrink-0 border border-black/20 transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="background:${c.color}" title="Ein-/Ausblenden"></button>`;
         row.innerHTML = `
-          <button class="w-3 h-3 rounded-full shrink-0 border border-black/20 transition-opacity ${c.visible ? 'opacity-100' : 'opacity-30'}" style="background:${c.color}" title="Ein-/Ausblenden"></button>
+          ${markerBtn}
           <span class="truncate flex-1 ${c.visible ? 'text-slate-800 dark:text-slate-200' : 'line-through text-slate-400'}" title="${escapeHtml(c.exprStr)}">${escapeHtml(c.exprStr)}</span>
-          <button class="text-slate-400 hover:text-red-500 px-0.5" title="Kurve entfernen">✕</button>
+          <button class="text-slate-400 hover:text-red-500 px-0.5" title="Eintrag entfernen">✕</button>
         `;
         const [toggleBtn, , removeBtn] = row.children;
         toggleBtn.addEventListener('click', () => {
@@ -5060,9 +5184,29 @@
         ctx.fillText('y', placeRight ? axisY + 9 : axisY - 9, 15);
       }
 
-      // Funktionskurven zeichnen
+      // Funktionskurven & Tabellenpunkte zeichnen
       for (const c of this.curves) {
         if (!c.visible) continue;
+        if (c.isPoints && Array.isArray(c.points)) {
+          const r = 5;
+          ctx.save();
+          ctx.strokeStyle = c.color;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (const pt of c.points) {
+            const sx = this.worldToScreenX(pt.x);
+            const sy = this.worldToScreenY(pt.y);
+            if (sx < -20 || sx > this.width + 20 || sy < -20 || sy > this.height + 20) continue;
+            ctx.moveTo(sx - r, sy - r);
+            ctx.lineTo(sx + r, sy + r);
+            ctx.moveTo(sx - r, sy + r);
+            ctx.lineTo(sx + r, sy - r);
+          }
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         ctx.strokeStyle = c.color;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -5121,10 +5265,40 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Schnittpunkte mit sichtbaren expliziten Kurven markieren
+        // Schnittpunkte mit sichtbaren expliziten Kurven & Hover auf Tabellenpunkte markieren
         const wx = this.screenToWorldX(mx);
         for (const c of this.curves) {
-          if (!c.visible || c.isParam) continue;
+          if (!c.visible) continue;
+          if (c.isPoints && Array.isArray(c.points)) {
+            for (const pt of c.points) {
+              const sx = this.worldToScreenX(pt.x);
+              const sy = this.worldToScreenY(pt.y);
+              if (Math.hypot(sx - mx, sy - my) <= 12) {
+                ctx.save();
+                ctx.strokeStyle = c.color;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+                ctx.stroke();
+                const coordTxt = `(${Number(pt.x.toPrecision(6))} | ${Number(pt.y.toPrecision(6))})`;
+                ctx.font = '11px "JetBrains Mono", monospace';
+                const tw = ctx.measureText(coordTxt).width + 10;
+                const bx = Math.max(6, Math.min(this.width - tw - 6, sx + 10));
+                const by = Math.max(22, sy - 10);
+                ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.92)';
+                ctx.fillRect(bx, by - 14, tw, 18);
+                ctx.strokeStyle = c.color;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx, by - 14, tw, 18);
+                ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+                ctx.textAlign = 'left';
+                ctx.fillText(coordTxt, bx + 5, by - 1);
+                ctx.restore();
+              }
+            }
+            continue;
+          }
+          if (c.isParam) continue;
           try {
             const wy = c.fn(wx);
             if (Number.isFinite(wy)) {
@@ -6153,7 +6327,8 @@
         settings: {
           precision: 10,
           singleCharVars: true,
-          columnVectors: true
+          columnVectors: true,
+          realOnly: false
         },
         getLine: (num) => {
           const found = this.lines.find(l => l.num === num && l.type === 'expr');
@@ -6274,6 +6449,23 @@
           this.plot3DFromString(btn.dataset.examplePlot3d);
         });
       });
+
+      // Zahlenbereich-Schalter (Reell ℝ / Komplex ℂ)
+      const setDomainMode = (realOnly) => {
+        this.env.settings.realOnly = realOnly;
+        this.updateStatusBar();
+        this.updateDefsBar();
+        this.renderWorksheet();
+        this.saveState();
+        showToast(
+          realOnly
+            ? 'Darstellung: Reelle Zahlen (ℝ) – komplexe Werte als NN'
+            : 'Darstellung: Komplexe Zahlen (ℂ)',
+          'info'
+        );
+      };
+      document.getElementById('btn-domain-real').addEventListener('click', () => setDomainMode(true));
+      document.getElementById('btn-domain-complex').addEventListener('click', () => setDomainMode(false));
 
       // Ansichts-Umschalter (Algebra / Split / 2D / 3D)
       document.getElementById('view-algebra').addEventListener('click', () => this.setViewMode('algebra'));
@@ -6540,12 +6732,13 @@
     }
 
     updateDefsBar() {
+      const mask = Boolean(this.env.settings.realOnly);
       const entries = [];
       for (const [k, v] of this.env.vars.entries()) {
-        entries.push({ kind: 'var', key: k, label: `${k} := ${toDeriveString(v)}` });
+        entries.push({ kind: 'var', key: k, label: `${k} := ${toDeriveString(v, 0, mask)}` });
       }
       for (const [k, def] of this.env.funcs.entries()) {
-        entries.push({ kind: 'func', key: k, label: `${k}(${def.params.join(', ')}) := ${toDeriveString(def.body)}` });
+        entries.push({ kind: 'func', key: k, label: `${k}(${def.params.join(', ')}) := ${toDeriveString(def.body, 0, mask)}` });
       }
       if (entries.length === 0) {
         this.defsBarEl.classList.add('hidden');
@@ -6572,8 +6765,25 @@
 
     updateStatusBar() {
       USE_COLUMN_VECTORS = this.env.settings.columnVectors !== false;
+      REAL_ONLY_MODE = Boolean(this.env.settings.realOnly);
       document.getElementById('status-precision').textContent = `Stellen: ${this.env.settings.precision}`;
       document.getElementById('status-mode').textContent = `Modus: ${this.env.settings.singleCharVars ? 'Derive-1B' : 'Wort-Var'}`;
+
+      const btnReal = document.getElementById('btn-domain-real');
+      const btnComplex = document.getElementById('btn-domain-complex');
+      if (btnReal && btnComplex) {
+        const applyStyle = (el, active) => {
+          el.classList.toggle('bg-white', active);
+          el.classList.toggle('dark:bg-slate-700', active);
+          el.classList.toggle('shadow-sm', active);
+          el.classList.toggle('text-derive-700', active);
+          el.classList.toggle('dark:text-white', active);
+          el.classList.toggle('text-slate-600', !active);
+          el.classList.toggle('dark:text-slate-400', !active);
+        };
+        applyStyle(btnReal, REAL_ONLY_MODE);
+        applyStyle(btnComplex, !REAL_ONLY_MODE);
+      }
     }
 
     syncVectorVarNames() {
@@ -6598,7 +6808,8 @@
         return;
       }
 
-      this.lines.forEach(line => {
+      REAL_ONLY_MODE = Boolean(this.env.settings.realOnly);
+      this.lines.forEach((line, lineIdx) => {
         if (line.type === 'text') {
           const card = document.createElement('div');
           card.className = 'group relative px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed';
@@ -6633,8 +6844,17 @@
             : 'bg-white dark:bg-slate-900 hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
         }`;
 
-        const latexStr = toLatex(line.ast);
-        const deriveStr = toDeriveString(line.ast);
+        const nextLine = this.lines[lineIdx + 1];
+        const isInputWithResult = Boolean(
+          nextLine && nextLine.type === 'expr' &&
+          (nextLine.opTag === `= #${line.num}` || nextLine.opTag === `≈ #${line.num}`)
+        );
+        const shouldMaskComplex = REAL_ONLY_MODE && !isInputWithResult && line.opTag !== 'Eingabe';
+        const isTableLine = line.ast && line.ast.type === 'fn' && (line.ast.name === 'tabledata' || line.ast.name === 'table' || line.ast.name === 'wertetabelle');
+
+        const latexStr = toLatex(line.ast, 0, shouldMaskComplex);
+        const deriveStr = toDeriveString(line.ast, 0, shouldMaskComplex);
+        const rawDeriveStr = toDeriveString(line.ast, 0, false);
 
         card.innerHTML = `
           <div class="flex items-start gap-3">
@@ -6648,7 +6868,7 @@
             </div>
             <div class="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
               <button class="act-simp p-1.5 rounded-lg hover:bg-derive-100 dark:hover:bg-slate-700 text-derive-600 dark:text-blue-400 text-xs font-bold" title="Vereinfachen (=)">=</button>
-              <button class="act-plot p-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 text-xs" title="2D-Plot">📈</button>
+              <button class="act-plot p-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 text-xs" title="${isTableLine ? 'Tabellenpunkte im 2D-Plot als × zeichnen' : '2D-Plot'}">📈</button>
               <button class="act-plot3d p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-slate-700 text-purple-600 dark:text-purple-400 text-xs" title="In 3D-Ansicht plotten">🧊</button>
               <button class="act-latex p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-mono" title="LaTeX kopieren">TeX</button>
               <button class="act-del p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-950/50 text-slate-400 hover:text-red-600 text-xs" title="Zeile löschen">✕</button>
@@ -6675,7 +6895,7 @@
         });
         card.addEventListener('dblclick', (e) => {
           if (e.target.closest('button')) return;
-          this.inputEl.value = deriveStr;
+          this.inputEl.value = rawDeriveStr;
           this.inputEl.focus();
         });
         card.querySelector('.ref-btn').addEventListener('click', () => {
@@ -6687,11 +6907,11 @@
         });
         card.querySelector('.act-plot').addEventListener('click', () => {
           this.selectLine(line.id);
-          this.plot2DAST(line.ast, `#${line.num}: ${deriveStr}`);
+          this.plot2DAST(line.ast, `#${line.num}: ${rawDeriveStr}`);
         });
         card.querySelector('.act-plot3d').addEventListener('click', () => {
           this.selectLine(line.id);
-          this.plot3DAST(line.ast, `#${line.num}: ${deriveStr}`);
+          this.plot3DAST(line.ast, `#${line.num}: ${rawDeriveStr}`);
         });
         card.querySelector('.act-latex').addEventListener('click', () => {
           copyToClipboard(latexStr, 'LaTeX-Code');
@@ -6773,9 +6993,28 @@
         const expanded = evaluateCAS(ast, this.env);
         if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '2d');
         this.setGraphicsTab('2d');
-        this.plotter2D.addCurve(label || toDeriveString(expanded), expanded);
+        this.plotter2D.resize();
+
+        const isTable = expanded.type === 'fn' && expanded.name === 'tabledata';
+        let plotLabel = label || toDeriveString(expanded);
+        if (isTable) {
+          const rawLbl = expanded.args[1] && expanded.args[1].type === 'str' ? expanded.args[1].val : '';
+          const cleanLbl = rawLbl
+            .replace(new RegExp('\\\\(?:mathrm|text)\\{([^}]*)\\}', 'g'), '$1')
+            .replace(/\\/g, '')
+            .trim();
+          const prefixMatch = typeof label === 'string' ? label.match(/^#\d+/) : null;
+          const prefix = prefixMatch ? `${prefixMatch[0]}: ` : '';
+          plotLabel = `${prefix}${cleanLbl || 'Tabelle'}`;
+        }
+
+        const added = this.plotter2D.addCurve(plotLabel, expanded);
         requestAnimationFrame(() => this.plotter2D.resize());
-        showToast('Kurve im 2D-Fenster geplottet', 'success');
+        if (isTable && added && added.points) {
+          showToast(`${added.points.length} Tabellenpunkte als × im 2D-Fenster geplottet`, 'success');
+        } else {
+          showToast('Kurve im 2D-Fenster geplottet', 'success');
+        }
       } catch (err) {
         showToast(`2D-Plot fehlgeschlagen: ${err.message}`, 'error');
       }
@@ -7756,6 +7995,13 @@
               <div class="text-slate-500 dark:text-slate-400">Zeigt 2D/3D/4D-Vektoren in der Schulmathematik-Notation als Spaltenvektor an.</div>
             </div>
           </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input id="s-realonly" type="checkbox" ${this.env.settings.realOnly ? 'checked' : ''} class="mt-0.5 rounded" />
+            <div>
+              <div class="font-semibold">Nur reelle Zahlen darstellen (ℝ)</div>
+              <div class="text-slate-500 dark:text-slate-400">Zeigt komplexe Zahlen (z. B. mit <code class="font-mono">i</code> oder gerade Wurzeln negativer Zahlen) als nicht definiert (<code class="font-mono">NN</code>) an.</div>
+            </div>
+          </label>
         </div>
       `, [
         { label: 'Abbrechen' },
@@ -7764,7 +8010,9 @@
             this.env.settings.precision = Math.min(15, Math.max(2, parseInt(el.querySelector('#s-prec').value, 10) || 10));
             this.env.settings.singleCharVars = el.querySelector('#s-single').checked;
             this.env.settings.columnVectors = el.querySelector('#s-colvec').checked;
+            this.env.settings.realOnly = el.querySelector('#s-realonly').checked;
             this.updateStatusBar();
+            this.updateDefsBar();
             this.renderWorksheet();
             this.saveState();
             showToast('Einstellungen übernommen', 'success');
