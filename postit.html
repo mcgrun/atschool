@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="de" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Info – Virtuelle Post-It-Wand</title>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'postit': '0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05)',
+                        'postit-hover': '0 20px 35px -8px rgba(15, 23, 42, 0.16), 0 8px 16px -8px rgba(15, 23, 42, 0.08)',
+                        'postit-drag': '0 28px 50px -12px rgba(15, 23, 42, 0.28), 0 12px 24px -8px rgba(15, 23, 42, 0.14)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Minimal utility styles for dot-grid wall background and smooth scrollbars -->
+    <style>
+        .wall-grid-bg {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+        }
+        .dark .wall-grid-bg {
+            background-color: #0b1120;
+            background-image: radial-gradient(#1e293b 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+        }
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.65);
+        }
+        .postit-card {
+            transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+        .postit-card.is-dragging {
+            transition: none !important;
+            transform: scale(1.02) rotate(0.75deg);
+            cursor: grabbing !important;
+        }
+    </style>
+</head>
+<body class="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
+
+    <!-- ==================== HEADER / TOP NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">Info</h1>
+                        <span id="noteCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 Zettel</span>
+                    </div>
+                    <p id="repoSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">mcgrun/data • info-board.json</p>
+                </div>
+            </div>
+
+            <!-- Search Input (Desktop & Tablet) -->
+            <div class="order-3 md:order-2 w-full md:w-72 lg:w-80 relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Post-Its durchsuchen..."
+                    class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
+                >
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                
+                <!-- View Mode Switcher: Wall vs Grid -->
+                <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60" role="group" aria-label="Ansicht wechseln">
+                    <button id="btnViewWall" type="button" title="Freie Wand (Drag & Drop)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 2a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1v-2z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Wand</span>
+                    </button>
+                    <button id="btnViewGrid" type="button" title="Raster-Ansicht" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Raster</span>
+                    </button>
+                </div>
+
+                <!-- GitHub Sync Quick Button & Status -->
+                <button id="btnQuickSync" type="button" title="Auf GitHub speichern (mcgrun/data)" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 flex items-center gap-2 transition shadow-sm">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="syncLabel" class="hidden lg:inline text-slate-700 dark:text-slate-200">Lokal</span>
+                    <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                    </svg>
+                </button>
+
+                <!-- GitHub Settings Button -->
+                <button id="btnOpenSettings" type="button" title="GitHub-Einstellungen & Backup" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shadow-sm" aria-label="GitHub-Einstellungen">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button id="btnThemeToggle" type="button" title="Hell-/Dunkelmodus wechseln" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shadow-sm" aria-label="Farbschema wechseln">
+                    <!-- Sun icon (shown in dark mode) -->
+                    <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <!-- Moon icon (shown in light mode) -->
+                    <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- Primary CTA: Add New Post-It -->
+                <button id="btnNewNote" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Neues Post-It</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Secondary Filter Strip (Colors + Quick Tidy in Wall Mode) -->
+        <div class="border-t border-slate-100 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-900/50">
+            <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto">
+                <div id="colorFilterBar" class="flex items-center gap-1.5 shrink-0">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btnTidyWall" type="button" class="hidden text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 px-2.5 py-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 transition flex items-center gap-1.5" title="Zettel ordentlich auf der Wand ausrichten">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <span>Ordnen</span>
+                    </button>
+                    <button id="btnPullGitHub" type="button" class="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 px-2.5 py-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 transition flex items-center gap-1.5" title="Aktuellen Stand von GitHub laden">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Von GitHub laden</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VIRTUAL WALL WORKSPACE ==================== -->
+    <main id="boardWrapper" class="flex-1 wall-grid-bg relative overflow-auto">
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden absolute inset-0 flex items-center justify-center p-6 pointer-events-none">
+            <div class="max-w-md w-full text-center bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl pointer-events-auto">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                </div>
+                <h2 id="emptyStateTitle" class="text-lg font-bold text-slate-900 dark:text-white">Deine Wand ist noch leer</h2>
+                <p id="emptyStateDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">Klebe dein erstes Post-It an die Wand oder lade bestehende Daten aus <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">info-board.json</code>.</p>
+                <div class="mt-5 flex items-center justify-center gap-2.5">
+                    <button id="btnEmptyAdd" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
+                        + Post-It erstellen
+                    </button>
+                    <button id="btnEmptyResetFilter" type="button" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+                        Filter zurücksetzen
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hint Banner for Wall Mode -->
+        <div id="wallHint" class="hidden pointer-events-none fixed bottom-4 left-4 z-20 px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 backdrop-blur border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-500 dark:text-slate-400 shadow-sm">
+            Tipp: Zettel am Kopf ziehen • Doppelklick auf die Wand für neues Post-It
+        </div>
+
+        <!-- Notes Container (dynamically switches between Freeform Canvas & Responsive Grid) -->
+        <div id="notesBoard" class="relative w-full min-h-[calc(100vh-140px)] p-4 sm:p-6">
+            <!-- Post-It Cards rendered here -->
+        </div>
+    </main>
+
+    <!-- ==================== CREATE / EDIT POST-IT MODAL ==================== -->
+    <div id="noteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span id="modalColorIndicator" class="w-3.5 h-3.5 rounded-full bg-amber-400 ring-4 ring-amber-400/20"></span>
+                    <h2 id="noteModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Neues Post-It</h2>
+                </div>
+                <button id="btnCloseNoteModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Schließen">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <form id="noteForm" class="p-6 space-y-5 overflow-y-auto flex-1">
+                <input type="hidden" id="noteIdInput">
+                <input type="hidden" id="notePosXInput">
+                <input type="hidden" id="notePosYInput">
+
+                <!-- Color Picker -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Post-It Farbe</label>
+                    <div id="modalColorPicker" class="flex flex-wrap items-center gap-2.5">
+                        <!-- Color swatches rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Icon Picker -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Icon auswählen</label>
+                    <div id="modalIconPicker" class="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                        <!-- Icons rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Heading / Title -->
+                <div>
+                    <label for="noteTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Überschrift *</label>
+                    <input
+                        id="noteTitleInput"
+                        type="text"
+                        required
+                        maxlength="120"
+                        placeholder="z. B. Projektideen, Wichtiger Termin..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm font-medium transition"
+                    >
+                </div>
+
+                <!-- Note Content -->
+                <div>
+                    <label for="noteContentInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Notiz</label>
+                    <textarea
+                        id="noteContentInput"
+                        rows="4"
+                        placeholder="Schreibe hier deine Notiz, Checkliste oder Gedanken..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm leading-relaxed resize-y transition"
+                    ></textarea>
+                </div>
+
+                <!-- Link Section -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                        <span>Link (optional)</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                            id="noteLinkUrlInput"
+                            type="url"
+                            placeholder="https://beispiel.de"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm transition"
+                        >
+                        <input
+                            id="noteLinkLabelInput"
+                            type="text"
+                            maxlength="60"
+                            placeholder="Link-Bezeichnung (optional)"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm transition"
+                        >
+                    </div>
+                </div>
+
+                <!-- Image Section -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Bild-URL (optional)</span>
+                        </div>
+                        <button id="btnClearImage" type="button" class="hidden text-xs text-rose-500 hover:underline font-medium">Bild entfernen</button>
+                    </div>
+                    <input
+                        id="noteImageUrlInput"
+                        type="url"
+                        placeholder="https://images.unsplash.com/..."
+                        class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm transition"
+                    >
+                    <div id="imagePreviewWrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900">
+                        <img id="imagePreviewEl" src="" alt="Bildvorschau" class="w-full max-h-44 object-cover">
+                    </div>
+                </div>
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex items-center justify-between gap-3 shrink-0">
+                <span class="text-xs text-slate-400 hidden sm:inline">Tipp: Strg + Enter zum Speichern</span>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="btnCancelNote" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+                        Abbrechen
+                    </button>
+                    <button id="btnSaveNote" type="submit" form="noteForm" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition">
+                        Post-It speichern
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GITHUB SETTINGS & BACKUP MODAL ==================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+            
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-slate-800 dark:text-slate-100" fill="currentColor" viewBox="0 0 24 24">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                    </svg>
+                    <h2 id="settingsModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">GitHub-Synchronisation</h2>
+                </div>
+                <button id="btnCloseSettingsModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Schließen">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <form id="settingsForm" class="p-6 space-y-4 overflow-y-auto flex-1">
+                <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 text-xs text-indigo-800 dark:text-indigo-200 leading-relaxed">
+                    Die Daten werden direkt über die GitHub Contents API in <strong>info-board.json</strong> gespeichert. Für Schreibzugriff wird ein <strong>GitHub Personal Access Token (PAT)</strong> mit Berechtigung <code class="px-1 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900">Contents: Read &amp; Write</code> benötigt. Der Token bleibt ausschließlich lokal in deinem Browser.
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="ghOwnerInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">GitHub Owner</label>
+                        <input id="ghOwnerInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="ghRepoInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Repository</label>
+                        <input id="ghRepoInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="ghPathInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Dateipfad</label>
+                        <input id="ghPathInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="ghBranchInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Branch</label>
+                        <input id="ghBranchInput" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="ghTokenInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Personal Access Token (PAT)</label>
+                    <div class="relative">
+                        <input id="ghTokenInput" type="password" autocomplete="off" placeholder="ghp_... oder github_pat_..." class="w-full pl-3.5 pr-11 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-indigo-500 font-mono">
+                        <button id="btnToggleTokenVis" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Token anzeigen/verbergen">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Auto-Sync Toggle -->
+                <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 cursor-pointer">
+                    <div>
+                        <span class="text-sm font-medium text-slate-800 dark:text-slate-100 block">Automatisch auf GitHub speichern</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Änderungen nach 2 Sekunden automatisch committen (benötigt Token)</span>
+                    </div>
+                    <input id="ghAutoSyncInput" type="checkbox" class="w-5 h-5 rounded accent-indigo-600 cursor-pointer">
+                </label>
+
+                <!-- Sync Actions -->
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Manuelle Aktionen &amp; Backup</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btnModalPull" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Von GitHub laden</span>
+                        </button>
+                        <button id="btnModalPush" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <span>Auf GitHub speichern</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition">
+                            JSON herunterladen
+                        </button>
+                        <label class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition text-center cursor-pointer">
+                            JSON importieren
+                            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Footer -->
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex items-center justify-end gap-2">
+                <button id="btnCancelSettings" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+                    Schließen
+                </button>
+                <button id="btnSaveSettings" type="submit" form="settingsForm" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                    Einstellungen speichern
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONFIRM DELETE MODAL ==================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Post-It löschen?</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">Dieser Zettel wird von deiner Wand entfernt.</p>
+            <div class="mt-6 flex items-center justify-center gap-2.5">
+                <button id="btnConfirmCancel" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+                    Abbrechen
+                </button>
+                <button id="btnConfirmDelete" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm">
+                    Löschen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== IMAGE LIGHTBOX MODAL ==================== -->
+    <div id="lightboxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md cursor-zoom-out">
+        <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+            <img id="lightboxImg" src="" alt="Vollbild" class="max-w-full max-h-[82vh] rounded-2xl shadow-2xl object-contain">
+            <p id="lightboxCaption" class="text-sm text-slate-200 mt-3 font-medium text-center"></p>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        (() => {
+            'use strict';
+
+            /* =========================================================================
+               1. CONFIGURATION, COLOR PALETTE & ICON LIBRARY
+               ========================================================================= */
+
+            const STORAGE_KEYS = {
+                NOTES: 'info_board_notes_v1',
+                SETTINGS: 'info_board_github_settings_v1',
+                THEME: 'info_board_theme_v1',
+                VIEW: 'info_board_view_v1',
+                SHA: 'info_board_github_sha_v1'
+            };
+
+            const DEFAULT_GITHUB_SETTINGS = {
+                owner: 'mcgrun',
+                repo: 'data',
+                path: 'info-board.json',
+                branch: 'main',
+                token: '',
+                autoSync: false
+            };
+
+            const IMAGE_FALLBACK_URL = 'https://placehold.co/600x360/e2e8f0/64748b?text=Bild+nicht+verf%C3%BCgbar';
+
+            /**
+             * Harmonious Post-It color definitions supporting both Light & Dark modes.
+             */
+            const COLORS = {
+                yellow: {
+                    name: 'Sonnengelb',
+                    swatch: 'bg-amber-300 border-amber-400',
+                    dot: 'bg-amber-400',
+                    card: 'bg-amber-50/95 dark:bg-amber-950/60 border-amber-200/90 dark:border-amber-700/60',
+                    header: 'border-amber-200/70 dark:border-amber-800/60',
+                    iconBg: 'bg-amber-200/75 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300',
+                    linkBg: 'bg-amber-100/80 dark:bg-amber-900/50 hover:bg-amber-200/80 dark:hover:bg-amber-800/60 text-amber-900 dark:text-amber-200 border-amber-200/80 dark:border-amber-700/60'
+                },
+                rose: {
+                    name: 'Koralle',
+                    swatch: 'bg-rose-300 border-rose-400',
+                    dot: 'bg-rose-400',
+                    card: 'bg-rose-50/95 dark:bg-rose-950/60 border-rose-200/90 dark:border-rose-700/60',
+                    header: 'border-rose-200/70 dark:border-rose-800/60',
+                    iconBg: 'bg-rose-200/75 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300',
+                    linkBg: 'bg-rose-100/80 dark:bg-rose-900/50 hover:bg-rose-200/80 dark:hover:bg-rose-800/60 text-rose-900 dark:text-rose-200 border-rose-200/80 dark:border-rose-700/60'
+                },
+                sky: {
+                    name: 'Himmelblau',
+                    swatch: 'bg-sky-300 border-sky-400',
+                    dot: 'bg-sky-400',
+                    card: 'bg-sky-50/95 dark:bg-sky-950/60 border-sky-200/90 dark:border-sky-700/60',
+                    header: 'border-sky-200/70 dark:border-sky-800/60',
+                    iconBg: 'bg-sky-200/75 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300',
+                    linkBg: 'bg-sky-100/80 dark:bg-sky-900/50 hover:bg-sky-200/80 dark:hover:bg-sky-800/60 text-sky-900 dark:text-sky-200 border-sky-200/80 dark:border-sky-700/60'
+                },
+                emerald: {
+                    name: 'Minzgrün',
+                    swatch: 'bg-emerald-300 border-emerald-400',
+                    dot: 'bg-emerald-400',
+                    card: 'bg-emerald-50/95 dark:bg-emerald-950/60 border-emerald-200/90 dark:border-emerald-700/60',
+                    header: 'border-emerald-200/70 dark:border-emerald-800/60',
+                    iconBg: 'bg-emerald-200/75 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300',
+                    linkBg: 'bg-emerald-100/80 dark:bg-emerald-900/50 hover:bg-emerald-200/80 dark:hover:bg-emerald-800/60 text-emerald-900 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-700/60'
+                },
+                violet: {
+                    name: 'Lavendel',
+                    swatch: 'bg-violet-300 border-violet-400',
+                    dot: 'bg-violet-400',
+                    card: 'bg-violet-50/95 dark:bg-violet-950/60 border-violet-200/90 dark:border-violet-700/60',
+                    header: 'border-violet-200/70 dark:border-violet-800/60',
+                    iconBg: 'bg-violet-200/75 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300',
+                    linkBg: 'bg-violet-100/80 dark:bg-violet-900/50 hover:bg-violet-200/80 dark:hover:bg-violet-800/60 text-violet-900 dark:text-violet-200 border-violet-200/80 dark:border-violet-700/60'
+                },
+                orange: {
+                    name: 'Pfirsich',
+                    swatch: 'bg-orange-300 border-orange-400',
+                    dot: 'bg-orange-400',
+                    card: 'bg-orange-50/95 dark:bg-orange-950/60 border-orange-200/90 dark:border-orange-700/60',
+                    header: 'border-orange-200/70 dark:border-orange-800/60',
+                    iconBg: 'bg-orange-200/75 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300',
+                    linkBg: 'bg-orange-100/80 dark:bg-orange-900/50 hover:bg-orange-200/80 dark:hover:bg-orange-800/60 text-orange-900 dark:text-orange-200 border-orange-200/80 dark:border-orange-700/60'
+                },
+                slate: {
+                    name: 'Neutral',
+                    swatch: 'bg-slate-200 dark:bg-slate-600 border-slate-400',
+                    dot: 'bg-slate-400',
+                    card: 'bg-white/95 dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-700/80',
+                    header: 'border-slate-200/70 dark:border-slate-800',
+                    iconBg: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
+                    linkBg: 'bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border-slate-200/80 dark:border-slate-700'
+                }
+            };
+
+            /**
+             * Clean inline SVG icon library for Post-Its.
+             */
+            const ICONS = {
+                info: {
+                    label: 'Info',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+                },
+                bulb: {
+                    label: 'Idee',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>'
+                },
+                pin: {
+                    label: 'Pin',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>'
+                },
+                star: {
+                    label: 'Stern',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>'
+                },
+                check: {
+                    label: 'Aufgabe',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+                },
+                alert: {
+                    label: 'Wichtig',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
+                },
+                calendar: {
+                    label: 'Termin',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>'
+                },
+                code: {
+                    label: 'Code',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>'
+                },
+                link: {
+                    label: 'Link',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>'
+                },
+                camera: {
+                    label: 'Foto',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>'
+                },
+                heart: {
+                    label: 'Favorit',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>'
+                },
+                book: {
+                    label: 'Wissen',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'
+                },
+                rocket: {
+                    label: 'Projekt',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>'
+                },
+                globe: {
+                    label: 'Web',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>'
+                },
+                music: {
+                    label: 'Medien',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>'
+                },
+                folder: {
+                    label: 'Ablage',
+                    svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>'
+                }
+            };
+
+            /* =========================================================================
+               2. APPLICATION STATE
+               ========================================================================= */
+
+            let state = {
+                notes: [],
+                github: { ...DEFAULT_GITHUB_SETTINGS },
+                remoteSha: null,
+                viewMode: window.innerWidth < 768 ? 'grid' : 'wall',
+                activeColorFilter: 'all',
+                searchQuery: '',
+                syncStatus: 'local', // 'local' | 'dirty' | 'syncing' | 'synced' | 'error'
+                selectedModalColor: 'yellow',
+                selectedModalIcon: 'info',
+                pendingDeleteId: null,
+                autoSyncTimer: null
+            };
+
+            /* =========================================================================
+               3. DOM ELEMENT REFERENCES
+               ========================================================================= */
+
+            const els = {
+                noteCountBadge: document.getElementById('noteCountBadge'),
+                repoSubtitle: document.getElementById('repoSubtitle'),
+                searchInput: document.getElementById('searchInput'),
+                btnViewWall: document.getElementById('btnViewWall'),
+                btnViewGrid: document.getElementById('btnViewGrid'),
+                btnQuickSync: document.getElementById('btnQuickSync'),
+                syncDot: document.getElementById('syncDot'),
+                syncLabel: document.getElementById('syncLabel'),
+                btnOpenSettings: document.getElementById('btnOpenSettings'),
+                btnThemeToggle: document.getElementById('btnThemeToggle'),
+                btnNewNote: document.getElementById('btnNewNote'),
+                colorFilterBar: document.getElementById('colorFilterBar'),
+                btnTidyWall: document.getElementById('btnTidyWall'),
+                btnPullGitHub: document.getElementById('btnPullGitHub'),
+                boardWrapper: document.getElementById('boardWrapper'),
+                notesBoard: document.getElementById('notesBoard'),
+                emptyState: document.getElementById('emptyState'),
+                emptyStateTitle: document.getElementById('emptyStateTitle'),
+                emptyStateDesc: document.getElementById('emptyStateDesc'),
+                btnEmptyAdd: document.getElementById('btnEmptyAdd'),
+                btnEmptyResetFilter: document.getElementById('btnEmptyResetFilter'),
+                wallHint: document.getElementById('wallHint'),
+
+                // Note Modal
+                noteModal: document.getElementById('noteModal'),
+                noteModalTitle: document.getElementById('noteModalTitle'),
+                modalColorIndicator: document.getElementById('modalColorIndicator'),
+                btnCloseNoteModal: document.getElementById('btnCloseNoteModal'),
+                btnCancelNote: document.getElementById('btnCancelNote'),
+                noteForm: document.getElementById('noteForm'),
+                noteIdInput: document.getElementById('noteIdInput'),
+                notePosXInput: document.getElementById('notePosXInput'),
+                notePosYInput: document.getElementById('notePosYInput'),
+                modalColorPicker: document.getElementById('modalColorPicker'),
+                modalIconPicker: document.getElementById('modalIconPicker'),
+                noteTitleInput: document.getElementById('noteTitleInput'),
+                noteContentInput: document.getElementById('noteContentInput'),
+                noteLinkUrlInput: document.getElementById('noteLinkUrlInput'),
+                noteLinkLabelInput: document.getElementById('noteLinkLabelInput'),
+                noteImageUrlInput: document.getElementById('noteImageUrlInput'),
+                btnClearImage: document.getElementById('btnClearImage'),
+                imagePreviewWrapper: document.getElementById('imagePreviewWrapper'),
+                imagePreviewEl: document.getElementById('imagePreviewEl'),
+
+                // Settings Modal
+                settingsModal: document.getElementById('settingsModal'),
+                btnCloseSettingsModal: document.getElementById('btnCloseSettingsModal'),
+                btnCancelSettings: document.getElementById('btnCancelSettings'),
+                settingsForm: document.getElementById('settingsForm'),
+                ghOwnerInput: document.getElementById('ghOwnerInput'),
+                ghRepoInput: document.getElementById('ghRepoInput'),
+                ghPathInput: document.getElementById('ghPathInput'),
+                ghBranchInput: document.getElementById('ghBranchInput'),
+                ghTokenInput: document.getElementById('ghTokenInput'),
+                btnToggleTokenVis: document.getElementById('btnToggleTokenVis'),
+                ghAutoSyncInput: document.getElementById('ghAutoSyncInput'),
+                btnModalPull: document.getElementById('btnModalPull'),
+                btnModalPush: document.getElementById('btnModalPush'),
+                btnExportJson: document.getElementById('btnExportJson'),
+                importJsonInput: document.getElementById('importJsonInput'),
+
+                // Confirm Modal
+                confirmModal: document.getElementById('confirmModal'),
+                confirmMessage: document.getElementById('confirmMessage'),
+                btnConfirmCancel: document.getElementById('btnConfirmCancel'),
+                btnConfirmDelete: document.getElementById('btnConfirmDelete'),
+
+                // Lightbox & Toast
+                lightboxModal: document.getElementById('lightboxModal'),
+                lightboxImg: document.getElementById('lightboxImg'),
+                lightboxCaption: document.getElementById('lightboxCaption'),
+                toastContainer: document.getElementById('toastContainer')
+            };
+
+            /* =========================================================================
+               4. UTILITY HELPERS (UTF-8 Base64, URL Safety, Dates, Toasts)
+               ========================================================================= */
+
+            /**
+             * Encodes a UTF-8 string safely to Base64 for the GitHub Contents API.
+             */
+            function utf8ToBase64(str) {
+                const bytes = new TextEncoder().encode(str);
+                let binary = '';
+                const chunkSize = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunkSize) {
+                    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+                }
+                return btoa(binary);
+            }
+
+            /**
+             * Decodes Base64 returned by GitHub Contents API into a UTF-8 string.
+             */
+            function base64ToUtf8(base64) {
+                const clean = base64.replace(/\s/g, '');
+                const binary = atob(clean);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return new TextDecoder().decode(bytes);
+            }
+
+            /**
+             * Validates and normalizes HTTP/HTTPS URLs to prevent unsafe links.
+             */
+            function sanitizeUrl(rawUrl) {
+                if (!rawUrl || typeof rawUrl !== 'string') return '';
+                const trimmed = rawUrl.trim();
+                if (!trimmed) return '';
+                try {
+                    const parsed = new URL(trimmed);
+                    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                        return parsed.href;
+                    }
+                } catch (_) {
+                    // Fallback: check if user omitted protocol
+                    if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(trimmed)) {
+                        try {
+                            return new URL('https://' + trimmed).href;
+                        } catch (__) {
+                            return '';
+                        }
+                    }
+                }
+                return '';
+            }
+
+            /**
+             * Extracts a clean display hostname from a URL.
+             */
+            function getDomainLabel(url) {
+                try {
+                    return new URL(url).hostname.replace(/^www\./, '');
+                } catch (_) {
+                    return url;
+                }
+            }
+
+            /**
+             * Generates a unique identifier for each Post-It note.
+             */
+            function generateId() {
+                return 'note_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+            }
+
+            /**
+             * Formats an ISO timestamp into a compact German date/time string.
+             */
+            function formatDate(isoString) {
+                if (!isoString) return '';
+                try {
+                    const d = new Date(isoString);
+                    return new Intl.DateTimeFormat('de-DE', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    }).format(d);
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            /**
+             * Creates an inline SVG element for a given icon key.
+             */
+            function createIconSvg(iconKey, className = 'w-4 h-4') {
+                const icon = ICONS[iconKey] || ICONS.info;
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', className);
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '2');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.innerHTML = icon.svg;
+                return svg;
+            }
+
+            /**
+             * Displays a sleek non-blocking toast notification.
+             */
+            function showToast(message, type = 'info') {
+                const styles = {
+                    success: 'bg-emerald-600 text-white border-emerald-500',
+                    error: 'bg-rose-600 text-white border-rose-500',
+                    warning: 'bg-amber-500 text-slate-950 border-amber-400',
+                    info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-700 dark:border-slate-300'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium flex items-center justify-between gap-3 transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+                
+                const textSpan = document.createElement('span');
+                textSpan.textContent = message;
+                toast.appendChild(textSpan);
+
+                els.toastContainer.appendChild(toast);
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3600);
+            }
+
+            /* =========================================================================
+               5. PERSISTENCE (LOCALSTORAGE & DEFAULT DEMO NOTES)
+               ========================================================================= */
+
+            function getStarterNotes() {
+                const now = new Date().toISOString();
+                return [
+                    {
+                        id: generateId(),
+                        title: 'Willkommen auf der Info-Wand',
+                        content: 'Klebe hier wichtige Infos, Ideen, Links und Bilder als farbige Post-Its an.\n\nIn der Wand-Ansicht kannst du jeden Zettel frei verschieben oder per Doppelklick neue Zettel erstellen.',
+                        color: 'yellow',
+                        icon: 'bulb',
+                        linkUrl: 'https://github.com/mcgrun/data',
+                        linkLabel: 'GitHub Repo: mcgrun/data',
+                        imageUrl: '',
+                        x: 32,
+                        y: 28,
+                        zIndex: 1,
+                        createdAt: now,
+                        updatedAt: now
+                    },
+                    {
+                        id: generateId(),
+                        title: 'GitHub-Sync einrichten',
+                        content: 'Klicke oben rechts auf das Zahnrad-Symbol, um dein Personal Access Token zu hinterlegen.\n\nDanach wird dein Board direkt in info-board.json auf GitHub gespeichert.',
+                        color: 'sky',
+                        icon: 'code',
+                        linkUrl: 'https://github.com/settings/tokens',
+                        linkLabel: 'GitHub Token erstellen',
+                        imageUrl: '',
+                        x: 372,
+                        y: 28,
+                        zIndex: 2,
+                        createdAt: now,
+                        updatedAt: now
+                    },
+                    {
+                        id: generateId(),
+                        title: 'Visuelle Inspiration',
+                        content: 'Jedes Post-It unterstützt auch ein eigenes Vorschaubild – einfach die Bild-URL einfügen und per Klick vergrößern.',
+                        color: 'emerald',
+                        icon: 'camera',
+                        linkUrl: '',
+                        linkLabel: '',
+                        imageUrl: 'https://placehold.co/640x360/0f172a/38bdf8?text=Info+Board+Vorschau',
+                        x: 712,
+                        y: 28,
+                        zIndex: 3,
+                        createdAt: now,
+                        updatedAt: now
+                    }
+                ];
+            }
+
+            function loadLocalState() {
+                // Theme
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+                // View mode
+                const savedView = localStorage.getItem(STORAGE_KEYS.VIEW);
+                if (savedView === 'wall' || savedView === 'grid') {
+                    state.viewMode = savedView;
+                }
+
+                // GitHub settings
+                try {
+                    const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                    if (rawSettings) {
+                        state.github = { ...DEFAULT_GITHUB_SETTINGS, ...JSON.parse(rawSettings) };
+                    }
+                } catch (err) {
+                    console.warn('Fehler beim Laden der GitHub-Einstellungen:', err);
+                }
+
+                // Remote SHA
+                state.remoteSha = localStorage.getItem(STORAGE_KEYS.SHA) || null;
+
+                // Notes
+                try {
+                    const rawNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+                    if (rawNotes) {
+                        const parsed = JSON.parse(rawNotes);
+                        if (Array.isArray(parsed)) {
+                            state.notes = parsed;
+                        }
+                    } else {
+                        state.notes = getStarterNotes();
+                        saveNotesToLocal(false);
+                    }
+                } catch (err) {
+                    console.warn('Fehler beim Laden lokaler Notizen:', err);
+                    state.notes = getStarterNotes();
+                }
+
+                updateRepoSubtitle();
+                updateSyncUI(state.github.token ? 'local' : 'local');
+            }
+
+            function saveNotesToLocal(markDirty = true) {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notes));
+                } catch (err) {
+                    console.error('LocalStorage Fehler:', err);
+                }
+
+                if (markDirty) {
+                    updateSyncUI('dirty');
+                    scheduleAutoSync();
+                }
+            }
+
+            function saveSettingsToLocal() {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.github));
+                    updateRepoSubtitle();
+                } catch (err) {
+                    console.error('Fehler beim Speichern der Einstellungen:', err);
+                }
+            }
+
+            function updateRepoSubtitle() {
+                els.repoSubtitle.textContent = `${state.github.owner}/${state.github.repo} • ${state.github.path}`;
+            }
+
+            /* =========================================================================
+               6. GITHUB REST API INTEGRATION (mcgrun/data -> info-board.json)
+               ========================================================================= */
+
+            function buildGitHubContentsUrl() {
+                const owner = encodeURIComponent(state.github.owner.trim());
+                const repo = encodeURIComponent(state.github.repo.trim());
+                const path = state.github.path
+                    .trim()
+                    .replace(/^\/+/, '')
+                    .split('/')
+                    .map(encodeURIComponent)
+                    .join('/');
+                return `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+            }
+
+            function getGitHubHeaders() {
+                const headers = {
+                    'Accept': 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28'
+                };
+                if (state.github.token && state.github.token.trim()) {
+                    headers['Authorization'] = `Bearer ${state.github.token.trim()}`;
+                }
+                return headers;
+            }
+
+            /**
+             * Updates the visual Sync status pill in the top bar.
+             */
+            function updateSyncUI(status) {
+                state.syncStatus = status;
+                const configs = {
+                    synced: { dot: 'bg-emerald-500', text: 'Synchronisiert' },
+                    syncing: { dot: 'bg-indigo-500 animate-pulse', text: 'Synchronisiert...' },
+                    dirty: { dot: 'bg-amber-500', text: 'Ungespeichert' },
+                    error: { dot: 'bg-rose-500', text: 'Sync-Fehler' },
+                    local: { dot: 'bg-slate-400', text: state.github.token ? 'Bereit' : 'Nur lokal' }
+                };
+                const cfg = configs[status] || configs.local;
+                els.syncDot.className = `w-2 h-2 rounded-full shrink-0 ${cfg.dot}`;
+                els.syncLabel.textContent = cfg.text;
+            }
+
+            /**
+             * Loads info-board.json from GitHub (works without token on public repos).
+             */
+            async function loadFromGitHub(silent = false) {
+                if (!state.github.owner || !state.github.repo || !state.github.path) {
+                    if (!silent) showToast('Bitte gültiges GitHub-Repository konfigurieren.', 'warning');
+                    return false;
+                }
+
+                updateSyncUI('syncing');
+                try {
+                    const branchParam = state.github.branch ? `?ref=${encodeURIComponent(state.github.branch.trim())}` : '';
+                    const response = await fetch(`${buildGitHubContentsUrl()}${branchParam}`, {
+                        method: 'GET',
+                        headers: getGitHubHeaders(),
+                        cache: 'no-store'
+                    });
+
+                    if (response.status === 404) {
+                        state.remoteSha = null;
+                        localStorage.removeItem(STORAGE_KEYS.SHA);
+                        updateSyncUI('local');
+                        if (!silent) {
+                            showToast(`Datei ${state.github.path} existiert noch nicht – wird beim ersten Speichern angelegt.`, 'info');
+                        }
+                        return false;
+                    }
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.message || `HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    state.remoteSha = data.sha || null;
+                    if (state.remoteSha) {
+                        localStorage.setItem(STORAGE_KEYS.SHA, state.remoteSha);
+                    }
+
+                    if (data.content) {
+                        const decodedText = base64ToUtf8(data.content);
+                        const parsed = JSON.parse(decodedText);
+                        const loadedNotes = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.notes) ? parsed.notes : null);
+                        if (!loadedNotes) {
+                            throw new Error('Ungültiges JSON-Format in info-board.json');
+                        }
+                        state.notes = loadedNotes.map(normalizeNote);
+                        saveNotesToLocal(false);
+                        renderBoard();
+                        updateSyncUI('synced');
+                        if (!silent) {
+                            showToast(`${state.notes.length} Post-It(s) von GitHub geladen.`, 'success');
+                        }
+                        return true;
+                    }
+                    updateSyncUI('synced');
+                    return true;
+                } catch (err) {
+                    console.error('GitHub Load Error:', err);
+                    updateSyncUI('error');
+                    if (!silent) {
+                        showToast(`GitHub-Ladefehler: ${err.message}`, 'error');
+                    }
+                    return false;
+                }
+            }
+
+            /**
+             * Fetches the latest remote SHA right before writing to avoid 409 conflicts.
+             */
+            async function fetchLatestSha() {
+                try {
+                    const branchParam = state.github.branch ? `?ref=${encodeURIComponent(state.github.branch.trim())}` : '';
+                    const response = await fetch(`${buildGitHubContentsUrl()}${branchParam}`, {
+                        method: 'GET',
+                        headers: getGitHubHeaders(),
+                        cache: 'no-store'
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        return data.sha || null;
+                    }
+                    return null;
+                } catch (_) {
+                    return state.remoteSha;
+                }
+            }
+
+            /**
+             * Saves the current board state to info-board.json on GitHub.
+             */
+            async function saveToGitHub(silent = false) {
+                if (!state.github.token || !state.github.token.trim()) {
+                    if (!silent) {
+                        showToast('Bitte zuerst ein GitHub Personal Access Token eintragen.', 'warning');
+                        openSettingsModal();
+                    }
+                    return false;
+                }
+
+                updateSyncUI('syncing');
+                try {
+                    const latestSha = await fetchLatestSha();
+                    const payloadObj = {
+                        app: 'Info',
+                        version: 1,
+                        updatedAt: new Date().toISOString(),
+                        notes: state.notes
+                    };
+
+                    const jsonString = JSON.stringify(payloadObj, null, 2);
+                    const body = {
+                        message: `Update ${state.github.path} (${state.notes.length} Post-Its)`,
+                        content: utf8ToBase64(jsonString),
+                        branch: state.github.branch.trim() || 'main'
+                    };
+
+                    if (latestSha) {
+                        body.sha = latestSha;
+                    }
+
+                    const response = await fetch(buildGitHubContentsUrl(), {
+                        method: 'PUT',
+                        headers: {
+                            ...getGitHubHeaders(),
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(body)
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.message || `HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    if (result.content && result.content.sha) {
+                        state.remoteSha = result.content.sha;
+                        localStorage.setItem(STORAGE_KEYS.SHA, state.remoteSha);
+                    }
+
+                    updateSyncUI('synced');
+                    if (!silent) {
+                        showToast(`Erfolgreich in ${state.github.owner}/${state.github.repo}/${state.github.path} gespeichert.`, 'success');
+                    }
+                    return true;
+                } catch (err) {
+                    console.error('GitHub Save Error:', err);
+                    updateSyncUI('error');
+                    if (!silent) {
+                        showToast(`Fehler beim Speichern auf GitHub: ${err.message}`, 'error');
+                    }
+                    return false;
+                }
+            }
+
+            function scheduleAutoSync() {
+                if (!state.github.autoSync || !state.github.token) return;
+                clearTimeout(state.autoSyncTimer);
+                state.autoSyncTimer = setTimeout(() => {
+                    saveToGitHub(true);
+                }, 2000);
+            }
+
+            /**
+             * Ensures every loaded or imported note object has all required properties.
+             */
+            function normalizeNote(raw, idx = 0) {
+                const now = new Date().toISOString();
+                return {
+                    id: raw.id || generateId(),
+                    title: typeof raw.title === 'string' ? raw.title : 'Ohne Titel',
+                    content: typeof raw.content === 'string' ? raw.content : '',
+                    color: COLORS[raw.color] ? raw.color : 'yellow',
+                    icon: ICONS[raw.icon] ? raw.icon : 'info',
+                    linkUrl: sanitizeUrl(raw.linkUrl || ''),
+                    linkLabel: typeof raw.linkLabel === 'string' ? raw.linkLabel : '',
+                    imageUrl: sanitizeUrl(raw.imageUrl || ''),
+                    x: typeof raw.x === 'number' && !Number.isNaN(raw.x) ? Math.max(12, raw.x) : 32 + (idx % 4) * 330,
+                    y: typeof raw.y === 'number' && !Number.isNaN(raw.y) ? Math.max(12, raw.y) : 28 + Math.floor(idx / 4) * 280,
+                    zIndex: typeof raw.zIndex === 'number' ? raw.zIndex : idx + 1,
+                    createdAt: raw.createdAt || now,
+                    updatedAt: raw.updatedAt || now
+                };
+            }
+
+            /* =========================================================================
+               7. THEME & VIEW MODE MANAGEMENT
+               ========================================================================= */
+
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            }
+
+            function toggleTheme() {
+                const isCurrentlyDark = document.documentElement.classList.contains('dark');
+                applyTheme(isCurrentlyDark ? 'light' : 'dark');
+            }
+
+            function setViewMode(mode) {
+                state.viewMode = mode;
+                localStorage.setItem(STORAGE_KEYS.VIEW, mode);
+                updateViewButtons();
+                renderBoard();
+            }
+
+            function updateViewButtons() {
+                const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm'];
+                const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-slate-200'];
+
+                const isWall = state.viewMode === 'wall';
+                els.btnViewWall.classList.remove(...activeClasses, ...inactiveClasses);
+                els.btnViewGrid.classList.remove(...activeClasses, ...inactiveClasses);
+
+                els.btnViewWall.classList.add(...(isWall ? activeClasses : inactiveClasses));
+                els.btnViewGrid.classList.add(...(!isWall ? activeClasses : inactiveClasses));
+
+                els.btnTidyWall.classList.toggle('hidden', !isWall);
+                els.wallHint.classList.toggle('hidden', !isWall || window.innerWidth < 768);
+            }
+
+            /* =========================================================================
+               8. RENDERING: COLOR FILTERS & POST-IT BOARD
+               ========================================================================= */
+
+            function renderColorFilters() {
+                els.colorFilterBar.innerHTML = '';
+
+                // "Alle" pill
+                const allBtn = document.createElement('button');
+                allBtn.type = 'button';
+                const isAll = state.activeColorFilter === 'all';
+                allBtn.className = `px-3 py-1 rounded-full text-xs font-medium transition ${
+                    isAll
+                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                }`;
+                allBtn.textContent = 'Alle Farben';
+                allBtn.addEventListener('click', () => {
+                    state.activeColorFilter = 'all';
+                    renderColorFilters();
+                    renderBoard();
+                });
+                els.colorFilterBar.appendChild(allBtn);
+
+                // Individual color pills
+                Object.entries(COLORS).forEach(([key, cfg]) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isActive = state.activeColorFilter === key;
+                    btn.className = `px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition ${
+                        isActive
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    }`;
+                    const dot = document.createElement('span');
+                    dot.className = `w-2.5 h-2.5 rounded-full ${cfg.dot}`;
+                    btn.appendChild(dot);
+
+                    const label = document.createElement('span');
+                    label.textContent = cfg.name;
+                    btn.appendChild(label);
+
+                    btn.addEventListener('click', () => {
+                        state.activeColorFilter = key;
+                        renderColorFilters();
+                        renderBoard();
+                    });
+                    els.colorFilterBar.appendChild(btn);
+                });
+            }
+
+            function getFilteredNotes() {
+                const q = state.searchQuery.trim().toLowerCase();
+                return state.notes.filter(note => {
+                    const matchesColor = state.activeColorFilter === 'all' || note.color === state.activeColorFilter;
+                    if (!matchesColor) return false;
+                    if (!q) return true;
+                    return (
+                        (note.title || '').toLowerCase().includes(q) ||
+                        (note.content || '').toLowerCase().includes(q) ||
+                        (note.linkLabel || '').toLowerCase().includes(q) ||
+                        (note.linkUrl || '').toLowerCase().includes(q)
+                    );
+                });
+            }
+
+            function getMaxZIndex() {
+                return state.notes.reduce((max, n) => Math.max(max, n.zIndex || 1), 1);
+            }
+
+            /**
+             * Builds a single Post-It DOM card with safe text rendering & interactive handlers.
+             */
+            function createNoteCardElement(note) {
+                const colorCfg = COLORS[note.color] || COLORS.yellow;
+                const isWall = state.viewMode === 'wall';
+
+                const card = document.createElement('article');
+                card.dataset.noteId = note.id;
+                card.className = `postit-card group rounded-2xl border shadow-postit hover:shadow-postit-hover flex flex-col overflow-hidden backdrop-blur-sm ${colorCfg.card} ${
+                    isWall ? 'absolute w-[300px] sm:w-[316px]' : 'relative w-full h-fit'
+                }`;
+
+                if (isWall) {
+                    card.style.left = `${note.x}px`;
+                    card.style.top = `${note.y}px`;
+                    card.style.zIndex = String(note.zIndex || 1);
+                }
+
+                // --- Card Header (Drag Handle + Icon + Title + Actions) ---
+                const header = document.createElement('div');
+                header.className = `px-4 pt-3.5 pb-3 border-b ${colorCfg.header} flex items-start justify-between gap-2.5 ${isWall ? 'cursor-grab active:cursor-grabbing select-none' : ''}`;
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-start gap-2.5 min-w-0 flex-1';
+
+                // Icon Badge
+                const iconWrap = document.createElement('div');
+                iconWrap.className = `w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${colorCfg.iconBg}`;
+                iconWrap.appendChild(createIconSvg(note.icon, 'w-4 h-4'));
+
+                // Heading
+                const titleEl = document.createElement('h3');
+                titleEl.className = 'text-[15px] font-bold text-slate-900 dark:text-slate-50 leading-snug break-words pt-0.5';
+                titleEl.textContent = note.title;
+
+                titleRow.appendChild(iconWrap);
+                titleRow.appendChild(titleEl);
+                header.appendChild(titleRow);
+
+                // Action Buttons (Edit, Duplicate, Delete)
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-0.5 shrink-0 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity';
+
+                const btnEdit = document.createElement('button');
+                btnEdit.type = 'button';
+                btnEdit.title = 'Bearbeiten';
+                btnEdit.className = 'p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-black/10 dark:hover:bg-white/10 transition';
+                btnEdit.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+                btnEdit.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openNoteModal(note);
+                });
+
+                const btnDup = document.createElement('button');
+                btnDup.type = 'button';
+                btnDup.title = 'Duplizieren';
+                btnDup.className = 'p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-black/10 dark:hover:bg-white/10 transition';
+                btnDup.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>';
+                btnDup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    duplicateNote(note);
+                });
+
+                const btnDelete = document.createElement('button');
+                btnDelete.type = 'button';
+                btnDelete.title = 'Löschen';
+                btnDelete.className = 'p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 transition';
+                btnDelete.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+                btnDelete.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openConfirmDelete(note);
+                });
+
+                actions.appendChild(btnEdit);
+                actions.appendChild(btnDup);
+                actions.appendChild(btnDelete);
+                header.appendChild(actions);
+                card.appendChild(header);
+
+                // --- Card Body ---
+                const body = document.createElement('div');
+                body.className = 'px-4 py-3.5 space-y-3 flex-1';
+
+                // Optional Image
+                if (note.imageUrl) {
+                    const imgWrap = document.createElement('div');
+                    imgWrap.className = 'rounded-xl overflow-hidden border border-black/5 dark:border-white/10 bg-black/5 dark:bg-black/20 cursor-zoom-in';
+                    const img = document.createElement('img');
+                    img.src = note.imageUrl;
+                    img.alt = note.title;
+                    img.loading = 'lazy';
+                    img.className = 'w-full max-h-48 object-cover hover:scale-[1.02] transition-transform duration-300';
+                    img.onerror = function () {
+                        this.onerror = null;
+                        this.src = IMAGE_FALLBACK_URL;
+                    };
+                    imgWrap.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openLightbox(img.src, note.title);
+                    });
+                    imgWrap.appendChild(img);
+                    body.appendChild(imgWrap);
+                }
+
+                // Note Text Content
+                if (note.content && note.content.trim()) {
+                    const contentEl = document.createElement('p');
+                    contentEl.className = 'text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap break-words';
+                    contentEl.textContent = note.content;
+                    body.appendChild(contentEl);
+                }
+
+                // Optional Link Pill
+                if (note.linkUrl) {
+                    const link = document.createElement('a');
+                    link.href = note.linkUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition ${colorCfg.linkBg}`;
+                    link.addEventListener('click', (e) => e.stopPropagation());
+
+                    const linkLeft = document.createElement('div');
+                    linkLeft.className = 'flex items-center gap-2 min-w-0';
+                    linkLeft.innerHTML = '<svg class="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>';
+                    
+                    const linkText = document.createElement('span');
+                    linkText.className = 'truncate';
+                    linkText.textContent = note.linkLabel && note.linkLabel.trim() ? note.linkLabel.trim() : getDomainLabel(note.linkUrl);
+                    linkLeft.appendChild(linkText);
+
+                    const extIcon = document.createElement('span');
+                    extIcon.className = 'shrink-0 opacity-70';
+                    extIcon.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>';
+
+                    link.appendChild(linkLeft);
+                    link.appendChild(extIcon);
+                    body.appendChild(link);
+                }
+
+                card.appendChild(body);
+
+                // --- Card Footer (Timestamp & Quick Color Dot) ---
+                const footer = document.createElement('div');
+                footer.className = 'px-4 pb-3 pt-1 flex items-center justify-between text-[11px] text-slate-500/80 dark:text-slate-400/80';
+                
+                const dateSpan = document.createElement('span');
+                dateSpan.textContent = formatDate(note.updatedAt);
+                footer.appendChild(dateSpan);
+
+                const iconNameSpan = document.createElement('span');
+                iconNameSpan.className = 'font-medium opacity-80';
+                iconNameSpan.textContent = (ICONS[note.icon] || ICONS.info).label;
+                footer.appendChild(iconNameSpan);
+
+                card.appendChild(footer);
+
+                // --- Wall Mode Interactions: Bring to front & Drag-and-Drop ---
+                if (isWall) {
+                    card.addEventListener('pointerdown', () => bringNoteToFront(note, card));
+                    attachDragBehavior(card, header, note);
+                }
+
+                return card;
+            }
+
+            /**
+             * Elevates the selected Post-It above all others in Wall mode.
+             */
+            function bringNoteToFront(note, cardEl) {
+                const maxZ = getMaxZIndex();
+                if ((note.zIndex || 1) < maxZ) {
+                    note.zIndex = maxZ + 1;
+                    cardEl.style.zIndex = String(note.zIndex);
+                    saveNotesToLocal(false);
+                }
+            }
+
+            /**
+             * Smooth mouse + touch drag-and-drop via Pointer Events in Wall mode.
+             */
+            function attachDragBehavior(cardEl, handleEl, note) {
+                let dragging = false;
+                let startClientX = 0;
+                let startClientY = 0;
+                let originX = 0;
+                let originY = 0;
+                let moved = false;
+
+                handleEl.addEventListener('pointerdown', (e) => {
+                    // Ignore clicks on buttons inside the header
+                    if (e.target.closest('button')) return;
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+                    dragging = true;
+                    moved = false;
+                    startClientX = e.clientX;
+                    startClientY = e.clientY;
+                    originX = note.x;
+                    originY = note.y;
+
+                    bringNoteToFront(note, cardEl);
+                    cardEl.classList.add('is-dragging', 'shadow-postit-drag');
+                    handleEl.setPointerCapture(e.pointerId);
+                });
+
+                handleEl.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    const dx = e.clientX - startClientX;
+                    const dy = e.clientY - startClientY;
+
+                    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+                        moved = true;
+                    }
+
+                    const nextX = Math.max(12, Math.round(originX + dx));
+                    const nextY = Math.max(12, Math.round(originY + dy));
+
+                    note.x = nextX;
+                    note.y = nextY;
+                    cardEl.style.left = `${nextX}px`;
+                    cardEl.style.top = `${nextY}px`;
+                });
+
+                const endDrag = (e) => {
+                    if (!dragging) return;
+                    dragging = false;
+                    cardEl.classList.remove('is-dragging', 'shadow-postit-drag');
+                    if (handleEl.hasPointerCapture(e.pointerId)) {
+                        handleEl.releasePointerCapture(e.pointerId);
+                    }
+                    if (moved) {
+                        updateWallCanvasBounds();
+                        saveNotesToLocal(true);
+                    }
+                };
+
+                handleEl.addEventListener('pointerup', endDrag);
+                handleEl.addEventListener('pointercancel', endDrag);
+            }
+
+            /**
+             * Ensures the freeform wall expands dynamically to encompass all positioned Post-Its.
+             */
+            function updateWallCanvasBounds() {
+                if (state.viewMode !== 'wall') {
+                    els.notesBoard.style.minWidth = '';
+                    els.notesBoard.style.minHeight = '';
+                    return;
+                }
+                let maxX = 0;
+                let maxY = 0;
+                state.notes.forEach(n => {
+                    if (n.x + 360 > maxX) maxX = n.x + 360;
+                    if (n.y + 420 > maxY) maxY = n.y + 420;
+                });
+                els.notesBoard.style.minWidth = maxX > els.boardWrapper.clientWidth ? `${maxX}px` : '100%';
+                els.notesBoard.style.minHeight = `${Math.max(els.boardWrapper.clientHeight, maxY, 640)}px`;
+            }
+
+            /**
+             * Renders the entire Post-It board according to current view mode, filter & search.
+             */
+            function renderBoard() {
+                const filtered = getFilteredNotes();
+                const total = state.notes.length;
+
+                els.noteCountBadge.textContent = total === 1 ? '1 Zettel' : `${total} Zettel`;
+                els.notesBoard.innerHTML = '';
+
+                const isWall = state.viewMode === 'wall';
+                if (isWall) {
+                    els.notesBoard.className = 'relative w-full min-h-[calc(100vh-140px)] p-4 sm:p-6';
+                } else {
+                    els.notesBoard.className = 'max-w-[1600px] mx-auto w-full p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-start';
+                }
+
+                // Handle empty states
+                if (filtered.length === 0) {
+                    els.emptyState.classList.remove('hidden');
+                    const hasFilter = state.activeColorFilter !== 'all' || state.searchQuery.trim() !== '';
+                    if (total > 0 && hasFilter) {
+                        els.emptyStateTitle.textContent = 'Keine passenden Post-Its gefunden';
+                        els.emptyStateDesc.textContent = 'Passe deine Suche oder den Farbfilter an, um wieder alle Zettel zu sehen.';
+                        els.btnEmptyAdd.classList.add('hidden');
+                        els.btnEmptyResetFilter.classList.remove('hidden');
+                    } else {
+                        els.emptyStateTitle.textContent = 'Deine Wand ist noch leer';
+                        els.emptyStateDesc.textContent = 'Klebe dein erstes Post-It an die Wand oder lade bestehende Daten aus info-board.json.';
+                        els.btnEmptyAdd.classList.remove('hidden');
+                        els.btnEmptyResetFilter.classList.add('hidden');
+                    }
+                    updateWallCanvasBounds();
+                    return;
+                }
+
+                els.emptyState.classList.add('hidden');
+
+                // Sort nicely in Grid mode (newest updated first)
+                const toRender = isWall
+                    ? filtered
+                    : [...filtered].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+                const fragment = document.createDocumentFragment();
+                toRender.forEach(note => {
+                    fragment.appendChild(createNoteCardElement(note));
+                });
+                els.notesBoard.appendChild(fragment);
+                updateWallCanvasBounds();
+            }
+
+            /**
+             * Arranges all Post-Its neatly in rows on the Freeform Wall.
+             */
+            function tidyWallLayout() {
+                const containerWidth = Math.max(360, els.boardWrapper.clientWidth - 48);
+                const colWidth = 336;
+                const cols = Math.max(1, Math.floor(containerWidth / colWidth));
+                const colHeights = new Array(cols).fill(28);
+
+                // Sort by creation date or current Y/X
+                const sorted = [...state.notes].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+
+                sorted.forEach((note, idx) => {
+                    // Pick shortest column for balanced masonry look
+                    let targetCol = 0;
+                    for (let c = 1; c < cols; c++) {
+                        if (colHeights[c] < colHeights[targetCol]) targetCol = c;
+                    }
+                    note.x = 28 + targetCol * colWidth;
+                    note.y = colHeights[targetCol];
+                    note.zIndex = idx + 1;
+
+                    // Estimate card height based on content/image/link
+                    const domCard = els.notesBoard.querySelector(`[data-note-id="${note.id}"]`);
+                    const estimatedHeight = domCard ? domCard.offsetHeight : (180 + (note.imageUrl ? 170 : 0) + (note.linkUrl ? 48 : 0));
+                    colHeights[targetCol] += estimatedHeight + 24;
+                });
+
+                saveNotesToLocal(true);
+                renderBoard();
+                showToast('Alle Post-Its wurden ordentlich ausgerichtet.', 'info');
+            }
+
+            /* =========================================================================
+               9. CRUD OPERATIONS & MODALS
+               ========================================================================= */
+
+            function renderModalPickers() {
+                // Color Swatches
+                els.modalColorPicker.innerHTML = '';
+                Object.entries(COLORS).forEach(([key, cfg]) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.title = cfg.name;
+                    const isSelected = state.selectedModalColor === key;
+                    btn.className = `w-9 h-9 rounded-full border-2 flex items-center justify-center transition ${cfg.swatch} ${
+                        isSelected ? 'ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900 scale-110' : 'opacity-80 hover:opacity-100 hover:scale-105'
+                    }`;
+                    if (isSelected) {
+                        btn.innerHTML = '<svg class="w-4 h-4 text-slate-900" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+                    }
+                    btn.addEventListener('click', () => {
+                        state.selectedModalColor = key;
+                        els.modalColorIndicator.className = `w-3.5 h-3.5 rounded-full ${cfg.dot} ring-4 ring-black/5 dark:ring-white/10`;
+                        renderModalPickers();
+                    });
+                    els.modalColorPicker.appendChild(btn);
+                });
+
+                // Icon Grid
+                els.modalIconPicker.innerHTML = '';
+                Object.entries(ICONS).forEach(([key, cfg]) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.title = cfg.label;
+                    const isSelected = state.selectedModalIcon === key;
+                    btn.className = `p-2.5 rounded-xl border flex flex-col items-center justify-center transition ${
+                        isSelected
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    }`;
+                    btn.appendChild(createIconSvg(key, 'w-4 h-4'));
+                    btn.addEventListener('click', () => {
+                        state.selectedModalIcon = key;
+                        renderModalPickers();
+                    });
+                    els.modalIconPicker.appendChild(btn);
+                });
+            }
+
+            function updateImagePreview() {
+                const url = sanitizeUrl(els.noteImageUrlInput.value);
+                if (url) {
+                    els.imagePreviewEl.src = url;
+                    els.imagePreviewEl.onerror = function () {
+                        this.onerror = null;
+                        this.src = IMAGE_FALLBACK_URL;
+                    };
+                    els.imagePreviewWrapper.classList.remove('hidden');
+                    els.btnClearImage.classList.remove('hidden');
+                } else {
+                    els.imagePreviewWrapper.classList.add('hidden');
+                    els.btnClearImage.classList.add('hidden');
+                    els.imagePreviewEl.src = '';
+                }
+            }
+
+            function openNoteModal(note = null, presetPos = null) {
+                const isEdit = Boolean(note);
+                els.noteModalTitle.textContent = isEdit ? 'Post-It bearbeiten' : 'Neues Post-It';
+                els.noteIdInput.value = isEdit ? note.id : '';
+                els.notePosXInput.value = presetPos ? String(presetPos.x) : '';
+                els.notePosYInput.value = presetPos ? String(presetPos.y) : '';
+
+                state.selectedModalColor = isEdit ? note.color : (state.activeColorFilter !== 'all' ? state.activeColorFilter : 'yellow');
+                state.selectedModalIcon = isEdit ? note.icon : 'info';
+
+                els.noteTitleInput.value = isEdit ? note.title : '';
+                els.noteContentInput.value = isEdit ? note.content : '';
+                els.noteLinkUrlInput.value = isEdit ? note.linkUrl : '';
+                els.noteLinkLabelInput.value = isEdit ? note.linkLabel : '';
+                els.noteImageUrlInput.value = isEdit ? note.imageUrl : '';
+
+                const colorCfg = COLORS[state.selectedModalColor] || COLORS.yellow;
+                els.modalColorIndicator.className = `w-3.5 h-3.5 rounded-full ${colorCfg.dot} ring-4 ring-black/5 dark:ring-white/10`;
+
+                renderModalPickers();
+                updateImagePreview();
+
+                els.noteModal.classList.remove('hidden');
+                setTimeout(() => els.noteTitleInput.focus(), 50);
+            }
+
+            function closeNoteModal() {
+                els.noteModal.classList.add('hidden');
+            }
+
+            function handleSaveNote(e) {
+                e.preventDefault();
+
+                const title = els.noteTitleInput.value.trim();
+                if (!title) {
+                    showToast('Bitte gib eine Überschrift ein.', 'warning');
+                    els.noteTitleInput.focus();
+                    return;
+                }
+
+                const existingId = els.noteIdInput.value;
+                const now = new Date().toISOString();
+                const linkUrl = sanitizeUrl(els.noteLinkUrlInput.value);
+                const imageUrl = sanitizeUrl(els.noteImageUrlInput.value);
+
+                if (els.noteLinkUrlInput.value.trim() && !linkUrl) {
+                    showToast('Bitte gib eine gültige Link-URL (http:// oder https://) ein.', 'warning');
+                    return;
+                }
+                if (els.noteImageUrlInput.value.trim() && !imageUrl) {
+                    showToast('Bitte gib eine gültige Bild-URL ein.', 'warning');
+                    return;
+                }
+
+                if (existingId) {
+                    const idx = state.notes.findIndex(n => n.id === existingId);
+                    if (idx !== -1) {
+                        state.notes[idx] = {
+                            ...state.notes[idx],
+                            title,
+                            content: els.noteContentInput.value.trim(),
+                            color: state.selectedModalColor,
+                            icon: state.selectedModalIcon,
+                            linkUrl,
+                            linkLabel: els.noteLinkLabelInput.value.trim(),
+                            imageUrl,
+                            updatedAt: now
+                        };
+                    }
+                    showToast('Post-It aktualisiert.', 'success');
+                } else {
+                    const offset = (state.notes.length % 6) * 28;
+                    const presetX = els.notePosXInput.value ? Number(els.notePosXInput.value) : null;
+                    const presetY = els.notePosYInput.value ? Number(els.notePosYInput.value) : null;
+
+                    const newNote = {
+                        id: generateId(),
+                        title,
+                        content: els.noteContentInput.value.trim(),
+                        color: state.selectedModalColor,
+                        icon: state.selectedModalIcon,
+                        linkUrl,
+                        linkLabel: els.noteLinkLabelInput.value.trim(),
+                        imageUrl,
+                        x: presetX !== null ? Math.max(16, presetX) : 36 + offset,
+                        y: presetY !== null ? Math.max(16, presetY) : 32 + offset,
+                        zIndex: getMaxZIndex() + 1,
+                        createdAt: now,
+                        updatedAt: now
+                    };
+                    state.notes.push(newNote);
+                    showToast('Neues Post-It an die Wand geklebt.', 'success');
+                }
+
+                saveNotesToLocal(true);
+                renderBoard();
+                closeNoteModal();
+            }
+
+            function duplicateNote(note) {
+                const now = new Date().toISOString();
+                const copy = {
+                    ...note,
+                    id: generateId(),
+                    title: `${note.title} (Kopie)`,
+                    x: note.x + 28,
+                    y: note.y + 28,
+                    zIndex: getMaxZIndex() + 1,
+                    createdAt: now,
+                    updatedAt: now
+                };
+                state.notes.push(copy);
+                saveNotesToLocal(true);
+                renderBoard();
+                showToast('Post-It dupliziert.', 'info');
+            }
+
+            function openConfirmDelete(note) {
+                state.pendingDeleteId = note.id;
+                els.confirmMessage.textContent = `Möchtest du „${note.title}“ wirklich von der Wand entfernen?`;
+                els.confirmModal.classList.remove('hidden');
+            }
+
+            function closeConfirmDelete() {
+                state.pendingDeleteId = null;
+                els.confirmModal.classList.add('hidden');
+            }
+
+            function executeDeleteNote() {
+                if (!state.pendingDeleteId) return;
+                state.notes = state.notes.filter(n => n.id !== state.pendingDeleteId);
+                saveNotesToLocal(true);
+                renderBoard();
+                closeConfirmDelete();
+                showToast('Post-It gelöscht.', 'info');
+            }
+
+            /* =========================================================================
+               10. SETTINGS MODAL, JSON EXPORT/IMPORT & LIGHTBOX
+               ========================================================================= */
+
+            function openSettingsModal() {
+                els.ghOwnerInput.value = state.github.owner;
+                els.ghRepoInput.value = state.github.repo;
+                els.ghPathInput.value = state.github.path;
+                els.ghBranchInput.value = state.github.branch;
+                els.ghTokenInput.value = state.github.token;
+                els.ghTokenInput.type = 'password';
+                els.ghAutoSyncInput.checked = Boolean(state.github.autoSync);
+                els.settingsModal.classList.remove('hidden');
+            }
+
+            function closeSettingsModal() {
+                els.settingsModal.classList.add('hidden');
+            }
+
+            function handleSaveSettings(e) {
+                e.preventDefault();
+                state.github = {
+                    owner: els.ghOwnerInput.value.trim() || 'mcgrun',
+                    repo: els.ghRepoInput.value.trim() || 'data',
+                    path: els.ghPathInput.value.trim() || 'info-board.json',
+                    branch: els.ghBranchInput.value.trim() || 'main',
+                    token: els.ghTokenInput.value.trim(),
+                    autoSync: els.ghAutoSyncInput.checked
+                };
+                saveSettingsToLocal();
+                updateSyncUI(state.syncStatus === 'dirty' ? 'dirty' : 'local');
+                closeSettingsModal();
+                showToast('GitHub-Einstellungen gespeichert.', 'success');
+            }
+
+            function exportNotesAsJson() {
+                const payload = {
+                    app: 'Info',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    notes: state.notes
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = state.github.path.split('/').pop() || 'info-board.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast('info-board.json heruntergeladen.', 'success');
+            }
+
+            function handleImportJson(e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(String(reader.result));
+                        const importedNotes = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.notes) ? parsed.notes : null);
+                        if (!importedNotes) throw new Error('Ungültige JSON-Struktur');
+                        state.notes = importedNotes.map(normalizeNote);
+                        saveNotesToLocal(true);
+                        renderBoard();
+                        closeSettingsModal();
+                        showToast(`${state.notes.length} Post-It(s) importiert.`, 'success');
+                    } catch (err) {
+                        showToast(`Import fehlgeschlagen: ${err.message}`, 'error');
+                    } finally {
+                        els.importJsonInput.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            function openLightbox(src, caption) {
+                els.lightboxImg.src = src;
+                els.lightboxCaption.textContent = caption || '';
+                els.lightboxModal.classList.remove('hidden');
+            }
+
+            function closeLightbox() {
+                els.lightboxModal.classList.add('hidden');
+                els.lightboxImg.src = '';
+            }
+
+            /* =========================================================================
+               11. EVENT LISTENERS & INITIALIZATION
+               ========================================================================= */
+
+            function bindEvents() {
+                // Header actions
+                els.btnThemeToggle.addEventListener('click', toggleTheme);
+                els.btnNewNote.addEventListener('click', () => openNoteModal());
+                els.btnEmptyAdd.addEventListener('click', () => openNoteModal());
+                els.btnEmptyResetFilter.addEventListener('click', () => {
+                    state.activeColorFilter = 'all';
+                    state.searchQuery = '';
+                    els.searchInput.value = '';
+                    renderColorFilters();
+                    renderBoard();
+                });
+
+                els.btnViewWall.addEventListener('click', () => setViewMode('wall'));
+                els.btnViewGrid.addEventListener('click', () => setViewMode('grid'));
+                els.btnTidyWall.addEventListener('click', tidyWallLayout);
+
+                els.searchInput.addEventListener('input', (e) => {
+                    state.searchQuery = e.target.value;
+                    renderBoard();
+                });
+
+                // GitHub Quick Sync & Pull
+                els.btnQuickSync.addEventListener('click', () => saveToGitHub(false));
+                els.btnPullGitHub.addEventListener('click', () => loadFromGitHub(false));
+                els.btnOpenSettings.addEventListener('click', openSettingsModal);
+
+                // Double-click empty Wall space to create a Post-It right at cursor
+                els.notesBoard.addEventListener('dblclick', (e) => {
+                    if (state.viewMode !== 'wall') return;
+                    if (e.target !== els.notesBoard) return;
+                    const rect = els.notesBoard.getBoundingClientRect();
+                    const x = Math.max(16, Math.round(e.clientX - rect.left - 150));
+                    const y = Math.max(16, Math.round(e.clientY - rect.top - 24));
+                    openNoteModal(null, { x, y });
+                });
+
+                // Note Modal events
+                els.btnCloseNoteModal.addEventListener('click', closeNoteModal);
+                els.btnCancelNote.addEventListener('click', closeNoteModal);
+                els.noteModal.addEventListener('click', (e) => {
+                    if (e.target === els.noteModal) closeNoteModal();
+                });
+                els.noteForm.addEventListener('submit', handleSaveNote);
+                els.noteImageUrlInput.addEventListener('input', updateImagePreview);
+                els.btnClearImage.addEventListener('click', () => {
+                    els.noteImageUrlInput.value = '';
+                    updateImagePreview();
+                });
+
+                // Settings Modal events
+                els.btnCloseSettingsModal.addEventListener('click', closeSettingsModal);
+                els.btnCancelSettings.addEventListener('click', closeSettingsModal);
+                els.settingsModal.addEventListener('click', (e) => {
+                    if (e.target === els.settingsModal) closeSettingsModal();
+                });
+                els.settingsForm.addEventListener('submit', handleSaveSettings);
+                els.btnToggleTokenVis.addEventListener('click', () => {
+                    els.ghTokenInput.type = els.ghTokenInput.type === 'password' ? 'text' : 'password';
+                });
+                els.btnModalPull.addEventListener('click', async () => {
+                    state.github.owner = els.ghOwnerInput.value.trim() || 'mcgrun';
+                    state.github.repo = els.ghRepoInput.value.trim() || 'data';
+                    state.github.path = els.ghPathInput.value.trim() || 'info-board.json';
+                    state.github.branch = els.ghBranchInput.value.trim() || 'main';
+                    state.github.token = els.ghTokenInput.value.trim();
+                    saveSettingsToLocal();
+                    const ok = await loadFromGitHub(false);
+                    if (ok) closeSettingsModal();
+                });
+                els.btnModalPush.addEventListener('click', async () => {
+                    state.github.owner = els.ghOwnerInput.value.trim() || 'mcgrun';
+                    state.github.repo = els.ghRepoInput.value.trim() || 'data';
+                    state.github.path = els.ghPathInput.value.trim() || 'info-board.json';
+                    state.github.branch = els.ghBranchInput.value.trim() || 'main';
+                    state.github.token = els.ghTokenInput.value.trim();
+                    state.github.autoSync = els.ghAutoSyncInput.checked;
+                    saveSettingsToLocal();
+                    const ok = await saveToGitHub(false);
+                    if (ok) closeSettingsModal();
+                });
+                els.btnExportJson.addEventListener('click', exportNotesAsJson);
+                els.importJsonInput.addEventListener('change', handleImportJson);
+
+                // Confirm Modal events
+                els.btnConfirmCancel.addEventListener('click', closeConfirmDelete);
+                els.btnConfirmDelete.addEventListener('click', executeDeleteNote);
+                els.confirmModal.addEventListener('click', (e) => {
+                    if (e.target === els.confirmModal) closeConfirmDelete();
+                });
+
+                // Lightbox events
+                els.lightboxModal.addEventListener('click', closeLightbox);
+
+                // Global keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        if (!els.lightboxModal.classList.contains('hidden')) closeLightbox();
+                        else if (!els.confirmModal.classList.contains('hidden')) closeConfirmDelete();
+                        else if (!els.noteModal.classList.contains('hidden')) closeNoteModal();
+                        else if (!els.settingsModal.classList.contains('hidden')) closeSettingsModal();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !els.noteModal.classList.contains('hidden')) {
+                        els.noteForm.requestSubmit();
+                    }
+                });
+
+                window.addEventListener('resize', () => {
+                    updateViewButtons();
+                    updateWallCanvasBounds();
+                });
+            }
+
+            /**
+             * Application entry point.
+             */
+            function init() {
+                loadLocalState();
+                bindEvents();
+                renderColorFilters();
+                updateViewButtons();
+                renderBoard();
+
+                // Silently attempt to fetch existing public/authorized info-board.json from GitHub on startup
+                loadFromGitHub(true);
+            }
+
+            window.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+</html>
