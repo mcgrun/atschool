@@ -136,6 +136,7 @@
             <button type="button" data-action="load-demo" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Derive-Demo laden</span><span class="text-slate-400">Demo</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="export-json" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt speichern (.dfw.json)</span></button>
+            <button type="button" data-action="export-markdown" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Als Markdown exportieren (.md)</span><span class="text-slate-400">MD</span></button>
             <button type="button" data-action="import-json" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt öffnen…</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="reset-storage" class="w-full text-left px-3 py-2 hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 flex justify-between"><span>Speicher zurücksetzen</span></button>
@@ -329,6 +330,13 @@
         <button id="btn-domain-real" type="button" class="px-2 py-1 rounded-md transition-all" title="Reelle Zahlen (ℝ): Komplexe Zahlen werden als NN angezeigt">ℝ</button>
         <button id="btn-domain-complex" type="button" class="px-2 py-1 rounded-md transition-all" title="Komplexe Zahlen (ℂ): Komplexe Zahlen vollständig anzeigen">ℂ</button>
       </div>
+    </div>
+
+    <!-- Gruppe: Export -->
+    <div class="flex items-center gap-1 pl-2 ml-1 border-l border-slate-200 dark:border-slate-700 shrink-0">
+      <button id="btn-export-md" data-action="export-markdown" type="button" title="Alle Daten & den gerade geöffneten Plot als Markdown (.md) exportieren" class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors flex items-center gap-1">
+        <span>⬇</span><span>Export</span>
+      </button>
     </div>
 
     <!-- Statusanzeige rechts -->
@@ -5441,6 +5449,50 @@
       }
     }
 
+    toDataURL(maxWidth = 520, maxHeight = 390) {
+      if (!this.width || !this.height) this.resize();
+      const prevCtx = this.ctx;
+      const prevW = this.width;
+      const prevH = this.height;
+      const prevScale = this.scale;
+      const savedMouse = this.mousePos;
+
+      let exportW = maxWidth;
+      let exportH = Math.min(maxHeight, Math.round(maxWidth * 0.72));
+      if (prevW > 0 && prevH > 0) {
+        const clampedRatio = Math.max(0.6, Math.min(1.0, prevH / prevW));
+        exportW = maxWidth;
+        exportH = Math.round(exportW * clampedRatio);
+        if (exportH > maxHeight) {
+          exportH = maxHeight;
+          exportW = Math.round(exportH / clampedRatio);
+        }
+      }
+
+      const offscreen = document.createElement('canvas');
+      offscreen.width = exportW;
+      offscreen.height = exportH;
+      const offCtx = offscreen.getContext('2d');
+
+      try {
+        this.ctx = offCtx;
+        this.width = exportW;
+        this.height = exportH;
+        this.mousePos = null;
+        if (prevW > 0 && prevH > 0) {
+          this.scale = prevScale * Math.min(exportW / prevW, exportH / prevH);
+        }
+        this.draw();
+        return offscreen.toDataURL('image/png');
+      } finally {
+        this.ctx = prevCtx;
+        this.width = prevW;
+        this.height = prevH;
+        this.scale = prevScale;
+        this.mousePos = savedMouse;
+      }
+    }
+
     exportPNG(filename = 'derive-2d-plot.png') {
       if (!this.width || !this.height) this.resize();
       const savedMouse = this.mousePos;
@@ -5779,7 +5831,7 @@
       this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 200);
       this.updateCameraPosition();
 
-      this.renderer = new THREE.WebGLRenderer({ antialias: true });
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setSize(w, h);
       this.mountEl.innerHTML = '';
@@ -6376,6 +6428,47 @@
       this.hudEl.textContent = `${info} · [-${this.range}, ${this.range}]³ · x (rot) · y (grün) · z (blau) · Ziehen: Drehen`;
     }
 
+    toDataURL(maxWidth = 520, maxHeight = 390) {
+      if (!this.initialized) this.init();
+      if (!this.renderer || !this.scene || !this.camera) return null;
+
+      const curW = this.mountEl.clientWidth;
+      const curH = this.mountEl.clientHeight;
+      let exportW = maxWidth;
+      let exportH = Math.min(maxHeight, Math.round(maxWidth * 0.72));
+      if (curW > 0 && curH > 0) {
+        const clampedRatio = Math.max(0.65, Math.min(1.0, curH / curW));
+        exportW = maxWidth;
+        exportH = Math.round(exportW * clampedRatio);
+        if (exportH > maxHeight) {
+          exportH = maxHeight;
+          exportW = Math.round(exportH / clampedRatio);
+        }
+      }
+
+      const prevSize = new THREE.Vector2();
+      this.renderer.getSize(prevSize);
+      const prevPixelRatio = this.renderer.getPixelRatio();
+      const prevAspect = this.camera.aspect;
+
+      try {
+        this.renderer.setPixelRatio(1);
+        this.camera.aspect = exportW / exportH;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(exportW, exportH, false);
+        this.renderer.render(this.scene, this.camera);
+        return this.renderer.domElement.toDataURL('image/png');
+      } finally {
+        this.renderer.setPixelRatio(prevPixelRatio);
+        this.camera.aspect = prevAspect;
+        this.camera.updateProjectionMatrix();
+        if (prevSize.x > 0 && prevSize.y > 0) {
+          this.renderer.setSize(prevSize.x, prevSize.y, false);
+        }
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
     renderFrame() {
       if (this.initialized && this.renderer && this.scene && this.camera) {
         this.renderer.render(this.scene, this.camera);
@@ -6451,7 +6544,8 @@
           precision: 10,
           singleCharVars: true,
           columnVectors: true,
-          realOnly: false
+          realOnly: false,
+          exportWidth: 520
         },
         getLine: (num) => {
           const found = this.lines.find(l => l.num === num && l.type === 'expr');
@@ -7333,6 +7427,9 @@
         case 'export-json':
           this.exportWorksheetJSON();
           break;
+        case 'export-markdown':
+          this.exportWorksheetMarkdown();
+          break;
         case 'import-json':
           document.getElementById('file-import').click();
           break;
@@ -8164,10 +8261,16 @@
     openSettingsModal() {
       this.openModal('DeriveJS Einstellungen', `
         <div class="space-y-4 text-xs">
-          <label class="block space-y-1">
-            <span class="font-semibold">Approximations-Genauigkeit (signifikante Stellen):</span>
-            <input id="s-prec" type="number" min="2" max="15" value="${this.env.settings.precision}" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
-          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block space-y-1">
+              <span class="font-semibold">Approximations-Genauigkeit (Stellen):</span>
+              <input id="s-prec" type="number" min="2" max="15" value="${this.env.settings.precision}" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-semibold">Export-Plotbreite (px):</span>
+              <input id="s-expw" type="number" min="240" max="1200" step="20" value="${this.env.settings.exportWidth || 520}" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
+            </label>
+          </div>
           <label class="flex items-start gap-2.5 cursor-pointer">
             <input id="s-single" type="checkbox" ${this.env.settings.singleCharVars ? 'checked' : ''} class="mt-0.5 rounded" />
             <div>
@@ -8195,6 +8298,7 @@
         {
           label: 'Speichern', primary: true, onClick: (el) => {
             this.env.settings.precision = Math.min(15, Math.max(2, parseInt(el.querySelector('#s-prec').value, 10) || 10));
+            this.env.settings.exportWidth = Math.min(1200, Math.max(240, parseInt(el.querySelector('#s-expw').value, 10) || 520));
             this.env.settings.singleCharVars = el.querySelector('#s-single').checked;
             this.env.settings.columnVectors = el.querySelector('#s-colvec').checked;
             this.env.settings.realOnly = el.querySelector('#s-realonly').checked;
@@ -8374,6 +8478,164 @@
     }
 
     /* ==================== SPEICHERN, LADEN & DEMO-ARBEITSBLATT ==================== */
+    exportWorksheetMarkdown() {
+      try {
+        this.syncVectorVarNames();
+        USE_COLUMN_VECTORS = this.env.settings.columnVectors !== false;
+        REAL_ONLY_MODE = Boolean(this.env.settings.realOnly);
+
+        const now = new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dateStamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}_${pad2(now.getHours())}-${pad2(now.getMinutes())}`;
+        const dateDisplay = now.toLocaleString('de-DE');
+
+        const md = [];
+        md.push('# DeriveJS Arbeitsblatt');
+        md.push('');
+        md.push(`- **Exportiert am:** ${dateDisplay}`);
+        md.push(`- **Zahlenbereich:** ${REAL_ONLY_MODE ? 'Reell (ℝ)' : 'Komplex (ℂ)'} · **Genauigkeit:** ${this.env.settings.precision} Stellen · **Modus:** ${this.env.settings.singleCharVars ? 'Derive-1B' : 'Wort-Var'}`);
+        md.push('');
+
+        // 1. Definitionen (Variablen & Funktionen)
+        if (this.env.vars.size > 0 || this.env.funcs.size > 0) {
+          md.push('## Definitionen');
+          md.push('');
+          for (const [k, v] of this.env.vars.entries()) {
+            const defAst = AST.def(AST.sym(k), v);
+            const tex = toLatex(defAst, 0, REAL_ONLY_MODE);
+            const raw = toDeriveString(defAst, 0, REAL_ONLY_MODE);
+            md.push(`- $${tex}$ (\`${raw}\`)`);
+          }
+          for (const [k, def] of this.env.funcs.entries()) {
+            const target = AST.fn(k, def.params.map(AST.sym));
+            const defAst = AST.def(target, def.body);
+            const tex = toLatex(defAst, 0, REAL_ONLY_MODE);
+            const raw = toDeriveString(defAst, 0, REAL_ONLY_MODE);
+            md.push(`- $${tex}$ (\`${raw}\`)`);
+          }
+          md.push('');
+        }
+
+        // 2. Arbeitsblatt-Zeilen
+        md.push('## Arbeitsblatt');
+        md.push('');
+        if (this.lines.length === 0) {
+          md.push('*Leeres Arbeitsblatt*');
+          md.push('');
+        } else {
+          const safeCellTex = (s) => String(s).replace(/\|/g, '\\vert ');
+          this.lines.forEach((line, idx) => {
+            if (line.type === 'text') {
+              md.push(line.text || '');
+              md.push('');
+              return;
+            }
+            if (line.type === 'error') {
+              md.push(`> **Fehler:** ${line.message || ''}`);
+              md.push('');
+              return;
+            }
+            if (line.type === 'expr') {
+              const nextLine = this.lines[idx + 1];
+              const isInputWithResult = Boolean(
+                nextLine && nextLine.type === 'expr' &&
+                (nextLine.opTag === `= #${line.num}` || nextLine.opTag === `≈ #${line.num}`)
+              );
+              const shouldMask = REAL_ONLY_MODE && !isInputWithResult && line.opTag !== 'Eingabe';
+              const deriveStr = toDeriveString(line.ast, 0, shouldMask);
+              const tagPart = line.opTag ? ` *(${line.opTag})*` : '';
+
+              md.push(`### #${line.num}${tagPart}`);
+              md.push('');
+
+              // Wertetabelle als echte Markdown-Tabelle exportieren
+              if (line.ast && line.ast.type === 'fn' && line.ast.name === 'tabledata' && line.ast.args.length >= 4 && line.ast.args[2].type === 'vec' && line.ast.args[3].type === 'vec') {
+                const varTex = safeCellTex(line.ast.args[0].type === 'sym' ? formatPlainSymLatex(line.ast.args[0].name) : toLatex(line.ast.args[0], 0));
+                const labelTex = safeCellTex(line.ast.args[1].type === 'str' ? line.ast.args[1].val : toLatex(line.ast.args[1], 0));
+                const xs = line.ast.args[2].items;
+                const ys = line.ast.args[3].items;
+                const xCells = xs.map(x => `$${safeCellTex(toLatex(x, 0, shouldMask))}$`);
+                const yCells = ys.map(y => `$${safeCellTex(toLatex(y, 0, shouldMask))}$`);
+                md.push(`| $${varTex}$ | ${xCells.join(' | ')} |`);
+                md.push(`| --- | ${xs.map(() => '---').join(' | ')} |`);
+                md.push(`| $${labelTex}$ | ${yCells.join(' | ')} |`);
+                md.push('');
+                md.push(`\`${deriveStr}\``);
+                md.push('');
+              } else {
+                const latexStr = toLatex(line.ast, 0, shouldMask);
+                md.push('$$');
+                md.push(latexStr);
+                md.push('$$');
+                md.push('');
+                md.push(`\`${deriveStr}\``);
+                md.push('');
+              }
+            }
+          });
+        }
+
+        // 3. Aktuell geöffneter Plot am Ende als Base64-PNG einbetten
+        const activePlot = this.viewMode === '3d'
+          ? '3d'
+          : (this.viewMode === '2d' ? '2d' : (this.graphicsTab === '3d' ? '3d' : '2d'));
+
+        if (activePlot === '3d') {
+          md.push('## 3D-Plot');
+          md.push('');
+          const items3d = [];
+          if (this.plotter3D.currentAst && this.plotter3D.surfaceVisible) {
+            items3d.push(`- Fläche: \`z = ${this.plotter3D.currentExprStr}\``);
+          }
+          this.plotter3D.objects.forEach(o => {
+            if (o.visible) items3d.push(`- ${o.label}`);
+          });
+          if (items3d.length > 0) {
+            md.push(...items3d);
+            md.push('');
+          }
+          md.push(`*Bereich:* $[-${this.plotter3D.range}, ${this.plotter3D.range}]^3$`);
+          md.push('');
+          const expW = Math.min(1200, Math.max(240, Number(this.env.settings.exportWidth) || 520));
+          const dataUrl = this.plotter3D.toDataURL(expW, Math.round(expW * 0.78));
+          if (dataUrl) {
+            md.push(`![3D-Plot](${dataUrl})`);
+            md.push('');
+          }
+        } else {
+          md.push('## 2D-Plot');
+          md.push('');
+          const visibleCurves = this.plotter2D.curves.filter(c => c.visible);
+          if (visibleCurves.length > 0) {
+            visibleCurves.forEach(c => {
+              md.push(`- \`${c.exprStr}\``);
+            });
+            md.push('');
+          }
+          const expW = Math.min(1200, Math.max(240, Number(this.env.settings.exportWidth) || 520));
+          const dataUrl = this.plotter2D.toDataURL(expW, Math.round(expW * 0.78));
+          if (dataUrl) {
+            md.push(`![2D-Plot](${dataUrl})`);
+            md.push('');
+          }
+        }
+
+        const content = md.join('\n');
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `derive-export-${dateStamp}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Markdown mit ${activePlot.toUpperCase()}-Plot exportiert`, 'success');
+      } catch (err) {
+        showToast(`Markdown-Export fehlgeschlagen: ${err.message}`, 'error');
+      }
+    }
+
     exportWorksheetJSON() {
       const payload = {
         app: 'DeriveJS 6.1',
