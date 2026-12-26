@@ -187,6 +187,8 @@
             <button type="button" data-action="modal-lim" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Grenzwert (Limes)…</span><span class="text-slate-400">LIM</span></button>
             <button type="button" data-action="modal-taylor" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Taylor-Reihe…</span><span class="text-slate-400">TAYLOR</span></button>
             <button type="button" data-action="modal-sum" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Summe / Produkt…</span><span class="text-slate-400">SUM</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <button type="button" data-action="modal-table" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Wertetabelle…</span><span class="text-slate-400">TABLE</span></button>
           </div>
         </div>
 
@@ -199,6 +201,36 @@
             <button type="button" data-action="cmd-transpose" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Transponierte</span><span class="text-slate-400">TRANSPOSE</span></button>
             <button type="button" data-action="cmd-rref" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Zeilenstufenform</span><span class="text-slate-400">RREF</span></button>
             <button type="button" data-action="cmd-eigen" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Eigenwerte</span><span class="text-slate-400">EIGENVALUES</span></button>
+          </div>
+        </div>
+
+        <!-- Analytische Geometrie & Vektoren -->
+        <div class="menu-group shrink-0">
+          <button type="button" class="menu-trigger px-2 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap">Geometrie</button>
+          <div class="menu-dropdown fixed w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1.5 z-[100] text-xs max-h-[80vh] overflow-y-auto custom-scroll">
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Objekte erstellen</div>
+            <button type="button" data-action="modal-geom-vec" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Punkt / Vektor / Pfeil…</span><span class="text-slate-400">POINT/ARROW</span></button>
+            <button type="button" data-action="modal-geom-line" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Gerade erstellen…</span><span class="text-slate-400">LINE</span></button>
+            <button type="button" data-action="modal-geom-plane" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Ebene erstellen…</span><span class="text-slate-400">PLANE</span></button>
+            <button type="button" data-action="modal-geom-sphere" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Kugel erstellen…</span><span class="text-slate-400">SPHERE</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Vektorrechnung</div>
+            <button type="button" data-action="cmd-norm" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Betrag / Länge</span><span class="text-slate-400">NORM</span></button>
+            <button type="button" data-action="cmd-unit" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Einheitsvektor</span><span class="text-slate-400">UNIT</span></button>
+            <button type="button" data-action="modal-geom-prod" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Skalar-, Kreuz-, Spatprodukt…</span><span class="text-slate-400">DOT/CROSS</span></button>
+            <button type="button" data-action="modal-geom-angle" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Winkel berechnen…</span><span class="text-slate-400">ANGLEDEG</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lage, Schnitt & Abstand</div>
+            <button type="button" data-action="modal-geom-intersect" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Schnittpunkt / -gerade…</span><span class="text-slate-400">INTERSECT</span></button>
+            <button type="button" data-action="modal-geom-dist" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Abstand / Lotfußpunkt…</span><span class="text-slate-400">DIST/FOOT</span></button>
+            <button type="button" data-action="modal-geom-pos" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Lagebeziehung prüfen…</span><span class="text-slate-400">POS</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ebenen-Umwandlung</div>
+            <button type="button" data-action="cmd-coord" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Koordinatenform</span><span class="text-slate-400">COORD</span></button>
+            <button type="button" data-action="cmd-param" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Parameterform</span><span class="text-slate-400">PARAM</span></button>
+            <button type="button" data-action="cmd-normal" class="w-full text-left px-3 py-1.5 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Normalenvektor</span><span class="text-slate-400">NORMAL</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <button type="button" data-action="load-geom-demo" class="w-full text-left px-3 py-1.5 hover:bg-purple-50 dark:hover:bg-purple-900/30 text-purple-700 dark:text-purple-300 font-semibold flex justify-between"><span>3D-Geometrie-Demo laden</span><span>🧊</span></button>
           </div>
         </div>
 
@@ -219,6 +251,11 @@
             <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lineare Algebra & Grafik</div>
             <button type="button" data-example="EIGENVALUES([[4, 1], [2, 3]])" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 font-mono text-[11px] truncate">EIGENVALUES([[4, 1], [2, 3]])</button>
             <button type="button" data-example-plot3d="SIN(SQRT(x^2 + y^2)) / SQRT(x^2 + y^2 + 0.1)" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 font-mono text-[11px] truncate">3D-Plot: Mexikanerhut (Sinc)</button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Analytische Geometrie (3D)</div>
+            <button type="button" data-action="load-geom-demo" class="w-full text-left px-3 py-2 hover:bg-purple-50 dark:hover:bg-purple-900/30 text-purple-700 dark:text-purple-300 font-semibold truncate">Komplett-Demo: Gerade, Ebene & Lot (3D)</button>
+            <button type="button" data-example="INTERSECT(LINE([1, 2, 3], [1, -1, 2]), 2x + y - z = 4)" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 font-mono text-[11px] truncate">Durchstoßpunkt Gerade ∩ Ebene</button>
+            <button type="button" data-example="DIST(LINE([0,0,0], [1,1,0]), LINE([0,1,2], [1,0,1]))" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 font-mono text-[11px] truncate">Abstand windschiefer Geraden</button>
           </div>
         </div>
 
@@ -269,6 +306,7 @@
       <button data-action="modal-lim" title="Grenzwert (LIM)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-serif font-semibold transition-colors">lim</button>
       <button data-action="modal-sum" title="Summe (SUM)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-serif font-bold transition-colors">Σ</button>
       <button data-action="modal-taylor" title="Taylor-Polynom (TAYLOR)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">Taylor</button>
+      <button data-action="modal-table" title="Wertetabelle erstellen (TABLE)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">Tab</button>
     </div>
 
     <!-- Gruppe: Grafik & Extras -->
@@ -276,9 +314,11 @@
       <button data-action="plot-selected-2d" title="Markierten Ausdruck im 2D-Grafikfenster plotten" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition-colors flex items-center gap-1">
         <span>📈</span><span>2D-Plot</span>
       </button>
-      <button data-action="plot-selected-3d" title="Markierten Ausdruck z=f(x,y) im 3D-Grafikfenster plotten" class="px-2.5 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors flex items-center gap-1">
+      <button data-action="plot-selected-3d" title="Markierten Ausdruck (Vektor, Punkt, Gerade, Ebene, Kugel oder z=f(x,y)) im 3D-Fenster plotten" class="px-2.5 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors flex items-center gap-1">
         <span>🧊</span><span>3D-Plot</span>
       </button>
+      <button data-action="modal-geom-line" title="Gerade im Raum erstellen (LINE)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">→g</button>
+      <button data-action="modal-geom-plane" title="Ebene im Raum erstellen (PLANE)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">▱E</button>
       <button data-action="modal-matrix" title="Matrix einfügen" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">[M]</button>
       <button data-action="modal-text" title="Textobjekt (Notiz) einfügen" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">T</button>
     </div>
@@ -328,10 +368,11 @@
 
         <!-- 3D Controls -->
         <div id="controls-3d" class="hidden items-center gap-1.5 flex-wrap">
-          <input id="quick-plot-3d-input" type="text" placeholder="z = f(x, y)…" class="w-44 sm:w-56 px-2.5 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
-          <button id="btn-set-plot3d" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium">Plotten</button>
-          <button id="btn-wireframe-3d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="Gitter ein/aus">Gitter</button>
+          <input id="quick-plot-3d-input" type="text" placeholder="[1,2,3], LINE(…), PLANE(…), z=f(x,y)…" class="w-44 sm:w-60 px-2.5 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <button id="btn-set-plot3d" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium">+ 3D</button>
+          <button id="btn-wireframe-3d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="Gitter / Achsen ein/aus">Gitter</button>
           <button id="btn-reset-3d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="Kamera zurücksetzen">Reset</button>
+          <button id="btn-clear-3d" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/50 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 text-xs" title="Alle 3D-Objekte und Flächen löschen">Leeren</button>
         </div>
       </div>
 
@@ -349,12 +390,14 @@
       <!-- 3D Canvas Container -->
       <div id="container-3d" class="hidden relative flex-1 min-h-0 overflow-hidden bg-slate-900">
         <div id="three-mount" class="w-full h-full"></div>
+        <!-- 3D Objekt-Legende -->
+        <div id="legend-3d" class="absolute top-3 left-3 max-w-[245px] max-h-[65%] overflow-y-auto custom-scroll space-y-1 z-10"></div>
         <div id="hud-3d" class="absolute bottom-3 left-3 px-2.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur border border-slate-700 text-[11px] font-mono text-slate-200 pointer-events-none">
-          z = sin(√(x²+y²)) · Ziehen zum Drehen · Scrollen zum Zoomen
+          3D-Ansicht · x (rot) · y (grün) · z (blau) · Ziehen: Drehen · Scrollen: Zoomen
         </div>
         <!-- Bereichs-Regler für 3D -->
-        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur border border-slate-700 rounded-xl p-2 text-[11px] text-slate-200 flex items-center gap-2">
-          <label class="flex items-center gap-1">Bereich: ±<input id="range-3d" type="number" value="5" min="1" max="50" step="1" class="w-12 bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-center font-mono" /></label>
+        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur border border-slate-700 rounded-xl p-2 text-[11px] text-slate-200 flex items-center gap-2 z-10">
+          <label class="flex items-center gap-1">Bereich: ±<input id="range-3d" type="number" value="6" min="1" max="50" step="1" class="w-12 bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-center font-mono" /></label>
           <label class="flex items-center gap-1">Gitter: <input id="grid-3d" type="number" value="48" min="16" max="96" step="8" class="w-12 bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-center font-mono" /></label>
         </div>
       </div>
@@ -379,6 +422,12 @@
       <button data-insert="LIM(, x, 0)" data-cursor="-7" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono text-[11px]">LIM()</button>
       <button data-insert="FACTOR()" data-cursor="-1" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono text-[11px]">FACTOR()</button>
       <button data-insert="EXPAND()" data-cursor="-1" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono text-[11px]">EXPAND()</button>
+      <button data-insert="POINT(, , )" data-cursor="-5" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">POINT()</button>
+      <button data-insert="LINE([, , ], [, , ])" data-cursor="-14" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">LINE()</button>
+      <button data-insert="PLANE([, , ], [, , ], [, , ])" data-cursor="-22" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">PLANE()</button>
+      <button data-insert="CROSS(, )" data-cursor="-3" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">CROSS()</button>
+      <button data-insert="INTERSECT(, )" data-cursor="-3" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">INTERSECT()</button>
+      <button data-insert="DIST(, )" data-cursor="-3" class="sym-btn px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-mono text-[11px]">DIST()</button>
       <button data-insert="alpha" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-serif">α</button>
       <button data-insert="beta" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-serif">β</button>
       <button data-insert="lambda" class="sym-btn px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-serif">λ</button>
@@ -666,10 +715,17 @@
     'exp', 'ln', 'log', 'sqrt', 'abs', 'sign', 'floor', 'ceil', 'round',
     're', 'im', 'conj', 'arg',
     'dif', 'diff', 'd', 'int', 'integrate', 'lim', 'limit', 'taylor',
-    'sum', 'product', 'prod',
+    'sum', 'product', 'prod', 'table', 'wertetabelle', 'tabledata',
     'solve', 'nsolve', 'simplify', 'approx', 'expand', 'factor', 'subst', 'sub',
     'det', 'inv', 'transpose', 'trace', 'rref', 'charpoly', 'eigenvalues', 'eig',
     'dot', 'cross', 'norm', 'vector', 'identity', 'id', 'diag', 'dim',
+    'unit', 'normalize', 'angle', 'angledeg', 'proj', 'triple', 'spat',
+    'area', 'vol', 'volume', 'midpoint', 'mid', 'dist', 'distance',
+    'collinear', 'parallel', 'orthogonal', 'perp', 'comp', 'el',
+    'point', 'pkt', 'vec', 'arrow', 'vektor', 'seg', 'strecke',
+    'line', 'gerade', 'line2p', 'plane', 'ebene', 'plane3p', 'planen', 'planec',
+    'normal', 'coord', 'koord', 'param', 'hesse', 'sphere', 'kugel',
+    'foot', 'lot', 'reflect', 'spiegel', 'intersect', 'schnitt', 'pos', 'lage',
     'gcd', 'lcm', 'mod', 'prime', 'isprime', 'factors', 'comb', 'perm', 'nCr', 'nPr',
     'quotient', 'remainder', 'num', 'den', 'partfrac', 'min', 'max'
   ]);
@@ -1506,12 +1562,27 @@
       if (AST.isZero(a)) return AST.num(0);
       if (AST.isOne(a)) return simplifyCore(AST.div(AST.sym('pi'), AST.num(2)));
       if (AST.isNegOne(a)) return simplifyCore(AST.div(AST.neg(AST.sym('pi')), AST.num(2)));
+      const aSq = simplifyCore(AST.pow(a, AST.num(2)));
+      if (aSq.type === 'num') {
+        const s = evalNumericScalar(a);
+        const sign = s < 0 ? -1 : 1;
+        if (aSq.val.equals(new Rational(1n, 4n))) return simplifyCore(AST.mul([AST.num(sign), AST.div(AST.sym('pi'), AST.num(6))]));
+        if (aSq.val.equals(new Rational(1n, 2n))) return simplifyCore(AST.mul([AST.num(sign), AST.div(AST.sym('pi'), AST.num(4))]));
+        if (aSq.val.equals(new Rational(3n, 4n))) return simplifyCore(AST.mul([AST.num(sign), AST.div(AST.sym('pi'), AST.num(3))]));
+      }
       return AST.fn('asin', args);
     }
     if (name === 'acos' || name === 'arccos') {
       if (AST.isZero(a)) return simplifyCore(AST.div(AST.sym('pi'), AST.num(2)));
       if (AST.isOne(a)) return AST.num(0);
       if (AST.isNegOne(a)) return AST.sym('pi');
+      const aSq = simplifyCore(AST.pow(a, AST.num(2)));
+      if (aSq.type === 'num') {
+        const s = evalNumericScalar(a);
+        if (aSq.val.equals(new Rational(1n, 4n))) return simplifyCore(AST.div(AST.mul([AST.num(s < 0 ? 2 : 1), AST.sym('pi')]), AST.num(3)));
+        if (aSq.val.equals(new Rational(1n, 2n))) return simplifyCore(AST.div(AST.mul([AST.num(s < 0 ? 3 : 1), AST.sym('pi')]), AST.num(4)));
+        if (aSq.val.equals(new Rational(3n, 4n))) return simplifyCore(AST.div(AST.mul([AST.num(s < 0 ? 5 : 1), AST.sym('pi')]), AST.num(6)));
+      }
       return AST.fn('acos', args);
     }
     if (name === 'atan' || name === 'arctan') {
@@ -1637,10 +1708,13 @@
           else raw.push(sa);
         }
 
-        // Vektor-/Matrix-Multiplikation behandeln
-        const hasVec = raw.some(x => x.type === 'vec');
+        // Vektor-/Matrix-Multiplikation behandeln (inkl. POINT -> Ortsvektor bei Arithmetik)
+        const hasVec = raw.some(x => x.type === 'vec' || (x.type === 'fn' && x.name === 'point'));
         if (hasVec) {
-          return simplifyVectorMul(raw);
+          const normalized = raw.map(x => (x.type === 'fn' && x.name === 'point')
+            ? (x.args.length === 1 && x.args[0].type === 'vec' ? x.args[0] : AST.vec(x.args))
+            : x);
+          return simplifyVectorMul(normalized);
         }
 
         let numCoeff = Rational.ONE;
@@ -1719,11 +1793,14 @@
           else raw.push(sa);
         }
 
-        // Vektor-/Matrix-Addition
-        if (raw.every(x => x.type === 'vec')) {
-          const len = raw[0].items.length;
-          if (raw.every(v => v.items.length === len)) {
-            return AST.vec(raw[0].items.map((_, idx) => simplifyCore(AST.add(raw.map(v => v.items[idx])))));
+        // Vektor-/Matrix-Addition (inkl. POINT -> Ortsvektor bei B - A oder (A + B)/2)
+        if (raw.every(x => x.type === 'vec' || (x.type === 'fn' && x.name === 'point'))) {
+          const vecs = raw.map(x => (x.type === 'fn' && x.name === 'point')
+            ? (x.args.length === 1 && x.args[0].type === 'vec' ? x.args[0] : AST.vec(x.args))
+            : x);
+          const len = vecs[0].items.length;
+          if (vecs.every(v => v.items.length === len)) {
+            return AST.vec(vecs[0].items.map((_, idx) => simplifyCore(AST.add(vecs.map(v => v.items[idx])))));
           }
         }
 
@@ -2378,6 +2455,434 @@
   }
 
   /* ============================================================================
+   * MODUL 7B: ANALYTISCHE GEOMETRIE & VEKTORRECHNUNG (3D & nD, exakt symbolisch)
+   * ============================================================================ */
+  function geomToVec(node, expectedDim = null) {
+    if (!node) return null;
+    if (node.type === 'fn' && (node.name === 'point' || node.name === 'pkt')) {
+      const items = (node.args.length === 1 && node.args[0].type === 'vec') ? node.args[0].items : node.args;
+      if (expectedDim && items.length !== expectedDim) return null;
+      return AST.vec(items.map(simplifyAST));
+    }
+    if (node.type === 'vec' && !AST.isMatrix(node)) {
+      if (expectedDim && node.items.length !== expectedDim) return null;
+      return AST.vec(node.items.map(simplifyAST));
+    }
+    return null;
+  }
+
+  function geomVec3(node, errMsg = 'Erwartet einen 3D-Vektor oder Punkt [x, y, z]') {
+    const v = geomToVec(node, 3);
+    if (!v) throw new Error(errMsg);
+    return v;
+  }
+
+  function geomDot(u, v) {
+    if (u.items.length !== v.items.length) throw new Error('Vektoren müssen dieselbe Dimension haben');
+    return simplifyAST(expandAST(AST.add(u.items.map((a, i) => AST.mul([a, v.items[i]])))));
+  }
+
+  function geomCross(u, v) {
+    if (u.items.length !== 3 || v.items.length !== 3) throw new Error('Kreuzprodukt ist nur für 3D-Vektoren definiert');
+    const [a1, a2, a3] = u.items, [b1, b2, b3] = v.items;
+    return AST.vec([
+      simplifyAST(expandAST(AST.sub(AST.mul([a2, b3]), AST.mul([a3, b2])))),
+      simplifyAST(expandAST(AST.sub(AST.mul([a3, b1]), AST.mul([a1, b3])))),
+      simplifyAST(expandAST(AST.sub(AST.mul([a1, b2]), AST.mul([a2, b1]))))
+    ]);
+  }
+
+  function geomNormSq(u) {
+    return simplifyAST(expandAST(AST.add(u.items.map(a => AST.pow(a, AST.num(2))))));
+  }
+
+  function geomNorm(u) {
+    return simplifyAST(AST.pow(geomNormSq(u), AST.num(new Rational(1n, 2n))));
+  }
+
+  function geomSub(a, b) {
+    return AST.vec(a.items.map((x, i) => simplifyAST(AST.sub(x, b.items[i]))));
+  }
+
+  function geomAdd(a, b) {
+    return AST.vec(a.items.map((x, i) => simplifyAST(AST.add([x, b.items[i]]))));
+  }
+
+  function geomScale(k, a) {
+    return AST.vec(a.items.map(x => simplifyAST(AST.mul([k, x]))));
+  }
+
+  function geomIsZeroVec(v) {
+    return v && v.type === 'vec' && v.items.every(x => AST.isZero(simplifyAST(x)));
+  }
+
+  // Kürzt einen rein rationalen Richtungs-/Normalenvektor auf kleinste ganze Zahlen
+  function geomCleanIntVec(v) {
+    if (!v || v.type !== 'vec' || !v.items.every(x => x.type === 'num')) return v;
+    if (geomIsZeroVec(v)) return v;
+    let commonDen = 1n;
+    for (const c of v.items) commonDen = Rational.lcm(commonDen, c.val.d);
+    let ints = v.items.map(c => (c.val.n * commonDen) / c.val.d);
+    let g = 0n;
+    for (const n of ints) g = g === 0n ? (n < 0n ? -n : n) : Rational.gcd(g, n);
+    if (g === 0n) g = 1n;
+    const firstNonZero = ints.find(n => n !== 0n) || 1n;
+    const sign = firstNonZero < 0n ? -1n : 1n;
+    return AST.vec(ints.map(n => AST.num(new Rational(n / (sign * g), 1n))));
+  }
+
+  function geomMakePoint(v) {
+    return AST.fn('point', v.items.map(simplifyAST));
+  }
+
+  // Erkennt Gerade: LINE(p, u) oder linearen 2D/3D-Parametervektor [p1 + t*u1, ...]
+  function geomExtractLine(node) {
+    if (!node) return null;
+    if (node.type === 'fn' && (node.name === 'line' || node.name === 'gerade') && node.args.length === 2) {
+      const p = geomToVec(node.args[0]);
+      const u = geomToVec(node.args[1]);
+      if (p && u && p.items.length === u.items.length && !geomIsZeroVec(u)) {
+        return { kind: 'line', p, u };
+      }
+    }
+    if (node.type === 'vec' && !AST.isMatrix(node) && (node.items.length === 2 || node.items.length === 3)) {
+      const vars = [...AST.getFreeVars(node)];
+      if (vars.length === 1) {
+        const t = vars[0];
+        const uItems = node.items.map(it => differentiate(it, t));
+        if (uItems.every(du => !AST.hasVar(du, t))) {
+          const u = AST.vec(uItems);
+          if (!geomIsZeroVec(u)) {
+            const p = AST.vec(node.items.map(it => simplifyAST(AST.subst(it, new Map([[t, AST.num(0)]])))));
+            return { kind: 'line', p, u };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  // Erkennt Ebene: PLANE(p, u, v), PLANEN(p, n), PLANEC(a, b, c, d) oder lineare Gleichung a*x + b*y + c*z = d
+  function geomExtractPlane(node) {
+    if (!node) return null;
+    if (node.type === 'fn' && (node.name === 'plane' || node.name === 'ebene') && node.args.length === 3) {
+      const p = geomToVec(node.args[0], 3);
+      const u = geomToVec(node.args[1], 3);
+      const v = geomToVec(node.args[2], 3);
+      if (p && u && v) {
+        const n = geomCross(u, v);
+        if (geomIsZeroVec(n)) throw new Error('Spannvektoren der Ebene sind kollinear (keine gültige Ebene)');
+        const d = geomDot(n, p);
+        return { kind: 'plane', n, d, p, u, v };
+      }
+    }
+    if (node.type === 'fn' && node.name === 'planen' && node.args.length === 2) {
+      const p = geomToVec(node.args[0], 3);
+      const n = geomToVec(node.args[1], 3);
+      if (p && n && !geomIsZeroVec(n)) {
+        return { kind: 'plane', n, d: geomDot(n, p), p };
+      }
+    }
+    if (node.type === 'fn' && node.name === 'planec' && node.args.length === 4) {
+      const n = AST.vec([simplifyAST(node.args[0]), simplifyAST(node.args[1]), simplifyAST(node.args[2])]);
+      const d = simplifyAST(node.args[3]);
+      if (!geomIsZeroVec(n)) return { kind: 'plane', n, d };
+    }
+    if (node.type === 'eq' && node.op === '=') {
+      const expr = simplifyAST(expandAST(AST.sub(node.left, node.right)));
+      const nx = differentiate(expr, 'x');
+      const ny = differentiate(expr, 'y');
+      const nz = differentiate(expr, 'z');
+      const linearInXYZ = [nx, ny, nz].every(c => !AST.hasVar(c, 'x') && !AST.hasVar(c, 'y') && !AST.hasVar(c, 'z'));
+      if (linearInXYZ) {
+        const n = AST.vec([nx, ny, nz]);
+        const hasZ = !AST.isZero(nz);
+        const free = AST.getFreeVars(expr);
+        const hasXYZ = free.has('x') || free.has('y') || free.has('z');
+        if (!geomIsZeroVec(n) && hasXYZ && (hasZ || (free.has('x') && free.has('y')))) {
+          const c0 = simplifyAST(AST.subst(expr, new Map([['x', AST.num(0)], ['y', AST.num(0)], ['z', AST.num(0)]])));
+          return { kind: 'plane', n, d: simplifyAST(AST.neg(c0)) };
+        }
+      }
+    }
+    return null;
+  }
+
+  function geomPlaneAnchor(plane) {
+    if (plane.p) return plane.p;
+    const [nx, ny, nz] = plane.n.items;
+    if (!AST.isZero(nx)) return AST.vec([simplifyAST(AST.div(plane.d, nx)), AST.num(0), AST.num(0)]);
+    if (!AST.isZero(ny)) return AST.vec([AST.num(0), simplifyAST(AST.div(plane.d, ny)), AST.num(0)]);
+    if (!AST.isZero(nz)) return AST.vec([AST.num(0), AST.num(0), simplifyAST(AST.div(plane.d, nz))]);
+    throw new Error('Ungültige Ebene (Normalenvektor ist Nullvektor)');
+  }
+
+  function geomPlaneToParam(plane) {
+    const p = geomPlaneAnchor(plane);
+    if (plane.u && plane.v) return AST.fn('plane', [p, plane.u, plane.v]);
+    const [nx, ny, nz] = plane.n.items;
+    let u, v;
+    if (!AST.isZero(nx)) {
+      u = geomCleanIntVec(AST.vec([simplifyAST(AST.neg(ny)), nx, AST.num(0)]));
+      v = geomCleanIntVec(AST.vec([simplifyAST(AST.neg(nz)), AST.num(0), nx]));
+    } else if (!AST.isZero(ny)) {
+      u = geomCleanIntVec(AST.vec([ny, simplifyAST(AST.neg(nx)), AST.num(0)]));
+      v = geomCleanIntVec(AST.vec([AST.num(0), simplifyAST(AST.neg(nz)), ny]));
+    } else {
+      u = geomCleanIntVec(AST.vec([nz, AST.num(0), simplifyAST(AST.neg(nx))]));
+      v = geomCleanIntVec(AST.vec([AST.num(0), nz, simplifyAST(AST.neg(ny))]));
+    }
+    return AST.fn('plane', [p, u, v]);
+  }
+
+  function geomPlaneToCoordEq(plane) {
+    let n = plane.n;
+    let d = plane.d;
+    if (n.items.every(c => c.type === 'num') && d.type === 'num') {
+      const all = [...n.items, d];
+      let commonDen = 1n;
+      for (const c of all) commonDen = Rational.lcm(commonDen, c.val.d);
+      let ints = all.map(c => (c.val.n * commonDen) / c.val.d);
+      let g = 0n;
+      for (const val of ints) g = g === 0n ? (val < 0n ? -val : val) : Rational.gcd(g, val);
+      if (g === 0n) g = 1n;
+      const firstNZ = ints.slice(0, 3).find(val => val !== 0n) || 1n;
+      const sign = firstNZ < 0n ? -1n : 1n;
+      ints = ints.map(val => val / (sign * g));
+      n = AST.vec(ints.slice(0, 3).map(val => AST.num(new Rational(val, 1n))));
+      d = AST.num(new Rational(ints[3], 1n));
+    }
+    const lhs = simplifyAST(AST.add([
+      AST.mul([n.items[0], AST.sym('x')]),
+      AST.mul([n.items[1], AST.sym('y')]),
+      AST.mul([n.items[2], AST.sym('z')])
+    ]));
+    return AST.eq('=', lhs, d);
+  }
+
+  function geomAreCollinear(u, v) {
+    if (u.items.length !== v.items.length) return false;
+    if (geomIsZeroVec(u) || geomIsZeroVec(v)) return true;
+    if (u.items.length === 3) return geomIsZeroVec(geomCross(u, v));
+    for (let i = 0; i < u.items.length; i++) {
+      for (let j = i + 1; j < u.items.length; j++) {
+        const det = simplifyAST(expandAST(AST.sub(AST.mul([u.items[i], v.items[j]]), AST.mul([u.items[j], v.items[i]]))));
+        if (!AST.isZero(det)) return false;
+      }
+    }
+    return true;
+  }
+
+  function geomFoot(ptNode, objNode) {
+    const P = geomToVec(ptNode);
+    if (!P) throw new Error('FOOT erwartet als erstes Argument einen Punkt oder Ortsvektor');
+    const line = geomExtractLine(objNode);
+    if (line) {
+      const diff = geomSub(P, line.p);
+      const t = simplifyAST(AST.div(geomDot(diff, line.u), geomNormSq(line.u)));
+      return geomMakePoint(geomAdd(line.p, geomScale(t, line.u)));
+    }
+    const plane = geomExtractPlane(objNode);
+    if (plane) {
+      if (P.items.length !== 3) throw new Error('Punkt muss 3D sein für Lotfußpunkt auf Ebene');
+      const t = simplifyAST(AST.div(AST.sub(plane.d, geomDot(plane.n, P)), geomNormSq(plane.n)));
+      return geomMakePoint(geomAdd(P, geomScale(t, plane.n)));
+    }
+    throw new Error('FOOT erwartet als zweites Argument eine Gerade (LINE) oder Ebene (PLANE / Gleichung)');
+  }
+
+  function geomDist(aNode, bNode) {
+    const pa = geomToVec(aNode), pb = geomToVec(bNode);
+    const la = geomExtractLine(aNode), lb = geomExtractLine(bNode);
+    const ea = geomExtractPlane(aNode), eb = geomExtractPlane(bNode);
+
+    if (pa && !la && pb && !lb) {
+      return geomNorm(geomSub(pb, pa));
+    }
+    if ((pa && !la && lb) || (la && pb && !lb)) {
+      const P = (pa && !la) ? pa : pb;
+      const g = lb || la;
+      const F = geomToVec(geomFoot(P, AST.fn('line', [g.p, g.u])));
+      return geomNorm(geomSub(P, F));
+    }
+    if ((pa && !la && eb) || (ea && pb && !lb)) {
+      const P = (pa && !la) ? pa : pb;
+      const E = eb || ea;
+      const diff = simplifyAST(AST.sub(geomDot(E.n, P), E.d));
+      return simplifyAST(AST.div(AST.fn('abs', [diff]), geomNorm(E.n)));
+    }
+    if (la && lb) {
+      if (la.p.items.length === 3 && lb.p.items.length === 3) {
+        const cr = geomCross(la.u, lb.u);
+        if (geomIsZeroVec(cr)) {
+          return geomDist(la.p, AST.fn('line', [lb.p, lb.u]));
+        }
+        const num = AST.fn('abs', [geomDot(geomSub(lb.p, la.p), cr)]);
+        return simplifyAST(AST.div(num, geomNorm(cr)));
+      }
+      if (geomAreCollinear(la.u, lb.u)) return geomDist(la.p, AST.fn('line', [lb.p, lb.u]));
+      return AST.num(0);
+    }
+    if ((la && eb) || (ea && lb)) {
+      const g = la || lb;
+      const E = eb || ea;
+      if (AST.isZero(geomDot(E.n, g.u))) {
+        return geomDist(g.p, AST.fn('planen', [geomPlaneAnchor(E), E.n]));
+      }
+      return AST.num(0);
+    }
+    if (ea && eb) {
+      if (geomIsZeroVec(geomCross(ea.n, eb.n))) {
+        return geomDist(geomPlaneAnchor(ea), AST.fn('planen', [geomPlaneAnchor(eb), eb.n]));
+      }
+      return AST.num(0);
+    }
+    throw new Error('DIST unterstützt Punkt, Gerade (LINE) und Ebene (PLANE / Gleichung)');
+  }
+
+  function geomIntersect(aNode, bNode) {
+    const la = geomExtractLine(aNode), lb = geomExtractLine(bNode);
+    const ea = geomExtractPlane(aNode), eb = geomExtractPlane(bNode);
+
+    if ((la && eb) || (ea && lb)) {
+      const g = la || lb;
+      const E = eb || ea;
+      if (g.p.items.length !== 3) throw new Error('Gerade muss 3D sein für Schnitt mit Ebene');
+      const denom = geomDot(E.n, g.u);
+      const numer = simplifyAST(AST.sub(E.d, geomDot(E.n, g.p)));
+      if (AST.isZero(denom)) {
+        return AST.isZero(numer)
+          ? AST.str('Gerade liegt in der Ebene')
+          : AST.str('echt parallel (kein Schnittpunkt)');
+      }
+      const t = simplifyAST(AST.div(numer, denom));
+      return geomMakePoint(geomAdd(g.p, geomScale(t, g.u)));
+    }
+
+    if (la && lb) {
+      if (la.p.items.length !== lb.p.items.length) throw new Error('Geraden haben unterschiedliche Dimensionen');
+      const dim = la.p.items.length;
+      const diff = geomSub(lb.p, la.p);
+      if (geomAreCollinear(la.u, lb.u)) {
+        return geomAreCollinear(diff, la.u)
+          ? AST.str('identisch')
+          : AST.str('echt parallel (kein Schnittpunkt)');
+      }
+      let solT = null, solS = null;
+      outer:
+      for (let i = 0; i < dim; i++) {
+        for (let j = i + 1; j < dim; j++) {
+          const a11 = la.u.items[i], a12 = simplifyAST(AST.neg(lb.u.items[i]));
+          const a21 = la.u.items[j], a22 = simplifyAST(AST.neg(lb.u.items[j]));
+          const det = simplifyAST(expandAST(AST.sub(AST.mul([a11, a22]), AST.mul([a12, a21]))));
+          if (!AST.isZero(det)) {
+            const b1 = diff.items[i], b2 = diff.items[j];
+            solT = simplifyAST(AST.div(AST.sub(AST.mul([b1, a22]), AST.mul([a12, b2])), det));
+            solS = simplifyAST(AST.div(AST.sub(AST.mul([a11, b2]), AST.mul([b1, a21])), det));
+            break outer;
+          }
+        }
+      }
+      if (!solT) return AST.str('kein Schnittpunkt');
+      const p1 = geomAdd(la.p, geomScale(solT, la.u));
+      const p2 = geomAdd(lb.p, geomScale(solS, lb.u));
+      if (geomIsZeroVec(geomSub(p1, p2))) {
+        return geomMakePoint(p1);
+      }
+      return AST.str('windschief (kein Schnittpunkt)');
+    }
+
+    if (ea && eb) {
+      const uRaw = geomCross(ea.n, eb.n);
+      if (geomIsZeroVec(uRaw)) {
+        const p1 = geomPlaneAnchor(ea);
+        const onE2 = AST.isZero(simplifyAST(AST.sub(geomDot(eb.n, p1), eb.d)));
+        return onE2 ? AST.str('identisch') : AST.str('echt parallel (keine Schnittgerade)');
+      }
+      const u = geomCleanIntVec(uRaw);
+      const [a1, b1, c1] = ea.n.items, d1 = ea.d;
+      const [a2, b2, c2] = eb.n.items, d2 = eb.d;
+      let p0;
+      if (!AST.isZero(uRaw.items[2])) {
+        const det = simplifyAST(expandAST(AST.sub(AST.mul([a1, b2]), AST.mul([b1, a2]))));
+        const x0 = simplifyAST(AST.div(AST.sub(AST.mul([d1, b2]), AST.mul([b1, d2])), det));
+        const y0 = simplifyAST(AST.div(AST.sub(AST.mul([a1, d2]), AST.mul([d1, a2])), det));
+        p0 = AST.vec([x0, y0, AST.num(0)]);
+      } else if (!AST.isZero(uRaw.items[1])) {
+        const det = simplifyAST(expandAST(AST.sub(AST.mul([a1, c2]), AST.mul([c1, a2]))));
+        const x0 = simplifyAST(AST.div(AST.sub(AST.mul([d1, c2]), AST.mul([c1, d2])), det));
+        const z0 = simplifyAST(AST.div(AST.sub(AST.mul([a1, d2]), AST.mul([d1, a2])), det));
+        p0 = AST.vec([x0, AST.num(0), z0]);
+      } else {
+        const det = simplifyAST(expandAST(AST.sub(AST.mul([b1, c2]), AST.mul([c1, b2]))));
+        const y0 = simplifyAST(AST.div(AST.sub(AST.mul([d1, c2]), AST.mul([c1, d2])), det));
+        const z0 = simplifyAST(AST.div(AST.sub(AST.mul([b1, d2]), AST.mul([d1, b2])), det));
+        p0 = AST.vec([AST.num(0), y0, z0]);
+      }
+      return AST.fn('line', [p0, u]);
+    }
+
+    throw new Error('INTERSECT unterstützt Gerade/Gerade, Gerade/Ebene und Ebene/Ebene');
+  }
+
+  function geomAngle(aNode, bNode, inDegrees = false) {
+    const la = geomExtractLine(aNode), lb = geomExtractLine(bNode);
+    const ea = geomExtractPlane(aNode), eb = geomExtractPlane(bNode);
+    let rad = null;
+
+    if ((la && eb) || (ea && lb)) {
+      const g = la || lb;
+      const E = eb || ea;
+      const ratio = simplifyAST(AST.div(AST.fn('abs', [geomDot(g.u, E.n)]), AST.mul([geomNorm(g.u), geomNorm(E.n)])));
+      rad = simplifyAST(AST.fn('asin', [ratio]));
+    } else if (la && lb) {
+      const ratio = simplifyAST(AST.div(AST.fn('abs', [geomDot(la.u, lb.u)]), AST.mul([geomNorm(la.u), geomNorm(lb.u)])));
+      rad = simplifyAST(AST.fn('acos', [ratio]));
+    } else if (ea && eb) {
+      const ratio = simplifyAST(AST.div(AST.fn('abs', [geomDot(ea.n, eb.n)]), AST.mul([geomNorm(ea.n), geomNorm(eb.n)])));
+      rad = simplifyAST(AST.fn('acos', [ratio]));
+    } else {
+      const u = geomToVec(aNode), v = geomToVec(bNode);
+      if (!u || !v || u.items.length !== v.items.length) {
+        throw new Error('ANGLE erwartet zwei gleichdimensionale Vektoren, Geraden oder Ebenen');
+      }
+      const ratio = simplifyAST(AST.div(geomDot(u, v), AST.mul([geomNorm(u), geomNorm(v)])));
+      rad = simplifyAST(AST.fn('acos', [ratio]));
+    }
+
+    if (!inDegrees) return rad;
+    const exactDeg = simplifyAST(AST.mul([rad, AST.div(AST.num(180), AST.sym('pi'))]));
+    if (exactDeg.type !== 'num' && AST.getFreeVars(exactDeg).size === 0) {
+      const val = evalNumericScalar(exactDeg);
+      if (Number.isFinite(val)) return AST.float(Number(val.toPrecision(6)));
+    }
+    return exactDeg;
+  }
+
+  function geomPosition(aNode, bNode) {
+    const inter = geomIntersect(aNode, bNode);
+    if (inter.type === 'fn' && inter.name === 'point') {
+      const deg = geomAngle(aNode, bNode, true);
+      return AST.str(`schneidend in ${toDeriveString(inter)} (Winkel ≈ ${toDeriveString(deg)}°)`);
+    }
+    if (inter.type === 'fn' && inter.name === 'line') {
+      const deg = geomAngle(aNode, bNode, true);
+      return AST.str(`Schnittgerade ${toDeriveString(inter)} (Winkel ≈ ${toDeriveString(deg)}°)`);
+    }
+    if (inter.type === 'str') {
+      const txt = inter.val;
+      if (txt.includes('parallel') || txt.includes('windschief')) {
+        try {
+          const d = geomDist(aNode, bNode);
+          return AST.str(`${txt}, Abstand d = ${toDeriveString(d)}`);
+        } catch (_) {}
+      }
+      return inter;
+    }
+    return inter;
+  }
+
+  /* ============================================================================
    * MODUL 8: SYMBOLISCHER & NUMERISCHER GLEICHUNGSLÖSER (SOLVE & NSOLVE)
    * ============================================================================ */
   function solveSingleEquation(eqNode, v) {
@@ -2822,6 +3327,14 @@
         return simplifyAST(AST.pow(b, e));
       }
       case 'fn': {
+        if (node.name === 'tabledata' && node.args.length >= 4) {
+          return AST.fn('tabledata', [
+            node.args[0],
+            node.args[1],
+            approxAST(node.args[2], digits),
+            approxAST(node.args[3], digits)
+          ]);
+        }
         const sArgs = node.args.map(a => approxAST(a, digits));
         if (sArgs.length === 1 && sArgs[0].type === 'float') {
           const x = sArgs[0].val;
@@ -2897,6 +3410,99 @@
 
     if (node.type === 'fn') {
       const low = node.name.toLowerCase();
+
+      // Bereits berechnete Wertetabelle nicht erneut expandieren
+      if (low === 'tabledata' && node.args.length >= 4) {
+        return AST.fn('tabledata', [
+          node.args[0],
+          node.args[1],
+          expandUserDefs(node.args[2], env, bound, depth + 1),
+          expandUserDefs(node.args[3], env, bound, depth + 1)
+        ]);
+      }
+
+      // Spezialbehandlung für TABLE(f(x), Start, Ende, Step) inkl. Label-Erhalt
+      if (low === 'table' || low === 'wertetabelle') {
+        if (node.args.length < 3) {
+          throw new Error('TABLE erwartet: TABLE(f(x), Start, Ende, Step)');
+        }
+        let rawArg0 = node.args[0];
+        let startIdx = 1;
+        let varName = null;
+        let labelLatex = null;
+
+        // Optionale 5-Argument-Form: TABLE(expr, x, Start, Ende, Step)
+        if (node.args.length >= 5 && node.args[1] && node.args[1].type === 'sym') {
+          varName = node.args[1].name;
+          startIdx = 2;
+        }
+
+        const formatFnLbl = (fnName, vStr) => {
+          const vTex = formatPlainSymLatex(vStr);
+          return fnName.length === 1 ? `${fnName}(${vTex})` : `\\mathrm{${fnName}}(${vTex})`;
+        };
+
+        if (rawArg0.type === 'def') {
+          if (rawArg0.target.type === 'fn' && rawArg0.target.args.length === 1 && rawArg0.target.args[0].type === 'sym') {
+            if (!varName) varName = rawArg0.target.args[0].name;
+            labelLatex = formatFnLbl(rawArg0.target.name, varName);
+            rawArg0 = rawArg0.value;
+          } else if (rawArg0.target.type === 'sym') {
+            labelLatex = formatPlainSymLatex(rawArg0.target.name);
+            rawArg0 = rawArg0.value;
+          }
+        } else if (rawArg0.type === 'eq' && rawArg0.op === '=') {
+          if (rawArg0.left.type === 'sym') {
+            labelLatex = formatPlainSymLatex(rawArg0.left.name);
+            rawArg0 = rawArg0.right;
+          } else if (rawArg0.right.type === 'sym') {
+            labelLatex = formatPlainSymLatex(rawArg0.right.name);
+            rawArg0 = rawArg0.left;
+          }
+        } else if (rawArg0.type === 'fn' && rawArg0.args.length === 1 && rawArg0.args[0].type === 'sym') {
+          const fLow = rawArg0.name.toLowerCase();
+          if (env.funcs.has(rawArg0.name) || env.funcs.has(fLow)) {
+            if (!varName) varName = rawArg0.args[0].name;
+            labelLatex = formatFnLbl(rawArg0.name, varName);
+          }
+        } else if (rawArg0.type === 'sym') {
+          const fLow = rawArg0.name.toLowerCase();
+          const def = env.funcs.get(rawArg0.name) || env.funcs.get(fLow);
+          if (def && def.params.length === 1) {
+            if (!varName) varName = def.params[0];
+            labelLatex = formatFnLbl(rawArg0.name, varName);
+            rawArg0 = AST.fn(rawArg0.name, [AST.sym(varName)]);
+          }
+        }
+
+        if (!varName) {
+          const rawVars = [...AST.getFreeVars(rawArg0)];
+          if (rawVars.includes('x')) varName = 'x';
+          else {
+            const freeUnbound = rawVars.filter(vn => !env.vars.has(vn));
+            varName = freeUnbound[0] || rawVars[0] || 'x';
+          }
+        }
+
+        const tableBound = new Set(bound);
+        tableBound.add(varName);
+        const expandedExpr = expandUserDefs(rawArg0, env, tableBound, depth + 1);
+        const expStart = expandUserDefs(node.args[startIdx], env, bound, depth + 1);
+        const expEnd = expandUserDefs(node.args[startIdx + 1], env, bound, depth + 1);
+        const expStep = node.args[startIdx + 2]
+          ? expandUserDefs(node.args[startIdx + 2], env, bound, depth + 1)
+          : AST.num(1);
+
+        return AST.fn('__table_eval', [
+          expandedExpr,
+          AST.sym(varName),
+          AST.str(labelLatex || ''),
+          expStart,
+          expEnd,
+          expStep
+        ]);
+      }
+
       // Gebundene Variable bei Calculus/Solver-Funktionen schützen
       const newBound = new Set(bound);
       if (['dif', 'diff', 'int', 'integrate', 'lim', 'limit', 'taylor', 'sum', 'product', 'prod', 'nsolve', 'vector'].includes(low)) {
@@ -3028,6 +3634,9 @@
         case 'integrate': {
           const expr = evalRec(args[0]);
           const v = args[1] && args[1].type === 'sym' ? args[1].name : ([...AST.getFreeVars(expr)][0] || 'x');
+          if (expr.type === 'vec') {
+            return AST.vec(expr.items.map(it => evalRec(AST.fn('int', [it, AST.sym(v), ...args.slice(2)]))));
+          }
           const anti = integrateIndefinite(expr, v);
           if (args.length >= 4) {
             const a = evalRec(args[2]), b = evalRec(args[3]);
@@ -3071,6 +3680,76 @@
           const a = evalRec(args[2]);
           const b = evalRec(args[3]);
           return computeSumOrProd(name === 'sum', expr, v, a, b);
+        }
+
+        case 'tabledata': {
+          return AST.fn('tabledata', [args[0], args[1], evalRec(args[2]), evalRec(args[3])]);
+        }
+
+        case '__table_eval':
+        case 'table':
+        case 'wertetabelle': {
+          let rawExpr, v, labelLatex, startNode, endNode, stepNode;
+          if (name === '__table_eval') {
+            rawExpr = args[0];
+            v = args[1] && args[1].type === 'sym' ? args[1].name : 'x';
+            labelLatex = args[2] && args[2].type === 'str' ? args[2].val : '';
+            startNode = evalRec(args[3]);
+            endNode = evalRec(args[4]);
+            stepNode = evalRec(args[5]);
+          } else {
+            if (args.length < 3) throw new Error('TABLE erwartet: TABLE(f(x), Start, Ende, Step)');
+            rawExpr = args[0];
+            const freeV = [...AST.getFreeVars(rawExpr)];
+            v = freeV.includes('x') ? 'x' : (freeV[0] || 'x');
+            labelLatex = '';
+            startNode = evalRec(args[1]);
+            endNode = evalRec(args[2]);
+            stepNode = args[3] ? evalRec(args[3]) : AST.num(1);
+          }
+
+          const evalExpr = evalRec(rawExpr);
+          if (!labelLatex) {
+            const plainStr = toDeriveString(evalExpr);
+            labelLatex = plainStr.length <= 22 ? toLatex(evalExpr, 0) : `f(${formatPlainSymLatex(v)})`;
+          }
+
+          const sNum = evalNumericScalar(startNode);
+          const eNum = evalNumericScalar(endNode);
+          const stepNum = evalNumericScalar(stepNode);
+
+          if (!Number.isFinite(sNum) || !Number.isFinite(eNum) || !Number.isFinite(stepNum)) {
+            throw new Error('Start, Ende und Step müssen reelle Zahlenwerte sein');
+          }
+          if (Math.abs(stepNum) < 1e-12) {
+            throw new Error('Schrittweite (Step) darf nicht 0 sein');
+          }
+          if ((stepNum > 0 && sNum > eNum + 1e-12) || (stepNum < 0 && sNum < eNum - 1e-12)) {
+            throw new Error('Vorzeichen von Step passt nicht zum Intervall [Start, Ende]');
+          }
+
+          const count = Math.floor((eNum - sNum) / stepNum + 1e-9) + 1;
+          if (count > 200) {
+            throw new Error(`Zu viele Tabellenwerte (${count} > 200) – bitte Schrittweite vergrößern`);
+          }
+
+          const xs = [];
+          const ys = [];
+          for (let k = 0; k < count; k++) {
+            const xNode = k === 0
+              ? startNode
+              : simplifyAST(AST.add([startNode, AST.mul([AST.num(k), stepNode])]));
+            xs.push(xNode);
+            let yNode;
+            try {
+              yNode = evalRec(AST.subst(evalExpr, new Map([[v, xNode]])));
+              if (hasInvalidEval(yNode)) yNode = AST.str('n. def.');
+            } catch (_) {
+              yNode = AST.str('n. def.');
+            }
+            ys.push(yNode);
+          }
+          return AST.fn('tabledata', [AST.sym(v), AST.str(labelLatex), AST.vec(xs), AST.vec(ys)]);
         }
 
         case 'solve': {
@@ -3126,25 +3805,246 @@
           ));
         }
         case 'dot': {
-          const u = evalRec(args[0]), w = evalRec(args[1]);
-          if (u.type !== 'vec' || w.type !== 'vec' || u.items.length !== w.items.length) throw new Error('DOT erwartet zwei gleich lange Vektoren');
-          return simplifyAST(AST.add(u.items.map((a, i) => AST.mul([a, w.items[i]]))));
+          const u = geomToVec(evalRec(args[0])), w = geomToVec(evalRec(args[1]));
+          if (!u || !w || u.items.length !== w.items.length) throw new Error('DOT erwartet zwei gleich lange Vektoren');
+          return geomDot(u, w);
         }
         case 'cross': {
-          const u = evalRec(args[0]), w = evalRec(args[1]);
-          if (u.type !== 'vec' || w.type !== 'vec' || u.items.length !== 3 || w.items.length !== 3) throw new Error('CROSS erwartet zwei 3D-Vektoren');
-          const [a1, a2, a3] = u.items, [b1, b2, b3] = w.items;
-          return AST.vec([
-            simplifyAST(AST.sub(AST.mul([a2, b3]), AST.mul([a3, b2]))),
-            simplifyAST(AST.sub(AST.mul([a3, b1]), AST.mul([a1, b3]))),
-            simplifyAST(AST.sub(AST.mul([a1, b2]), AST.mul([a2, b1])))
-          ]);
+          const u = geomToVec(evalRec(args[0]), 3), w = geomToVec(evalRec(args[1]), 3);
+          if (!u || !w) throw new Error('CROSS erwartet zwei 3D-Vektoren');
+          return geomCross(u, w);
         }
         case 'norm': {
-          const u = evalRec(args[0]);
-          if (u.type !== 'vec') throw new Error('NORM erwartet einen Vektor');
-          return simplifyAST(AST.pow(AST.add(u.items.map(a => AST.pow(a, AST.num(2)))), AST.num(new Rational(1n, 2n))));
+          const u = geomToVec(evalRec(args[0]));
+          if (!u) throw new Error('NORM erwartet einen Vektor');
+          return geomNorm(u);
         }
+        case 'dim': {
+          const u = evalRec(args[0]);
+          if (AST.isMatrix(u)) return AST.vec([AST.num(u.items.length), AST.num(u.items[0].items.length)]);
+          const v = geomToVec(u);
+          if (v) return AST.num(v.items.length);
+          throw new Error('DIM erwartet einen Vektor oder eine Matrix');
+        }
+        case 'unit':
+        case 'normalize': {
+          const u = geomToVec(evalRec(args[0]));
+          if (!u || geomIsZeroVec(u)) throw new Error('UNIT erwartet einen Vektor ungleich Nullvektor');
+          const len = geomNorm(u);
+          return AST.vec(u.items.map(x => simplifyAST(AST.div(x, len))));
+        }
+        case 'comp':
+        case 'el': {
+          const u = geomToVec(evalRec(args[0]));
+          const idxNode = evalRec(args[1]);
+          if (!u || !idxNode || idxNode.type !== 'num' || !idxNode.val.isInt()) throw new Error('COMP(v, k) erwartet Vektor und ganzzahligen Index ab 1');
+          const idx = Number(idxNode.val.n) - 1;
+          if (idx < 0 || idx >= u.items.length) throw new Error(`Index ${idx + 1} außerhalb des Bereichs 1..${u.items.length}`);
+          return u.items[idx];
+        }
+        case 'proj': {
+          const u = geomToVec(evalRec(args[0])), w = geomToVec(evalRec(args[1]));
+          if (!u || !w || u.items.length !== w.items.length || geomIsZeroVec(w)) throw new Error('PROJ(u, v) erwartet zwei gleich lange Vektoren (v ≠ 0)');
+          const k = simplifyAST(AST.div(geomDot(u, w), geomNormSq(w)));
+          return geomScale(k, w);
+        }
+        case 'triple':
+        case 'spat': {
+          const u = geomVec3(evalRec(args[0])), v = geomVec3(evalRec(args[1])), w = geomVec3(evalRec(args[2]));
+          return geomDot(geomCross(u, v), w);
+        }
+        case 'area': {
+          if (args.length === 2) {
+            const u = geomVec3(evalRec(args[0])), v = geomVec3(evalRec(args[1]));
+            return geomNorm(geomCross(u, v));
+          }
+          if (args.length === 3) {
+            const A = geomVec3(evalRec(args[0])), B = geomVec3(evalRec(args[1])), C = geomVec3(evalRec(args[2]));
+            return simplifyAST(AST.div(geomNorm(geomCross(geomSub(B, A), geomSub(C, A))), AST.num(2)));
+          }
+          throw new Error('AREA erwartet 2 Spannvektoren (Parallelogramm) oder 3 Punkte (Dreieck)');
+        }
+        case 'vol':
+        case 'volume': {
+          if (args.length === 3) {
+            const u = geomVec3(evalRec(args[0])), v = geomVec3(evalRec(args[1])), w = geomVec3(evalRec(args[2]));
+            return simplifyAST(AST.fn('abs', [geomDot(geomCross(u, v), w)]));
+          }
+          if (args.length === 4) {
+            const A = geomVec3(evalRec(args[0])), B = geomVec3(evalRec(args[1])), C = geomVec3(evalRec(args[2])), D = geomVec3(evalRec(args[3]));
+            const spat = geomDot(geomCross(geomSub(B, A), geomSub(C, A)), geomSub(D, A));
+            return simplifyAST(AST.div(AST.fn('abs', [spat]), AST.num(6)));
+          }
+          throw new Error('VOL erwartet 3 Spannvektoren (Spat) oder 4 Punkte (Tetraeder)');
+        }
+        case 'midpoint':
+        case 'mid': {
+          const A = geomToVec(evalRec(args[0])), B = geomToVec(evalRec(args[1]));
+          if (!A || !B || A.items.length !== B.items.length) throw new Error('MIDPOINT erwartet zwei Punkte derselben Dimension');
+          return geomMakePoint(geomScale(AST.num(new Rational(1n, 2n)), geomAdd(A, B)));
+        }
+        case 'collinear':
+        case 'parallel': {
+          const a = evalRec(args[0]), b = evalRec(args[1]);
+          const la = geomExtractLine(a), lb = geomExtractLine(b);
+          const ea = geomExtractPlane(a), eb = geomExtractPlane(b);
+          if (la && lb) return AST.str(geomAreCollinear(la.u, lb.u) ? 'true' : 'false');
+          if (ea && eb) return AST.str(geomIsZeroVec(geomCross(ea.n, eb.n)) ? 'true' : 'false');
+          if (la && eb) return AST.str(AST.isZero(geomDot(la.u, eb.n)) ? 'true' : 'false');
+          if (ea && lb) return AST.str(AST.isZero(geomDot(ea.n, lb.u)) ? 'true' : 'false');
+          const u = geomToVec(a), v = geomToVec(b);
+          if (u && v) return AST.str(geomAreCollinear(u, v) ? 'true' : 'false');
+          throw new Error('PARALLEL/COLLINEAR erwartet Vektoren, Geraden oder Ebenen');
+        }
+        case 'orthogonal':
+        case 'perp': {
+          const a = evalRec(args[0]), b = evalRec(args[1]);
+          const la = geomExtractLine(a), lb = geomExtractLine(b);
+          const ea = geomExtractPlane(a), eb = geomExtractPlane(b);
+          if (la && lb) return AST.str(AST.isZero(geomDot(la.u, lb.u)) ? 'true' : 'false');
+          if (ea && eb) return AST.str(AST.isZero(geomDot(ea.n, eb.n)) ? 'true' : 'false');
+          if (la && eb) return AST.str(geomAreCollinear(la.u, eb.n) ? 'true' : 'false');
+          if (ea && lb) return AST.str(geomAreCollinear(ea.n, lb.u) ? 'true' : 'false');
+          const u = geomToVec(a), v = geomToVec(b);
+          if (u && v && u.items.length === v.items.length) return AST.str(AST.isZero(geomDot(u, v)) ? 'true' : 'false');
+          throw new Error('ORTHOGONAL erwartet Vektoren, Geraden oder Ebenen');
+        }
+        case 'point':
+        case 'pkt': {
+          if (args.length === 1) {
+            const v = geomToVec(evalRec(args[0]));
+            if (v) return AST.fn('point', v.items);
+          }
+          if (args.length >= 2 && args.length <= 4) {
+            return AST.fn('point', args.map(evalRec));
+          }
+          throw new Error('POINT erwartet 2 oder 3 Koordinaten, z. B. POINT(1, 2, 3)');
+        }
+        case 'vec': {
+          if (args.length === 2) {
+            const A = geomToVec(evalRec(args[0])), B = geomToVec(evalRec(args[1]));
+            if (A && B && A.items.length === B.items.length) return geomSub(B, A);
+          }
+          return AST.vec(args.map(evalRec));
+        }
+        case 'arrow':
+        case 'vektor': {
+          const start = geomVec3(evalRec(args[0]), 'ARROW(Start, Richtung) erwartet 3D-Startpunkt');
+          const dir = geomVec3(evalRec(args[1]), 'ARROW(Start, Richtung) erwartet 3D-Richtungsvektor');
+          return AST.fn('arrow', [start, dir]);
+        }
+        case 'seg':
+        case 'strecke': {
+          const A = geomVec3(evalRec(args[0]), 'SEG(A, B) erwartet 3D-Startpunkt A');
+          const B = geomVec3(evalRec(args[1]), 'SEG(A, B) erwartet 3D-Endpunkt B');
+          return AST.fn('seg', [A, B]);
+        }
+        case 'line':
+        case 'gerade': {
+          const p = geomToVec(evalRec(args[0]));
+          const u = geomToVec(evalRec(args[1]));
+          if (!p || !u || p.items.length !== u.items.length || geomIsZeroVec(u)) {
+            throw new Error('LINE(p, u) erwartet Stützvektor p und Richtungsvektor u ≠ 0');
+          }
+          return AST.fn('line', [p, u]);
+        }
+        case 'line2p': {
+          const A = geomToVec(evalRec(args[0])), B = geomToVec(evalRec(args[1]));
+          if (!A || !B || A.items.length !== B.items.length) throw new Error('LINE2P(A, B) erwartet zwei Punkte derselben Dimension');
+          const u = geomSub(B, A);
+          if (geomIsZeroVec(u)) throw new Error('Punkte A und B sind identisch');
+          return AST.fn('line', [A, u]);
+        }
+        case 'plane':
+        case 'ebene': {
+          const p = geomVec3(evalRec(args[0]), 'PLANE(p, u, v) erwartet 3D-Stützvektor p');
+          const u = geomVec3(evalRec(args[1]), 'PLANE(p, u, v) erwartet 3D-Spannvektor u');
+          const v = geomVec3(evalRec(args[2]), 'PLANE(p, u, v) erwartet 3D-Spannvektor v');
+          if (geomIsZeroVec(geomCross(u, v))) throw new Error('Spannvektoren u und v sind kollinear');
+          return AST.fn('plane', [p, u, v]);
+        }
+        case 'plane3p': {
+          const A = geomVec3(evalRec(args[0])), B = geomVec3(evalRec(args[1])), C = geomVec3(evalRec(args[2]));
+          const u = geomSub(B, A), v = geomSub(C, A);
+          if (geomIsZeroVec(geomCross(u, v))) throw new Error('Die drei Punkte liegen auf einer Geraden');
+          return AST.fn('plane', [A, u, v]);
+        }
+        case 'planen': {
+          const p = geomVec3(evalRec(args[0]), 'PLANEN(p, n) erwartet 3D-Stützvektor p');
+          const n = geomVec3(evalRec(args[1]), 'PLANEN(p, n) erwartet 3D-Normalenvektor n');
+          if (geomIsZeroVec(n)) throw new Error('Normalenvektor darf nicht der Nullvektor sein');
+          return AST.fn('planen', [p, n]);
+        }
+        case 'planec': {
+          if (args.length !== 4) throw new Error('PLANEC(a, b, c, d) erwartet 4 Koeffizienten für ax + by + cz = d');
+          return AST.fn('planec', args.map(evalRec));
+        }
+        case 'normal': {
+          const target = evalRec(args[0]);
+          const plane = geomExtractPlane(target);
+          if (plane) return geomCleanIntVec(plane.n);
+          throw new Error('NORMAL erwartet eine Ebene (PLANE, PLANEN, PLANEC oder Koordinatengleichung)');
+        }
+        case 'coord':
+        case 'koord': {
+          const plane = geomExtractPlane(evalRec(args[0]));
+          if (!plane) throw new Error('COORD erwartet eine Ebene');
+          return geomPlaneToCoordEq(plane);
+        }
+        case 'param': {
+          const plane = geomExtractPlane(evalRec(args[0]));
+          if (!plane) throw new Error('PARAM erwartet eine Ebene');
+          return geomPlaneToParam(plane);
+        }
+        case 'hesse': {
+          const plane = geomExtractPlane(evalRec(args[0]));
+          if (!plane) throw new Error('HESSE erwartet eine Ebene');
+          const nLen = geomNorm(plane.n);
+          const lhs = simplifyAST(AST.div(AST.sub(
+            AST.add([
+              AST.mul([plane.n.items[0], AST.sym('x')]),
+              AST.mul([plane.n.items[1], AST.sym('y')]),
+              AST.mul([plane.n.items[2], AST.sym('z')])
+            ]),
+            plane.d
+          ), nLen));
+          return AST.eq('=', lhs, AST.num(0));
+        }
+        case 'sphere':
+        case 'kugel': {
+          const M = geomVec3(evalRec(args[0]), 'SPHERE(M, r) erwartet 3D-Mittelpunkt M');
+          const r = evalRec(args[1]);
+          return AST.fn('sphere', [M, r]);
+        }
+        case 'dist':
+        case 'distance':
+          return geomDist(evalRec(args[0]), evalRec(args[1]));
+        case 'foot':
+        case 'lot':
+          return geomFoot(evalRec(args[0]), evalRec(args[1]));
+        case 'reflect':
+        case 'spiegel': {
+          const P = geomToVec(evalRec(args[0]));
+          const target = evalRec(args[1]);
+          if (!P) throw new Error('REFLECT(P, Objekt) erwartet einen Punkt P');
+          const Z = geomToVec(target);
+          const isLine = geomExtractLine(target);
+          if (Z && !isLine) {
+            return geomMakePoint(geomSub(geomScale(AST.num(2), Z), P));
+          }
+          const F = geomToVec(geomFoot(P, target));
+          return geomMakePoint(geomSub(geomScale(AST.num(2), F), P));
+        }
+        case 'intersect':
+        case 'schnitt':
+          return geomIntersect(evalRec(args[0]), evalRec(args[1]));
+        case 'angle':
+          return geomAngle(evalRec(args[0]), evalRec(args[1]), false);
+        case 'angledeg':
+          return geomAngle(evalRec(args[0]), evalRec(args[1]), true);
+        case 'pos':
+        case 'lage':
+          return geomPosition(evalRec(args[0]), evalRec(args[1]));
         case 'vector': {
           // VECTOR(expr, k, a, b) wie im klassischen Derive!
           const expr = args[0];
@@ -3283,6 +4183,52 @@
     psi: '\\psi', omega: '\\omega', inf: '\\infty'
   };
 
+  let USE_COLUMN_VECTORS = true;
+  let VECTOR_VAR_NAMES = new Set();
+  const GEOM_FN_NAMES = new Set(['point', 'pkt', 'arrow', 'seg', 'line', 'plane', 'planen', 'planec', 'sphere']);
+  const VECTOR_RESULT_FNS = new Set(['arrow', 'vektor', 'cross', 'unit', 'normalize', 'proj', 'normal', 'vec']);
+
+  function isMathVectorAST(node) {
+    if (!node) return false;
+    if (node.type === 'vec' && !AST.isMatrix(node) && node.items.length >= 2) {
+      return node.items.every(it =>
+        it.type !== 'eq' && it.type !== 'vec' && it.type !== 'def' && it.type !== 'str' &&
+        !(it.type === 'fn' && GEOM_FN_NAMES.has(it.name))
+      );
+    }
+    if (node.type === 'fn' && VECTOR_RESULT_FNS.has(node.name)) return true;
+    return false;
+  }
+
+  function formatPlainSymLatex(name) {
+    if (GREEK_LATEX[name]) return GREEK_LATEX[name];
+    if (name === 'e') return '\\mathrm{e}';
+    if (name === 'i') return '\\mathrm{i}';
+    if (name.includes('_')) {
+      const [base, ...rest] = name.split('_');
+      return `${base}_{${rest.join('_')}}`;
+    }
+    return name.length > 1 ? `\\mathrm{${name}}` : name;
+  }
+
+  function formatVectorSymLatex(name) {
+    if (GREEK_LATEX[name]) return `\\vec{${GREEK_LATEX[name]}}`;
+    if (name.includes('_')) {
+      const [base, ...rest] = name.split('_');
+      const sub = rest.join('_');
+      const head = GREEK_LATEX[base]
+        ? `\\vec{${GREEK_LATEX[base]}}`
+        : (base.length > 1 ? `\\overrightarrow{\\mathrm{${base}}}` : `\\vec{${base}}`);
+      return `${head}_{${sub}}`;
+    }
+    return name.length > 1 ? `\\overrightarrow{\\mathrm{${name}}}` : `\\vec{${name}}`;
+  }
+
+  function toLatexColVec(vecNode) {
+    if (!vecNode || vecNode.type !== 'vec') return toLatex(vecNode, 0);
+    return `\\begin{pmatrix} ${vecNode.items.map(it => toLatex(it, 0)).join(' \\\\ ')} \\end{pmatrix}`;
+  }
+
   function toLatex(node, parentPrec = 0) {
     if (!node) return '';
     switch (node.type) {
@@ -3302,26 +4248,42 @@
         return s;
       }
       case 'sym':
-        if (GREEK_LATEX[node.name]) return GREEK_LATEX[node.name];
-        if (node.name === 'e') return '\\mathrm{e}';
-        if (node.name === 'i') return '\\mathrm{i}';
-        if (node.name.includes('_')) {
-          const [base, sub] = node.name.split('_');
-          return `${base}_{${sub}}`;
-        }
-        return node.name.length > 1 ? `\\mathrm{${node.name}}` : node.name;
+        if (VECTOR_VAR_NAMES.has(node.name)) return formatVectorSymLatex(node.name);
+        return formatPlainSymLatex(node.name);
       case 'str':
         return `\\text{${node.val}}`;
-      case 'def':
-        return `${toLatex(node.target)} := ${toLatex(node.value)}`;
+      case 'def': {
+        let lhs;
+        if (node.target.type === 'sym') {
+          lhs = isMathVectorAST(node.value)
+            ? formatVectorSymLatex(node.target.name)
+            : formatPlainSymLatex(node.target.name);
+        } else {
+          lhs = toLatex(node.target);
+        }
+        return `${lhs} := ${toLatex(node.value)}`;
+      }
       case 'eq': {
         const opMap = { '=': '=', '<': '<', '<=': '\\le', '>': '>', '>=': '\\ge', '!=': '\\neq' };
-        return `${toLatex(node.left)} ${opMap[node.op] || node.op} ${toLatex(node.right)}`;
+        let lhs = toLatex(node.left);
+        let rhs = toLatex(node.right);
+        if (node.op === '=' && node.left.type === 'sym' && isMathVectorAST(node.right)) {
+          lhs = formatVectorSymLatex(node.left.name);
+        } else if (node.op === '=' && node.right.type === 'sym' && isMathVectorAST(node.left)) {
+          rhs = formatVectorSymLatex(node.right.name);
+        }
+        return `${lhs} ${opMap[node.op] || node.op} ${rhs}`;
       }
       case 'vec': {
         if (AST.isMatrix(node)) {
           const rows = node.items.map(r => r.items.map(el => toLatex(el)).join(' & ')).join(' \\\\ ');
           return `\\begin{pmatrix} ${rows} \\end{pmatrix}`;
+        }
+        const isPureMathVec = USE_COLUMN_VECTORS && node.items.length >= 2 && node.items.length <= 4 &&
+          node.items.every(it => it.type !== 'eq' && it.type !== 'vec' && it.type !== 'def' && it.type !== 'str' &&
+            !(it.type === 'fn' && GEOM_FN_NAMES.has(it.name)));
+        if (isPureMathVec) {
+          return `\\begin{pmatrix} ${node.items.map(it => toLatex(it, 0)).join(' \\\\ ')} \\end{pmatrix}`;
         }
         return `\\left[${node.items.map(it => toLatex(it)).join(',\\; ')}\\right]`;
       }
@@ -3372,7 +4334,8 @@
             const prev = args[idx - 1];
             const needDot = (arg.type === 'num' || arg.type === 'float') ||
                             (prev.type === 'fn' && arg.type !== 'fn') ||
-                            (prev.type === 'pow' && arg.type === 'num');
+                            (prev.type === 'pow' && arg.type === 'num') ||
+                            (prev.type === 'sym' && VECTOR_VAR_NAMES.has(prev.name) && arg.type === 'sym' && VECTOR_VAR_NAMES.has(arg.name));
             out += (needDot ? ' \\cdot ' : '\\, ') + s;
           }
         });
@@ -3407,6 +4370,39 @@
         if (node.name === 'factorial') return `${toLatex(a[0], 35)}!`;
         if (node.name === 'abs') return `\\left|${toLatex(a[0], 0)}\\right|`;
         if (node.name === 'sqrt') return `\\sqrt{${toLatex(a[0], 0)}}`;
+        if ((node.name === 'point' || node.name === 'pkt') && a.length >= 1) {
+          const coords = (a.length === 1 && a[0].type === 'vec') ? a[0].items : a;
+          return `\\left(${coords.map(c => toLatex(c, 0)).join('\\,\\middle|\\,')}\\right)`;
+        }
+        if (node.name === 'arrow' && a.length === 2) {
+          const pCoords = a[0].type === 'vec' ? a[0].items.map(c => toLatex(c, 0)).join('\\mid ') : toLatex(a[0], 0);
+          return `\\overrightarrow{${toLatexColVec(a[1])}}_{\\;\\text{ab }(${pCoords})}`;
+        }
+        if (node.name === 'seg' && a.length === 2) {
+          const pA = a[0].type === 'vec' ? a[0].items.map(c => toLatex(c, 0)).join('\\mid ') : toLatex(a[0], 0);
+          const pB = a[1].type === 'vec' ? a[1].items.map(c => toLatex(c, 0)).join('\\mid ') : toLatex(a[1], 0);
+          return `\\overline{(${pA})\\,(${pB})}`;
+        }
+        if ((node.name === 'line' || node.name === 'gerade') && a.length === 2) {
+          return `\\vec{x} = ${toLatexColVec(a[0])} + t \\cdot ${toLatexColVec(a[1])}`;
+        }
+        if ((node.name === 'plane' || node.name === 'ebene') && a.length === 3) {
+          return `\\vec{x} = ${toLatexColVec(a[0])} + r \\cdot ${toLatexColVec(a[1])} + s \\cdot ${toLatexColVec(a[2])}`;
+        }
+        if (node.name === 'planen' && a.length === 2) {
+          return `\\left(\\vec{x} - ${toLatexColVec(a[0])}\\right) \\cdot ${toLatexColVec(a[1])} = 0`;
+        }
+        if (node.name === 'planec' && a.length === 4) {
+          const lhs = simplifyAST(AST.add([
+            AST.mul([a[0], AST.sym('x')]),
+            AST.mul([a[1], AST.sym('y')]),
+            AST.mul([a[2], AST.sym('z')])
+          ]));
+          return `${toLatex(lhs, 0)} = ${toLatex(a[3], 0)}`;
+        }
+        if ((node.name === 'sphere' || node.name === 'kugel') && a.length === 2) {
+          return `\\left|\\vec{x} - ${toLatexColVec(a[0])}\\right| = ${toLatex(a[1], 0)}`;
+        }
         if (node.name === 'dif' && a.length >= 2) {
           const ord = a[2] ? `^{${toLatex(a[2])}}` : '';
           return `\\frac{\\mathrm{d}${ord}}{\\mathrm{d}${toLatex(a[1])}${ord}}\\left(${toLatex(a[0])}\\right)`;
@@ -3421,6 +4417,16 @@
         if ((node.name === 'sum' || node.name === 'product') && a.length >= 4) {
           const sym = node.name === 'sum' ? '\\sum' : '\\prod';
           return `${sym}_{${toLatex(a[1])}=${toLatex(a[2])}}^{${toLatex(a[3])}} ${toLatex(a[0])}`;
+        }
+        if (node.name === 'tabledata' && a.length >= 4 && a[2].type === 'vec' && a[3].type === 'vec') {
+          const varTex = a[0].type === 'sym' ? formatPlainSymLatex(a[0].name) : toLatex(a[0], 0);
+          const labelTex = a[1].type === 'str' ? a[1].val : toLatex(a[1], 0);
+          const xs = a[2].items;
+          const ys = a[3].items;
+          const colSpec = 'c|' + xs.map(() => 'c').join('|');
+          const xRow = `${varTex} & ${xs.map(x => toLatex(x, 0)).join(' & ')}`;
+          const yRow = `${labelTex} & ${ys.map(y => toLatex(y, 0)).join(' & ')}`;
+          return `\\begin{array}{${colSpec}} ${xRow} \\\\ \\hline ${yRow} \\end{array}`;
         }
         const stdFns = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'ln', 'log', 'exp', 'det', 'min', 'max']);
         const fnTex = stdFns.has(node.name) ? `\\${node.name}` : `\\operatorname{${node.name}}`;
@@ -3479,6 +4485,11 @@
       }
       case 'fn':
         if (node.name === 'factorial') return `${toDeriveString(node.args[0], 35)}!`;
+        if (node.name === 'tabledata' && node.args.length >= 4 && node.args[2].type === 'vec' && node.args[3].type === 'vec') {
+          const xs = node.args[2].items;
+          const ys = node.args[3].items;
+          return `[${xs.map((x, idx) => `[${toDeriveString(x, 0)}, ${toDeriveString(ys[idx], 0)}]`).join(', ')}]`;
+        }
         return `${node.name.toUpperCase()}(${node.args.map(a => toDeriveString(a, 0)).join(', ')})`;
     }
     return '';
@@ -3989,29 +5000,34 @@
    * MODUL 12: INTERAKTIVES 3D-GRAFIKFENSTER (Three.js z = f(x, y))
    * ============================================================================ */
   class Plotter3D {
-    constructor(mountEl, hudEl, onChange = null) {
+    constructor(mountEl, hudEl, legendEl, onChange = null) {
       this.mountEl = mountEl;
       this.hudEl = hudEl;
+      this.legendEl = legendEl;
       this.onChange = onChange;
       this.scene = null;
       this.camera = null;
       this.renderer = null;
       this.surfaceMesh = null;
       this.wireMesh = null;
+      this.surfaceVisible = true;
       this.showWireframe = true;
       this.currentAst = null;
-      this.currentExprStr = 'SIN(SQRT(x^2 + y^2)) / SQRT(x^2 + y^2 + 0.1)';
-      this.range = 5;
+      this.currentExprStr = '';
+      this.objects = []; // { id, kind, label, exprStr, ast, color, visible, group }
+      this.palette = ['#38bdf8', '#f43f5e', '#4ade80', '#fbbf24', '#c084fc', '#fb923c', '#2dd4bf', '#f472b6'];
+      this.range = 6;
       this.segments = 48;
 
       // Sphärische Orbit-Kamera
-      this.theta = Math.PI / 4;
+      this.theta = Math.PI / 5;
       this.phi = Math.PI / 3;
       this.radius = 16;
       this.isDragging = false;
       this.lastX = 0;
       this.lastY = 0;
       this.initialized = false;
+      this.axisGroup = null;
     }
 
     notifyChange() {
@@ -4022,6 +5038,16 @@
       return {
         currentExprStr: this.currentExprStr,
         currentAst: serializeAST(this.currentAst),
+        surfaceVisible: this.surfaceVisible,
+        objects: this.objects.map(o => ({
+          id: o.id,
+          kind: o.kind,
+          label: o.label,
+          exprStr: o.exprStr,
+          ast: serializeAST(o.ast),
+          color: o.color,
+          visible: o.visible
+        })),
         range: this.range,
         segments: this.segments,
         showWireframe: this.showWireframe,
@@ -4034,35 +5060,231 @@
     restoreState(state) {
       if (!state) return;
       if (typeof state.currentExprStr === 'string') this.currentExprStr = state.currentExprStr;
-      if (state.currentAst) this.currentAst = deserializeAST(state.currentAst);
+      this.currentAst = state.currentAst ? deserializeAST(state.currentAst) : null;
+      if (typeof state.surfaceVisible === 'boolean') this.surfaceVisible = state.surfaceVisible;
       if (Number.isFinite(state.range)) this.range = state.range;
       if (Number.isFinite(state.segments)) this.segments = state.segments;
       if (typeof state.showWireframe === 'boolean') this.showWireframe = state.showWireframe;
       if (Number.isFinite(state.theta)) this.theta = state.theta;
       if (Number.isFinite(state.phi)) this.phi = state.phi;
       if (Number.isFinite(state.radius)) this.radius = state.radius;
-      if (this.initialized) this.updateCameraPosition();
+
+      this.clearGeometryMeshes();
+      this.objects = [];
+      if (Array.isArray(state.objects)) {
+        state.objects.forEach(item => {
+          const ast = deserializeAST(item.ast);
+          if (ast) {
+            this.objects.push({
+              id: item.id ?? (Date.now() + Math.random()),
+              kind: item.kind,
+              label: item.label || item.exprStr || 'Objekt',
+              exprStr: item.exprStr || item.label || '',
+              ast,
+              color: item.color || this.palette[this.objects.length % this.palette.length],
+              visible: item.visible !== false,
+              group: null
+            });
+          }
+        });
+      }
+
+      if (this.initialized) {
+        this.updateCameraPosition();
+        this.rebuildAll();
+      }
+      this.renderLegend();
+      this.updateHud();
     }
 
-    resetAll() {
-      this.showWireframe = true;
-      this.currentAst = null;
-      this.currentExprStr = 'SIN(SQRT(x^2 + y^2)) / SQRT(x^2 + y^2 + 0.1)';
-      this.range = 5;
-      this.segments = 48;
+    disposeObject3D(obj) {
+      if (!obj) return;
+      obj.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+          else { if (child.material.map) child.material.map.dispose(); child.material.dispose(); }
+        }
+      });
+    }
+
+    clearGeometryMeshes() {
+      if (!this.scene) return;
+      this.objects.forEach(o => {
+        if (o.group) {
+          this.scene.remove(o.group);
+          this.disposeObject3D(o.group);
+          o.group = null;
+        }
+      });
+    }
+
+    clearSurfaceMesh() {
       if (this.surfaceMesh && this.scene) {
         this.scene.remove(this.surfaceMesh);
-        this.surfaceMesh.geometry.dispose();
-        this.surfaceMesh.material.dispose();
-        this.surfaceMesh = null;
+        this.disposeObject3D(this.surfaceMesh);
       }
       if (this.wireMesh && this.scene) {
         this.scene.remove(this.wireMesh);
-        this.wireMesh.geometry.dispose();
-        this.wireMesh.material.dispose();
-        this.wireMesh = null;
+        this.disposeObject3D(this.wireMesh);
       }
+      this.surfaceMesh = null;
+      this.wireMesh = null;
+    }
+
+    clearAll(silent = false) {
+      this.clearGeometryMeshes();
+      this.clearSurfaceMesh();
+      this.objects = [];
+      this.currentAst = null;
+      this.currentExprStr = '';
+      this.renderLegend();
+      this.updateHud();
+      if (!silent) this.notifyChange();
+    }
+
+    resetAll() {
+      this.clearAll(true);
+      this.showWireframe = true;
+      this.surfaceVisible = true;
+      this.range = 6;
+      this.segments = 48;
       this.resetCamera(true);
+    }
+
+    mathToThree(x, y, z) {
+      const s = 5 / this.range;
+      // Rechtshändiges System: Math-Z zeigt nach oben (Three.js Y), Math-Y nach hinten (-Three.js Z)
+      return new THREE.Vector3(x * s, z * s, -y * s);
+    }
+
+    makeTextSprite(text, colorHex = '#e2e8f0', bg = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      ctx.font = 'bold 44px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (bg) {
+        const w = Math.min(240, ctx.measureText(text).width + 32);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        if (ctx.roundRect) {
+          ctx.beginPath();
+          ctx.roundRect(128 - w / 2, 18, w, 60, 14);
+          ctx.fill();
+        } else {
+          ctx.fillRect(128 - w / 2, 18, w, 60);
+        }
+      }
+      ctx.fillStyle = colorHex;
+      ctx.fillText(text, 128, 48);
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.5, 0.56, 1);
+      return sprite;
+    }
+
+    createCylinderBetween(p1, p2, radius, colorHex, opacity = 1) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 1e-6) return null;
+      const geom = new THREE.CylinderGeometry(radius, radius, len, 14);
+      const mat = new THREE.MeshPhongMaterial({
+        color: colorHex,
+        shininess: 60,
+        transparent: opacity < 1,
+        opacity
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return mesh;
+    }
+
+    createArrowGroup(pStart, pEnd, colorHex, radius = 0.055) {
+      const grp = new THREE.Group();
+      const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+      const len = dir.length();
+      if (len < 1e-5) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 14, 14),
+          new THREE.MeshPhongMaterial({ color: colorHex })
+        );
+        dot.position.copy(pStart);
+        grp.add(dot);
+        return grp;
+      }
+      const unitDir = dir.clone().normalize();
+      const headLen = Math.min(0.46, Math.max(0.18, len * 0.24));
+      const headRad = radius * 2.5;
+      const shaftLen = Math.max(0.01, len - headLen);
+
+      if (shaftLen > 0.01) {
+        const shaftEnd = pStart.clone().addScaledVector(unitDir, shaftLen);
+        const shaft = this.createCylinderBetween(pStart, shaftEnd, radius, colorHex);
+        if (shaft) grp.add(shaft);
+      }
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(headRad, headLen, 16),
+        new THREE.MeshPhongMaterial({ color: colorHex, shininess: 70 })
+      );
+      cone.position.copy(pEnd).addScaledVector(unitDir, -headLen / 2);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unitDir);
+      grp.add(cone);
+      return grp;
+    }
+
+    buildAxes() {
+      if (this.axisGroup && this.scene) {
+        this.scene.remove(this.axisGroup);
+        this.disposeObject3D(this.axisGroup);
+      }
+      const grp = new THREE.Group();
+
+      // Bodenraster (xy-Ebene bei z = 0)
+      const grid = new THREE.GridHelper(10, 10, 0x475569, 0x1e293b);
+      grp.add(grid);
+
+      // Dezenter Bounding-Box-Rahmen für bessere räumliche Orientierung
+      const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(10, 10, 10));
+      const boxLines = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.35 }));
+      grp.add(boxLines);
+
+      // Achsen mit Pfeilspitzen & Beschriftung: x (rot), y (grün), z (blau)
+      const axesDef = [
+        { from: new THREE.Vector3(-5.3, 0, 0), to: new THREE.Vector3(5.6, 0, 0), color: '#f87171', label: 'x', lPos: new THREE.Vector3(6.15, 0, 0) },
+        { from: new THREE.Vector3(0, 0, 5.3), to: new THREE.Vector3(0, 0, -5.6), color: '#4ade80', label: 'y', lPos: new THREE.Vector3(0, 0, -6.15) },
+        { from: new THREE.Vector3(0, -5.3, 0), to: new THREE.Vector3(0, 5.6, 0), color: '#60a5fa', label: 'z', lPos: new THREE.Vector3(0, 6.15, 0) }
+      ];
+      axesDef.forEach(ax => {
+        const lineGeom = new THREE.BufferGeometry().setFromPoints([ax.from, ax.to]);
+        grp.add(new THREE.Line(lineGeom, new THREE.LineBasicMaterial({ color: ax.color })));
+        const dir = new THREE.Vector3().subVectors(ax.to, ax.from).normalize();
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.11, 0.34, 12),
+          new THREE.MeshBasicMaterial({ color: ax.color })
+        );
+        cone.position.copy(ax.to);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        grp.add(cone);
+        const lbl = this.makeTextSprite(ax.label, ax.color);
+        lbl.position.copy(ax.lPos);
+        grp.add(lbl);
+      });
+
+      const tickX = this.makeTextSprite(String(this.range), '#94a3b8');
+      tickX.scale.set(1.0, 0.38, 1);
+      tickX.position.set(5.0, -0.35, 0);
+      grp.add(tickX);
+      const tickZ = this.makeTextSprite(String(this.range), '#94a3b8');
+      tickZ.scale.set(1.0, 0.38, 1);
+      tickZ.position.set(0.45, 5.0, 0);
+      grp.add(tickZ);
+
+      this.axisGroup = grp;
+      this.scene.add(grp);
     }
 
     init() {
@@ -4083,23 +5305,18 @@
       this.mountEl.innerHTML = '';
       this.mountEl.appendChild(this.renderer.domElement);
 
-      // Beleuchtung
-      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
       this.scene.add(ambient);
       const dir1 = new THREE.DirectionalLight(0xffffff, 0.75);
       dir1.position.set(10, 18, 12);
       this.scene.add(dir1);
-      const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.35);
+      const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.38);
       dir2.position.set(-10, -8, -10);
       this.scene.add(dir2);
 
-      // Achsen & Bodenraster (Mathematisches Z entspricht Three.js Y)
-      const grid = new THREE.GridHelper(10, 10, 0x475569, 0x1e293b);
-      this.scene.add(grid);
-      const axes = new THREE.AxesHelper(6.5);
-      this.scene.add(axes);
-
+      this.buildAxes();
       this.bindEvents();
+      this.rebuildAll();
     }
 
     bindEvents() {
@@ -4132,7 +5349,6 @@
         this.notifyChange();
       }, { passive: false });
 
-      // Touch-Unterstützung
       dom.addEventListener('touchstart', (e) => {
         if (e.touches.length === 1) {
           this.isDragging = true;
@@ -4171,7 +5387,7 @@
     }
 
     resetCamera(silent = false) {
-      this.theta = Math.PI / 4;
+      this.theta = Math.PI / 5;
       this.phi = Math.PI / 3;
       this.radius = 16;
       this.updateCameraPosition();
@@ -4180,7 +5396,8 @@
 
     toggleWireframe() {
       this.showWireframe = !this.showWireframe;
-      if (this.wireMesh) this.wireMesh.visible = this.showWireframe;
+      if (this.wireMesh) this.wireMesh.visible = this.showWireframe && this.surfaceVisible;
+      if (this.axisGroup) this.axisGroup.visible = this.showWireframe;
       this.notifyChange();
     }
 
@@ -4195,26 +5412,338 @@
       this.renderer.setSize(w, h);
     }
 
+    evalVec3Nums(vecNode) {
+      const v = geomToVec(vecNode);
+      if (!v || v.items.length < 2) return null;
+      const x = evalNumericScalar(v.items[0]);
+      const y = evalNumericScalar(v.items[1]);
+      const z = v.items.length >= 3 ? evalNumericScalar(v.items[2]) : 0;
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
+      return [x, y, z];
+    }
+
+    clipLineToCube(p, u, R) {
+      let tMin = -Infinity, tMax = Infinity;
+      for (let k = 0; k < 3; k++) {
+        if (Math.abs(u[k]) < 1e-12) {
+          if (p[k] < -R || p[k] > R) return null;
+        } else {
+          const t1 = (-R - p[k]) / u[k];
+          const t2 = (R - p[k]) / u[k];
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+      }
+      if (tMin > tMax || !Number.isFinite(tMin) || !Number.isFinite(tMax)) return null;
+      return [
+        [p[0] + tMin * u[0], p[1] + tMin * u[1], p[2] + tMin * u[2]],
+        [p[0] + tMax * u[0], p[1] + tMax * u[1], p[2] + tMax * u[2]]
+      ];
+    }
+
+    clipPlaneToCube(n, d, R) {
+      const verts = [];
+      for (const sx of [-R, R]) for (const sy of [-R, R]) for (const sz of [-R, R]) verts.push([sx, sy, sz]);
+      const edges = [
+        [0,1],[2,3],[4,5],[6,7],
+        [0,2],[1,3],[4,6],[5,7],
+        [0,4],[1,5],[2,6],[3,7]
+      ];
+      const f = (pt) => n[0]*pt[0] + n[1]*pt[1] + n[2]*pt[2] - d;
+      const pts = [];
+      const addUnique = (pt) => {
+        if (!pts.some(q => Math.hypot(q[0]-pt[0], q[1]-pt[1], q[2]-pt[2]) < 1e-5)) pts.push(pt);
+      };
+      for (const [i, j] of edges) {
+        const A = verts[i], B = verts[j];
+        const fA = f(A), fB = f(B);
+        if (Math.abs(fA) < 1e-8) addUnique(A);
+        if (Math.abs(fB) < 1e-8) addUnique(B);
+        if (fA * fB < 0) {
+          const t = fA / (fA - fB);
+          addUnique([A[0] + t*(B[0]-A[0]), A[1] + t*(B[1]-A[1]), A[2] + t*(B[2]-A[2])]);
+        }
+      }
+      if (pts.length < 3) return null;
+      const c = [0, 0, 0];
+      pts.forEach(pt => { c[0] += pt[0]; c[1] += pt[1]; c[2] += pt[2]; });
+      c[0] /= pts.length; c[1] /= pts.length; c[2] /= pts.length;
+
+      const nLen = Math.hypot(n[0], n[1], n[2]);
+      const nn = [n[0]/nLen, n[1]/nLen, n[2]/nLen];
+      const v0 = [pts[0][0]-c[0], pts[0][1]-c[1], pts[0][2]-c[2]];
+      const v0Len = Math.hypot(v0[0], v0[1], v0[2]) || 1;
+      const e1 = [v0[0]/v0Len, v0[1]/v0Len, v0[2]/v0Len];
+      const e2 = [
+        nn[1]*e1[2] - nn[2]*e1[1],
+        nn[2]*e1[0] - nn[0]*e1[2],
+        nn[0]*e1[1] - nn[1]*e1[0]
+      ];
+      pts.sort((pA, pB) => {
+        const dA = [pA[0]-c[0], pA[1]-c[1], pA[2]-c[2]];
+        const dB = [pB[0]-c[0], pB[1]-c[1], pB[2]-c[2]];
+        const angA = Math.atan2(dA[0]*e2[0]+dA[1]*e2[1]+dA[2]*e2[2], dA[0]*e1[0]+dA[1]*e1[1]+dA[2]*e1[2]);
+        const angB = Math.atan2(dB[0]*e2[0]+dB[1]*e2[1]+dB[2]*e2[2], dB[0]*e1[0]+dB[1]*e1[1]+dB[2]*e1[2]);
+        return angA - angB;
+      });
+      return { pts, centroid: c };
+    }
+
+    buildMeshForObject(obj) {
+      if (!this.initialized || !this.scene) return;
+      if (obj.group) {
+        this.scene.remove(obj.group);
+        this.disposeObject3D(obj.group);
+        obj.group = null;
+      }
+
+      const grp = new THREE.Group();
+      const ast = obj.ast;
+      const col = obj.color;
+      const R = this.range;
+
+      if (obj.kind === 'point') {
+        const pt = this.evalVec3Nums(ast);
+        if (pt) {
+          const p3 = this.mathToThree(pt[0], pt[1], pt[2]);
+          const sphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 20, 20),
+            new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.25, shininess: 80 })
+          );
+          sphere.position.copy(p3);
+          grp.add(sphere);
+
+          const pFloor = this.mathToThree(pt[0], pt[1], 0);
+          const dropGeom = new THREE.BufferGeometry().setFromPoints([p3, pFloor]);
+          const dropLine = new THREE.Line(dropGeom, new THREE.LineDashedMaterial({ color: col, dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.6 }));
+          dropLine.computeLineDistances();
+          grp.add(dropLine);
+
+          const footDot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 10, 10),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 })
+          );
+          footDot.position.copy(pFloor);
+          grp.add(footDot);
+
+          const shortLbl = obj.label.split(':')[0].trim().slice(0, 10);
+          if (shortLbl) {
+            const sp = this.makeTextSprite(shortLbl, col, true);
+            sp.scale.set(1.3, 0.48, 1);
+            sp.position.copy(p3).add(new THREE.Vector3(0, 0.38, 0));
+            grp.add(sp);
+          }
+        }
+      } else if (obj.kind === 'vector') {
+        let start = [0, 0, 0], end = [0, 0, 0];
+        if (ast.type === 'fn' && ast.name === 'arrow') {
+          const s = this.evalVec3Nums(ast.args[0]);
+          const d = this.evalVec3Nums(ast.args[1]);
+          if (s && d) { start = s; end = [s[0]+d[0], s[1]+d[1], s[2]+d[2]]; }
+        } else {
+          const v = this.evalVec3Nums(ast);
+          if (v) end = v;
+        }
+        const pStart = this.mathToThree(start[0], start[1], start[2]);
+        const pEnd = this.mathToThree(end[0], end[1], end[2]);
+        grp.add(this.createArrowGroup(pStart, pEnd, col, 0.06));
+        const tipFloor = this.mathToThree(end[0], end[1], 0);
+        const dropGeom = new THREE.BufferGeometry().setFromPoints([pEnd, tipFloor]);
+        const dropLine = new THREE.Line(dropGeom, new THREE.LineDashedMaterial({ color: col, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.35 }));
+        dropLine.computeLineDistances();
+        grp.add(dropLine);
+      } else if (obj.kind === 'segment') {
+        const A = this.evalVec3Nums(ast.args[0]);
+        const B = this.evalVec3Nums(ast.args[1]);
+        if (A && B) {
+          const pA = this.mathToThree(A[0], A[1], A[2]);
+          const pB = this.mathToThree(B[0], B[1], B[2]);
+          const cyl = this.createCylinderBetween(pA, pB, 0.055, col);
+          if (cyl) grp.add(cyl);
+          [pA, pB].forEach(pt => {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), new THREE.MeshPhongMaterial({ color: col }));
+            m.position.copy(pt);
+            grp.add(m);
+          });
+        }
+      } else if (obj.kind === 'line') {
+        const lineData = geomExtractLine(ast);
+        if (lineData) {
+          const p = this.evalVec3Nums(lineData.p);
+          const u = this.evalVec3Nums(lineData.u);
+          if (p && u) {
+            const clipped = this.clipLineToCube(p, u, R);
+            if (clipped) {
+              const pA = this.mathToThree(clipped[0][0], clipped[0][1], clipped[0][2]);
+              const pB = this.mathToThree(clipped[1][0], clipped[1][1], clipped[1][2]);
+              const cyl = this.createCylinderBetween(pA, pB, 0.04, col, 0.9);
+              if (cyl) grp.add(cyl);
+            }
+            const pSupp = this.mathToThree(p[0], p[1], p[2]);
+            const pTip = this.mathToThree(p[0]+u[0], p[1]+u[1], p[2]+u[2]);
+            const dot = new THREE.Mesh(
+              new THREE.SphereGeometry(0.11, 16, 16),
+              new THREE.MeshPhongMaterial({ color: '#ffffff', emissive: col, emissiveIntensity: 0.5 })
+            );
+            dot.position.copy(pSupp);
+            grp.add(dot);
+            grp.add(this.createArrowGroup(pSupp, pTip, col, 0.068));
+          }
+        }
+      } else if (obj.kind === 'plane') {
+        const planeData = geomExtractPlane(ast);
+        if (planeData) {
+          const n = this.evalVec3Nums(planeData.n);
+          const d = evalNumericScalar(planeData.d);
+          if (n && Number.isFinite(d) && Math.hypot(n[0], n[1], n[2]) > 1e-9) {
+            const clipped = this.clipPlaneToCube(n, d, R);
+            if (clipped) {
+              const threePts = clipped.pts.map(pt => this.mathToThree(pt[0], pt[1], pt[2]));
+              const positions = [];
+              for (let i = 1; i < threePts.length - 1; i++) {
+                positions.push(
+                  threePts[0].x, threePts[0].y, threePts[0].z,
+                  threePts[i].x, threePts[i].y, threePts[i].z,
+                  threePts[i+1].x, threePts[i+1].y, threePts[i+1].z
+                );
+              }
+              const geom = new THREE.BufferGeometry();
+              geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+              geom.computeVertexNormals();
+              const mat = new THREE.MeshPhongMaterial({
+                color: col,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.34,
+                depthWrite: false,
+                shininess: 30
+              });
+              grp.add(new THREE.Mesh(geom, mat));
+
+              const loopGeom = new THREE.BufferGeometry().setFromPoints(threePts);
+              grp.add(new THREE.LineLoop(loopGeom, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9 })));
+
+              const nLen = Math.hypot(n[0], n[1], n[2]);
+              const anchorMath = planeData.p ? (this.evalVec3Nums(planeData.p) || clipped.centroid) : clipped.centroid;
+              const nScale = Math.min(1.5, R * 0.25) / nLen;
+              const p0 = this.mathToThree(anchorMath[0], anchorMath[1], anchorMath[2]);
+              const p1 = this.mathToThree(anchorMath[0] + n[0]*nScale, anchorMath[1] + n[1]*nScale, anchorMath[2] + n[2]*nScale);
+              grp.add(this.createArrowGroup(p0, p1, col, 0.045));
+            }
+          }
+        }
+      } else if (obj.kind === 'sphere') {
+        const M = this.evalVec3Nums(ast.args[0]);
+        const r = evalNumericScalar(ast.args[1]);
+        if (M && Number.isFinite(r) && r > 0) {
+          const pM = this.mathToThree(M[0], M[1], M[2]);
+          const rScaled = r * (5 / R);
+          const geom = new THREE.SphereGeometry(rScaled, 32, 24);
+          const mesh = new THREE.Mesh(geom, new THREE.MeshPhongMaterial({
+            color: col,
+            transparent: true,
+            opacity: 0.28,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          }));
+          mesh.position.copy(pM);
+          grp.add(mesh);
+          const wire = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({
+            color: col, wireframe: true, transparent: true, opacity: 0.3
+          }));
+          wire.position.copy(pM);
+          grp.add(wire);
+          const centerDot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), new THREE.MeshPhongMaterial({ color: col }));
+          centerDot.position.copy(pM);
+          grp.add(centerDot);
+        }
+      } else if (obj.kind === 'curve3d') {
+        const vars = [...AST.getFreeVars(ast)];
+        const tVar = vars.includes('t') ? 't' : (vars[0] || 't');
+        const fx = compileNumericFn(ast.items[0], [tVar]);
+        const fy = compileNumericFn(ast.items[1], [tVar]);
+        const fz = compileNumericFn(ast.items[2], [tVar]);
+        const pts = [];
+        const steps = 240;
+        const tMin = -2 * Math.PI, tMax = 2 * Math.PI;
+        for (let i = 0; i <= steps; i++) {
+          const t = tMin + (i / steps) * (tMax - tMin);
+          let vx, vy, vz;
+          try { vx = fx(t); vy = fy(t); vz = fz(t); } catch (_) { continue; }
+          if (Number.isFinite(vx) && Number.isFinite(vy) && Number.isFinite(vz)) {
+            pts.push(this.mathToThree(vx, vy, vz));
+          }
+        }
+        if (pts.length >= 2) {
+          const curve = new THREE.CatmullRomCurve3(pts);
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, Math.min(200, pts.length), 0.045, 8, false),
+            new THREE.MeshPhongMaterial({ color: col, shininess: 50 })
+          );
+          grp.add(tube);
+        }
+      }
+
+      grp.visible = obj.visible;
+      obj.group = grp;
+      this.scene.add(grp);
+    }
+
+    addGeomObject(kind, label, exprStr, ast, options = {}) {
+      if (!this.initialized) this.init();
+      const color = options.color || this.palette[this.objects.length % this.palette.length];
+      const obj = {
+        id: options.id ?? (Date.now() + Math.random()),
+        kind,
+        label: label || exprStr,
+        exprStr: exprStr || label || '',
+        ast,
+        color,
+        visible: options.visible !== false,
+        group: null
+      };
+      this.objects.push(obj);
+      this.buildMeshForObject(obj);
+      this.renderLegend();
+      this.updateHud();
+      if (!options.silent) this.notifyChange();
+      return obj;
+    }
+
+    rebuildAll() {
+      if (!this.initialized) return;
+      this.buildAxes();
+      if (this.axisGroup) this.axisGroup.visible = this.showWireframe;
+      this.objects.forEach(o => this.buildMeshForObject(o));
+      if (this.currentAst) {
+        this.setSurface(this.currentExprStr, this.currentAst, this.range, this.segments, true);
+      }
+      this.renderLegend();
+      this.updateHud();
+    }
+
+    setRangeAndGrid(range, segments, silent = false) {
+      this.range = Math.max(1, Math.min(50, Number(range) || 6));
+      this.segments = Math.max(16, Math.min(96, Number(segments) || 48));
+      this.rebuildAll();
+      if (!silent) this.notifyChange();
+    }
+
     setSurface(exprStr, ast, range = this.range, segments = this.segments, silent = false) {
       if (!this.initialized) this.init();
       this.currentExprStr = exprStr;
       this.currentAst = ast;
-      this.range = Math.max(1, Math.min(50, Number(range) || 5));
+      this.surfaceVisible = true;
+      const newRange = Math.max(1, Math.min(50, Number(range) || 6));
+      const rangeChanged = this.range !== newRange;
+      this.range = newRange;
       this.segments = Math.max(16, Math.min(96, Number(segments) || 48));
+      if (rangeChanged) {
+        this.buildAxes();
+        this.objects.forEach(o => this.buildMeshForObject(o));
+      }
 
-      // Alte Fläche aufräumen
-      if (this.surfaceMesh) {
-        this.scene.remove(this.surfaceMesh);
-        this.surfaceMesh.geometry.dispose();
-        this.surfaceMesh.material.dispose();
-        this.surfaceMesh = null;
-      }
-      if (this.wireMesh) {
-        this.scene.remove(this.wireMesh);
-        this.wireMesh.geometry.dispose();
-        this.wireMesh.material.dispose();
-        this.wireMesh = null;
-      }
+      this.clearSurfaceMesh();
 
       let plotAst = ast;
       if (ast.type === 'eq') {
@@ -4223,7 +5752,7 @@
       const fn = compileNumericFn(plotAst, ['x', 'y']);
       const N = this.segments;
       const R = this.range;
-      const scaleToBox = 5 / R; // Auf [-5, 5] normieren für optimale Ansicht
+      const scaleToBox = 5 / R;
 
       const positions = [];
       const zValues = [];
@@ -4240,7 +5769,6 @@
           zValues.push(z);
           if (z < zMin) zMin = z;
           if (z > zMax) zMax = z;
-          // Three.js Y = Math Z, Three.js Z = -Math Y
           positions.push(x * scaleToBox, z * scaleToBox, -y * scaleToBox);
         }
       }
@@ -4250,7 +5778,6 @@
       const col = new THREE.Color();
       for (const z of zValues) {
         const t = (z - zMin) / zSpan;
-        // Klassisches Wissenschafts-Farbspektrum (Blau -> Cyan -> Grün -> Gelb -> Rot)
         col.setHSL(0.68 - t * 0.65, 0.85, 0.52);
         colors.push(col.r, col.g, col.b);
       }
@@ -4281,6 +5808,7 @@
         polygonOffsetUnits: 1
       });
       this.surfaceMesh = new THREE.Mesh(geom, mat);
+      this.surfaceMesh.visible = this.surfaceVisible;
       this.scene.add(this.surfaceMesh);
 
       const wireMat = new THREE.MeshBasicMaterial({
@@ -4290,11 +5818,82 @@
         opacity: 0.25
       });
       this.wireMesh = new THREE.Mesh(geom, wireMat);
-      this.wireMesh.visible = this.showWireframe;
+      this.wireMesh.visible = this.showWireframe && this.surfaceVisible;
       this.scene.add(this.wireMesh);
 
-      this.hudEl.textContent = `z = ${exprStr} · Bereich: [-${R}, ${R}]² · Ziehen zum Drehen · Scrollen zum Zoomen`;
+      this.renderLegend();
+      this.updateHud();
       if (!silent) this.notifyChange();
+    }
+
+    renderLegend() {
+      if (!this.legendEl) return;
+      this.legendEl.innerHTML = '';
+      const icons = { vector: '→', point: '•', segment: '—', line: '╱', plane: '▱', sphere: '◯', curve3d: '∿' };
+
+      if (this.currentAst) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/85 backdrop-blur border border-slate-700 text-[11px] font-mono text-slate-200 shadow-sm';
+        row.innerHTML = `
+          <button class="w-3 h-3 rounded-full shrink-0 border border-white/30 bg-gradient-to-tr from-blue-500 to-amber-400 transition-opacity ${this.surfaceVisible ? 'opacity-100' : 'opacity-30'}" title="Fläche ein-/ausblenden"></button>
+          <span class="text-purple-300 shrink-0">⊞</span>
+          <span class="truncate flex-1 ${this.surfaceVisible ? '' : 'line-through text-slate-500'}" title="${escapeHtml(this.currentExprStr)}">z = ${escapeHtml(this.currentExprStr)}</span>
+          <button class="text-slate-400 hover:text-red-400 px-0.5" title="Fläche entfernen">✕</button>
+        `;
+        const [toggleBtn, , , removeBtn] = row.children;
+        toggleBtn.addEventListener('click', () => {
+          this.surfaceVisible = !this.surfaceVisible;
+          if (this.surfaceMesh) this.surfaceMesh.visible = this.surfaceVisible;
+          if (this.wireMesh) this.wireMesh.visible = this.showWireframe && this.surfaceVisible;
+          this.renderLegend();
+          this.notifyChange();
+        });
+        removeBtn.addEventListener('click', () => {
+          this.clearSurfaceMesh();
+          this.currentAst = null;
+          this.currentExprStr = '';
+          this.renderLegend();
+          this.updateHud();
+          this.notifyChange();
+        });
+        this.legendEl.appendChild(row);
+      }
+
+      this.objects.forEach((o) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/85 backdrop-blur border border-slate-700 text-[11px] font-mono text-slate-200 shadow-sm';
+        row.innerHTML = `
+          <button class="w-3 h-3 rounded-full shrink-0 border border-white/30 transition-opacity ${o.visible ? 'opacity-100' : 'opacity-30'}" style="background:${o.color}" title="Ein-/Ausblenden"></button>
+          <span class="text-slate-400 shrink-0">${icons[o.kind] || '•'}</span>
+          <span class="truncate flex-1 ${o.visible ? '' : 'line-through text-slate-500'}" title="${escapeHtml(o.label)}">${escapeHtml(o.label)}</span>
+          <button class="text-slate-400 hover:text-red-400 px-0.5" title="Objekt entfernen">✕</button>
+        `;
+        const [toggleBtn, , , removeBtn] = row.children;
+        toggleBtn.addEventListener('click', () => {
+          o.visible = !o.visible;
+          if (o.group) o.group.visible = o.visible;
+          this.renderLegend();
+          this.notifyChange();
+        });
+        removeBtn.addEventListener('click', () => {
+          if (o.group && this.scene) {
+            this.scene.remove(o.group);
+            this.disposeObject3D(o.group);
+          }
+          this.objects = this.objects.filter(item => item.id !== o.id);
+          this.renderLegend();
+          this.updateHud();
+          this.notifyChange();
+        });
+        this.legendEl.appendChild(row);
+      });
+    }
+
+    updateHud() {
+      if (!this.hudEl) return;
+      const count = this.objects.length + (this.currentAst ? 1 : 0);
+      const info = count > 0 ? `${count} 3D-Objekt${count === 1 ? '' : 'e'}` : 'Leere 3D-Szene';
+      this.hudEl.textContent = `${info} · [-${this.range}, ${this.range}]³ · x (rot) · y (grün) · z (blau) · Ziehen: Drehen`;
     }
 
     renderFrame() {
@@ -4370,7 +5969,8 @@
         funcs: new Map(),
         settings: {
           precision: 10,
-          singleCharVars: true
+          singleCharVars: true,
+          columnVectors: true
         },
         getLine: (num) => {
           const found = this.lines.find(l => l.num === num && l.type === 'expr');
@@ -4399,6 +5999,7 @@
       this.plotter3D = new Plotter3D(
         document.getElementById('three-mount'),
         document.getElementById('hud-3d'),
+        document.getElementById('legend-3d'),
         () => this.scheduleSave()
       );
 
@@ -4522,18 +6123,21 @@
         const val = input3d.value.trim();
         if (!val) return;
         this.plot3DFromString(val);
+        input3d.value = '';
       };
       document.getElementById('btn-set-plot3d').addEventListener('click', setPlot3d);
       input3d.addEventListener('keydown', (e) => { if (e.key === 'Enter') setPlot3d(); });
       document.getElementById('btn-wireframe-3d').addEventListener('click', () => this.plotter3D.toggleWireframe());
       document.getElementById('btn-reset-3d').addEventListener('click', () => this.plotter3D.resetCamera());
+      document.getElementById('btn-clear-3d').addEventListener('click', () => {
+        this.plotter3D.clearAll();
+        showToast('3D-Ansicht geleert', 'info');
+      });
 
       const update3DParams = () => {
-        const r = Number(document.getElementById('range-3d').value) || 5;
+        const r = Number(document.getElementById('range-3d').value) || 6;
         const g = Number(document.getElementById('grid-3d').value) || 48;
-        if (this.plotter3D.currentAst) {
-          this.plotter3D.setSurface(this.plotter3D.currentExprStr, this.plotter3D.currentAst, r, g);
-        }
+        this.plotter3D.setRangeAndGrid(r, g);
       };
       document.getElementById('range-3d').addEventListener('change', update3DParams);
       document.getElementById('grid-3d').addEventListener('change', update3DParams);
@@ -4683,19 +6287,17 @@
           this.plotter2D.resize();
         } else {
           this.plotter3D.resize();
-          if (!this.plotter3D.surfaceMesh) {
-            if (this.plotter3D.currentAst) {
-              this.plotter3D.setSurface(
-                this.plotter3D.currentExprStr,
-                this.plotter3D.currentAst,
-                this.plotter3D.range,
-                this.plotter3D.segments,
-                true
-              );
-            } else {
-              this.plot3DFromString(this.plotter3D.currentExprStr, false);
-            }
+          if (this.plotter3D.currentAst && !this.plotter3D.surfaceMesh) {
+            this.plotter3D.setSurface(
+              this.plotter3D.currentExprStr,
+              this.plotter3D.currentAst,
+              this.plotter3D.range,
+              this.plotter3D.segments,
+              true
+            );
           }
+          this.plotter3D.renderLegend();
+          this.plotter3D.updateHud();
         }
       });
       this.saveState();
@@ -4773,6 +6375,7 @@
           if (item.kind === 'var') this.env.vars.delete(item.key);
           else this.env.funcs.delete(item.key);
           this.updateDefsBar();
+          this.renderWorksheet();
           this.saveState();
           showToast(`Definition "${item.key}" gelöscht`, 'info');
         });
@@ -4781,11 +6384,20 @@
     }
 
     updateStatusBar() {
+      USE_COLUMN_VECTORS = this.env.settings.columnVectors !== false;
       document.getElementById('status-precision').textContent = `Stellen: ${this.env.settings.precision}`;
       document.getElementById('status-mode').textContent = `Modus: ${this.env.settings.singleCharVars ? 'Derive-1B' : 'Wort-Var'}`;
     }
 
+    syncVectorVarNames() {
+      VECTOR_VAR_NAMES = new Set();
+      for (const [k, v] of this.env.vars.entries()) {
+        if (isMathVectorAST(v)) VECTOR_VAR_NAMES.add(k);
+      }
+    }
+
     renderWorksheet() {
+      this.syncVectorVarNames();
       this.worksheetEl.innerHTML = '';
 
       if (this.lines.length === 0) {
@@ -4850,6 +6462,7 @@
             <div class="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
               <button class="act-simp p-1.5 rounded-lg hover:bg-derive-100 dark:hover:bg-slate-700 text-derive-600 dark:text-blue-400 text-xs font-bold" title="Vereinfachen (=)">=</button>
               <button class="act-plot p-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 text-xs" title="2D-Plot">📈</button>
+              <button class="act-plot3d p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-slate-700 text-purple-600 dark:text-purple-400 text-xs" title="In 3D-Ansicht plotten">🧊</button>
               <button class="act-latex p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-[10px] font-mono" title="LaTeX kopieren">TeX</button>
               <button class="act-del p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-950/50 text-slate-400 hover:text-red-600 text-xs" title="Zeile löschen">✕</button>
             </div>
@@ -4888,6 +6501,10 @@
         card.querySelector('.act-plot').addEventListener('click', () => {
           this.selectLine(line.id);
           this.plot2DAST(line.ast, `#${line.num}: ${deriveStr}`);
+        });
+        card.querySelector('.act-plot3d').addEventListener('click', () => {
+          this.selectLine(line.id);
+          this.plot3DAST(line.ast, `#${line.num}: ${deriveStr}`);
         });
         card.querySelector('.act-latex').addEventListener('click', () => {
           copyToClipboard(latexStr, 'LaTeX-Code');
@@ -4986,21 +6603,94 @@
       }
     }
 
-    plot3DAST(ast, label, switchView = true) {
+    classify3DObject(node) {
+      if (!node) return { kind: 'surface', ast: node };
+      if (node.type === 'def') {
+        const inner = this.classify3DObject(node.value);
+        return { ...inner, defName: node.target.type === 'sym' ? node.target.name : null };
+      }
+      if (node.type === 'fn') {
+        if (node.name === 'point' || node.name === 'pkt') return { kind: 'point', ast: node };
+        if (node.name === 'arrow') return { kind: 'vector', ast: node };
+        if (node.name === 'seg') return { kind: 'segment', ast: node };
+        if (node.name === 'line' || node.name === 'gerade') return { kind: 'line', ast: node };
+        if (node.name === 'plane' || node.name === 'ebene' || node.name === 'planen' || node.name === 'planec') return { kind: 'plane', ast: node };
+        if (node.name === 'sphere' || node.name === 'kugel') return { kind: 'sphere', ast: node };
+      }
+      if (node.type === 'eq') {
+        const plane = geomExtractPlane(node);
+        if (plane) return { kind: 'plane', ast: node };
+      }
+      if (node.type === 'vec' && node.items.length > 0) {
+        const isObjList = node.items.every(it =>
+          (it.type === 'vec' && (it.items.length === 2 || it.items.length === 3)) ||
+          (it.type === 'fn' && GEOM_FN_NAMES.has(it.name)) ||
+          (it.type === 'eq' && geomExtractPlane(it))
+        );
+        if (isObjList) return { kind: 'multi', items: node.items };
+
+        if (node.items.length === 2 || node.items.length === 3) {
+          const free = AST.getFreeVars(node);
+          if (free.size === 0) return { kind: 'vector', ast: node };
+          if (free.size === 1 && node.items.length === 3) {
+            const asLine = geomExtractLine(node);
+            return asLine ? { kind: 'line', ast: AST.fn('line', [asLine.p, asLine.u]) } : { kind: 'curve3d', ast: node };
+          }
+        }
+      }
+      return { kind: 'surface', ast: node };
+    }
+
+    plot3DAST(ast, label, switchView = true, silent = false) {
       try {
-        const expanded = evaluateCAS(ast, this.env);
+        let targetAst = ast;
+        let defLabel = label;
+        if (targetAst.type === 'def') {
+          if (!defLabel && targetAst.target.type === 'sym') {
+            defLabel = `${targetAst.target.name}: ${toDeriveString(targetAst.value)}`;
+          }
+          targetAst = targetAst.value;
+        }
+        const expanded = evaluateCAS(targetAst, this.env);
+        const classified = this.classify3DObject(expanded);
+
         if (switchView) {
           if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '3d');
           this.setGraphicsTab('3d');
         }
-        const range = Number(document.getElementById('range-3d').value) || 5;
+        const range = Number(document.getElementById('range-3d').value) || 6;
         const grid = Number(document.getElementById('grid-3d').value) || 48;
+        this.plotter3D.range = range;
+        this.plotter3D.segments = grid;
+
+        const kindNames = {
+          point: 'Punkt', vector: 'Vektor', segment: 'Strecke',
+          line: 'Gerade', plane: 'Ebene', sphere: 'Kugel', curve3d: '3D-Kurve', surface: 'Fläche'
+        };
+
         requestAnimationFrame(() => {
           this.plotter3D.resize();
-          this.plotter3D.setSurface(label || toDeriveString(expanded), expanded, range, grid);
+          if (classified.kind === 'multi') {
+            classified.items.forEach((it) => {
+              const sub = this.classify3DObject(it);
+              if (sub.kind !== 'surface' && sub.kind !== 'multi') {
+                this.plotter3D.addGeomObject(sub.kind, toDeriveString(sub.ast), toDeriveString(sub.ast), sub.ast, { silent });
+              }
+            });
+          } else if (classified.kind === 'surface') {
+            this.plotter3D.setSurface(defLabel || toDeriveString(expanded), expanded, range, grid, silent);
+          } else {
+            const lbl = defLabel || toDeriveString(classified.ast);
+            this.plotter3D.addGeomObject(classified.kind, lbl, toDeriveString(classified.ast), classified.ast, { silent });
+          }
         });
-        document.getElementById('quick-plot-3d-input').value = label || toDeriveString(expanded);
-        if (switchView) showToast('Fläche im 3D-Fenster geplottet', 'success');
+
+        if (switchView && !silent) {
+          const msg = classified.kind === 'multi'
+            ? `${classified.items.length} Objekte im 3D-Fenster hinzugefügt`
+            : `${kindNames[classified.kind] || 'Objekt'} im 3D-Fenster hinzugefügt`;
+          showToast(msg, 'success');
+        }
       } catch (err) {
         showToast(`3D-Plot fehlgeschlagen: ${err.message}`, 'error');
       }
@@ -5046,6 +6736,7 @@
           this.env.vars.clear();
           this.env.funcs.clear();
           this.updateDefsBar();
+          this.renderWorksheet();
           this.saveState();
           showToast('Alle Variablen- und Funktionsdefinitionen gelöscht', 'info');
           break;
@@ -5060,6 +6751,12 @@
         case 'cmd-transpose': this.applyCommandToSelected('transpose'); break;
         case 'cmd-rref': this.applyCommandToSelected('rref'); break;
         case 'cmd-eigen': this.applyCommandToSelected('eigenvalues'); break;
+        case 'cmd-norm': this.applyCommandToSelected('norm'); break;
+        case 'cmd-unit': this.applyCommandToSelected('unit'); break;
+        case 'cmd-coord': this.applyCommandToSelected('coord'); break;
+        case 'cmd-param': this.applyCommandToSelected('param'); break;
+        case 'cmd-normal': this.applyCommandToSelected('normal'); break;
+        case 'load-geom-demo': this.loadGeometryDemo(); break;
 
         // Plotten des markierten Ausdrucks
         case 'plot-selected-2d': {
@@ -5087,6 +6784,16 @@
         case 'modal-lim': this.openLimModal(); break;
         case 'modal-taylor': this.openTaylorModal(); break;
         case 'modal-sum': this.openSumModal(); break;
+        case 'modal-table': this.openTableModal(); break;
+        case 'modal-geom-vec': this.openGeomVecModal(); break;
+        case 'modal-geom-line': this.openGeomLineModal(); break;
+        case 'modal-geom-plane': this.openGeomPlaneModal(); break;
+        case 'modal-geom-sphere': this.openGeomSphereModal(); break;
+        case 'modal-geom-prod': this.openGeomProdModal(); break;
+        case 'modal-geom-angle': this.openGeomAngleModal(); break;
+        case 'modal-geom-intersect': this.openGeomIntersectModal(); break;
+        case 'modal-geom-dist': this.openGeomDistModal(); break;
+        case 'modal-geom-pos': this.openGeomPosModal(); break;
         case 'open-help': this.openHelpModal(); break;
       }
     }
@@ -5404,6 +7111,443 @@
       ]);
     }
 
+    openTableModal() {
+      const sel = this.getSelectedExprLine();
+      let defaultFn = 'f(x)';
+      if (sel) {
+        if (sel.ast.type === 'def' && sel.ast.target.type === 'fn') {
+          defaultFn = toDeriveString(sel.ast.target);
+        } else if (sel.ast.type !== 'def' && sel.ast.type !== 'str' && !(sel.ast.type === 'fn' && sel.ast.name === 'tabledata')) {
+          defaultFn = `#${sel.num}`;
+        } else if (this.env.funcs.size > 0) {
+          const [fName, def] = this.env.funcs.entries().next().value;
+          defaultFn = `${fName}(${def.params[0] || 'x'})`;
+        } else {
+          defaultFn = 'x^2';
+        }
+      } else if (this.env.funcs.size > 0) {
+        const [fName, def] = this.env.funcs.entries().next().value;
+        defaultFn = `${fName}(${def.params[0] || 'x'})`;
+      } else {
+        defaultFn = 'x^2';
+      }
+
+      this.openModal('Wertetabelle erstellen (TABLE)', `
+        <div class="space-y-3 text-xs">
+          <label class="block space-y-1">
+            <span class="font-medium">Funktion oder Ausdruck (z. B. f(x), #3 oder x^2 - 1):</span>
+            <input id="m-expr" value="${escapeHtml(defaultFn)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs" />
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block space-y-1"><span class="font-medium">Start:</span><input id="m-start" value="-2" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs" /></label>
+            <label class="block space-y-1"><span class="font-medium">Ende:</span><input id="m-end" value="2" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs" /></label>
+            <label class="block space-y-1"><span class="font-medium">Step:</span><input id="m-step" value="1" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs" /></label>
+          </div>
+          <div class="flex gap-4 pt-1">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="tbl-mode" value="simplify" checked /> Exakt (=)</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="tbl-mode" value="approx" /> Dezimal (≈)</label>
+          </div>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Erstellen', primary: true, onClick: (el) => {
+            const expr = el.querySelector('#m-expr').value.trim();
+            const start = el.querySelector('#m-start').value.trim() || '-2';
+            const end = el.querySelector('#m-end').value.trim() || '2';
+            const step = el.querySelector('#m-step').value.trim() || '1';
+            const mode = el.querySelector('input[name="tbl-mode"]:checked').value;
+            if (expr) this.submitExpression(`TABLE(${expr}, ${start}, ${end}, ${step})`, mode);
+          }
+        }
+      ]);
+    }
+
+    openGeomVecModal() {
+      this.openModal('Punkt, Vektor oder Pfeil erstellen', `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="vec" checked /> Ortsvektor [x,y,z]</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="point" /> Punkt POINT(x,y,z)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="arrow" /> Gebundener Pfeil ARROW</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gv-kind" value="seg" /> Strecke SEG</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1"><span class="font-medium">Name (optional, z. B. A oder v):</span><input id="gv-name" placeholder="v" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="flex items-center gap-2 pt-5 cursor-pointer"><input id="gv-plot" type="checkbox" checked class="rounded" /> Direkt im 3D-Fenster anzeigen</label>
+          </div>
+          <label class="block space-y-1"><span id="gv-lbl1" class="font-medium">Koordinaten [x, y, z]:</span><input id="gv-v1" value="[2, 3, 1]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label id="gv-row2" class="hidden space-y-1"><span id="gv-lbl2" class="font-medium">Richtung / Endpunkt [x, y, z]:</span><input id="gv-v2" value="[1, -2, 3]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Erstellen', primary: true, onClick: (el) => {
+            const kind = el.querySelector('input[name="gv-kind"]:checked').value;
+            const name = el.querySelector('#gv-name').value.trim();
+            const v1 = el.querySelector('#gv-v1').value.trim() || '[1, 2, 3]';
+            const v2 = el.querySelector('#gv-v2').value.trim() || '[1, 0, 0]';
+            const doPlot = el.querySelector('#gv-plot').checked;
+            let body = v1;
+            if (kind === 'point') body = `POINT(${v1})`;
+            else if (kind === 'arrow') body = `ARROW(${v1}, ${v2})`;
+            else if (kind === 'seg') body = `SEG(${v1}, ${v2})`;
+            const expr = name ? `${name} := ${body}` : body;
+            this.submitExpression(expr, 'simplify');
+            if (doPlot) {
+              const last = this.getSelectedExprLine();
+              if (last) this.plot3DAST(last.ast, name ? `${name}: ${body}` : body);
+            }
+          }
+        }
+      ]);
+      const body = document.getElementById('modal-body');
+      body.querySelectorAll('input[name="gv-kind"]').forEach(r => {
+        r.addEventListener('change', () => {
+          const k = body.querySelector('input[name="gv-kind"]:checked').value;
+          const row2 = body.querySelector('#gv-row2');
+          const lbl1 = body.querySelector('#gv-lbl1');
+          const lbl2 = body.querySelector('#gv-lbl2');
+          row2.classList.toggle('hidden', k === 'vec' || k === 'point');
+          row2.classList.toggle('block', k === 'arrow' || k === 'seg');
+          lbl1.textContent = k === 'arrow' ? 'Aufpunkt / Startpunkt:' : (k === 'seg' ? 'Startpunkt A:' : 'Koordinaten [x, y, z]:');
+          lbl2.textContent = k === 'arrow' ? 'Richtungsvektor:' : 'Endpunkt B:';
+        });
+      });
+    }
+
+    openGeomLineModal() {
+      this.openModal('Gerade im Raum erstellen (LINE)', `
+        <div class="space-y-3 text-xs">
+          <div class="flex gap-3">
+            <label class="flex items-center gap-1.5"><input type="radio" name="gl-mode" value="pu" checked /> Stütz- &amp; Richtungsvektor</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gl-mode" value="ab" /> Durch zwei Punkte A, B</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1"><span class="font-medium">Name (optional, z. B. g):</span><input id="gl-name" value="g" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="flex items-center gap-2 pt-5 cursor-pointer"><input id="gl-plot" type="checkbox" checked class="rounded" /> Direkt im 3D-Fenster plotten</label>
+          </div>
+          <label class="block space-y-1"><span id="gl-l1" class="font-medium">Stützvektor p:</span><input id="gl-a" value="[1, -1, 2]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="block space-y-1"><span id="gl-l2" class="font-medium">Richtungsvektor u:</span><input id="gl-b" value="[1, 2, -1]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Erstellen', primary: true, onClick: (el) => {
+            const mode = el.querySelector('input[name="gl-mode"]:checked').value;
+            const name = el.querySelector('#gl-name').value.trim();
+            const a = el.querySelector('#gl-a').value.trim() || '[0, 0, 0]';
+            const b = el.querySelector('#gl-b').value.trim() || '[1, 1, 1]';
+            const doPlot = el.querySelector('#gl-plot').checked;
+            const body = mode === 'ab' ? `LINE2P(${a}, ${b})` : `LINE(${a}, ${b})`;
+            this.submitExpression(name ? `${name} := ${body}` : body, 'simplify');
+            if (doPlot) {
+              const last = this.getSelectedExprLine();
+              if (last) this.plot3DAST(last.ast, name ? `${name}: ${toDeriveString(last.ast.type === 'def' ? last.ast.value : last.ast)}` : body);
+            }
+          }
+        }
+      ]);
+      const body = document.getElementById('modal-body');
+      body.querySelectorAll('input[name="gl-mode"]').forEach(r => {
+        r.addEventListener('change', () => {
+          const isAB = body.querySelector('input[name="gl-mode"]:checked').value === 'ab';
+          body.querySelector('#gl-l1').textContent = isAB ? 'Punkt A:' : 'Stützvektor p:';
+          body.querySelector('#gl-l2').textContent = isAB ? 'Punkt B:' : 'Richtungsvektor u:';
+        });
+      });
+    }
+
+    openGeomPlaneModal() {
+      this.openModal('Ebene im Raum erstellen (PLANE)', `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-1.5"><input type="radio" name="gp-mode" value="param" checked /> Parameterform</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gp-mode" value="3p" /> 3 Punkte</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gp-mode" value="norm" /> Normalenform</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gp-mode" value="coord" /> Koordinatenform</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1"><span class="font-medium">Name (optional, z. B. E):</span><input id="gp-name" value="E" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="flex items-center gap-2 pt-5 cursor-pointer"><input id="gp-plot" type="checkbox" checked class="rounded" /> Direkt im 3D-Fenster plotten</label>
+          </div>
+          <div id="gp-vec-fields" class="space-y-2">
+            <label class="block space-y-1"><span id="gp-l1" class="font-medium">Stützvektor p:</span><input id="gp-a" value="[2, 0, 0]" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="block space-y-1"><span id="gp-l2" class="font-medium">Spannvektor u:</span><input id="gp-b" value="[-2, 3, 0]" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label id="gp-row3" class="block space-y-1"><span id="gp-l3" class="font-medium">Spannvektor v:</span><input id="gp-c" value="[-2, 0, 2]" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          </div>
+          <div id="gp-coord-fields" class="hidden space-y-1">
+            <span class="font-medium">Koordinatengleichung (z. B. 3x + 2y + 3z = 6):</span>
+            <input id="gp-eq" value="3x + 2y + 3z = 6" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
+          </div>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Erstellen', primary: true, onClick: (el) => {
+            const mode = el.querySelector('input[name="gp-mode"]:checked').value;
+            const name = el.querySelector('#gp-name').value.trim();
+            const doPlot = el.querySelector('#gp-plot').checked;
+            let body;
+            if (mode === 'coord') {
+              body = el.querySelector('#gp-eq').value.trim() || 'x + y + z = 3';
+            } else {
+              const a = el.querySelector('#gp-a').value.trim();
+              const b = el.querySelector('#gp-b').value.trim();
+              const c = el.querySelector('#gp-c').value.trim();
+              if (mode === '3p') body = `PLANE3P(${a}, ${b}, ${c})`;
+              else if (mode === 'norm') body = `PLANEN(${a}, ${b})`;
+              else body = `PLANE(${a}, ${b}, ${c})`;
+            }
+            this.submitExpression(name ? `${name} := ${body}` : body, 'simplify');
+            if (doPlot) {
+              const last = this.getSelectedExprLine();
+              if (last) this.plot3DAST(last.ast, name ? `${name}: ${toDeriveString(last.ast.type === 'def' ? last.ast.value : last.ast)}` : body);
+            }
+          }
+        }
+      ]);
+      const body = document.getElementById('modal-body');
+      body.querySelectorAll('input[name="gp-mode"]').forEach(r => {
+        r.addEventListener('change', () => {
+          const m = body.querySelector('input[name="gp-mode"]:checked').value;
+          body.querySelector('#gp-vec-fields').classList.toggle('hidden', m === 'coord');
+          body.querySelector('#gp-coord-fields').classList.toggle('hidden', m !== 'coord');
+          body.querySelector('#gp-row3').classList.toggle('hidden', m === 'norm');
+          if (m === '3p') {
+            body.querySelector('#gp-l1').textContent = 'Punkt A:';
+            body.querySelector('#gp-l2').textContent = 'Punkt B:';
+            body.querySelector('#gp-l3').textContent = 'Punkt C:';
+          } else if (m === 'norm') {
+            body.querySelector('#gp-l1').textContent = 'Stützpunkt p:';
+            body.querySelector('#gp-l2').textContent = 'Normalenvektor n:';
+          } else {
+            body.querySelector('#gp-l1').textContent = 'Stützvektor p:';
+            body.querySelector('#gp-l2').textContent = 'Spannvektor u:';
+            body.querySelector('#gp-l3').textContent = 'Spannvektor v:';
+          }
+        });
+      });
+    }
+
+    openGeomSphereModal() {
+      this.openModal('Kugel erstellen (SPHERE)', `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1"><span class="font-medium">Name (optional):</span><input id="gs-name" value="K" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="flex items-center gap-2 pt-5 cursor-pointer"><input id="gs-plot" type="checkbox" checked class="rounded" /> Direkt im 3D-Fenster plotten</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1"><span class="font-medium">Mittelpunkt M:</span><input id="gs-m" value="[1, 1, 1]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+            <label class="block space-y-1"><span class="font-medium">Radius r:</span><input id="gs-r" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          </div>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Erstellen', primary: true, onClick: (el) => {
+            const name = el.querySelector('#gs-name').value.trim();
+            const m = el.querySelector('#gs-m').value.trim() || '[0, 0, 0]';
+            const r = el.querySelector('#gs-r').value.trim() || '2';
+            const body = `SPHERE(${m}, ${r})`;
+            this.submitExpression(name ? `${name} := ${body}` : body, 'simplify');
+            if (el.querySelector('#gs-plot').checked) {
+              const last = this.getSelectedExprLine();
+              if (last) this.plot3DAST(last.ast, name ? `${name}: ${body}` : body);
+            }
+          }
+        }
+      ]);
+    }
+
+    openGeomProdModal() {
+      this.openModal('Vektorprodukte (DOT / CROSS / TRIPLE)', `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-1.5"><input type="radio" name="gpr-op" value="DOT" checked /> Skalarprodukt (DOT)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gpr-op" value="CROSS" /> Kreuzprodukt (CROSS)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gpr-op" value="PROJ" /> Projektion (PROJ)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gpr-op" value="TRIPLE" /> Spatprodukt (TRIPLE)</label>
+          </div>
+          <label class="block space-y-1"><span class="font-medium">Vektor u:</span><input id="gpr-u" value="[2, 1, -1]" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="block space-y-1"><span class="font-medium">Vektor v:</span><input id="gpr-v" value="[-1, 3, 2]" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label id="gpr-row3" class="hidden space-y-1"><span class="font-medium">Vektor w:</span><input id="gpr-w" value="[0, 1, 4]" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Berechnen', primary: true, onClick: (el) => {
+            const op = el.querySelector('input[name="gpr-op"]:checked').value;
+            const u = el.querySelector('#gpr-u').value.trim();
+            const v = el.querySelector('#gpr-v').value.trim();
+            const w = el.querySelector('#gpr-w').value.trim();
+            this.submitExpression(op === 'TRIPLE' ? `TRIPLE(${u}, ${v}, ${w})` : `${op}(${u}, ${v})`, 'simplify');
+          }
+        }
+      ]);
+      const body = document.getElementById('modal-body');
+      body.querySelectorAll('input[name="gpr-op"]').forEach(r => {
+        r.addEventListener('change', () => {
+          const isTriple = body.querySelector('input[name="gpr-op"]:checked').value === 'TRIPLE';
+          body.querySelector('#gpr-row3').classList.toggle('hidden', !isTriple);
+          body.querySelector('#gpr-row3').classList.toggle('block', isTriple);
+        });
+      });
+    }
+
+    openGeomAngleModal() {
+      this.openModal('Winkel berechnen (ANGLEDEG / ANGLE)', `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-500 dark:text-slate-400">Funktioniert für Vektor–Vektor, Gerade–Gerade, Ebene–Ebene und Gerade–Ebene.</p>
+          <label class="block space-y-1"><span class="font-medium">Objekt 1 (Vektor, Gerade oder Ebene):</span><input id="ga-a" value="${escapeHtml(this.defaultExprRef())}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="block space-y-1"><span class="font-medium">Objekt 2:</span><input id="ga-b" value="[0, 1, 0]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <div class="flex gap-3">
+            <label class="flex items-center gap-1.5"><input type="radio" name="ga-unit" value="ANGLEDEG" checked /> Grad (°)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="ga-unit" value="ANGLE" /> Bogenmaß (rad)</label>
+          </div>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Berechnen', primary: true, onClick: (el) => {
+            const fn = el.querySelector('input[name="ga-unit"]:checked').value;
+            const a = el.querySelector('#ga-a').value.trim();
+            const b = el.querySelector('#ga-b').value.trim();
+            this.submitExpression(`${fn}(${a}, ${b})`, 'simplify');
+          }
+        }
+      ]);
+    }
+
+    openGeomIntersectModal() {
+      this.openModal('Schnittpunkt / Schnittgerade (INTERSECT)', `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-500 dark:text-slate-400">Berechnet Durchstoßpunkte (Gerade ∩ Ebene), Schnittpunkte (Gerade ∩ Gerade) und Schnittgeraden (Ebene ∩ Ebene).</p>
+          <label class="block space-y-1"><span class="font-medium">Objekt 1 (z. B. g oder #3):</span><input id="gi-a" value="g" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="block space-y-1"><span class="font-medium">Objekt 2 (z. B. E oder 2x+y-z=4):</span><input id="gi-b" value="E" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="gi-plot" type="checkbox" checked class="rounded" /> Ergebnis im 3D-Fenster anzeigen</label>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Schneiden', primary: true, onClick: (el) => {
+            const a = el.querySelector('#gi-a').value.trim();
+            const b = el.querySelector('#gi-b').value.trim();
+            this.submitExpression(`INTERSECT(${a}, ${b})`, 'simplify');
+            if (el.querySelector('#gi-plot').checked) {
+              const last = this.getSelectedExprLine();
+              if (last && last.ast.type !== 'str') this.plot3DAST(last.ast, `Schnitt: ${toDeriveString(last.ast)}`);
+            }
+          }
+        }
+      ]);
+    }
+
+    openGeomDistModal() {
+      this.openModal('Abstand, Lotfußpunkt & Spiegelung', `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-1.5"><input type="radio" name="gd-op" value="DIST" checked /> Abstand (DIST)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gd-op" value="FOOT" /> Lotfußpunkt (FOOT)</label>
+            <label class="flex items-center gap-1.5"><input type="radio" name="gd-op" value="REFLECT" /> Spiegelpunkt (REFLECT)</label>
+          </div>
+          <label class="block space-y-1"><span class="font-medium">Punkt / Objekt 1:</span><input id="gd-a" value="POINT(3, 2, 4)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="block space-y-1"><span class="font-medium">Gerade / Ebene / Objekt 2:</span><input id="gd-b" value="E" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Berechnen', primary: true, onClick: (el) => {
+            const op = el.querySelector('input[name="gd-op"]:checked').value;
+            const a = el.querySelector('#gd-a').value.trim();
+            const b = el.querySelector('#gd-b').value.trim();
+            this.submitExpression(`${op}(${a}, ${b})`, 'simplify');
+          }
+        }
+      ]);
+    }
+
+    openGeomPosModal() {
+      this.openModal('Lagebeziehung prüfen (POS)', `
+        <div class="space-y-3 text-xs">
+          <label class="block space-y-1"><span class="font-medium">Objekt 1 (Gerade oder Ebene):</span><input id="gpos-a" value="g" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+          <label class="block space-y-1"><span class="font-medium">Objekt 2 (Gerade oder Ebene):</span><input id="gpos-b" value="E" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" /></label>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Prüfen', primary: true, onClick: (el) => {
+            const a = el.querySelector('#gpos-a').value.trim();
+            const b = el.querySelector('#gpos-b').value.trim();
+            this.submitExpression(`POS(${a}, ${b})`, 'simplify');
+          }
+        }
+      ]);
+    }
+
+    loadGeometryDemo() {
+      const prevRestoring = this.isRestoring;
+      this.isRestoring = true;
+      try {
+        this.lines = [];
+        this.nextNum = 1;
+        this.selectedId = null;
+        this.env.vars.clear();
+        this.env.funcs.clear();
+        this.updateDefsBar();
+
+        this.addLine({
+          type: 'text',
+          text: 'Analytische Geometrie (3D-Demo): Ebene E durch drei Punkte, Koordinatenform, Normalenvektor, Durchstoßpunkt S mit Gerade g sowie Lotfußpunkt F und Abstand des Punktes P zur Ebene E.'
+        });
+
+        this.submitExpression('E := PLANE3P([4, 0, 0], [0, 4, 0], [0, 0, 4])', 'simplify');
+        this.submitExpression('COORD(E)', 'simplify');
+        this.submitExpression('n := NORMAL(E)', 'simplify');
+        this.submitExpression('g := LINE([-1, 0, 1], [1, 1, 1])', 'simplify');
+        this.submitExpression('S := INTERSECT(g, E)', 'simplify');
+        this.submitExpression('ANGLEDEG(g, E)', 'simplify');
+        this.submitExpression('P := POINT(3, 3, 4)', 'simplify');
+        this.submitExpression('F := FOOT(P, E)', 'simplify');
+        this.submitExpression('DIST(P, E)', 'simplify');
+
+        this.plotter3D.clearAll(true);
+        document.getElementById('range-3d').value = 6;
+        this.plotter3D.range = 6;
+        this.updateStatusBar();
+      } finally {
+        this.isRestoring = prevRestoring;
+      }
+
+      this.setViewMode(window.innerWidth >= 1024 ? 'split' : '3d');
+      this.setGraphicsTab('3d');
+
+      requestAnimationFrame(() => {
+        this.plotter3D.resize();
+        const addByName = (name, label, color) => {
+          const ast = this.env.vars.get(name);
+          if (!ast) return;
+          const cls = this.classify3DObject(ast);
+          if (cls.kind !== 'surface' && cls.kind !== 'multi') {
+            this.plotter3D.addGeomObject(cls.kind, label, toDeriveString(cls.ast), cls.ast, { color, silent: true });
+          }
+        };
+        addByName('E', 'E: x + y + z = 4', '#38bdf8');
+        addByName('g', 'g: Gerade', '#fbbf24');
+        addByName('S', 'S: Durchstoßpunkt', '#f43f5e');
+        addByName('P', 'P(3|3|4)', '#c084fc');
+        addByName('F', 'F: Lotfußpunkt', '#4ade80');
+        const pAst = this.env.vars.get('P'), fAst = this.env.vars.get('F');
+        if (pAst && fAst) {
+          const segAst = evaluateCAS(AST.fn('seg', [pAst, fAst]), this.env);
+          this.plotter3D.addGeomObject('segment', 'Lotstrecke PF', toDeriveString(segAst), segAst, { color: '#4ade80', silent: true });
+        }
+        this.saveState();
+      });
+
+      showToast('3D-Geometrie-Demo geladen', 'success');
+    }
+
     openSettingsModal() {
       this.openModal('DeriveJS Einstellungen', `
         <div class="space-y-4 text-xs">
@@ -5418,6 +7562,13 @@
               <div class="text-slate-500 dark:text-slate-400">Interpretiert z. B. <code class="font-mono">2a^2x</code> automatisch als <code class="font-mono">2 * a^2 * x</code>. Deaktivieren für mehrbuchstabige Variablennamen ohne Unterstrich.</div>
             </div>
           </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input id="s-colvec" type="checkbox" ${this.env.settings.columnVectors !== false ? 'checked' : ''} class="mt-0.5 rounded" />
+            <div>
+              <div class="font-semibold">Vektoren als Spaltenvektoren darstellen</div>
+              <div class="text-slate-500 dark:text-slate-400">Zeigt 2D/3D/4D-Vektoren in der Schulmathematik-Notation als Spaltenvektor an.</div>
+            </div>
+          </label>
         </div>
       `, [
         { label: 'Abbrechen' },
@@ -5425,7 +7576,9 @@
           label: 'Speichern', primary: true, onClick: (el) => {
             this.env.settings.precision = Math.min(15, Math.max(2, parseInt(el.querySelector('#s-prec').value, 10) || 10));
             this.env.settings.singleCharVars = el.querySelector('#s-single').checked;
+            this.env.settings.columnVectors = el.querySelector('#s-colvec').checked;
             this.updateStatusBar();
+            this.renderWorksheet();
             this.saveState();
             showToast('Einstellungen übernommen', 'success');
           }
@@ -5442,8 +7595,11 @@
             <div><strong>Zeilenreferenz:</strong> #1 + #2, DIF(#1, x)</div>
             <div><strong>Algebra:</strong> SIMPLIFY(e), APPROX(e), EXPAND(e), FACTOR(e), SUBST(e, x, v)</div>
             <div><strong>Lösen:</strong> SOLVE(x^2-5x+6=0, x), SOLVE([2a^2x+3y=7, x-5y=0], [x,y]), NSOLVE(cos(x)=x, x, 1)</div>
-            <div><strong>Analysis:</strong> DIF(e, x[, n]), INT(e, x[, a, b]), LIM(e, x, x0), TAYLOR(e, x, x0, n), SUM(e, k, a, b)</div>
-            <div><strong>Matrizen:</strong> DET(M), INV(M), TRANSPOSE(M), RREF(M), EIGENVALUES(M), DOT(u,v), CROSS(u,v)</div>
+            <div><strong>Analysis:</strong> DIF(e, x[, n]), INT(e, x[, a, b]), LIM(e, x, x0), TAYLOR(e, x, x0, n), SUM(e, k, a, b), TABLE(f(x), Start, Ende, Step)</div>
+            <div><strong>Matrizen:</strong> DET(M), INV(M), TRANSPOSE(M), RREF(M), EIGENVALUES(M)</div>
+            <div><strong>Vektoren:</strong> [1,2,3], DOT(u,v), CROSS(u,v), NORM(v), UNIT(v), PROJ(u,v), TRIPLE(u,v,w), ANGLEDEG(u,v), AREA(A,B,C), VOL(u,v,w)</div>
+            <div><strong>Analyt. Geometrie:</strong> POINT(x,y,z), ARROW(p,v), SEG(A,B), LINE(p,u), LINE2P(A,B), PLANE(p,u,v), PLANE3P(A,B,C), PLANEN(p,n), SPHERE(M,r)</div>
+            <div><strong>Lage &amp; Schnitt:</strong> INTERSECT(a,b), DIST(a,b), FOOT(P,obj), REFLECT(P,obj), POS(a,b), COORD(E), PARAM(E), NORMAL(E), HESSE(E)</div>
             <div><strong>Zahlentheorie:</strong> GCD(a,b), LCM(a,b), MOD(a,b), PRIME(n), FACTORS(n), COMB(n,k), n!</div>
           </div>
           <div class="text-slate-500 dark:text-slate-400">
