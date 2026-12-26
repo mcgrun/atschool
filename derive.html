@@ -141,6 +141,7 @@
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="reset-storage" class="w-full text-left px-3 py-2 hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 flex justify-between"><span>Speicher zurücksetzen</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <button type="button" data-action="run-selftest" class="w-full text-left px-3 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-medium flex justify-between"><span>CAS-Selbsttest starten</span><span class="text-slate-400">🧪</span></button>
             <button type="button" data-action="open-settings" class="w-full text-left px-3 py-2 hover:bg-derive-50 dark:hover:bg-slate-700 flex justify-between"><span>Einstellungen…</span><span class="text-slate-400">⚙</span></button>
           </div>
         </div>
@@ -4244,7 +4245,11 @@
       }
     };
 
-    return simplifyAST(evalRec(node));
+    const evaluated = evalRec(node);
+    if (node.type === 'fn' && node.name.toLowerCase() === 'factor') {
+      return evaluated;
+    }
+    return simplifyAST(evaluated);
   }
 
   // Einfache multivariate Faktorisierung (gemeinsamer Faktor & Differenz von Quadraten a^2 - b^2)
@@ -4490,6 +4495,7 @@
           } else {
             const prev = args[idx - 1];
             const needDot = (arg.type === 'num' || arg.type === 'float') ||
+                            (arg.type === 'pow' && (arg.base.type === 'num' || arg.base.type === 'float')) ||
                             (prev.type === 'fn' && arg.type !== 'fn') ||
                             (prev.type === 'pow' && arg.type === 'num') ||
                             (prev.type === 'sym' && VECTOR_VAR_NAMES.has(prev.name) && arg.type === 'sym' && VECTOR_VAR_NAMES.has(arg.name));
@@ -4717,7 +4723,7 @@
   }
 
   class Plotter2D {
-    constructor(canvas, hudEl, legendEl, onChange = null) {
+    constructor(canvas, hudEl, legendEl, onChange = null, interactive = true) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.hudEl = hudEl;
@@ -4733,7 +4739,7 @@
       this.lastY = 0;
       this.mousePos = null;
       this.pinchDist = null;
-      this.bindEvents();
+      if (interactive) this.bindEvents();
     }
 
     notifyChange() {
@@ -4781,6 +4787,7 @@
     }
 
     resize() {
+      if (!this.canvas.parentElement) return;
       const rect = this.canvas.parentElement.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const dpr = window.devicePixelRatio || 1;
@@ -5056,6 +5063,7 @@
     }
 
     renderLegend() {
+      if (!this.legendEl) return;
       this.legendEl.innerHTML = '';
       this.curves.forEach((c) => {
         const row = document.createElement('div');
@@ -7499,12 +7507,16 @@
         case 'modal-geom-dist': this.openGeomDistModal(); break;
         case 'modal-geom-pos': this.openGeomPosModal(); break;
         case 'open-help': this.openHelpModal(); break;
+        case 'run-selftest': this.openSelfTestModal(); break;
       }
     }
 
     /* ==================== MODAL-ENGINE & DERIVE-DIALOGE ==================== */
-    openModal(title, bodyHtml, buttons) {
+    openModal(title, bodyHtml, buttons, options = {}) {
       document.getElementById('modal-title').textContent = title;
+      const cardEl = document.getElementById('modal-card');
+      cardEl.classList.toggle('max-w-lg', !options.wide);
+      cardEl.classList.toggle('max-w-3xl', Boolean(options.wide));
       const bodyEl = document.getElementById('modal-body');
       const footerEl = document.getElementById('modal-footer');
       bodyEl.innerHTML = bodyHtml;
@@ -8332,7 +8344,120 @@
             <strong>Tastenkürzel in der Eingabezeile:</strong> <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Enter</kbd> = Vereinfachen, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Shift+Enter</kbd> = Nur Eingeben, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Alt+Enter</kbd> = Approximieren, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">↑/↓</kbd> = Verlauf.
           </div>
         </div>
-      `, [{ label: 'Schließen', primary: true }]);
+      `, [
+        {
+          label: '🧪 CAS-Selbsttest starten',
+          close: false,
+          onClick: () => this.openSelfTestModal()
+        },
+        { label: 'Schließen', primary: true }
+      ]);
+    }
+
+
+    openSelfTestModal() {
+      const renderReport = () => {
+        const report = runCASTestSuite();
+        const allOk = report.failed === 0;
+        const grouped = new Map();
+        report.results.forEach(r => {
+          if (!grouped.has(r.category)) grouped.set(r.category, []);
+          grouped.get(r.category).push(r);
+        });
+
+        const bannerClass = allOk
+          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+          : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200';
+
+        let sectionsHtml = '';
+        for (const [cat, items] of grouped.entries()) {
+          const catPass = items.filter(x => x.passed).length;
+          const catOk = catPass === items.length;
+          sectionsHtml += `
+            <div class="test-section border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 flex items-center justify-between text-xs font-semibold">
+                <span>${escapeHtml(cat)}</span>
+                <span class="font-mono ${catOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">${catPass}/${items.length}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${items.map(item => `
+                  <div class="test-row px-3 py-1.5 text-xs flex items-start gap-2 ${item.passed ? '' : 'bg-red-50/60 dark:bg-red-950/20'}" data-passed="${item.passed ? '1' : '0'}">
+                    <span class="shrink-0 mt-0.5">${item.passed ? '✅' : '❌'}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <span class="font-medium text-slate-800 dark:text-slate-200">${escapeHtml(item.name)}</span>
+                        <span class="text-[10px] font-mono text-slate-400">${item.ms.toFixed(1)} ms</span>
+                      </div>
+                      ${item.detail ? `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 break-all">${escapeHtml(item.detail)}</div>` : ''}
+                      ${!item.passed ? `<div class="text-[11px] font-mono text-red-600 dark:text-red-400 mt-0.5 break-all">${escapeHtml(item.error)}</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const bodyHtml = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl border ${bannerClass} flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-semibold">
+                ${allOk ? '✅ Alle Tests bestanden' : `❌ ${report.failed} von ${report.total} Tests fehlgeschlagen`}:
+                <span class="font-mono">${report.passed} / ${report.total}</span>
+                <span class="font-normal opacity-80">(${report.durationMs.toFixed(1)} ms)</span>
+              </div>
+              <div class="flex items-center gap-1 text-xs">
+                <button type="button" id="st-filter-all" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-800 font-medium shadow-xs">Alle (${report.total})</button>
+                <button type="button" id="st-filter-fail" class="px-2 py-0.5 rounded-md hover:bg-white/60 dark:hover:bg-slate-800/60">Fehler (${report.failed})</button>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+              Läuft isoliert ohne Änderung am aktuellen Arbeitsblatt. Tipp: Starte die Tests jederzeit direkt per URL-Parameter <code class="font-mono">?test=1</code> oder in der Konsole via <code class="font-mono">runCASTests()</code>.
+            </div>
+            <div id="st-list" class="space-y-2.5">${sectionsHtml}</div>
+          </div>
+        `;
+
+        this.openModal('🧪 DeriveJS CAS-Selbsttest & Verifikation', bodyHtml, [
+          {
+            label: 'Bericht kopieren (MD)',
+            close: false,
+            onClick: () => copyToClipboard(formatCASTestReportMarkdown(report), 'Testbericht')
+          },
+          {
+            label: 'Erneut ausführen',
+            close: false,
+            onClick: () => renderReport()
+          },
+          { label: 'Schließen', primary: true }
+        ], { wide: true });
+
+        const bodyEl = document.getElementById('modal-body');
+        const btnAll = bodyEl.querySelector('#st-filter-all');
+        const btnFail = bodyEl.querySelector('#st-filter-fail');
+        const applyFilter = (onlyFail) => {
+          btnAll.classList.toggle('bg-white/80', !onlyFail);
+          btnAll.classList.toggle('dark:bg-slate-800', !onlyFail);
+          btnAll.classList.toggle('font-medium', !onlyFail);
+          btnFail.classList.toggle('bg-white/80', onlyFail);
+          btnFail.classList.toggle('dark:bg-slate-800', onlyFail);
+          btnFail.classList.toggle('font-medium', onlyFail);
+          bodyEl.querySelectorAll('.test-section').forEach(sec => {
+            let visibleCount = 0;
+            sec.querySelectorAll('.test-row').forEach(row => {
+              const show = !onlyFail || row.dataset.passed === '0';
+              row.classList.toggle('hidden', !show);
+              if (show) visibleCount++;
+            });
+            sec.classList.toggle('hidden', visibleCount === 0);
+          });
+        };
+        btnAll.addEventListener('click', () => applyFilter(false));
+        btnFail.addEventListener('click', () => applyFilter(true));
+        if (!allOk) applyFilter(true);
+      };
+
+      renderReport();
     }
 
     /* ==================== LOCALSTORAGE PERSISTENZ ==================== */
@@ -8739,12 +8864,561 @@
     }
   }
 
+
+  /* ============================================================================
+   * MODUL 14B: AUTOMATISIERTE CAS-TESTSUITE (Unit-, Roundtrip- & Invarianten-Tests)
+   * ============================================================================ */
+  function evalComplexAST(node, envMap = new Map()) {
+    const C = (re, im = 0) => ({ re, im });
+    const cAdd = (a, b) => C(a.re + b.re, a.im + b.im);
+    const cSub = (a, b) => C(a.re - b.re, a.im - b.im);
+    const cMul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+    const cDiv = (a, b) => {
+      const den = b.re * b.re + b.im * b.im;
+      if (den === 0) return C(NaN, NaN);
+      return C((a.re * b.re + a.im * b.im) / den, (a.im * b.re - a.re * b.im) / den);
+    };
+    const cExp = (z) => {
+      const r = Math.exp(z.re);
+      return C(r * Math.cos(z.im), r * Math.sin(z.im));
+    };
+    const cLn = (z) => C(Math.log(Math.hypot(z.re, z.im)), Math.atan2(z.im, z.re));
+    const cPow = (b, e) => {
+      if (Math.abs(b.re) < 1e-15 && Math.abs(b.im) < 1e-15) {
+        return Math.abs(e.re) < 1e-15 && Math.abs(e.im) < 1e-15 ? C(1, 0) : C(0, 0);
+      }
+      if (Math.abs(e.im) < 1e-14 && Number.isInteger(e.re) && Math.abs(e.re) <= 30) {
+        let n = e.re;
+        let base = n < 0 ? cDiv(C(1, 0), b) : b;
+        n = Math.abs(n);
+        let acc = C(1, 0);
+        while (n > 0) {
+          if (n & 1) acc = cMul(acc, base);
+          base = cMul(base, base);
+          n >>= 1;
+        }
+        return acc;
+      }
+      return cExp(cMul(e, cLn(b)));
+    };
+    const cSin = (z) => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+    const cCos = (z) => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+
+    const go = (n) => {
+      if (!n) return C(NaN, NaN);
+      switch (n.type) {
+        case 'num': return C(n.val.toNumber(), 0);
+        case 'float': return C(n.val, 0);
+        case 'sym':
+          if (n.name === 'pi') return C(Math.PI, 0);
+          if (n.name === 'e') return C(Math.E, 0);
+          if (n.name === 'i') return C(0, 1);
+          if (n.name === 'inf') return C(Infinity, 0);
+          if (envMap.has(n.name)) {
+            const val = envMap.get(n.name);
+            return typeof val === 'number' ? C(val, 0) : val;
+          }
+          return C(NaN, NaN);
+        case 'add': return n.args.reduce((acc, a) => cAdd(acc, go(a)), C(0, 0));
+        case 'mul': return n.args.reduce((acc, a) => cMul(acc, go(a)), C(1, 0));
+        case 'pow': return cPow(go(n.base), go(n.exp));
+        case 'fn': {
+          const z = n.args[0] ? go(n.args[0]) : C(NaN, NaN);
+          switch (n.name) {
+            case 'sin': return cSin(z);
+            case 'cos': return cCos(z);
+            case 'tan': return cDiv(cSin(z), cCos(z));
+            case 'exp': return cExp(z);
+            case 'ln': return cLn(z);
+            case 'log': return cDiv(cLn(z), C(Math.LN10, 0));
+            case 'sqrt': return cPow(z, C(0.5, 0));
+            case 'abs': return C(Math.hypot(z.re, z.im), 0);
+            case 'asin': case 'arcsin': return Math.abs(z.im) < 1e-12 ? C(Math.asin(z.re), 0) : C(NaN, NaN);
+            case 'acos': case 'arccos': return Math.abs(z.im) < 1e-12 ? C(Math.acos(z.re), 0) : C(NaN, NaN);
+            case 'atan': case 'arctan': return Math.abs(z.im) < 1e-12 ? C(Math.atan(z.re), 0) : C(NaN, NaN);
+            case 'sinh': return C(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im));
+            case 'cosh': return C(Math.cosh(z.re) * Math.cos(z.im), Math.sinh(z.re) * Math.sin(z.im));
+            case 'tanh': return cDiv(C(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im)), C(Math.cosh(z.re) * Math.cos(z.im), Math.sinh(z.re) * Math.sin(z.im)));
+            default: return C(NaN, NaN);
+          }
+        }
+        default: return C(NaN, NaN);
+      }
+    };
+    return go(node);
+  }
+
+  function runCASTestSuite() {
+    const savedColVec = USE_COLUMN_VECTORS;
+    const savedRealOnly = REAL_ONLY_MODE;
+    const savedVecNames = new Set(VECTOR_VAR_NAMES);
+
+    const results = [];
+    const suiteStart = performance.now();
+
+    const makeEnv = (opts = {}) => ({
+      vars: new Map(),
+      funcs: new Map(),
+      settings: {
+        precision: opts.precision ?? 10,
+        singleCharVars: opts.singleCharVars ?? true,
+        columnVectors: opts.columnVectors ?? true,
+        realOnly: opts.realOnly ?? false,
+        exportWidth: 520
+      },
+      getLine: opts.getLine || (() => null)
+    });
+
+    const evalStr = (exprStr, env = makeEnv()) => evaluateCAS(parseExpression(exprStr, env), env);
+
+    const isCloseC = (a, b, tol = 1e-7) =>
+      Number.isFinite(a.re) && Number.isFinite(a.im) &&
+      Number.isFinite(b.re) && Number.isFinite(b.im) &&
+      Math.hypot(a.re - b.re, a.im - b.im) <= tol * Math.max(1, Math.hypot(a.re, a.im), Math.hypot(b.re, b.im));
+
+    const assertEquiv = (actualAst, expectedAst, tol = 1e-7, samplePoints = null) => {
+      if (AST.equals(actualAst, expectedAst)) return;
+      if (actualAst.type === 'vec' && expectedAst.type === 'vec') {
+        if (actualAst.items.length !== expectedAst.items.length) {
+          throw new Error(`Vektorlänge ${actualAst.items.length} ≠ ${expectedAst.items.length}`);
+        }
+        actualAst.items.forEach((it, idx) => assertEquiv(it, expectedAst.items[idx], tol, samplePoints));
+        return;
+      }
+      if (actualAst.type === 'fn' && actualAst.name === 'point' && expectedAst.type === 'fn' && expectedAst.name === 'point') {
+        if (actualAst.args.length !== expectedAst.args.length) {
+          throw new Error(`Punkt-Dimension ${actualAst.args.length} ≠ ${expectedAst.args.length}`);
+        }
+        actualAst.args.forEach((it, idx) => assertEquiv(it, expectedAst.args[idx], tol, samplePoints));
+        return;
+      }
+      try {
+        const diff = simplifyAST(expandAST(AST.sub(actualAst, expectedAst)));
+        if (AST.isZero(diff)) return;
+      } catch (_) {}
+
+      const vars = [...new Set([...AST.getFreeVars(actualAst), ...AST.getFreeVars(expectedAst)])];
+      if (vars.length === 0) {
+        const va = evalComplexAST(actualAst);
+        const vb = evalComplexAST(expectedAst);
+        if (isCloseC(va, vb, tol)) return;
+        throw new Error(`Erwartet ${toDeriveString(expectedAst)}, erhalten ${toDeriveString(actualAst)}`);
+      }
+      const grid = samplePoints || [0.43, 1.17, 2.31, -0.73, 3.09];
+      let checked = 0;
+      for (let idx = 0; idx < grid.length; idx++) {
+        const envMap = new Map();
+        vars.forEach((vn, vIdx) => {
+          envMap.set(vn, grid[(idx + vIdx * 2) % grid.length] + vIdx * 0.19);
+        });
+        const va = evalComplexAST(actualAst, envMap);
+        const vb = evalComplexAST(expectedAst, envMap);
+        if (!Number.isFinite(va.re) || !Number.isFinite(vb.re)) continue;
+        if (!isCloseC(va, vb, tol)) {
+          throw new Error(`Abweichung bei Stichprobe #${idx + 1}: erwartet ${toDeriveString(expectedAst)}, erhalten ${toDeriveString(actualAst)}`);
+        }
+        checked++;
+      }
+      if (checked === 0) {
+        throw new Error(`Keine gültige Stichprobe für ${toDeriveString(actualAst)} vs. ${toDeriveString(expectedAst)}`);
+      }
+    };
+
+    const addTest = (category, name, detail, fn) => {
+      const t0 = performance.now();
+      try {
+        fn();
+        results.push({ category, name, detail, passed: true, ms: performance.now() - t0 });
+      } catch (err) {
+        results.push({ category, name, detail, passed: false, error: err && err.message ? err.message : String(err), ms: performance.now() - t0 });
+      }
+    };
+
+    const checkEval = (category, name, exprStr, expectedStr, env = null, tol = 1e-7) => {
+      addTest(category, name, `${exprStr}  ⇒  ${expectedStr}`, () => {
+        const e = env || makeEnv();
+        const actual = evalStr(exprStr, e);
+        const expected = evalStr(expectedStr, makeEnv());
+        assertEquiv(actual, expected, tol);
+      });
+    };
+
+    try {
+      /* --- 1. PARSER & SYNTAX --- */
+      checkEval('1. Parser & Syntax', 'Implizite Multiplikation (Derive-1B)', '2a^2x + 3a^2x', '5*a^2*x');
+      checkEval('1. Parser & Syntax', 'Implizite Multiplikation mit Klammern', 'EXPAND((x+1)(x-1))', 'x^2 - 1');
+      checkEval('1. Parser & Syntax', 'Rechtsassoziative Potenz (2^3^2)', '2^3^2', '512');
+      checkEval('1. Parser & Syntax', 'Negative Exponenten', 'x^-2 * x^5', 'x^3');
+      checkEval('1. Parser & Syntax', 'Unicode-Normalisierung (π, √, ·, −)', '√(16) + 2·3 − 5 + SIN(π/2)', '6');
+      addTest('1. Parser & Syntax', 'Mehrbuchstabiger Name vor := (SP := POINT(1,2))', 'SP := POINT(1, 2)', () => {
+        const env = makeEnv();
+        const res = evalStr('SP := POINT(1, 2)', env);
+        if (res.type !== 'def' || res.target.name !== 'SP') throw new Error(`Falscher Zuweisungsname: ${toDeriveString(res)}`);
+        if (!env.vars.has('SP')) throw new Error('Variable SP nicht gespeichert');
+      });
+      addTest('1. Parser & Syntax', 'Zeilenreferenz (#1 + #2)', '#1 := x^2, #2 := 3x', () => {
+        const line1 = parseExpression('x^2', makeEnv());
+        const line2 = parseExpression('3x', makeEnv());
+        const env = makeEnv({ getLine: (n) => (n === 1 ? line1 : n === 2 ? line2 : null) });
+        const actual = evalStr('DIF(#1 + #2, x)', env);
+        assertEquiv(actual, evalStr('2x + 3'));
+      });
+      addTest('1. Parser & Syntax', 'Wortvariablen-Modus (singleCharVars: false)', 'speed * time + speed * time', () => {
+        const env = makeEnv({ singleCharVars: false });
+        const actual = evalStr('speed * time + speed * time', env);
+        const expected = parseExpression('2 * speed * time', env);
+        assertEquiv(actual, expected);
+      });
+
+      /* --- 2. EXAKTE ARITHMETIK & ZAHLENTHEORIE --- */
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Exakte Bruchrechnung', '1/3 + 1/6', '1/2');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Bruch mit negativem Exponenten', '(2/3)^-2', '9/4');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Große BigInt-Fakultät (50! / 48!)', '50! / 48!', '2450');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Wurzel-Vereinfachung (SQRT(12))', 'SQRT(12)', '2*SQRT(3)');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Komplexe Wurzel & i-Potenzen', 'SQRT(-4) + i^3 - i^2', '1 + i');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Exakte Trigonometrie', 'SIN(pi/6) + COS(pi/3) + TAN(pi/4)', '2');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Logarithmen & Exponentialfunktion', 'LN(e^5) + LOG(10)', '6');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'ggT, kgV & Modulo', 'GCD(48, 18) + LCM(12, 18) + MOD(-1, 5)', '46');
+      checkEval('2. Exakte Arithmetik & Zahlentheorie', 'Kombinatorik (COMB & PERM)', 'COMB(10, 3) + PERM(5, 3)', '180');
+      addTest('2. Exakte Arithmetik & Zahlentheorie', 'Primzahlprüfung (PRIME)', 'PRIME(97)=true, PRIME(91)=false', () => {
+        const p97 = evalStr('PRIME(97)');
+        const p91 = evalStr('PRIME(91)');
+        if (p97.val !== 'true' || p91.val !== 'false') throw new Error(`Unerwartet: 97->${p97.val}, 91->${p91.val}`);
+      });
+      addTest('2. Exakte Arithmetik & Zahlentheorie', 'Division durch Null fängt Fehler ab', '1 / 0', () => {
+        let threw = false;
+        try { evalStr('1 / 0'); } catch (_) { threw = true; }
+        if (!threw) throw new Error('Keine Fehlermeldung bei Division durch 0');
+      });
+
+      /* --- 3. ALGEBRA & POLYNOME --- */
+      checkEval('3. Algebra & Polynome', 'Ausmultiplizieren (Binom 3. Grades)', 'EXPAND((x + 2)^3)', 'x^3 + 6x^2 + 12x + 8');
+      addTest('3. Algebra & Polynome', 'Roundtrip FACTOR ↔ EXPAND (x^4 - 1)', 'EXPAND(FACTOR(x^4 - 1)) - (x^4 - 1) = 0', () => {
+        const f = evalStr('FACTOR(x^4 - 1)');
+        if (f.type !== 'mul' || f.args.length < 3) throw new Error(`Nicht vollständig faktorisiert: ${toDeriveString(f)}`);
+        const roundtrip = simplifyAST(expandAST(AST.sub(f, evalStr('x^4 - 1'))));
+        if (!AST.isZero(roundtrip)) throw new Error(`Roundtrip ≠ 0: ${toDeriveString(roundtrip)}`);
+      });
+      addTest('3. Algebra & Polynome', 'Roundtrip FACTOR ↔ EXPAND (6x^2 - x - 2)', 'EXPAND(FACTOR(6x^2 - x - 2)) = 6x^2 - x - 2', () => {
+        const f = evalStr('FACTOR(6x^2 - x - 2)');
+        if (f.type !== 'mul') throw new Error(`Nicht faktorisiert: ${toDeriveString(f)}`);
+        assertEquiv(f, evalStr('6x^2 - x - 2'));
+      });
+      addTest('3. Algebra & Polynome', 'Primfaktorzerlegung ganzer Zahlen', 'FACTOR(360)  ⇒  2^3*3^2*5', () => {
+        const f = evalStr('FACTOR(360)');
+        if (f.type !== 'mul') throw new Error(`Keine Produktform: ${toDeriveString(f)}`);
+        if (toDeriveString(f) !== '2^3*3^2*5') throw new Error(`Erwartet 2^3*3^2*5, erhalten ${toDeriveString(f)}`);
+        if (toLatex(f) !== '2^{3} \\cdot 3^{2} \\cdot 5') throw new Error(`Unerwartetes LaTeX: ${toLatex(f)}`);
+        assertEquiv(f, evalStr('360'));
+      });
+      checkEval('3. Algebra & Polynome', 'Rationale Kürzung', '(x^2 - 1) / (x - 1)', 'x + 1');
+      checkEval('3. Algebra & Polynome', 'Polynomdivision (QUOTIENT & REMAINDER)', 'QUOTIENT(x^3 - 1, x - 1) + REMAINDER(x^3 + 2, x - 1)', 'x^2 + x + 4');
+      checkEval('3. Algebra & Polynome', 'Substitution (SUBST)', 'SUBST(x^2 + 2a*x, x, 3)', '6a + 9');
+
+      /* --- 4. GLEICHUNGEN & SYSTEME (MIT AUTOMATISCHER EINSETZPROBE) --- */
+      const verifySolveRoots = (eqStr, varName, expectedCount, checkRealOnly = false) => {
+        const sol = evalStr(`SOLVE(${eqStr}, ${varName})`);
+        const eqAst = parseExpression(eqStr, makeEnv());
+        const polyExpr = eqAst.type === 'eq' ? AST.sub(eqAst.left, eqAst.right) : eqAst;
+        const eqs = sol.type === 'vec' ? sol.items : [sol];
+        if (eqs.length !== expectedCount) {
+          throw new Error(`Erwartet ${expectedCount} Lösung(en), erhalten ${eqs.length}: ${toDeriveString(sol)}`);
+        }
+        eqs.forEach((s, idx) => {
+          if (s.type !== 'eq' || !AST.isSym(s.left, varName)) {
+            throw new Error(`Lösung #${idx + 1} ist keine Gleichung ${varName} = ...: ${toDeriveString(s)}`);
+          }
+          const rootVal = evalComplexAST(s.right);
+          if (checkRealOnly && Math.abs(rootVal.im) > 1e-6) {
+            throw new Error(`Lösung #${idx + 1} sollte reell sein, ist aber komplex: ${toDeriveString(s.right)}`);
+          }
+          const residual = evalComplexAST(polyExpr, new Map([[varName, rootVal]]));
+          if (Math.hypot(residual.re, residual.im) > 1e-6) {
+            throw new Error(`Einsetzprobe fehlgeschlagen für ${toDeriveString(s)}: Rest = ${residual.re.toExponential(2)} + ${residual.im.toExponential(2)}i`);
+          }
+        });
+      };
+
+      addTest('4. Gleichungen & Systeme', 'Lineare Gleichung + Einsetzprobe', 'SOLVE(3x - 7 = 5, x)', () => verifySolveRoots('3x - 7 = 5', 'x', 1, true));
+      addTest('4. Gleichungen & Systeme', 'Quadratische Gleichung (2 reelle NS)', 'SOLVE(x^2 - 5x + 6 = 0, x)', () => verifySolveRoots('x^2 - 5x + 6 = 0', 'x', 2, true));
+      addTest('4. Gleichungen & Systeme', 'Quadratische Gleichung (Doppelte NS)', 'SOLVE(x^2 - 4x + 4 = 0, x)', () => verifySolveRoots('x^2 - 4x + 4 = 0', 'x', 1, true));
+      addTest('4. Gleichungen & Systeme', 'Quadratische Gleichung (komplex)', 'SOLVE(x^2 + 4 = 0, x)', () => verifySolveRoots('x^2 + 4 = 0', 'x', 2, false));
+      addTest('4. Gleichungen & Systeme', 'Kubisch (Cardano D > 0, 1 reell + 2 komplex)', 'SOLVE(x^3 + 3x + 2 = 0, x)', () => verifySolveRoots('x^3 + 3x + 2 = 0', 'x', 3, false));
+      addTest('4. Gleichungen & Systeme', 'Kubisch (Casus irreducibilis D < 0, 3 reell)', 'SOLVE(x^3 - 3x + 1 = 0, x)', () => verifySolveRoots('x^3 - 3x + 1 = 0', 'x', 3, true));
+      addTest('4. Gleichungen & Systeme', 'Biquadratische Gleichung (4 NS)', 'SOLVE(x^4 - 5x^2 + 4 = 0, x)', () => verifySolveRoots('x^4 - 5x^2 + 4 = 0', 'x', 4, true));
+      addTest('4. Gleichungen & Systeme', 'Transzendente Gleichung (EXP)', 'SOLVE(EXP(2x) = 7, x)', () => verifySolveRoots('EXP(2x) = 7', 'x', 1, true));
+      addTest('4. Gleichungen & Systeme', 'Derive-Wikipedia-LGS mit Parameter a', 'SOLVE([2a^2x+3y=7, x-5y=0], [x,y])', () => {
+        const sol = evalStr('SOLVE([2a^2x + 3y = 7, x - 5y = 0], [x, y])');
+        if (sol.type !== 'vec' || sol.items.length !== 2) throw new Error(`Unerwartete LGS-Lösung: ${toDeriveString(sol)}`);
+        const xSol = sol.items[0].right;
+        const ySol = sol.items[1].right;
+        assertEquiv(xSol, evalStr('35 / (10a^2 + 3)'));
+        assertEquiv(ySol, evalStr('7 / (10a^2 + 3)'));
+        // Einsetzprobe in beide Gleichungen
+        const eq1 = AST.subst(parseExpression('2a^2x + 3y - 7', makeEnv()), new Map([['x', xSol], ['y', ySol]]));
+        const eq2 = AST.subst(parseExpression('x - 5y', makeEnv()), new Map([['x', xSol], ['y', ySol]]));
+        assertEquiv(eq1, AST.num(0));
+        assertEquiv(eq2, AST.num(0));
+      });
+      addTest('4. Gleichungen & Systeme', '3×3 Lineares Gleichungssystem', 'SOLVE([x+y+z=6, 2x-y+z=3, x+2y-z=2], [x,y,z])', () => {
+        const sol = evalStr('SOLVE([x+y+z=6, 2x-y+z=3, x+2y-z=2], [x, y, z])');
+        if (sol.type !== 'vec' || sol.items.length !== 3) throw new Error(`Unerwartet: ${toDeriveString(sol)}`);
+        assertEquiv(sol.items[0].right, AST.num(1));
+        assertEquiv(sol.items[1].right, AST.num(2));
+        assertEquiv(sol.items[2].right, AST.num(3));
+      });
+      addTest('4. Gleichungen & Systeme', 'Numerischer Löser (NSOLVE)', 'NSOLVE(COS(x) = x, x, 1)', () => {
+        const sol = evalStr('NSOLVE(COS(x) = x, x, 1)');
+        const xv = evalNumericScalar(sol.right);
+        if (!Number.isFinite(xv) || Math.abs(Math.cos(xv) - xv) > 1e-9) {
+          throw new Error(`NSOLVE-Fehler: x = ${xv}`);
+        }
+      });
+
+      /* --- 5. ANALYSIS (DIF, INT, LIM, TAYLOR, SUM, TABLE & GEGENPROBEN) --- */
+      checkEval('5. Analysis & Gegenproben', 'Derive-Wikipedia-Ableitung', 'DIF(SIN(a x^2), x)', '2*a*x*COS(a*x^2)');
+      checkEval('5. Analysis & Gegenproben', 'Höhere Ableitung (3. Ordnung)', 'DIF(x^4, x, 3)', '24*x');
+
+      // Numerische Differenzenquotienten-Gegenprobe für symbolische Ableitungen
+      const difProbes = ['SIN(x^2)', 'EXP(2x)*COS(x)', 'LN(x^2 + 1)', 'x / (x^2 + 2)', 'SQRT(x^2 + 4)'];
+      addTest('5. Analysis & Gegenproben', 'Numerische Gegenprobe für DIF (5 Funktionen)', difProbes.join(', '), () => {
+        const h = 1e-6;
+        const pts = [-1.4, -0.35, 0.72, 1.85];
+        for (const exprStr of difProbes) {
+          const fAst = parseExpression(exprStr, makeEnv());
+          const dfAst = evalStr(`DIF(${exprStr}, x)`);
+          const fNum = compileNumericFn(fAst, ['x']);
+          const dfNum = compileNumericFn(dfAst, ['x']);
+          for (const x of pts) {
+            const numSlope = (fNum(x + h) - fNum(x - h)) / (2 * h);
+            const symSlope = dfNum(x);
+            if (!Number.isFinite(symSlope) || Math.abs(symSlope - numSlope) > 1e-5 * Math.max(1, Math.abs(numSlope))) {
+              throw new Error(`DIF(${exprStr}) bei x=${x}: symbolisch=${symSlope}, numerisch=${numSlope}`);
+            }
+          }
+        }
+      });
+
+      // Roundtrip-Check: DIF(INT(f(x), x), x) == f(x)
+      const intRoundtrips = [
+        'x^3 - 4x + 5',
+        'SIN(3x + 1)',
+        'EXP(2x)',
+        'x * EXP(x)',
+        'x^2 * SIN(x)',
+        'x * LN(x)',
+        '2x * COS(x^2)',
+        '1 / (x^2 + 4)'
+      ];
+      addTest('5. Analysis & Gegenproben', 'Roundtrip DIF(INT(f, x), x) = f (8 Integrale)', intRoundtrips.join(', '), () => {
+        const posSamples = [0.6, 1.15, 1.85, 2.4, 3.1];
+        for (const fStr of intRoundtrips) {
+          const F = evalStr(`INT(${fStr}, x)`);
+          if (F.type === 'fn' && F.name === 'int') {
+            throw new Error(`Konnte INT(${fStr}, x) nicht symbolisch lösen`);
+          }
+          const dF = differentiate(F, 'x');
+          const orig = evalStr(fStr);
+          assertEquiv(dF, orig, 1e-6, posSamples);
+        }
+      });
+
+      // Bestimmte Integrale vs. adaptive Simpson-Quadratur
+      addTest('5. Analysis & Gegenproben', 'Bestimmte Integrale (symbolisch vs. numerisch)', 'INT(x^2,x,0,3), INT(SIN(x),x,0,pi), INT(EXP(-x^2),x,0,1)', () => {
+        assertEquiv(evalStr('INT(x^2, x, 0, 3)'), AST.num(9));
+        assertEquiv(evalStr('INT(SIN(x), x, 0, pi)'), AST.num(2));
+        const symQuad = evalNumericScalar(evalStr('INT(x * EXP(x), x, 0, 2)'));
+        const numQuad = numericIntegrate(parseExpression('x * EXP(x)', makeEnv()), 'x', 0, 2);
+        if (Math.abs(symQuad - numQuad) > 1e-7) throw new Error(`Abweichung: ${symQuad} vs ${numQuad}`);
+        const erfLike = evalNumericScalar(evalStr('INT(EXP(-x^2), x, 0, 1)'));
+        if (Math.abs(erfLike - 0.7468241328) > 1e-6) throw new Error(`Numerisches Integral falsch: ${erfLike}`);
+      });
+
+      checkEval('5. Analysis & Gegenproben', 'Grenzwert sin(x)/x (L\'Hôpital)', 'LIM(SIN(x)/x, x, 0)', '1');
+      checkEval('5. Analysis & Gegenproben', 'Grenzwert (1-cos(x))/x^2 (2× L\'Hôpital)', 'LIM((1 - COS(x)) / x^2, x, 0)', '1/2');
+      checkEval('5. Analysis & Gegenproben', 'Grenzwert für x → ∞', 'LIM((3x^2 + 1) / (2x^2 - 5), x, inf)', '3/2');
+      checkEval('5. Analysis & Gegenproben', 'Taylor-Polynom (SIN, Ordnung 5)', 'TAYLOR(SIN(x), x, 0, 5)', 'x - x^3/6 + x^5/120');
+      checkEval('5. Analysis & Gegenproben', 'Endliche Summe & Produkt', 'SUM(k, k, 1, 100) + PRODUCT(k, k, 1, 5)', '5170');
+      checkEval('5. Analysis & Gegenproben', 'Symbolische Summenformel SUM(k^2, k, 1, n)', 'SUM(k^2, k, 1, n)', 'n*(n+1)*(2n+1)/6');
+      addTest('5. Analysis & Gegenproben', 'Wertetabelle TABLE inkl. Polstelle (1/x)', 'TABLE(x^2,-2,2,1) & TABLE(1/x,-1,1,1)', () => {
+        const t1 = evalStr('TABLE(x^2, -2, 2, 1)');
+        if (t1.type !== 'fn' || t1.name !== 'tabledata' || t1.args[3].items.length !== 5) {
+          throw new Error(`Ungültige Tabelle: ${toDeriveString(t1)}`);
+        }
+        assertEquiv(t1.args[3], evalStr('[4, 1, 0, 1, 4]'));
+        const t2 = evalStr('TABLE(1/x, -1, 1, 1)');
+        const mid = t2.args[3].items[1];
+        if (mid.type !== 'str' || mid.val !== 'n. def.') {
+          throw new Error(`Polstelle bei x=0 nicht als "n. def." markiert: ${toDeriveString(mid)}`);
+        }
+      });
+
+      /* --- 6. MATRIZEN & LINEARE ALGEBRA --- */
+      checkEval('6. Matrizen & Lineare Algebra', 'Determinante 2×2 (symbolisch)', 'DET([[a, b], [c, d]])', 'a*d - b*c');
+      addTest('6. Matrizen & Lineare Algebra', 'Invariante A * INV(A) = IDENTITY(3)', '3×3 Matrix mit Determinante ≠ 0', () => {
+        const env = makeEnv();
+        evalStr('A := [[2, 1, 0], [1, 3, 1], [0, 1, 2]]', env);
+        const prod = evalStr('A * INV(A)', env);
+        assertEquiv(prod, evalStr('IDENTITY(3)'));
+      });
+      addTest('6. Matrizen & Lineare Algebra', 'Singuläre Matrix wirft Fehler bei INV', 'INV([[1, 2], [2, 4]])', () => {
+        let threw = false;
+        try { evalStr('INV([[1, 2], [2, 4]])'); } catch (_) { threw = true; }
+        if (!threw) throw new Error('Singuläre Matrix hätte Fehler werfen müssen');
+      });
+      checkEval('6. Matrizen & Lineare Algebra', 'Transponierte Matrix', 'TRANSPOSE([[1, 2, 3], [4, 5, 6]])', '[[1, 4], [2, 5], [3, 6]]');
+      checkEval('6. Matrizen & Lineare Algebra', 'Zeilenstufenform (RREF)', 'RREF([[1, 2, 3], [2, 4, 6], [1, 1, 1]])', '[[1, 0, -1], [0, 1, 2], [0, 0, 0]]');
+      addTest('6. Matrizen & Lineare Algebra', 'Eigenwerte (EIGENVALUES)', 'EIGENVALUES([[4, 1], [2, 3]]) ⇒ {5, 2}', () => {
+        const eigs = evalStr('EIGENVALUES([[4, 1], [2, 3]])');
+        if (eigs.type !== 'vec' || eigs.items.length !== 2) throw new Error(`Unerwartet: ${toDeriveString(eigs)}`);
+        const vals = eigs.items.map(eq => evalNumericScalar(eq.right)).sort((a, b) => a - b);
+        if (Math.abs(vals[0] - 2) > 1e-8 || Math.abs(vals[1] - 5) > 1e-8) {
+          throw new Error(`Falsche Eigenwerte: [${vals.join(', ')}]`);
+        }
+      });
+
+      /* --- 7. ANALYTISCHE GEOMETRIE (2D & 3D + INVARIANTEN) --- */
+      checkEval('7. Analytische Geometrie', 'Skalarprodukt & Norm', 'DOT([1,2,3], [4,-5,6]) + NORM([3,4])', '17');
+      addTest('7. Analytische Geometrie', 'Kreuzprodukt-Orthogonalität', 'DOT(CROSS(u,v), u) = 0 & DOT(CROSS(u,v), v) = 0', () => {
+        const env = makeEnv();
+        evalStr('u := [2, -1, 3]', env);
+        evalStr('v := [-1, 4, 2]', env);
+        evalStr('w := CROSS(u, v)', env);
+        assertEquiv(evalStr('DOT(w, u)', env), AST.num(0));
+        assertEquiv(evalStr('DOT(w, v)', env), AST.num(0));
+        assertEquiv(evalStr('NORM(UNIT(w))', env), AST.num(1));
+      });
+      checkEval('7. Analytische Geometrie', 'Winkel, Fläche & Volumen', 'ANGLEDEG([1,0,0],[0,1,0]) + AREA([0,0,0],[4,0,0],[0,3,0]) + VOL([2,0,0],[0,3,0],[0,0,4])', '120');
+      addTest('7. Analytische Geometrie', 'Ebene, Durchstoßpunkt, Lotfußpunkt & Spiegelung', 'INTERSECT(g, E), FOOT(P, E), REFLECT(P, E), DIST(P, E)', () => {
+        const env = makeEnv();
+        evalStr('E := PLANE3P([4, 0, 0], [0, 4, 0], [0, 0, 4])', env);
+        const eq = evalStr('COORD(E)', env);
+        evalStr('g := LINE([-1, 0, 1], [1, 1, 1])', env);
+        const S = evalStr('S := INTERSECT(g, E)', env).value;
+        if (S.type !== 'fn' || S.name !== 'point' || S.args.length !== 3) throw new Error(`Kein 3D-Durchstoßpunkt: ${toDeriveString(S)}`);
+        // Einsetzprobe für S in Ebenengleichung
+        const planeResid = AST.subst(AST.sub(eq.left, eq.right), new Map([['x', S.args[0]], ['y', S.args[1]], ['z', S.args[2]]]));
+        assertEquiv(planeResid, AST.num(0));
+        // Lotfußpunkt & Spiegelpunkt-Invariante: MIDPOINT(P, REFLECT(P, E)) == FOOT(P, E)
+        evalStr('P := POINT(3, 3, 4)', env);
+        const F = evalStr('F := FOOT(P, E)', env).value;
+        evalStr('Q := REFLECT(P, E)', env);
+        const mid = evalStr('MIDPOINT(P, Q)', env);
+        assertEquiv(mid, F);
+        // Abstands-Invariante: DIST(P, E) == NORM(P - F)
+        assertEquiv(evalStr('DIST(P, E)', env), evalStr('NORM(P - F)', env));
+      });
+      checkEval('7. Analytische Geometrie', 'Abstand windschiefer Geraden', 'DIST(LINE([0,0,0],[1,1,0]), LINE([0,1,2],[1,0,1]))', 'SQRT(3)');
+      addTest('7. Analytische Geometrie', '2D-Punkt POINT(x, y) & POINT([x, y])', 'POINT(2, 3), POINT([4, -1])', () => {
+        const p1 = evalStr('POINT(2, 3)');
+        const p2 = evalStr('POINT([4, -1])');
+        if (p1.type !== 'fn' || p1.name !== 'point' || p1.args.length !== 2) throw new Error(`Ungültiger 2D-Punkt: ${toDeriveString(p1)}`);
+        if (p2.type !== 'fn' || p2.name !== 'point' || p2.args.length !== 2) throw new Error(`Ungültiger 2D-Punkt aus Vektor: ${toDeriveString(p2)}`);
+        assertEquiv(p1.args[0], AST.num(2));
+        assertEquiv(p1.args[1], AST.num(3));
+        assertEquiv(p2.args[0], AST.num(4));
+        assertEquiv(p2.args[1], AST.num(-1));
+      });
+
+      /* --- 8. DARSTELLUNG, PERSISTENZ & 2D-PLOT/EXPORT --- */
+      addTest('8. Darstellung, Persistenz & Export', 'Reell-Modus (ℝ): Komplexe Werte als NN', 'isComplexAST & maskComplex', () => {
+        const cAst = evalStr('SQRT(-4)');
+        const rAst = evalStr('SQRT(9)');
+        if (!isComplexAST(cAst)) throw new Error('SQRT(-4) wurde nicht als komplex erkannt');
+        if (isComplexAST(rAst)) throw new Error('SQRT(9) fälschlich als komplex markiert');
+        if (toDeriveString(cAst, 0, true) !== 'NN') throw new Error(`Erwartet NN, erhalten ${toDeriveString(cAst, 0, true)}`);
+        if (toLatex(cAst, 0, true) !== '\\text{NN}') throw new Error(`LaTeX erwartet \\text{NN}, erhalten ${toLatex(cAst, 0, true)}`);
+        if (toDeriveString(rAst, 0, true) !== '3') throw new Error('Reeller Wert fälschlich maskiert');
+      });
+      addTest('8. Darstellung, Persistenz & Export', 'AST-Serialisierung Roundtrip (localStorage)', 'serializeAST ↔ deserializeAST', () => {
+        const samples = [
+          evalStr('3/7 * x^2 - SQRT(2)'),
+          evalStr('TABLE(x^2, -1, 1, 1)'),
+          evalStr('POINT(2, -5)'),
+          evalStr('[[1, 2], [3, 4]]'),
+          parseExpression('P := POINT(1, 2)', makeEnv())
+        ];
+        for (const node of samples) {
+          const round = deserializeAST(JSON.parse(JSON.stringify(serializeAST(node))));
+          if (!AST.equals(node, round)) {
+            throw new Error(`Serialisierungs-Abweichung bei ${toDeriveString(node)}`);
+          }
+        }
+      });
+      addTest('8. Darstellung, Persistenz & Export', '2D-Plotter (Kurve, Tabelle, benannter Punkt & Base64-Export)', 'Offscreen Plotter2D + toDataURL(480, 360)', () => {
+        const canvas = document.createElement('canvas');
+        const hud = document.createElement('div');
+        const legend = document.createElement('div');
+        const p2d = new Plotter2D(canvas, hud, legend, null, false);
+        p2d.addCurve('x^2', evalStr('x^2'), { silent: true });
+        p2d.addCurve('P(2 | 3)', evalStr('POINT(2, 3)'), { pointName: 'P', silent: true });
+        p2d.addCurve('Tab', evalStr('TABLE(x, -1, 1, 1)'), { silent: true });
+        if (p2d.curves.length !== 3) throw new Error(`Erwartet 3 Plot-Einträge, erhalten ${p2d.curves.length}`);
+        if (!p2d.curves[1].isGeomPoint || p2d.curves[1].pointName !== 'P') throw new Error('Benannter 2D-Punkt nicht korrekt registriert');
+        const dataUrl = p2d.toDataURL(480, 360);
+        if (!dataUrl || !dataUrl.startsWith('data:image/png;base64,') || dataUrl.length < 200) {
+          throw new Error('Ungültige Base64-PNG-Ausgabe aus Plotter2D.toDataURL');
+        }
+      });
+    } finally {
+      USE_COLUMN_VECTORS = savedColVec;
+      REAL_ONLY_MODE = savedRealOnly;
+      VECTOR_VAR_NAMES = savedVecNames;
+    }
+
+    const passed = results.filter(r => r.passed).length;
+    const failed = results.length - passed;
+    return {
+      total: results.length,
+      passed,
+      failed,
+      durationMs: performance.now() - suiteStart,
+      results
+    };
+  }
+
+  function formatCASTestReportMarkdown(report) {
+    const lines = [
+      '# DeriveJS CAS-Selbsttestbericht',
+      '',
+      `- **Ergebnis:** ${report.passed} / ${report.total} bestanden (${report.failed} fehlgeschlagen)`,
+      `- **Laufzeit:** ${report.durationMs.toFixed(1)} ms`,
+      `- **Zeitpunkt:** ${new Date().toLocaleString('de-DE')}`,
+      ''
+    ];
+    let curCat = null;
+    for (const r of report.results) {
+      if (r.category !== curCat) {
+        curCat = r.category;
+        lines.push(`## ${curCat}`);
+        lines.push('');
+      }
+      const icon = r.passed ? '✅' : '❌';
+      lines.push(`- ${icon} **${r.name}** — \`${r.detail}\` (${r.ms.toFixed(1)} ms)${r.passed ? '' : ` → **Fehler:** ${r.error}`}`);
+    }
+    lines.push('');
+    return lines.join('\n');
+  }
+
   /* ============================================================================
    * MODUL 15: INITIALISIERUNG & ANIMATIONSLOOP (Window Onload)
    * ============================================================================ */
   window.onload = function () {
     const app = new DeriveApp();
     window.deriveApp = app;
+    window.runCASTests = () => {
+      const rep = runCASTestSuite();
+      console.log(`DeriveJS Selbsttest: ${rep.passed}/${rep.total} bestanden (${rep.durationMs.toFixed(1)} ms)`);
+      if (rep.failed > 0) {
+        console.table(rep.results.filter(r => !r.passed));
+      }
+      return rep;
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('test') === '1' || params.get('test') === 'true' || window.location.hash === '#test') {
+      setTimeout(() => app.openSelfTestModal(), 60);
+    }
 
     function animate() {
       requestAnimationFrame(animate);
