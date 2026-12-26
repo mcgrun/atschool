@@ -6,6 +6,7 @@
     "Outdoor & Unterwegs"
   ],
   "apps": [
+    { "category": "Planung & Notizen",   "label": "PostIt",          "icon": "📔", "href": "postit.html",                  "color": "#facc15" },
     { "category": "Planung & Notizen",   "label": "UPlan",           "icon": "📅", "href": "uplan.html",                   "color": "#facc15" },
     { "category": "Planung & Notizen",   "label": "Workspace",       "icon": "🗂️", "href": "workspace.html",               "color": "#818cf8" },
     { "category": "Planung & Notizen",   "label": "Notizen",         "icon": "🗒️", "href": "notizen.html",                 "color": "#fde047" },
