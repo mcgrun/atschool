@@ -108,6 +108,56 @@
     canvas {
       touch-action: none;
     }
+    /* Markdown-Darstellung für Textobjekte */
+    .md-content > *:first-child { margin-top: 0; }
+    .md-content > *:last-child { margin-bottom: 0; }
+    .md-content h1 { font-size: 1.3em; font-weight: 700; margin: 0.45rem 0 0.3rem; line-height: 1.25; }
+    .md-content h2 { font-size: 1.15em; font-weight: 700; margin: 0.4rem 0 0.25rem; line-height: 1.3; }
+    .md-content h3 { font-size: 1.05em; font-weight: 600; margin: 0.35rem 0 0.2rem; }
+    .md-content h4, .md-content h5, .md-content h6 { font-size: 0.95em; font-weight: 600; margin: 0.3rem 0 0.15rem; }
+    .md-content p { margin: 0.35rem 0; }
+    .md-content ul { list-style-type: disc; padding-left: 1.35rem; margin: 0.35rem 0; }
+    .md-content ol { list-style-type: decimal; padding-left: 1.35rem; margin: 0.35rem 0; }
+    .md-content li { margin: 0.15rem 0; }
+    .md-content blockquote {
+      border-left: 3px solid #3b82f6;
+      padding: 0.25rem 0.75rem;
+      margin: 0.4rem 0;
+      background: rgba(59, 130, 246, 0.06);
+      border-radius: 0 0.5rem 0.5rem 0;
+      color: inherit;
+      opacity: 0.92;
+    }
+    .dark .md-content blockquote { background: rgba(59, 130, 246, 0.12); }
+    .md-content code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.88em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+      background: rgba(148, 163, 184, 0.18);
+    }
+    .md-content pre {
+      margin: 0.45rem 0;
+      padding: 0.65rem 0.8rem;
+      border-radius: 0.65rem;
+      background: rgba(15, 23, 42, 0.06);
+      overflow-x: auto;
+    }
+    .dark .md-content pre { background: rgba(2, 6, 23, 0.65); }
+    .md-content pre code { background: transparent; padding: 0; font-size: 0.85em; }
+    .md-content hr { border: 0; border-top: 1px solid rgba(148, 163, 184, 0.35); margin: 0.6rem 0; }
+    .md-content a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
+    .dark .md-content a { color: #60a5fa; }
+    .md-content table { border-collapse: collapse; margin: 0.45rem 0; font-size: 0.92em; width: auto; max-width: 100%; display: block; overflow-x: auto; }
+    .md-content th, .md-content td { border: 1px solid rgba(148, 163, 184, 0.38); padding: 0.25rem 0.55rem; text-align: left; }
+    .md-content th { background: rgba(148, 163, 184, 0.14); font-weight: 600; }
+    .md-content .katex { font-size: 1.05em !important; }
+    /* Drag-and-Drop Indikatoren */
+    .drop-before { box-shadow: 0 -3px 0 0 #2563eb !important; }
+    .drop-after { box-shadow: 0 3px 0 0 #2563eb !important; }
+    .dark .drop-before { box-shadow: 0 -3px 0 0 #60a5fa !important; }
+    .dark .drop-after { box-shadow: 0 3px 0 0 #60a5fa !important; }
+    .dragging-card { opacity: 0.45; }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col h-screen select-none">
@@ -341,9 +391,8 @@
     </div>
 
     <!-- Statusanzeige rechts -->
-    <div class="ml-auto hidden xl:flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 pl-2">
-      <span id="status-precision" class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800">Stellen: 10</span>
-      <span id="status-mode" class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800">Modus: Derive-1B</span>
+    <div class="ml-auto flex items-center gap-1.5 text-[11px] pl-2 shrink-0">
+      <button id="status-precision" data-action="modal-precision" type="button" title="Approximations-Genauigkeit (Stellen) ändern" class="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-derive-700 dark:hover:text-blue-300 font-medium transition-colors cursor-pointer whitespace-nowrap">Stellen: 10</button>
     </div>
   </div>
 
@@ -734,7 +783,7 @@
     're', 'im', 'conj', 'arg',
     'dif', 'diff', 'd', 'int', 'integrate', 'lim', 'limit', 'taylor',
     'sum', 'product', 'prod', 'table', 'wertetabelle', 'tabledata',
-    'solve', 'nsolve', 'simplify', 'approx', 'expand', 'factor', 'subst', 'sub',
+    'solve', 'nsolve', 'lhs', 'rhs', 'simplify', 'approx', 'expand', 'factor', 'subst', 'sub',
     'det', 'inv', 'transpose', 'trace', 'rref', 'charpoly', 'eigenvalues', 'eig',
     'dot', 'cross', 'norm', 'vector', 'identity', 'id', 'diag', 'dim',
     'unit', 'normalize', 'angle', 'angledeg', 'proj', 'triple', 'spat',
@@ -3873,6 +3922,19 @@
           return nsolveEquation(target, v, Number.isFinite(guess) ? guess : 1.0);
         }
 
+        case 'lhs':
+        case 'rhs': {
+          if (args.length !== 1) throw new Error(`${name.toUpperCase()} erwartet genau ein Argument`);
+          const isRhs = name === 'rhs';
+          const extractSide = (item) => {
+            if (item.type === 'eq') return isRhs ? item.right : item.left;
+            if (item.type === 'def') return isRhs ? evalRec(item.value) : item.target;
+            if (item.type === 'vec') return AST.vec(item.items.map(extractSide));
+            throw new Error(`${name.toUpperCase()} erwartet eine Gleichung, Ungleichung, Definition oder eine Liste davon`);
+          };
+          return extractSide(evalRec(args[0]));
+        }
+
         case 'det': return matDet(evalRec(args[0]));
         case 'inv': return matInv(evalRec(args[0]));
         case 'transpose': return matTranspose(evalRec(args[0]));
@@ -6495,6 +6557,246 @@
       .replace(/"/g, '&quot;');
   }
 
+  function resolveMathCellRefs(mathExpr, resolveCellLatex) {
+    if (typeof resolveCellLatex !== 'function') return mathExpr;
+    return String(mathExpr).replace(/(\\)?#(\d+)/g, (match, esc, numStr) => {
+      if (esc) return match;
+      const tex = resolveCellLatex(parseInt(numStr, 10));
+      return (tex !== null && tex !== undefined) ? tex : `\\text{[#${numStr}?]}`;
+    });
+  }
+
+  function expandMarkdownMathRefs(rawText, resolveCellLatex) {
+    const src = String(rawText || '');
+    if (typeof resolveCellLatex !== 'function' || !src.includes('#')) return src;
+
+    const saved = [];
+    const stash = (s) => {
+      const idx = saved.length;
+      saved.push(s);
+      return `\u0000CODE_${idx}\u0000`;
+    };
+
+    // Codeblöcke und Inline-Code vor Ersetzung schützen
+    let out = src.replace(/```[\s\S]*?```/g, (m) => stash(m));
+    out = out.replace(/`[^`\n]+`/g, (m) => stash(m));
+
+    // Display-Math $$...$$
+    out = out.replace(/\$\$([\s\S]+?)\$\$/g, (m, mathExpr) => {
+      const trimmed = mathExpr.trim();
+      if (!trimmed) return m;
+      const resolved = resolveMathCellRefs(mathExpr, resolveCellLatex);
+      return `$$${resolved}$$`;
+    });
+
+    // Inline-Math $...$
+    out = out.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, mathExpr) => {
+      const resolved = resolveMathCellRefs(mathExpr, resolveCellLatex);
+      return `$${resolved}$`;
+    });
+
+    return out.replace(/\u0000CODE_(\d+)\u0000/g, (_, idx) => saved[Number(idx)]);
+  }
+
+  function renderMarkdown(rawText, options = {}) {
+    const src = String(rawText || '').replace(/\r\n?/g, '\n');
+    if (!src.trim()) return '';
+    const resolveCellLatex = typeof options === 'function' ? options : options.resolveCellLatex;
+
+    const blocks = [];
+    const pushBlock = (htmlStr) => {
+      const idx = blocks.length;
+      blocks.push(htmlStr);
+      return `\u0000BLOCK_${idx}\u0000`;
+    };
+
+    // 1. Fenced Codeblöcke ```...``` schützen
+    let text = src.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const langCls = lang ? ` class="language-${escapeHtml(lang)}"` : '';
+      return pushBlock(`<pre><code${langCls}>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+    });
+
+    // 2. Display-Math $$...$$ schützen und mit KaTeX rendern (inkl. $#3$-Zellreferenzen)
+    text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, mathExpr) => {
+      const trimmed = mathExpr.trim();
+      if (!trimmed) return '$$$$';
+      const resolved = resolveMathCellRefs(trimmed, resolveCellLatex);
+      if (typeof katex !== 'undefined') {
+        try {
+          return pushBlock(`<div class="my-1 overflow-x-auto custom-scroll">${katex.renderToString(resolved, { displayMode: true, throwOnError: false })}</div>`);
+        } catch (_) {}
+      }
+      return pushBlock(`<pre><code>${escapeHtml(resolved)}</code></pre>`);
+    });
+
+    const renderInline = (lineStr) => {
+      const tokens = [];
+      const pushTok = (htmlStr) => {
+        const idx = tokens.length;
+        tokens.push(htmlStr);
+        return `\u0000TOK_${idx}\u0000`;
+      };
+
+      // Inline-Code `...` schützen
+      let s = lineStr.replace(/`([^`\n]+)`/g, (_, code) => pushTok(`<code>${escapeHtml(code)}</code>`));
+
+      // Inline-Math $...$ schützen und mit KaTeX rendern (inkl. $#3$-Zellreferenzen)
+      s = s.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, mathExpr) => {
+        const resolved = resolveMathCellRefs(mathExpr.trim(), resolveCellLatex);
+        if (typeof katex !== 'undefined') {
+          try {
+            return pushTok(katex.renderToString(resolved, { displayMode: false, throwOnError: false }));
+          } catch (_) {}
+        }
+        return pushTok(`<code>${escapeHtml(resolved)}</code>`);
+      });
+
+      // Restliches HTML sicher escapen
+      s = escapeHtml(s);
+
+      // Links [Text](URL) – nur sichere Protokolle erlauben
+      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+        const cleanUrl = url.replace(/&amp;/g, '&').trim();
+        const safe = /^(https?:\/\/|mailto:|#|\/)/i.test(cleanUrl);
+        if (!safe) return `${label} (${url})`;
+        const ext = /^https?:\/\//i.test(cleanUrl) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return pushTok(`<a href="${escapeHtml(cleanUrl)}"${ext}>${label}</a>`);
+      });
+
+      // Fett+Kursiv, Fett, Kursiv, Durchgestrichen
+      s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+      s = s.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>');
+      s = s.replace(/(?<!\w)_([^_\n]+)_(?!\w)/g, '<em>$1</em>');
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+
+      // Platzhalter wieder einsetzen
+      s = s.replace(/\u0000TOK_(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+      return s;
+    };
+
+    const isTableSep = (line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+    const splitTableRow = (line) => {
+      let trimmed = line.trim();
+      if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+      if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+      return trimmed.split('|').map(c => c.trim());
+    };
+
+    const lines = text.split('\n');
+    const out = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) { i++; continue; }
+
+      // Geschützter Block-Platzhalter (Code / Display-Math)
+      const blockMatch = trimmed.match(/^\u0000BLOCK_(\d+)\u0000$/);
+      if (blockMatch) {
+        out.push(blocks[Number(blockMatch[1])]);
+        i++;
+        continue;
+      }
+
+      // Horizontale Linie
+      if (/^([-*_])\1{2,}$/.test(trimmed)) {
+        out.push('<hr />');
+        i++;
+        continue;
+      }
+
+      // Überschriften # .. ######
+      const hMatch = trimmed.match(/^(#{1,6})\s+(.*)$/);
+      if (hMatch) {
+        const lvl = hMatch[1].length;
+        out.push(`<h${lvl}>${renderInline(hMatch[2])}</h${lvl}>`);
+        i++;
+        continue;
+      }
+
+      // Blockquote > ...
+      if (/^\s*>\s?/.test(line)) {
+        const qLines = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+          qLines.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        out.push(`<blockquote>${qLines.map(l => renderInline(l)).join('<br />')}</blockquote>`);
+        continue;
+      }
+
+      // Markdown-Tabelle
+      if (line.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+        const headers = splitTableRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+          rows.push(splitTableRow(lines[i]));
+          i++;
+        }
+        const thead = `<thead><tr>${headers.map(h => `<th>${renderInline(h)}</th>`).join('')}</tr></thead>`;
+        const tbody = rows.length
+          ? `<tbody>${rows.map(r => `<tr>${headers.map((_, ci) => `<td>${renderInline(r[ci] || '')}</td>`).join('')}</tr>`).join('')}</tbody>`
+          : '';
+        out.push(`<table>${thead}${tbody}</table>`);
+        continue;
+      }
+
+      // Ungeordnete Liste (-, *, +) inkl. Aufgabenliste
+      if (/^\s*[-*+]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          let content = lines[i].replace(/^\s*[-*+]\s+/, '');
+          const chk = content.match(/^\[([ xX])\]\s+(.*)$/);
+          if (chk) {
+            const checked = chk[1].toLowerCase() === 'x';
+            items.push(`<li class="list-none -ml-4 flex items-start gap-1.5"><input type="checkbox" disabled ${checked ? 'checked' : ''} class="mt-1 rounded" /><span>${renderInline(chk[2])}</span></li>`);
+          } else {
+            items.push(`<li>${renderInline(content)}</li>`);
+          }
+          i++;
+        }
+        out.push(`<ul>${items.join('')}</ul>`);
+        continue;
+      }
+
+      // Geordnete Liste (1., 2., ...)
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+          i++;
+        }
+        out.push(`<ol>${items.join('')}</ol>`);
+        continue;
+      }
+
+      // Normaler Absatz (bis Leerzeile oder nächstes Blockelement)
+      const pLines = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() !== '' &&
+        !/^\u0000BLOCK_\d+\u0000$/.test(lines[i].trim()) &&
+        !/^#{1,6}\s+/.test(lines[i].trim()) &&
+        !/^([-*_])\1{2,}$/.test(lines[i].trim()) &&
+        !/^\s*>\s?/.test(lines[i]) &&
+        !/^\s*[-*+]\s+/.test(lines[i]) &&
+        !/^\s*\d+\.\s+/.test(lines[i]) &&
+        !(lines[i].includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1]))
+      ) {
+        pLines.push(lines[i]);
+        i++;
+      }
+      out.push(`<p>${pLines.map(l => renderInline(l)).join('<br />')}</p>`);
+    }
+
+    return out.join('\n').replace(/\u0000BLOCK_(\d+)\u0000/g, (_, idx) => blocks[Number(idx)]);
+  }
+
   function copyToClipboard(text, label = 'Kopiert') {
     try {
       const ta = document.createElement('textarea');
@@ -6540,6 +6842,7 @@
       this.lines = []; // { id, num, type: 'expr'|'text'|'error', raw, ast, opTag, text, message }
       this.nextNum = 1;
       this.selectedId = null;
+      this.draggedLineId = null;
       this.history = [];
       this.historyIdx = -1;
       this.viewMode = window.innerWidth >= 1024 ? 'split' : 'algebra';
@@ -6812,6 +7115,24 @@
         e.target.value = '';
       });
 
+      // Drag & Drop auf leeren Bereich im Arbeitsblatt (ans Ende verschieben)
+      this.worksheetEl.addEventListener('dragover', (e) => {
+        if (this.draggedLineId === null) return;
+        if (e.target === this.worksheetEl) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+        }
+      });
+      this.worksheetEl.addEventListener('drop', (e) => {
+        if (this.draggedLineId === null) return;
+        if (e.target === this.worksheetEl) {
+          e.preventDefault();
+          const id = this.draggedLineId;
+          this.draggedLineId = null;
+          this.moveLineToGap(id, this.lines.length);
+        }
+      });
+
       // Fenster-Resize -> Plotter nachzeichnen
       window.addEventListener('resize', () => {
         if (this.viewMode !== 'algebra') {
@@ -6929,21 +7250,63 @@
       this.saveState();
     }
 
-    addLine(entry) {
+    addLine(entry, insertIndex = null) {
       const id = Date.now() + Math.floor(Math.random() * 100000);
       const line = { id, ...entry };
       if (line.type === 'expr') {
         line.num = this.nextNum++;
         this.selectedId = id;
       }
-      this.lines.push(line);
+      const atEnd = insertIndex === null || insertIndex < 0 || insertIndex >= this.lines.length;
+      if (atEnd) this.lines.push(line);
+      else this.lines.splice(insertIndex, 0, line);
       this.nextBadgeEl.textContent = `#${this.nextNum}`;
       this.renderWorksheet();
       this.saveState();
-      requestAnimationFrame(() => {
-        this.worksheetEl.scrollTop = this.worksheetEl.scrollHeight;
-      });
+      if (atEnd) {
+        requestAnimationFrame(() => {
+          this.worksheetEl.scrollTop = this.worksheetEl.scrollHeight;
+        });
+      }
       return line;
+    }
+
+    updateTextLine(id, newText, targetGap = null) {
+      const line = this.lines.find(l => l.id === id && l.type === 'text');
+      if (!line) return;
+      line.text = newText;
+      if (targetGap !== null && Number.isInteger(targetGap)) {
+        this.moveLineToGap(id, targetGap, false);
+      }
+      this.renderWorksheet();
+      this.saveState();
+    }
+
+    moveLineToGap(id, gapIdx, shouldRender = true) {
+      const fromIdx = this.lines.findIndex(l => l.id === id);
+      if (fromIdx === -1) return false;
+      const clampedGap = Math.max(0, Math.min(this.lines.length, gapIdx));
+      const insertAt = fromIdx < clampedGap ? clampedGap - 1 : clampedGap;
+      if (insertAt === fromIdx) return false;
+      const [item] = this.lines.splice(fromIdx, 1);
+      this.lines.splice(insertAt, 0, item);
+      if (shouldRender) {
+        this.renderWorksheet();
+        this.saveState();
+      }
+      return true;
+    }
+
+    moveLineBy(id, delta) {
+      const fromIdx = this.lines.findIndex(l => l.id === id);
+      if (fromIdx === -1) return false;
+      const targetIdx = fromIdx + delta;
+      if (targetIdx < 0 || targetIdx >= this.lines.length) return false;
+      const [item] = this.lines.splice(fromIdx, 1);
+      this.lines.splice(targetIdx, 0, item);
+      this.renderWorksheet();
+      this.saveState();
+      return true;
     }
 
     deleteLine(id) {
@@ -6991,8 +7354,8 @@
     updateStatusBar() {
       USE_COLUMN_VECTORS = this.env.settings.columnVectors !== false;
       REAL_ONLY_MODE = Boolean(this.env.settings.realOnly);
-      document.getElementById('status-precision').textContent = `Stellen: ${this.env.settings.precision}`;
-      document.getElementById('status-mode').textContent = `Modus: ${this.env.settings.singleCharVars ? 'Derive-1B' : 'Wort-Var'}`;
+      const precEl = document.getElementById('status-precision');
+      if (precEl) precEl.textContent = `Stellen: ${this.env.settings.precision}`;
 
       const btnReal = document.getElementById('btn-domain-real');
       const btnComplex = document.getElementById('btn-domain-complex');
@@ -7018,6 +7381,19 @@
       }
     }
 
+    getLineLatex(num) {
+      const line = this.lines.find(l => l.num === num && l.type === 'expr');
+      if (!line || !line.ast) return null;
+      this.syncVectorVarNames();
+      USE_COLUMN_VECTORS = this.env.settings.columnVectors !== false;
+      REAL_ONLY_MODE = Boolean(this.env.settings.realOnly);
+      const isInputWithResult = this.lines.some(
+        other => other.type === 'expr' && (other.opTag === `= #${line.num}` || other.opTag === `≈ #${line.num}`)
+      );
+      const shouldMaskComplex = REAL_ONLY_MODE && !isInputWithResult && line.opTag !== 'Eingabe';
+      return toLatex(line.ast, 0, shouldMaskComplex);
+    }
+
     renderWorksheet() {
       this.syncVectorVarNames();
       this.worksheetEl.innerHTML = '';
@@ -7034,27 +7410,91 @@
       }
 
       REAL_ONLY_MODE = Boolean(this.env.settings.realOnly);
+      const attachDropTarget = (cardEl, targetLine, targetIdx) => {
+        cardEl.addEventListener('dragover', (e) => {
+          if (this.draggedLineId === null || this.draggedLineId === targetLine.id) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          const rect = cardEl.getBoundingClientRect();
+          const isBefore = e.clientY < rect.top + rect.height / 2;
+          cardEl.classList.toggle('drop-before', isBefore);
+          cardEl.classList.toggle('drop-after', !isBefore);
+        });
+        cardEl.addEventListener('dragleave', () => {
+          cardEl.classList.remove('drop-before', 'drop-after');
+        });
+        cardEl.addEventListener('drop', (e) => {
+          if (this.draggedLineId === null || this.draggedLineId === targetLine.id) return;
+          e.preventDefault();
+          const rect = cardEl.getBoundingClientRect();
+          const isBefore = e.clientY < rect.top + rect.height / 2;
+          cardEl.classList.remove('drop-before', 'drop-after');
+          const id = this.draggedLineId;
+          this.draggedLineId = null;
+          this.moveLineToGap(id, isBefore ? targetIdx : targetIdx + 1);
+        });
+      };
+
       this.lines.forEach((line, lineIdx) => {
         if (line.type === 'text') {
           const card = document.createElement('div');
-          card.className = 'group relative px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed';
+          card.dataset.lineId = line.id;
+          card.className = 'group relative px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed transition-all';
+          const isFirst = lineIdx === 0;
+          const isLast = lineIdx === this.lines.length - 1;
           card.innerHTML = `
-            <div class="pr-6 whitespace-pre-wrap">${escapeHtml(line.text)}</div>
-            <button class="del-btn opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2 right-2 p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all text-xs" title="Textobjekt entfernen">✕</button>
+            <div class="flex items-start gap-2">
+              <button type="button" class="drag-handle mt-0.5 px-1 py-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 cursor-grab active:cursor-grabbing shrink-0 text-xs leading-none select-none" title="Ziehen, um Textfeld zu verschieben">⋮⋮</button>
+              <div class="md-content flex-1 min-w-0 break-words">${renderMarkdown(line.text, { resolveCellLatex: (n) => this.getLineLatex(n) })}</div>
+              <div class="flex items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                <button type="button" class="act-up p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs ${isFirst ? 'opacity-30 pointer-events-none' : ''}" title="Nach oben verschieben">↑</button>
+                <button type="button" class="act-down p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs ${isLast ? 'opacity-30 pointer-events-none' : ''}" title="Nach unten verschieben">↓</button>
+                <button type="button" class="act-edit p-1 rounded-md hover:bg-derive-100 dark:hover:bg-slate-700 text-derive-600 dark:text-blue-400 text-xs" title="Textfeld bearbeiten (Markdown)">✎</button>
+                <button type="button" class="del-btn p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-all text-xs" title="Textobjekt entfernen">✕</button>
+              </div>
+            </div>
           `;
+
+          const handle = card.querySelector('.drag-handle');
+          handle.addEventListener('pointerdown', () => { card.draggable = true; });
+          handle.addEventListener('pointerup', () => { card.draggable = false; });
+          card.addEventListener('dragstart', (e) => {
+            this.draggedLineId = line.id;
+            card.classList.add('dragging-card');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(line.id));
+          });
+          card.addEventListener('dragend', () => {
+            card.draggable = false;
+            card.classList.remove('dragging-card');
+            this.draggedLineId = null;
+            this.worksheetEl.querySelectorAll('.drop-before, .drop-after').forEach(el => {
+              el.classList.remove('drop-before', 'drop-after');
+            });
+          });
+          card.addEventListener('dblclick', (e) => {
+            if (e.target.closest('button, a')) return;
+            this.openTextModal(line);
+          });
+          card.querySelector('.act-up').addEventListener('click', () => this.moveLineBy(line.id, -1));
+          card.querySelector('.act-down').addEventListener('click', () => this.moveLineBy(line.id, 1));
+          card.querySelector('.act-edit').addEventListener('click', () => this.openTextModal(line));
           card.querySelector('.del-btn').addEventListener('click', () => this.deleteLine(line.id));
+          attachDropTarget(card, line, lineIdx);
           this.worksheetEl.appendChild(card);
           return;
         }
 
         if (line.type === 'error') {
           const card = document.createElement('div');
+          card.dataset.lineId = line.id;
           card.className = 'group relative px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300 flex items-start justify-between gap-2';
           card.innerHTML = `
             <div><span class="font-bold">Fehler:</span> ${escapeHtml(line.message)}</div>
             <button class="del-btn p-1 rounded-md text-red-400 hover:text-red-600 shrink-0" title="Entfernen">✕</button>
           `;
           card.querySelector('.del-btn').addEventListener('click', () => this.deleteLine(line.id));
+          attachDropTarget(card, line, lineIdx);
           this.worksheetEl.appendChild(card);
           return;
         }
@@ -7068,11 +7508,10 @@
             ? 'derive-selected bg-derive-50/70 dark:bg-derive-900/20'
             : 'bg-white dark:bg-slate-900 hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
         }`;
+        attachDropTarget(card, line, lineIdx);
 
-        const nextLine = this.lines[lineIdx + 1];
-        const isInputWithResult = Boolean(
-          nextLine && nextLine.type === 'expr' &&
-          (nextLine.opTag === `= #${line.num}` || nextLine.opTag === `≈ #${line.num}`)
+        const isInputWithResult = this.lines.some(
+          other => other.type === 'expr' && (other.opTag === `= #${line.num}` || other.opTag === `≈ #${line.num}`)
         );
         const shouldMaskComplex = REAL_ONLY_MODE && !isInputWithResult && line.opTag !== 'Eingabe';
         const isTableLine = line.ast && line.ast.type === 'fn' && (line.ast.name === 'tabledata' || line.ast.name === 'table' || line.ast.name === 'wertetabelle');
@@ -7444,6 +7883,9 @@
         case 'open-settings':
           this.openSettingsModal();
           break;
+        case 'modal-precision':
+          this.openPrecisionModal();
+          break;
         case 'clear-defs':
           this.env.vars.clear();
           this.env.funcs.clear();
@@ -7515,9 +7957,19 @@
     openModal(title, bodyHtml, buttons, options = {}) {
       document.getElementById('modal-title').textContent = title;
       const cardEl = document.getElementById('modal-card');
-      cardEl.classList.toggle('max-w-lg', !options.wide);
-      cardEl.classList.toggle('max-w-3xl', Boolean(options.wide));
       const bodyEl = document.getElementById('modal-body');
+      const size = options.size || (options.wide ? 'wide' : 'normal');
+      cardEl.classList.remove('max-w-lg', 'max-w-3xl', 'max-w-6xl', 'h-[88vh]', 'max-h-[85vh]', 'max-h-[92vh]');
+      if (size === 'xl') {
+        cardEl.classList.add('max-w-6xl', 'h-[88vh]', 'max-h-[92vh]');
+        bodyEl.className = 'p-4 sm:p-5 flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto md:overflow-hidden custom-scroll text-sm';
+      } else if (size === 'wide') {
+        cardEl.classList.add('max-w-3xl', 'max-h-[85vh]');
+        bodyEl.className = 'p-5 overflow-y-auto custom-scroll space-y-4 text-sm';
+      } else {
+        cardEl.classList.add('max-w-lg', 'max-h-[85vh]');
+        bodyEl.className = 'p-5 overflow-y-auto custom-scroll space-y-4 text-sm';
+      }
       const footerEl = document.getElementById('modal-footer');
       bodyEl.innerHTML = bodyHtml;
       footerEl.innerHTML = '';
@@ -7560,21 +8012,180 @@
       return 'x';
     }
 
-    openTextModal() {
-      this.openModal('Textobjekt einfügen', `
-        <label class="block space-y-1">
-          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Kommentar / Überschrift für das Arbeitsblatt:</span>
-          <textarea id="m-text" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-derive-500" placeholder="z. B. Aufgabe 1: Kurvendiskussion…"></textarea>
-        </label>
-      `, [
-        { label: 'Abbrechen' },
-        {
-          label: 'Einfügen', primary: true, onClick: (el) => {
-            const text = el.querySelector('#m-text').value.trim();
-            if (text) this.addLine({ type: 'text', text });
-          }
+    openTextModal(editLine = null) {
+      const isEdit = Boolean(editLine);
+      const currentIdx = isEdit ? this.lines.findIndex(l => l.id === editLine.id) : this.lines.length;
+
+      // Positionsoptionen aufbauen (Gap-Indizes im aktuellen lines-Array)
+      const posOptions = [];
+      posOptions.push({ gap: 0, label: 'Ganz oben (Anfang)' });
+      this.lines.forEach((l, idx) => {
+        if (isEdit && l.id === editLine.id) return;
+        let desc = '';
+        if (l.type === 'expr') {
+          const preview = toDeriveString(l.ast).slice(0, 32);
+          desc = `Nach #${l.num}: ${preview}${preview.length >= 32 ? '…' : ''}`;
+        } else if (l.type === 'text') {
+          const firstLine = (l.text || '').split('\n')[0].replace(/[#*_`>]/g, '').trim().slice(0, 30);
+          desc = `Nach Text: „${firstLine || '…'}“`;
+        } else {
+          desc = `Nach Hinweis (Zeile ${idx + 1})`;
         }
-      ]);
+        posOptions.push({ gap: idx + 1, label: desc });
+      });
+
+      const defaultGap = isEdit ? currentIdx : this.lines.length;
+      // Passende Option finden (bei Edit entspricht currentIdx dem Gap direkt nach dem Vorgänger)
+      const selectedGap = posOptions.some(o => o.gap === defaultGap)
+        ? defaultGap
+        : posOptions[posOptions.length - 1].gap;
+
+      const optionsHtml = posOptions.map(o =>
+        `<option value="${o.gap}" ${o.gap === selectedGap ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+      ).join('');
+
+      const initialText = isEdit ? (editLine.text || '') : '';
+      const exprRefOptions = this.lines
+        .filter(l => l.type === 'expr')
+        .map(l => {
+          const preview = toDeriveString(l.ast).slice(0, 26);
+          return `<option value="${l.num}">#${l.num}: ${escapeHtml(preview)}${preview.length >= 26 ? '…' : ''}</option>`;
+        })
+        .join('');
+
+      const saveAction = (el) => {
+        const text = el.querySelector('#m-text').value.trim();
+        const gapVal = parseInt(el.querySelector('#m-pos').value, 10);
+        if (!text) return;
+        if (isEdit) {
+          this.updateTextLine(editLine.id, text, Number.isFinite(gapVal) ? gapVal : null);
+          showToast('Textfeld aktualisiert', 'success');
+        } else {
+          this.addLine({ type: 'text', text }, Number.isFinite(gapVal) ? gapVal : null);
+        }
+      };
+
+      this.openModal(
+        isEdit ? 'Textobjekt bearbeiten (Markdown)' : 'Textobjekt einfügen (Markdown)',
+        `
+        <div class="flex flex-col flex-1 min-h-0 gap-3">
+          <!-- Formatierungs-Toolbar -->
+          <div class="flex flex-wrap items-center gap-1 pb-2 border-b border-slate-200 dark:border-slate-800 text-xs shrink-0">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Markdown:</span>
+            <button type="button" data-md-prefix="## " class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-bold">H2</button>
+            <button type="button" data-md-wrap="**" class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-bold">B</button>
+            <button type="button" data-md-wrap="*" class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 italic">I</button>
+            <button type="button" data-md-wrap="~~" class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 line-through">S</button>
+            <button type="button" data-md-wrap="\`" class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700 font-mono">Code</button>
+            <button type="button" data-md-prefix="- " class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700">• Liste</button>
+            <button type="button" data-md-prefix="1. " class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700">1. Liste</button>
+            <button type="button" data-md-prefix="> " class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700">Zitat</button>
+            <button type="button" data-md-insert="| Spalte 1 | Spalte 2 |\n| --- | --- |\n| Wert A | Wert B |" class="md-tool px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-derive-100 dark:hover:bg-slate-700">Tabelle</button>
+            <button type="button" data-md-wrap="$" class="md-tool px-2 py-1 rounded-md bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 font-serif italic">$Formel$</button>
+            ${exprRefOptions ? `<select id="md-ref-select" title="Zell-LaTeX als $#n$ einfügen" class="px-2 py-1 rounded-md bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-derive-700 dark:text-blue-300 font-mono text-xs max-w-[190px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-derive-500"><option value="">+ $#n$ einfügen…</option>${exprRefOptions}</select>` : ''}
+          </div>
+
+          <!-- Editor + Live-Vorschau -->
+          <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="flex flex-col min-h-0 gap-1.5">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">Markdown-Text <span class="text-slate-400 font-normal">(Strg+Enter · Zell-LaTeX via $#3$)</span>:</span>
+              <textarea id="m-text" class="flex-1 min-h-[260px] w-full resize-none px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-derive-500 custom-scroll" placeholder="## Aufgabe 1&#10;Die Funktion lautet $#1$ und ihre Ableitung:&#10;$$#2$$">${escapeHtml(initialText)}</textarea>
+            </label>
+            <div class="flex flex-col min-h-0 gap-1.5">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">Live-Vorschau:</span>
+              <div id="m-preview" class="md-content flex-1 min-h-[260px] overflow-y-auto custom-scroll px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Positionsauswahl -->
+          <label class="flex flex-wrap items-center gap-2 text-xs pt-1 shrink-0">
+            <span class="font-medium text-slate-600 dark:text-slate-300 shrink-0">Position im Arbeitsblatt:</span>
+            <select id="m-pos" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-derive-500">
+              ${optionsHtml}
+            </select>
+          </label>
+        </div>
+        `,
+        [
+          { label: 'Abbrechen' },
+          {
+            label: isEdit ? 'Speichern' : 'Einfügen',
+            primary: true,
+            onClick: (el) => saveAction(el)
+          }
+        ],
+        { size: 'xl' }
+      );
+
+      const bodyEl = document.getElementById('modal-body');
+      const ta = bodyEl.querySelector('#m-text');
+      const previewEl = bodyEl.querySelector('#m-preview');
+
+      const updatePreview = () => {
+        const val = ta.value;
+        previewEl.innerHTML = val.trim()
+          ? renderMarkdown(val, { resolveCellLatex: (n) => this.getLineLatex(n) })
+          : '<span class="text-slate-400 italic">Vorschau erscheint während der Eingabe…</span>';
+      };
+      updatePreview();
+      ta.addEventListener('input', updatePreview);
+
+      ta.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          saveAction(bodyEl);
+          this.closeModal();
+        }
+      });
+
+      const refSelect = bodyEl.querySelector('#md-ref-select');
+      if (refSelect) {
+        refSelect.addEventListener('change', () => {
+          const num = refSelect.value;
+          if (!num) return;
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          const ins = `$#${num}$`;
+          ta.value = ta.value.slice(0, start) + ins + ta.value.slice(end);
+          refSelect.value = '';
+          ta.focus();
+          ta.setSelectionRange(start + ins.length, start + ins.length);
+          updatePreview();
+        });
+      }
+
+      bodyEl.querySelectorAll('.md-tool').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          const selected = ta.value.slice(start, end);
+          let replacement = '';
+          let cursorOffset = 0;
+
+          if (btn.dataset.mdWrap) {
+            const w = btn.dataset.mdWrap;
+            const inner = selected || (w === '$' ? 'x^2' : 'Text');
+            replacement = `${w}${inner}${w}`;
+            cursorOffset = start + w.length + inner.length;
+          } else if (btn.dataset.mdPrefix) {
+            const p = btn.dataset.mdPrefix;
+            const needsNl = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+            const inner = selected || 'Text';
+            replacement = `${needsNl}${p}${inner}`;
+            cursorOffset = start + replacement.length;
+          } else if (btn.dataset.mdInsert) {
+            const ins = btn.dataset.mdInsert;
+            const needsNl = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+            replacement = `${needsNl}${ins}`;
+            cursorOffset = start + replacement.length;
+          }
+
+          ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+          ta.focus();
+          ta.setSelectionRange(cursorOffset, cursorOffset);
+          updatePreview();
+        });
+      });
     }
 
     openMatrixModal() {
@@ -8270,6 +8881,61 @@
       showToast('3D-Geometrie-Demo geladen', 'success');
     }
 
+    openPrecisionModal() {
+      const cur = this.env.settings.precision;
+      const presets = [2, 4, 6, 8, 10, 12, 15];
+      const savePrecision = (val) => {
+        const next = Math.min(15, Math.max(2, parseInt(val, 10) || cur));
+        this.env.settings.precision = next;
+        this.updateStatusBar();
+        this.saveState();
+        showToast(`Genauigkeit auf ${next} Stellen gesetzt`, 'success');
+      };
+
+      this.openModal('Genauigkeit ändern (Stellen)', `
+        <div class="space-y-4 text-xs">
+          <p class="text-slate-600 dark:text-slate-300">
+            Legt die Anzahl der signifikanten Stellen für numerische Approximationen (<code class="font-mono">≈</code> / <code class="font-mono">APPROX</code>) fest.
+          </p>
+          <label class="flex items-center gap-3">
+            <span class="font-semibold">Stellen (2–15):</span>
+            <input id="p-prec" type="number" min="2" max="15" value="${cur}" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-sm text-center focus:outline-none focus:ring-2 focus:ring-derive-500" />
+          </label>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Schnellauswahl:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${presets.map(p => `
+                <button type="button" data-prec-preset="${p}" class="px-2.5 py-1 rounded-lg font-mono text-xs border transition-colors ${p === cur ? 'bg-derive-600 text-white border-derive-600 font-semibold' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-derive-50 dark:hover:bg-slate-700'}">${p}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Übernehmen',
+          primary: true,
+          onClick: (el) => savePrecision(el.querySelector('#p-prec').value)
+        }
+      ]);
+
+      const bodyEl = document.getElementById('modal-body');
+      const inp = bodyEl.querySelector('#p-prec');
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          savePrecision(inp.value);
+          this.closeModal();
+        }
+      });
+      bodyEl.querySelectorAll('[data-prec-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          savePrecision(btn.dataset.precPreset);
+          this.closeModal();
+        });
+      });
+    }
+
     openSettingsModal() {
       this.openModal('DeriveJS Einstellungen', `
         <div class="space-y-4 text-xs">
@@ -8332,7 +8998,7 @@
             <div><strong>Definitionen:</strong> a := 5, f(x) := x^3 - 3x</div>
             <div><strong>Zeilenreferenz:</strong> #1 + #2, DIF(#1, x)</div>
             <div><strong>Algebra:</strong> SIMPLIFY(e), APPROX(e), EXPAND(e), FACTOR(e), SUBST(e, x, v)</div>
-            <div><strong>Lösen:</strong> SOLVE(x^2-5x+6=0, x), SOLVE([2a^2x+3y=7, x-5y=0], [x,y]), NSOLVE(cos(x)=x, x, 1)</div>
+            <div><strong>Lösen:</strong> SOLVE(x^2-5x+6=0, x), SOLVE([2a^2x+3y=7, x-5y=0], [x,y]), NSOLVE(cos(x)=x, x, 1), LHS(gl), RHS(gl), EL(L, k)</div>
             <div><strong>Analysis:</strong> DIF(e, x[, n]), INT(e, x[, a, b]), LIM(e, x, x0), TAYLOR(e, x, x0, n), SUM(e, k, a, b), TABLE(f(x), Start, Ende, Step)</div>
             <div><strong>Matrizen:</strong> DET(M), INV(M), TRANSPOSE(M), RREF(M), EIGENVALUES(M)</div>
             <div><strong>Vektoren:</strong> [1,2,3], DOT(u,v), CROSS(u,v), NORM(v), UNIT(v), PROJ(u,v), TRIPLE(u,v,w), ANGLEDEG(u,v), AREA(A,B,C), VOL(u,v,w)</div>
@@ -8651,7 +9317,7 @@
           const safeCellTex = (s) => String(s).replace(/\|/g, '\\vert ');
           this.lines.forEach((line, idx) => {
             if (line.type === 'text') {
-              md.push(line.text || '');
+              md.push(expandMarkdownMathRefs(line.text || '', (n) => this.getLineLatex(n)));
               md.push('');
               return;
             }
@@ -8661,10 +9327,8 @@
               return;
             }
             if (line.type === 'expr') {
-              const nextLine = this.lines[idx + 1];
-              const isInputWithResult = Boolean(
-                nextLine && nextLine.type === 'expr' &&
-                (nextLine.opTag === `= #${line.num}` || nextLine.opTag === `≈ #${line.num}`)
+              const isInputWithResult = this.lines.some(
+                other => other.type === 'expr' && (other.opTag === `= #${line.num}` || other.opTag === `≈ #${line.num}`)
               );
               const shouldMask = REAL_ONLY_MODE && !isInputWithResult && line.opTag !== 'Eingabe';
               const deriveStr = toDeriveString(line.ast, 0, shouldMask);
@@ -9174,6 +9838,21 @@
           throw new Error(`NSOLVE-Fehler: x = ${xv}`);
         }
       });
+      addTest('4. Gleichungen & Systeme', 'Gleichungsseiten extrahieren (LHS / RHS)', 'LHS / RHS auf Gleichungen, SOLVE-Listen & EL', () => {
+        assertEquiv(evalStr('LHS(2*x + 3 = 7)'), evalStr('2*x + 3'));
+        assertEquiv(evalStr('RHS(2*x + 3 = 7)'), AST.num(7));
+        assertEquiv(evalStr('RHS(x <= 5)'), AST.num(5));
+        assertEquiv(evalStr('LHS(a := 4 + 1)'), AST.sym('a'));
+        assertEquiv(evalStr('RHS(a := 4 + 1)'), AST.num(5));
+        const rList = evalStr('RHS(SOLVE(x^2 - 5*x + 6 = 0, x))');
+        if (rList.type !== 'vec' || rList.items.length !== 2) throw new Error(`Unerwartete RHS-Liste: ${toDeriveString(rList)}`);
+        const vals = rList.items.map(it => evalNumericScalar(it)).sort((a, b) => a - b);
+        if (Math.abs(vals[0] - 2) > 1e-9 || Math.abs(vals[1] - 3) > 1e-9) throw new Error(`Falsche RHS-Werte: ${vals}`);
+        const lList = evalStr('LHS(SOLVE([x + y = 5, x - y = 1], [x, y]))');
+        if (lList.type !== 'vec' || toDeriveString(lList) !== '[x, y]') throw new Error(`Falsche LHS-Liste: ${toDeriveString(lList)}`);
+        const single = evalStr('RHS(EL(SOLVE([x + y = 5, x - y = 1], [x, y]), 1))');
+        assertEquiv(single, AST.num(3));
+      });
 
       /* --- 5. ANALYSIS (DIF, INT, LIM, TAYLOR, SUM, TABLE & GEGENPROBEN) --- */
       checkEval('5. Analysis & Gegenproben', 'Derive-Wikipedia-Ableitung', 'DIF(SIN(a x^2), x)', '2*a*x*COS(a*x^2)');
@@ -9359,6 +10038,50 @@
         if (!dataUrl || !dataUrl.startsWith('data:image/png;base64,') || dataUrl.length < 200) {
           throw new Error('Ungültige Base64-PNG-Ausgabe aus Plotter2D.toDataURL');
         }
+      });
+      addTest('8. Darstellung, Persistenz & Export', 'Markdown-Renderer (Formatierung, Tabelle, KaTeX & XSS-Schutz)', 'renderMarkdown(...)', () => {
+        const sample = '## Titel\n**Fett** und *kursiv* mit `x+1` und $x^2$\n- Punkt A\n- Punkt B\n| x | y |\n| --- | --- |\n| 1 | 2 |\n<script>alert(1)<\/script> [Bad](javascript:alert(1))';
+        const out = renderMarkdown(sample);
+        if (!out.includes('<h2>Titel</h2>')) throw new Error('Überschrift nicht gerendert');
+        if (!out.includes('<strong>Fett</strong>') || !out.includes('<em>kursiv</em>')) throw new Error('Fett/Kursiv fehlt');
+        if (!out.includes('<code>x+1</code>') || !out.includes('<ul>') || !out.includes('<table>')) throw new Error('Code/Liste/Tabelle fehlt');
+        if (out.includes('<script>') || out.includes('href="javascript:')) throw new Error('XSS nicht verhindert');
+      });
+      addTest('8. Darstellung, Persistenz & Export', 'Textfelder bearbeiten & frei verschieben', 'moveLineToGap / moveLineBy / updateTextLine', () => {
+        const mock = {
+          lines: [
+            { id: 1, num: 1, type: 'expr' },
+            { id: 2, num: 2, type: 'expr' },
+            { id: 3, type: 'text', text: 'Alt' }
+          ],
+          renderWorksheet() {},
+          saveState() {},
+          moveLineToGap: DeriveApp.prototype.moveLineToGap,
+          moveLineBy: DeriveApp.prototype.moveLineBy,
+          updateTextLine: DeriveApp.prototype.updateTextLine
+        };
+        mock.moveLineToGap(3, 0, false);
+        if (mock.lines.map(l => l.id).join(',') !== '3,1,2') throw new Error('Verschieben an Anfang fehlgeschlagen');
+        mock.moveLineBy(3, 1);
+        if (mock.lines.map(l => l.id).join(',') !== '1,3,2') throw new Error('Schrittweises Verschieben fehlgeschlagen');
+        mock.updateTextLine(3, '**Neu**', 3);
+        if (mock.lines.map(l => l.id).join(',') !== '1,2,3' || mock.lines[2].text !== '**Neu**') {
+          throw new Error('Bearbeiten + Verschieben ans Ende fehlgeschlagen');
+        }
+        if (mock.lines[0].num !== 1 || mock.lines[1].num !== 2) throw new Error('Ausdrucksnummern wurden verändert');
+      });
+      addTest('8. Darstellung, Persistenz & Export', 'Markdown-Zellreferenzen ($#3$ & $$#3$$ inkl. Export)', 'resolveMathCellRefs / expandMarkdownMathRefs / renderMarkdown', () => {
+        const resolver = (n) => (n === 3 ? 'x^{2} + 1' : n === 4 ? '2\\, x' : null);
+        const raw = "Ergebnis: $#3$, Ableitung: $$f'(x) = #4$$, Code: `$#3$`, Escaped: $\\#3$, Fehlend: $#99$";
+        const expanded = expandMarkdownMathRefs(raw, resolver);
+        if (!expanded.includes('$x^{2} + 1$')) throw new Error(`Inline $#3$ nicht aufgelöst: ${expanded}`);
+        if (!expanded.includes("$$f'(x) = 2\\, x$$")) throw new Error(`Display $$#4$$ nicht aufgelöst: ${expanded}`);
+        if (!expanded.includes('`$#3$`')) throw new Error(`Inline-Code fälschlich verändert: ${expanded}`);
+        if (!expanded.includes('$\\#3$')) throw new Error(`Escaped \\#3 fälschlich ersetzt: ${expanded}`);
+        if (!expanded.includes('$\\text{[#99?]}$')) throw new Error(`Fehlende Zelle nicht sauber markiert: ${expanded}`);
+        const rendered = renderMarkdown('Wert: $#3$ und `$#3$`', { resolveCellLatex: resolver });
+        if (!rendered.includes('<code>$#3$</code>')) throw new Error('Inline-Code im HTML-Rendering verändert');
+        if (rendered.includes('[#3?]')) throw new Error('Zelle #3 im Rendering nicht gefunden');
       });
     } finally {
       USE_COLUMN_VECTORS = savedColVec;
