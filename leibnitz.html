@@ -12269,6 +12269,14 @@
       });
     };
 
+    const expectNum = (exprStr, expectedVal, tol = 1e-7, env = null) => {
+      const actualAst = evalStr(exprStr, env || makeEnv());
+      const actualVal = evalNumericScalar(actualAst);
+      if (!Number.isFinite(actualVal) || Math.abs(actualVal - expectedVal) > tol) {
+        throw new Error(`${exprStr}: erwartet ${expectedVal}, erhalten ${toExprString(actualAst)} (${actualVal})`);
+      }
+    };
+
     try {
       /* --- 1. PARSER & SYNTAX --- */
       checkEval('1. Parser & Syntax', 'Implizite Multiplikation (1B-Modus)', '2a^2x + 3a^2x', '5*a^2*x');
