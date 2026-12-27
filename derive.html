@@ -9814,22 +9814,33 @@
       }
     }
 
-    exportWorksheetJSON() {
-      const payload = {
+    buildWorksheetJSONPayload() {
+      return {
         app: 'DeriveJS 6.1',
+        version: 2,
         exportedAt: new Date().toISOString(),
-        settings: this.env.settings,
-        vars: [...this.env.vars.entries()].map(([k, v]) => [k, toDeriveString(v)]),
-        funcs: [...this.env.funcs.entries()].map(([k, d]) => [k, d.params, toDeriveString(d.body)]),
+        nextNum: this.nextNum,
+        selectedId: this.selectedId,
+        settings: { ...this.env.settings },
+        vars: [...this.env.vars.entries()].map(([k, v]) => [k, toDeriveString(v), serializeAST(v)]),
+        funcs: [...this.env.funcs.entries()].map(([k, d]) => [k, d.params, toDeriveString(d.body), serializeAST(d.body)]),
         lines: this.lines.map(l => ({
+          id: l.id,
           type: l.type,
           num: l.num,
           raw: l.type === 'expr' ? toDeriveString(l.ast) : undefined,
+          ast: l.type === 'expr' ? serializeAST(l.ast) : undefined,
           opTag: l.opTag,
           text: l.text,
           message: l.message
-        }))
+        })),
+        plot2D: this.plotter2D ? this.plotter2D.getState() : undefined,
+        plot3D: this.plotter3D ? this.plotter3D.getState() : undefined
       };
+    }
+
+    exportWorksheetJSON() {
+      const payload = this.buildWorksheetJSONPayload();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -9840,6 +9851,105 @@
       showToast('Arbeitsblatt als .dfw.json gespeichert', 'success');
     }
 
+    importWorksheetData(data) {
+      if (!data || typeof data !== 'object') throw new Error('Ungültige Arbeitsblatt-Datei');
+      this.lines = [];
+      this.env.vars.clear();
+      this.env.funcs.clear();
+      if (data.settings) Object.assign(this.env.settings, data.settings);
+
+      if (Array.isArray(data.vars)) {
+        data.vars.forEach(([k, rawOrAst, serializedAst]) => {
+          let ast = serializedAst ? deserializeAST(serializedAst) : null;
+          if (!ast) {
+            ast = typeof rawOrAst === 'string' ? parseExpression(rawOrAst, this.env) : deserializeAST(rawOrAst);
+          }
+          if (ast) this.env.vars.set(k, ast);
+        });
+      }
+      if (Array.isArray(data.funcs)) {
+        data.funcs.forEach(([k, params, rawOrAst, serializedAst]) => {
+          let body = serializedAst ? deserializeAST(serializedAst) : null;
+          if (!body) {
+            body = typeof rawOrAst === 'string' ? parseExpression(rawOrAst, this.env) : deserializeAST(rawOrAst);
+          }
+          if (body) this.env.funcs.set(k, { params, body });
+        });
+      }
+
+      let maxNum = 0;
+      const usedNums = new Set();
+      let idSeq = Date.now();
+      const allocId = (cand) => (cand !== undefined && cand !== null) ? cand : (++idSeq);
+
+      if (Array.isArray(data.lines)) {
+        data.lines.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          if (item.type === 'text') {
+            this.lines.push({
+              id: allocId(item.id),
+              type: 'text',
+              text: item.text || ''
+            });
+          } else if (item.type === 'error') {
+            this.lines.push({
+              id: allocId(item.id),
+              type: 'error',
+              message: item.message || ''
+            });
+          } else if (item.type === 'expr') {
+            let ast = item.ast ? deserializeAST(item.ast) : null;
+            if (!ast && item.raw) {
+              try {
+                ast = parseExpression(item.raw, this.env);
+              } catch (_) {
+                ast = AST.str(item.raw);
+              }
+            }
+            if (!ast) return;
+            const hasValidNum = Number.isInteger(item.num) && item.num > 0 && !usedNums.has(item.num);
+            const num = hasValidNum ? item.num : (maxNum + 1);
+            usedNums.add(num);
+            if (num > maxNum) maxNum = num;
+            this.lines.push({
+              id: allocId(item.id),
+              num,
+              type: 'expr',
+              raw: item.raw || toDeriveString(ast),
+              ast,
+              opTag: item.opTag || ''
+            });
+          }
+        });
+      }
+
+      this.nextNum = Math.max(maxNum + 1, Number.isInteger(data.nextNum) ? data.nextNum : 1);
+      if (this.nextBadgeEl) this.nextBadgeEl.textContent = `#${this.nextNum}`;
+
+      const hasSel = data.selectedId !== undefined && data.selectedId !== null && this.lines.some(l => l.id === data.selectedId);
+      if (hasSel) {
+        this.selectedId = data.selectedId;
+      } else {
+        const lastExpr = [...this.lines].reverse().find(l => l.type === 'expr');
+        this.selectedId = lastExpr ? lastExpr.id : null;
+      }
+
+      if (data.plot2D && this.plotter2D) this.plotter2D.restoreState(data.plot2D);
+      if (data.plot3D && this.plotter3D) {
+        this.plotter3D.restoreState(data.plot3D);
+        const rEl = document.getElementById('range-3d');
+        const gEl = document.getElementById('grid-3d');
+        const qEl = document.getElementById('quick-plot-3d-input');
+        if (rEl) rEl.value = this.plotter3D.range;
+        if (gEl) gEl.value = this.plotter3D.segments;
+        if (qEl) qEl.value = this.plotter3D.currentExprStr || '';
+      }
+
+      this.updateDefsBar();
+      this.updateStatusBar();
+      this.renderWorksheet();
+    }
+
     importWorksheetJSON(file) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -9847,28 +9957,7 @@
         this.isRestoring = true;
         try {
           const data = JSON.parse(reader.result);
-          this.lines = [];
-          this.nextNum = 1;
-          this.env.vars.clear();
-          this.env.funcs.clear();
-          if (data.settings) Object.assign(this.env.settings, data.settings);
-          if (Array.isArray(data.vars)) {
-            data.vars.forEach(([k, s]) => this.env.vars.set(k, parseExpression(s, this.env)));
-          }
-          if (Array.isArray(data.funcs)) {
-            data.funcs.forEach(([k, params, s]) => this.env.funcs.set(k, { params, body: parseExpression(s, this.env) }));
-          }
-          if (Array.isArray(data.lines)) {
-            data.lines.forEach(item => {
-              if (item.type === 'text') this.addLine({ type: 'text', text: item.text || '' });
-              else if (item.type === 'expr' && item.raw) {
-                const ast = parseExpression(item.raw, this.env);
-                this.addLine({ type: 'expr', raw: item.raw, ast, opTag: item.opTag || '' });
-              }
-            });
-          }
-          this.updateDefsBar();
-          this.updateStatusBar();
+          this.importWorksheetData(data);
           this.isRestoring = prevRestoring;
           this.saveState();
           showToast('Arbeitsblatt erfolgreich geladen', 'success');
@@ -10504,6 +10593,53 @@
         const rendered = renderMarkdown('Wert: $#3$ und `$#3$`', { resolveCellLatex: resolver });
         if (!rendered.includes('<code>$#3$</code>')) throw new Error('Inline-Code im HTML-Rendering verändert');
         if (rendered.includes('[#3?]')) throw new Error('Zelle #3 im Rendering nicht gefunden');
+      });
+      addTest('8. Darstellung, Persistenz & Export', 'JSON-Import erhält Zeilennummern & Markdown-$#n$-Verweise', 'buildWorksheetJSONPayload / importWorksheetData / getLineLatex', () => {
+        const mockApp = {
+          lines: [
+            { id: 10, type: 'text', text: 'Vorab-Verweis: $#4$ und $#7$' },
+            { id: 11, num: 1, type: 'expr', raw: 'x^2', ast: evalStr('x^2'), opTag: '' },
+            { id: 12, num: 4, type: 'expr', raw: '2*x', ast: evalStr('2*x'), opTag: '= #1' },
+            { id: 13, num: 7, type: 'expr', raw: 'TABLE(x^2, 0, 1, 1)', ast: evalStr('TABLE(x^2, 0, 1, 1)'), opTag: '' }
+          ],
+          nextNum: 8,
+          selectedId: 12,
+          env: makeEnv(),
+          nextBadgeEl: { textContent: '' },
+          plotter2D: null,
+          plotter3D: null,
+          syncVectorVarNames: DeriveApp.prototype.syncVectorVarNames,
+          getLineLatex: DeriveApp.prototype.getLineLatex,
+          buildWorksheetJSONPayload: DeriveApp.prototype.buildWorksheetJSONPayload,
+          importWorksheetData: DeriveApp.prototype.importWorksheetData,
+          updateDefsBar() {},
+          updateStatusBar() {},
+          renderWorksheet() {}
+        };
+        const exported = JSON.parse(JSON.stringify(mockApp.buildWorksheetJSONPayload()));
+        mockApp.lines = [];
+        mockApp.nextNum = 1;
+        mockApp.importWorksheetData(exported);
+        const nums = mockApp.lines.filter(l => l.type === 'expr').map(l => l.num);
+        if (nums.join(',') !== '1,4,7') throw new Error(`Zeilennummern verändert: ${nums.join(',')}`);
+        if (mockApp.nextNum !== 8) throw new Error(`nextNum erwartet 8, erhalten ${mockApp.nextNum}`);
+        const mdExpanded = expandMarkdownMathRefs(mockApp.lines[0].text, (n) => mockApp.getLineLatex(n));
+        if (mdExpanded.includes('[#4?]') || mdExpanded.includes('[#7?]') || !mdExpanded.includes('2\\, x')) {
+          throw new Error(`Markdown-Referenzen nach Import fehlerhaft: ${mdExpanded}`);
+        }
+        // Abwärtskompatibilität mit älterem .dfw.json ohne ast/nextNum
+        const legacyData = {
+          lines: [
+            { type: 'text', text: 'Ref: $#5$' },
+            { type: 'expr', num: 2, raw: 'x + 1', opTag: '' },
+            { type: 'expr', num: 5, raw: 'x^2 - 1', opTag: '' }
+          ]
+        };
+        mockApp.importWorksheetData(legacyData);
+        const legacyNums = mockApp.lines.filter(l => l.type === 'expr').map(l => l.num);
+        if (legacyNums.join(',') !== '2,5' || mockApp.nextNum !== 6) {
+          throw new Error(`Legacy-Import Nummern falsch: ${legacyNums.join(',')} / nextNum=${mockApp.nextNum}`);
+        }
       });
     } finally {
       USE_COLUMN_VECTORS = savedColVec;
