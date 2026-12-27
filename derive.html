@@ -428,7 +428,7 @@
           <button id="btn-add-plot2d" class="px-2.5 py-1 rounded-lg bg-derive-600 hover:bg-derive-700 text-white text-xs font-medium">+ Plot</button>
           <button id="btn-zoom-in-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold" title="Vergrößern">+</button>
           <button id="btn-zoom-out-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold" title="Verkleinern">−</button>
-          <button id="btn-reset-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="Ansicht zurücksetzen">Reset</button>
+          <button id="btn-reset-2d" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="2D-Ansicht: Reset, Auto-Zoom & manueller X/Y-Zoom">Reset</button>
           <button id="btn-export-png-2d" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium" title="2D-Plot als PNG-Datei speichern">PNG</button>
           <button id="btn-clear-2d" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/50 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 text-xs" title="Alle Kurven löschen">Leeren</button>
         </div>
@@ -4795,7 +4795,10 @@
       this.palette = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#db2777'];
       this.centerX = 0;
       this.centerY = 0;
-      this.scale = 55; // Pixel pro Einheit
+      this.scaleX = 55; // Pixel pro x-Einheit
+      this.scaleY = 55; // Pixel pro y-Einheit
+      this.minScale = 1e-6;
+      this.maxScale = 1e7;
       this.isDragging = false;
       this.lastX = 0;
       this.lastY = 0;
@@ -4808,11 +4811,28 @@
       if (this.onChange) this.onChange();
     }
 
+    get scale() {
+      return this.scaleX;
+    }
+
+    set scale(v) {
+      const clamped = this.clampScale(v);
+      this.scaleX = clamped;
+      this.scaleY = clamped;
+    }
+
+    clampScale(v) {
+      if (!Number.isFinite(v) || v <= 0) return 55;
+      return Math.min(this.maxScale, Math.max(this.minScale, v));
+    }
+
     getState() {
       return {
         centerX: this.centerX,
         centerY: this.centerY,
-        scale: this.scale,
+        scale: this.scaleX,
+        scaleX: this.scaleX,
+        scaleY: this.scaleY,
         curves: this.curves.map(c => ({
           id: c.id,
           exprStr: c.exprStr,
@@ -4828,7 +4848,14 @@
       if (!state) return;
       if (Number.isFinite(state.centerX)) this.centerX = state.centerX;
       if (Number.isFinite(state.centerY)) this.centerY = state.centerY;
-      if (Number.isFinite(state.scale)) this.scale = state.scale;
+      if (Number.isFinite(state.scaleX) && Number.isFinite(state.scaleY)) {
+        this.scaleX = this.clampScale(state.scaleX);
+        this.scaleY = this.clampScale(state.scaleY);
+      } else if (Number.isFinite(state.scale)) {
+        const sc = this.clampScale(state.scale);
+        this.scaleX = sc;
+        this.scaleY = sc;
+      }
       this.curves = [];
       if (Array.isArray(state.curves)) {
         state.curves.forEach(c => {
@@ -4889,7 +4916,9 @@
       const spanY = Math.max(2, maxY - minY);
       const sx = (this.width * 0.72) / spanX;
       const sy = (this.height * 0.72) / spanY;
-      this.scale = Math.min(200, Math.max(4, Math.min(sx, sy)));
+      const uni = Math.min(200, Math.max(4, Math.min(sx, sy)));
+      this.scaleX = uni;
+      this.scaleY = uni;
     }
 
     addCurve(exprStr, ast, options = {}) {
@@ -5016,25 +5045,201 @@
     reset(silent = false) {
       this.centerX = 0;
       this.centerY = 0;
-      this.scale = 55;
+      this.scaleX = 55;
+      this.scaleY = 55;
       this.draw();
       if (!silent) this.notifyChange();
     }
 
-    zoom(factor, pivotX = this.width / 2, pivotY = this.height / 2) {
-      const wxBefore = this.screenToWorldX(pivotX);
-      const wyBefore = this.screenToWorldY(pivotY);
-      this.scale = Math.min(2000, Math.max(4, this.scale * factor));
-      this.centerX = wxBefore - (pivotX - this.width / 2) / this.scale;
-      this.centerY = wyBefore + (pivotY - this.height / 2) / this.scale;
-      this.draw();
-      this.notifyChange();
+    getEffectiveDimensions() {
+      if (!this.width || !this.height) this.resize();
+      return {
+        w: this.width || 600,
+        h: this.height || 400
+      };
     }
 
-    worldToScreenX(wx) { return this.width / 2 + (wx - this.centerX) * this.scale; }
-    worldToScreenY(wy) { return this.height / 2 - (wy - this.centerY) * this.scale; }
-    screenToWorldX(sx) { return this.centerX + (sx - this.width / 2) / this.scale; }
-    screenToWorldY(sy) { return this.centerY - (sy - this.height / 2) / this.scale; }
+    getViewport() {
+      const { w, h } = this.getEffectiveDimensions();
+      const halfW = (w / 2) / this.scaleX;
+      const halfH = (h / 2) / this.scaleY;
+      return {
+        xMin: this.centerX - halfW,
+        xMax: this.centerX + halfW,
+        yMin: this.centerY - halfH,
+        yMax: this.centerY + halfH
+      };
+    }
+
+    setViewport(xMin, xMax, yMin, yMax, silent = false) {
+      if (![xMin, xMax, yMin, yMax].every(Number.isFinite)) {
+        throw new Error('Bereichsgrenzen müssen endliche Zahlen sein');
+      }
+      if (xMax <= xMin) throw new Error('x_max muss größer als x_min sein');
+      if (yMax <= yMin) throw new Error('y_max muss größer als y_min sein');
+      const { w, h } = this.getEffectiveDimensions();
+      this.centerX = (xMin + xMax) / 2;
+      this.centerY = (yMin + yMax) / 2;
+      this.scaleX = this.clampScale(w / (xMax - xMin));
+      this.scaleY = this.clampScale(h / (yMax - yMin));
+      this.draw();
+      if (!silent) this.notifyChange();
+    }
+
+    equalizeAspect(silent = false) {
+      const mean = this.clampScale(Math.sqrt(this.scaleX * this.scaleY));
+      this.scaleX = mean;
+      this.scaleY = mean;
+      this.draw();
+      if (!silent) this.notifyChange();
+    }
+
+    zoomAxes(factorX, factorY, pivotX = null, pivotY = null, silent = false) {
+      const { w, h } = this.getEffectiveDimensions();
+      const px = pivotX !== null && Number.isFinite(pivotX) ? pivotX : w / 2;
+      const py = pivotY !== null && Number.isFinite(pivotY) ? pivotY : h / 2;
+      const wxBefore = this.centerX + (px - w / 2) / this.scaleX;
+      const wyBefore = this.centerY - (py - h / 2) / this.scaleY;
+      this.scaleX = this.clampScale(this.scaleX * factorX);
+      this.scaleY = this.clampScale(this.scaleY * factorY);
+      this.centerX = wxBefore - (px - w / 2) / this.scaleX;
+      this.centerY = wyBefore + (py - h / 2) / this.scaleY;
+      this.draw();
+      if (!silent) this.notifyChange();
+    }
+
+    zoom(factor, pivotX = null, pivotY = null) {
+      this.zoomAxes(factor, factor, pivotX, pivotY, false);
+    }
+
+    autoZoom(silent = false) {
+      const visible = this.curves.filter(c => c.visible);
+      if (visible.length === 0) {
+        this.reset(silent);
+        return false;
+      }
+
+      const curVp = this.getViewport();
+      const explicitCurves = visible.filter(c => !c.isPoints && !c.isParam);
+      const boundedCurves = visible.filter(c => c.isPoints || c.isParam);
+
+      const bXs = [];
+      const bYs = [];
+      for (const c of boundedCurves) {
+        if (c.isPoints && Array.isArray(c.points)) {
+          for (const pt of c.points) {
+            if (Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+              bXs.push(pt.x);
+              bYs.push(pt.y);
+            }
+          }
+        } else if (c.isParam) {
+          const steps = 600;
+          const tMin = -2 * Math.PI, tMax = 2 * Math.PI;
+          for (let i = 0; i <= steps; i++) {
+            const t = tMin + (i / steps) * (tMax - tMin);
+            let vx, vy;
+            try { vx = c.fx(t); vy = c.fy(t); } catch (_) { continue; }
+            if (Number.isFinite(vx) && Number.isFinite(vy) && Math.abs(vx) < 1e7 && Math.abs(vy) < 1e7) {
+              bXs.push(vx);
+              bYs.push(vy);
+            }
+          }
+        }
+      }
+
+      let xMin = curVp.xMin;
+      let xMax = curVp.xMax;
+      if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMax <= xMin) {
+        xMin = -6; xMax = 6;
+      }
+
+      if (bXs.length > 0) {
+        let minBX = Math.min(...bXs);
+        let maxBX = Math.max(...bXs);
+        if (bXs.length === 1 && Math.abs(minBX) <= 1000) {
+          minBX = Math.min(minBX, 0);
+          maxBX = Math.max(maxBX, 0);
+        }
+        const spanBX = maxBX - minBX;
+        const padBX = spanBX > 1e-9 ? spanBX * 0.14 : Math.max(2, Math.abs(minBX) * 0.25 || 3);
+        xMin = minBX - padBX;
+        xMax = maxBX + padBX;
+      }
+
+      const filterOutlierYs = (arr) => {
+        if (arr.length < 12) return arr;
+        const sorted = arr.slice().sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)];
+        const devs = sorted.map(v => Math.abs(v - median)).sort((a, b) => a - b);
+        const p90 = devs[Math.min(devs.length - 1, Math.floor(devs.length * 0.90))];
+        if (p90 <= 1e-12) return arr;
+        const limit = p90 * 5;
+        const filtered = arr.filter(v => Math.abs(v - median) <= limit);
+        return filtered.length >= 2 ? filtered : arr;
+      };
+
+      const sampleExplicitOnRange = (a, b) => {
+        const ys = [];
+        const defXs = [];
+        const samples = 600;
+        for (const c of explicitCurves) {
+          const curveYs = [];
+          for (let i = 0; i <= samples; i++) {
+            const x = a + (i / samples) * (b - a);
+            let y;
+            try { y = c.fn(x); } catch (_) { continue; }
+            if (Number.isFinite(y) && Math.abs(y) < 1e8) {
+              curveYs.push(y);
+              defXs.push(x);
+            }
+          }
+          if (curveYs.length > 0) ys.push(...filterOutlierYs(curveYs));
+        }
+        return { ys, defXs };
+      };
+
+      const allYs = [...bYs];
+      if (explicitCurves.length > 0) {
+        let sampled = sampleExplicitOnRange(xMin, xMax);
+        if (sampled.ys.length === 0) {
+          const wide = sampleExplicitOnRange(-50, 50);
+          if (wide.ys.length > 0 && wide.defXs.length > 0) {
+            const dMinX = Math.min(...wide.defXs);
+            const dMaxX = Math.max(...wide.defXs);
+            const dSpan = Math.max(2, dMaxX - dMinX);
+            xMin = dMinX - dSpan * 0.08;
+            xMax = dMaxX + dSpan * 0.08;
+            sampled = sampleExplicitOnRange(xMin, xMax);
+          }
+        }
+        allYs.push(...sampled.ys);
+      }
+
+      if (allYs.length === 0) {
+        this.reset(silent);
+        return false;
+      }
+
+      let minY = Math.min(...allYs);
+      let maxY = Math.max(...allYs);
+      if (boundedCurves.length > 0 && explicitCurves.length === 0 && bYs.length === 1 && Math.abs(minY) <= 1000) {
+        minY = Math.min(minY, 0);
+        maxY = Math.max(maxY, 0);
+      }
+      const spanY = maxY - minY;
+      const padY = spanY > 1e-9 ? spanY * 0.14 : Math.max(2, Math.abs(minY) * 0.25 || 3);
+      const yMin = minY - padY;
+      const yMax = maxY + padY;
+
+      this.setViewport(xMin, xMax, yMin, yMax, silent);
+      return true;
+    }
+
+    worldToScreenX(wx) { return this.width / 2 + (wx - this.centerX) * this.scaleX; }
+    worldToScreenY(wy) { return this.height / 2 - (wy - this.centerY) * this.scaleY; }
+    screenToWorldX(sx) { return this.centerX + (sx - this.width / 2) / this.scaleX; }
+    screenToWorldY(sy) { return this.centerY - (sy - this.height / 2) / this.scaleY; }
 
     bindEvents() {
       // Maus-Interaktion: Verschieben, Zoomen & Koordinaten-Trace
@@ -5050,8 +5255,8 @@
         if (this.isDragging) {
           const dx = e.clientX - this.lastX;
           const dy = e.clientY - this.lastY;
-          this.centerX -= dx / this.scale;
-          this.centerY += dy / this.scale;
+          this.centerX -= dx / this.scaleX;
+          this.centerY += dy / this.scaleY;
           this.lastX = e.clientX;
           this.lastY = e.clientY;
           this.draw();
@@ -5078,7 +5283,11 @@
         e.preventDefault();
         const rect = this.canvas.getBoundingClientRect();
         const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-        this.zoom(factor, e.clientX - rect.left, e.clientY - rect.top);
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        if (e.shiftKey && !e.altKey) this.zoomAxes(factor, 1, px, py);
+        else if (e.altKey && !e.shiftKey) this.zoomAxes(1, factor, px, py);
+        else this.zoomAxes(factor, factor, px, py);
       }, { passive: false });
 
       // Touch-Interaktion: 1 Finger Pan, 2 Finger Pinch-Zoom
@@ -5100,8 +5309,8 @@
         if (e.touches.length === 1 && this.isDragging) {
           const dx = e.touches[0].clientX - this.lastX;
           const dy = e.touches[0].clientY - this.lastY;
-          this.centerX -= dx / this.scale;
-          this.centerY += dy / this.scale;
+          this.centerX -= dx / this.scaleX;
+          this.centerY += dy / this.scaleY;
           this.lastX = e.touches[0].clientX;
           this.lastY = e.touches[0].clientY;
           this.draw();
@@ -5225,19 +5434,21 @@
       const yMin = this.screenToWorldY(this.height);
       const yMax = this.screenToWorldY(0);
 
-      // Adaptives Koordinatengitter
-      const step = this.niceStep(65 / this.scale);
-      const subStep = step / 5;
+      // Adaptives Koordinatengitter (getrennt für x- und y-Skalierung)
+      const stepX = this.niceStep(72 / this.scaleX);
+      const subStepX = stepX / 5;
+      const stepY = this.niceStep(60 / this.scaleY);
+      const subStepY = stepY / 5;
 
       // Feines Untergitter
       ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.25)' : 'rgba(226, 232, 240, 0.7)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = Math.floor(xMin / subStep) * subStep; x <= xMax; x += subStep) {
+      for (let x = Math.floor(xMin / subStepX) * subStepX, n = 0; x <= xMax && n < 400; x += subStepX, n++) {
         const sx = this.worldToScreenX(x);
         ctx.moveTo(sx, 0); ctx.lineTo(sx, this.height);
       }
-      for (let y = Math.floor(yMin / subStep) * subStep; y <= yMax; y += subStep) {
+      for (let y = Math.floor(yMin / subStepY) * subStepY, n = 0; y <= yMax && n < 400; y += subStepY, n++) {
         const sy = this.worldToScreenY(y);
         ctx.moveTo(0, sy); ctx.lineTo(this.width, sy);
       }
@@ -5246,11 +5457,11 @@
       // Hauptgitter
       ctx.strokeStyle = isDark ? 'rgba(71, 85, 105, 0.5)' : 'rgba(203, 213, 225, 0.9)';
       ctx.beginPath();
-      for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+      for (let x = Math.floor(xMin / stepX) * stepX, n = 0; x <= xMax && n < 200; x += stepX, n++) {
         const sx = this.worldToScreenX(x);
         ctx.moveTo(sx, 0); ctx.lineTo(sx, this.height);
       }
-      for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+      for (let y = Math.floor(yMin / stepY) * stepY, n = 0; y <= yMax && n < 200; y += stepY, n++) {
         const sy = this.worldToScreenY(y);
         ctx.moveTo(0, sy); ctx.lineTo(this.width, sy);
       }
@@ -5305,8 +5516,8 @@
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       if (hasXAxis) {
-        for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
-          if (Math.abs(x) < step * 1e-6) continue;
+        for (let x = Math.floor(xMin / stepX) * stepX, n = 0; x <= xMax && n < 200; x += stepX, n++) {
+          if (Math.abs(x) < stepX * 1e-6) continue;
           const sx = this.worldToScreenX(x);
           if (sx > this.width - arrowLen - 6) continue;
           ctx.moveTo(sx, axisX - 3.5);
@@ -5314,8 +5525,8 @@
         }
       }
       if (hasYAxis) {
-        for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
-          if (Math.abs(y) < step * 1e-6) continue;
+        for (let y = Math.floor(yMin / stepY) * stepY, n = 0; y <= yMax && n < 200; y += stepY, n++) {
+          if (Math.abs(y) < stepY * 1e-6) continue;
           const sy = this.worldToScreenY(y);
           if (sy < arrowLen + 6) continue;
           ctx.moveTo(axisY - 3.5, sy);
@@ -5328,25 +5539,27 @@
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = '11px "JetBrains Mono", monospace';
       const labelYPos = Math.min(this.height - 14, Math.max(14, axisX + 16));
-      const labelXPos = Math.min(this.width - 36, Math.max(8, axisY + 8));
-      const formatTick = (v) => {
-        if (Math.abs(v) < step * 1e-6) return '0';
+      const labelXPos = Math.min(this.width - 48, Math.max(8, axisY + 8));
+      const formatTick = (v, st) => {
+        if (Math.abs(v) < st * 1e-6) return '0';
+        const av = Math.abs(v);
+        if (av >= 1e5 || av < 1e-3) return v.toExponential(2).replace(/\.?0+e/, 'e');
         return Number(v.toPrecision(6)).toString();
       };
 
       ctx.textAlign = 'center';
-      for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
-        if (Math.abs(x) < step * 1e-6) continue;
+      for (let x = Math.floor(xMin / stepX) * stepX, n = 0; x <= xMax && n < 200; x += stepX, n++) {
+        if (Math.abs(x) < stepX * 1e-6) continue;
         const sx = this.worldToScreenX(x);
         if (hasXAxis && sx > this.width - 28) continue;
-        ctx.fillText(formatTick(x), sx, labelYPos);
+        ctx.fillText(formatTick(x, stepX), sx, labelYPos);
       }
       ctx.textAlign = 'left';
-      for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
-        if (Math.abs(y) < step * 1e-6) continue;
+      for (let y = Math.floor(yMin / stepY) * stepY, n = 0; y <= yMax && n < 200; y += stepY, n++) {
+        if (Math.abs(y) < stepY * 1e-6) continue;
         const sy = this.worldToScreenY(y);
         if (hasYAxis && sy < 24) continue;
-        ctx.fillText(formatTick(y), labelXPos, sy + 4);
+        ctx.fillText(formatTick(y, stepY), labelXPos, sy + 4);
       }
 
       // Beschriftung "x" und "y" direkt an den Achsenpfeilen
@@ -5524,7 +5737,8 @@
       const prevCtx = this.ctx;
       const prevW = this.width;
       const prevH = this.height;
-      const prevScale = this.scale;
+      const prevScaleX = this.scaleX;
+      const prevScaleY = this.scaleY;
       const savedMouse = this.mousePos;
 
       let exportW = maxWidth;
@@ -5550,7 +5764,8 @@
         this.height = exportH;
         this.mousePos = null;
         if (prevW > 0 && prevH > 0) {
-          this.scale = prevScale * Math.min(exportW / prevW, exportH / prevH);
+          this.scaleX = prevScaleX * (exportW / prevW);
+          this.scaleY = prevScaleY * (exportH / prevH);
         }
         this.draw();
         return offscreen.toDataURL('image/png');
@@ -5558,7 +5773,8 @@
         this.ctx = prevCtx;
         this.width = prevW;
         this.height = prevH;
-        this.scale = prevScale;
+        this.scaleX = prevScaleX;
+        this.scaleY = prevScaleY;
         this.mousePos = savedMouse;
       }
     }
@@ -7017,7 +7233,7 @@
       input2d.addEventListener('keydown', (e) => { if (e.key === 'Enter') addPlot2d(); });
       document.getElementById('btn-zoom-in-2d').addEventListener('click', () => this.plotter2D.zoom(1.25));
       document.getElementById('btn-zoom-out-2d').addEventListener('click', () => this.plotter2D.zoom(0.8));
-      document.getElementById('btn-reset-2d').addEventListener('click', () => this.plotter2D.reset());
+      document.getElementById('btn-reset-2d').addEventListener('click', () => this.openZoom2DModal());
       document.getElementById('btn-export-png-2d').addEventListener('click', () => {
         this.plotter2D.exportPNG();
         showToast('2D-Plot als PNG gespeichert', 'success');
@@ -8881,6 +9097,179 @@
       showToast('3D-Geometrie-Demo geladen', 'success');
     }
 
+    openZoom2DModal() {
+      const p2d = this.plotter2D;
+      const fmtVal = (v) => {
+        if (!Number.isFinite(v)) return '0';
+        if (Math.abs(v) < 1e-12) return '0';
+        const av = Math.abs(v);
+        if (av >= 1e6 || av < 1e-4) return v.toExponential(4).replace(/\.?0+e/, 'e');
+        return Number(v.toPrecision(6)).toString();
+      };
+      const fmtScale = (sc) => {
+        if (sc >= 1000 || sc < 0.1) return `${sc.toExponential(2)} px/E`;
+        return `${Number(sc.toPrecision(4))} px/E`;
+      };
+      const parseBound = (rawStr) => {
+        const clean = String(rawStr || '').trim().replace(/,/g, '.');
+        if (!clean) return NaN;
+        const direct = Number(clean);
+        if (Number.isFinite(direct)) return direct;
+        const ast = parseExpression(clean, this.env);
+        return evalNumericScalar(evaluateCAS(ast, this.env));
+      };
+
+      const vp0 = p2d.getViewport();
+
+      const applyManualRange = (el) => {
+        try {
+          const xMin = parseBound(el.querySelector('#z2-xmin').value);
+          const xMax = parseBound(el.querySelector('#z2-xmax').value);
+          const yMin = parseBound(el.querySelector('#z2-ymin').value);
+          const yMax = parseBound(el.querySelector('#z2-ymax').value);
+          p2d.setViewport(xMin, xMax, yMin, yMax);
+          showToast(`2D-Bereich: x ∈ [${fmtVal(xMin)}, ${fmtVal(xMax)}], y ∈ [${fmtVal(yMin)}, ${fmtVal(yMax)}]`, 'success');
+          return true;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return false;
+        }
+      };
+
+      this.openModal('2D-Ansicht & Zoom', `
+        <div class="space-y-4 text-xs">
+          <!-- Schnellaktionen: Reset, Auto-Zoom, 1:1 -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="z2-btn-reset" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-semibold text-slate-800 dark:text-slate-100 transition-colors flex flex-col items-center gap-0.5">
+              <span>↺ Reset</span>
+              <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">Standard (1:1)</span>
+            </button>
+            <button type="button" id="z2-btn-auto" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 font-semibold text-indigo-700 dark:text-indigo-300 transition-colors flex flex-col items-center gap-0.5">
+              <span>⤢ Auto-Zoom</span>
+              <span class="text-[10px] font-normal text-indigo-600/80 dark:text-indigo-300/80">An Kurven anpassen</span>
+            </button>
+            <button type="button" id="z2-btn-equal" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 font-semibold text-emerald-700 dark:text-emerald-300 transition-colors flex flex-col items-center gap-0.5">
+              <span>□ 1:1 Maßstab</span>
+              <span class="text-[10px] font-normal text-emerald-600/80 dark:text-emerald-300/80">x = y skalieren</span>
+            </button>
+          </div>
+
+          <!-- Manueller Zoom in x-Richtung -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">x-Richtung (horizontal)</span>
+              <span id="z2-scalex-lbl" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${fmtScale(p2d.scaleX)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">x<sub>min</sub>:</span>
+                <input id="z2-xmin" type="text" value="${escapeHtml(fmtVal(vp0.xMin))}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-derive-500" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">x<sub>max</sub>:</span>
+                <input id="z2-xmax" type="text" value="${escapeHtml(fmtVal(vp0.xMax))}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-derive-500" />
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mr-1">x-Zoom:</span>
+              <button type="button" data-zx="0.5" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">−2×</button>
+              <button type="button" data-zx="0.8" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">−</button>
+              <button type="button" data-zx="1.25" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">+</button>
+              <button type="button" data-zx="2" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">+2×</button>
+            </div>
+          </div>
+
+          <!-- Manueller Zoom in y-Richtung -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">y-Richtung (vertikal)</span>
+              <span id="z2-scaley-lbl" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${fmtScale(p2d.scaleY)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">y<sub>min</sub>:</span>
+                <input id="z2-ymin" type="text" value="${escapeHtml(fmtVal(vp0.yMin))}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-derive-500" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">y<sub>max</sub>:</span>
+                <input id="z2-ymax" type="text" value="${escapeHtml(fmtVal(vp0.yMax))}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-derive-500" />
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mr-1">y-Zoom:</span>
+              <button type="button" data-zy="0.5" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">−2×</button>
+              <button type="button" data-zy="0.8" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">−</button>
+              <button type="button" data-zy="1.25" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">+</button>
+              <button type="button" data-zy="2" class="z2-step flex-1 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-derive-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono">+2×</button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Ausdrücke wie <code class="font-mono">-2*pi</code> sind erlaubt. Im Plot selbst zoomt <kbd class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Shift</kbd>+Rad nur x und <kbd class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Alt</kbd>+Rad nur y.
+          </p>
+        </div>
+      `, [
+        { label: 'Schließen' },
+        {
+          label: 'Übernehmen',
+          primary: true,
+          close: false,
+          onClick: (el) => {
+            if (applyManualRange(el)) this.closeModal();
+          }
+        }
+      ]);
+
+      const bodyEl = document.getElementById('modal-body');
+      const syncFields = () => {
+        const vp = p2d.getViewport();
+        bodyEl.querySelector('#z2-xmin').value = fmtVal(vp.xMin);
+        bodyEl.querySelector('#z2-xmax').value = fmtVal(vp.xMax);
+        bodyEl.querySelector('#z2-ymin').value = fmtVal(vp.yMin);
+        bodyEl.querySelector('#z2-ymax').value = fmtVal(vp.yMax);
+        bodyEl.querySelector('#z2-scalex-lbl').textContent = fmtScale(p2d.scaleX);
+        bodyEl.querySelector('#z2-scaley-lbl').textContent = fmtScale(p2d.scaleY);
+      };
+
+      bodyEl.querySelector('#z2-btn-reset').addEventListener('click', () => {
+        p2d.reset();
+        syncFields();
+        showToast('2D-Ansicht zurückgesetzt (Standard 1:1)', 'info');
+        this.closeModal();
+      });
+
+      bodyEl.querySelector('#z2-btn-auto').addEventListener('click', () => {
+        const ok = p2d.autoZoom();
+        syncFields();
+        showToast(ok ? '2D-Ansicht per Auto-Zoom angepasst' : 'Keine sichtbaren Kurven – Standardansicht wiederhergestellt', ok ? 'success' : 'info');
+        this.closeModal();
+      });
+
+      bodyEl.querySelector('#z2-btn-equal').addEventListener('click', () => {
+        p2d.equalizeAspect();
+        syncFields();
+        showToast('1:1-Seitenverhältnis wiederhergestellt', 'info');
+      });
+
+      bodyEl.querySelectorAll('.z2-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fx = btn.dataset.zx ? parseFloat(btn.dataset.zx) : 1;
+          const fy = btn.dataset.zy ? parseFloat(btn.dataset.zy) : 1;
+          p2d.zoomAxes(fx, fy);
+          syncFields();
+        });
+      });
+
+      ['#z2-xmin', '#z2-xmax', '#z2-ymin', '#z2-ymax'].forEach(sel => {
+        bodyEl.querySelector(sel).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (applyManualRange(bodyEl)) this.closeModal();
+          }
+        });
+      });
+    }
+
     openPrecisionModal() {
       const cur = this.env.settings.precision;
       const presets = [2, 4, 6, 8, 10, 12, 15];
@@ -10037,6 +10426,39 @@
         const dataUrl = p2d.toDataURL(480, 360);
         if (!dataUrl || !dataUrl.startsWith('data:image/png;base64,') || dataUrl.length < 200) {
           throw new Error('Ungültige Base64-PNG-Ausgabe aus Plotter2D.toDataURL');
+        }
+      });
+      addTest('8. Darstellung, Persistenz & Export', '2D-Plotter: Auto-Zoom, Reset & getrennter X/Y-Zoom', 'zoomAxes / setViewport / autoZoom / reset', () => {
+        const canvas = document.createElement('canvas');
+        const hud = document.createElement('div');
+        const legend = document.createElement('div');
+        const p2d = new Plotter2D(canvas, hud, legend, null, false);
+        p2d.width = 600;
+        p2d.height = 400;
+        p2d.setViewport(-10, 10, -2, 2, true);
+        if (Math.abs(p2d.scaleX - 30) > 1e-6 || Math.abs(p2d.scaleY - 100) > 1e-6) {
+          throw new Error(`setViewport Skalierung falsch: scaleX=${p2d.scaleX}, scaleY=${p2d.scaleY}`);
+        }
+        p2d.zoomAxes(2, 0.5, null, null, true);
+        if (Math.abs(p2d.scaleX - 60) > 1e-6 || Math.abs(p2d.scaleY - 50) > 1e-6) {
+          throw new Error(`zoomAxes fehlgeschlagen: scaleX=${p2d.scaleX}, scaleY=${p2d.scaleY}`);
+        }
+        p2d.addCurve('100*SIN(x)', evalStr('100*SIN(x)'), { silent: true });
+        const fitted = p2d.autoZoom(true);
+        const vp = p2d.getViewport();
+        if (!fitted || vp.yMax < 100 || vp.yMin > -100) {
+          throw new Error(`autoZoom deckt y-Bereich nicht ab: [${vp.yMin}, ${vp.yMax}]`);
+        }
+        const st = p2d.getState();
+        const p2d2 = new Plotter2D(canvas, hud, legend, null, false);
+        p2d2.width = 600; p2d2.height = 400;
+        p2d2.restoreState(st);
+        if (Math.abs(p2d2.scaleX - p2d.scaleX) > 1e-6 || Math.abs(p2d2.scaleY - p2d.scaleY) > 1e-6) {
+          throw new Error('Persistenz von scaleX/scaleY fehlerhaft');
+        }
+        p2d.reset(true);
+        if (p2d.scaleX !== 55 || p2d.scaleY !== 55 || p2d.centerX !== 0 || p2d.centerY !== 0) {
+          throw new Error('Reset stellt Standard-Skalierung nicht wieder her');
         }
       });
       addTest('8. Darstellung, Persistenz & Export', 'Markdown-Renderer (Formatierung, Tabelle, KaTeX & XSS-Schutz)', 'renderMarkdown(...)', () => {
