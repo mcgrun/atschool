@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Exportiertes Dokument</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1f2937; }
+    pre { background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 6px; overflow-x: auto; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+    pre code { background: transparent; padding: 0; }
+    blockquote { border-left: 4px solid #2563eb; padding-left: 1em; color: #4b5563; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #d1d5db; padding: 8px; }
+  </style>
+</head>
+<body>
+<h1>Leibnitz – Befehls- und Funktionsdokumentation</h1>
+<p>Stand: 28. Dezember 2026</p>
+<p>Diese Dokumentation beschreibt alle Befehle, Funktionen, Operatoren und Werkzeuge des Computeralgebrasystems <strong>Leibnitz</strong>. Alle Befehlsnamen sind nicht Groß-/Kleinschreibung-sensitiv (<code>DIF(...)</code> entspricht <code>dif(...)</code>).</p>
+<hr>
+<h2>Inhaltsverzeichnis</h2>
+<ol>
+<li><a href="#1-grundlagen-operatoren--syntax">Grundlagen, Operatoren &amp; Syntax</a></li>
+<li><a href="#2-elementare-funktionen--konstanten">Elementare Funktionen &amp; Konstanten</a></li>
+<li><a href="#3-algebra--polynome">Algebra &amp; Polynome</a></li>
+<li><a href="#4-gleichungen--gleichungssysteme">Gleichungen &amp; Gleichungssysteme</a></li>
+<li><a href="#5-analysis">Analysis</a></li>
+<li><a href="#6-lineare-algebra--matrizen">Lineare Algebra &amp; Matrizen</a></li>
+<li><a href="#7-vektorrechnung">Vektorrechnung</a></li>
+<li><a href="#8-analytische-geometrie-2d--3d">Analytische Geometrie (2D &amp; 3D)</a></li>
+<li><a href="#9-zahlentheorie--kombinatorik">Zahlentheorie &amp; Kombinatorik</a></li>
+<li><a href="#10-datenauswertung-statistik--regression">Datenauswertung, Statistik &amp; Regression</a></li>
+<li><a href="#11-tabellenkalkulation-spreadsheet--csv">Tabellenkalkulation (Spreadsheet) &amp; CSV</a></li>
+<li><a href="#12-grafikfenster-2d--3d--export">Grafikfenster (2D &amp; 3D) &amp; Export</a></li>
+<li><a href="#13-glossar">Glossar</a></li>
+</ol>
+<hr>
+<h2>1. Grundlagen, Operatoren &amp; Syntax</h2>
+<h3>Zuweisungen &amp; Definitionen (<code>:=</code>)</h3>
+<ul>
+<li><strong>Syntax:</strong> <code>name := ausdruck</code> oder <code>f(x [, y, ...]) := ausdruck</code></li>
+<li><strong>Funktion:</strong> Speichert eine Konstante, einen Term, ein Geometrieobjekt oder eine benutzerdefinierte Funktion für das gesamte Arbeitsblatt sowie für Tabellenformeln.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">a := 5
+f(x) := x^3 - 3x
+</code></pre>
+</li>
+</ul>
+<h3>Zeilenreferenzen (<code>#n</code>)</h3>
+<ul>
+<li><strong>Syntax:</strong> <code>#n</code></li>
+<li><strong>Funktion:</strong> Greift auf den mathematischen Ausdruck aus Arbeitsblatt-Zeile <code>n</code> zu. In Markdown-Textobjekten bindet <code>$#n$</code> bzw. <code>$$#n$$</code> die gerenderte LaTeX-Darstellung der Zelle ein.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">DIF(#1, x)
+#1 + 2 * #3
+</code></pre>
+</li>
+</ul>
+<h3>Operatoren &amp; Kurzschreibweisen</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Bedeutung</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td>
+<td>Grundrechenarten (exakte Bruchrechnung)</td>
+<td><code>1/3 + 1/6</code> <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\Rightarrow \frac{1}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 1.1901em; vertical-align: -0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.8451em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td><code>^</code> oder <code>**</code></td>
+<td>Potenzierung (rechtsassoziativ)</td>
+<td><code>2^3^2</code> <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">\Rightarrow 512</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">512</span></span></span></span></span></td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>Fakultät (BigInt-exakt)</td>
+<td><code>50! / 48!</code> <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mn>2450</mn></mrow><annotation encoding="application/x-tex">\Rightarrow 2450</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">2450</span></span></span></span></span></td>
+</tr>
+<tr>
+<td><code>'</code></td>
+<td>Ableitung <code>f'(x)</code> oder Matrix-Transponierte <code>A'</code></td>
+<td><code>f'(x)</code></td>
+</tr>
+<tr>
+<td><code>=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>!=</code> / <code>&lt;&gt;</code></td>
+<td>Gleichungen &amp; Ungleichungen</td>
+<td><code>2x + 3 = 7</code></td>
+</tr>
+<tr>
+<td>Implizite Multiplikation</td>
+<td>Im 1B-Modus wird <code>2a^2x</code> als <code>2*a^2*x</code> gelesen</td>
+<td><code>2a^2x + 3a^2x</code> <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mn>5</mn><msup><mi>a</mi><mn>2</mn></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">\Rightarrow 5a^2x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.8141em;"></span><span class="mord">5</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord mathnormal">x</span></span></span></span></span></td>
+</tr>
+</tbody></table>
+<h3>Tastenkürzel in der Eingabezeile</h3>
+<ul>
+<li><code>Enter</code>: Eingeben &amp; symbolisch vereinfachen (<code>=</code>)</li>
+<li><code>Shift + Enter</code>: Unverändert ins Arbeitsblatt übernehmen</li>
+<li><code>Alt + Enter</code>: Eingeben &amp; numerisch approximieren (<code>≈</code>)</li>
+<li><code>↑</code> / <code>↓</code>: Eingabeverlauf durchblättern</li>
+</ul>
+<hr>
+<h2>2. Elementare Funktionen &amp; Konstanten</h2>
+<h3>Konstanten</h3>
+<ul>
+<li><strong><code>pi</code> (<code>π</code>)</strong>: Kreiszahl <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">π</span></span></span></span></span></li>
+<li><strong><code>e</code> (<code>ê</code>)</strong>: Eulersche Zahl <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">e</mi></mrow><annotation encoding="application/x-tex">\mathrm{e}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathrm">e</span></span></span></span></span></li>
+<li><strong><code>i</code> (<code>î</code>)</strong>: Imaginäre Einheit <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">i</mi></mrow><annotation encoding="application/x-tex">\mathrm{i}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6679em;"></span><span class="mord mathrm">i</span></span></span></span></span> (<span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">i</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathrm{i}^2 = -1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8141em;"></span><span class="mord"><span class="mord mathrm">i</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span></span>)</li>
+<li><strong><code>inf</code> (<code>∞</code>)</strong>: Unendlich <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord">∞</span></span></span></span></span></li>
+<li><strong>Griechische Buchstaben</strong>: <code>alpha</code>, <code>beta</code>, <code>gamma</code>, <code>delta</code>, <code>epsilon</code>, <code>theta</code>, <code>lambda</code>, <code>mu</code>, <code>sigma</code>, <code>phi</code>, <code>psi</code>, <code>omega</code> u. a.</li>
+</ul>
+<h3>Trigonometrische &amp; hyperbolische Funktionen</h3>
+<ul>
+<li><strong>Syntax:</strong> <code>SIN(x)</code>, <code>COS(x)</code>, <code>TAN(x)</code>, <code>COT(x)</code>, <code>SEC(x)</code>, <code>CSC(x)</code>, <code>ASIN(x)</code>/<code>ARCSIN(x)</code>, <code>ACOS(x)</code>/<code>ARCCOS(x)</code>, <code>ATAN(x)</code>/<code>ARCTAN(x)</code>, <code>SINH(x)</code>, <code>COSH(x)</code>, <code>TANH(x)</code></li>
+<li><strong>Funktion:</strong> Berechnen trigonometrische bzw. hyperbolische Werte (im Bogenmaß). Exakte Werte für Standardwinkel (Vielfache von <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>π</mi><mn>6</mn></mfrac><mo separator="true">,</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mo separator="true">,</mo><mfrac><mi>π</mi><mn>3</mn></mfrac><mo separator="true">,</mo><mfrac><mi>π</mi><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{\pi}{6}, \frac{\pi}{4}, \frac{\pi}{3}, \frac{\pi}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.0404em; vertical-align: -0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.6954em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">π</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.6954em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">π</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.6954em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">π</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.6954em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">π</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>) werden symbolisch vereinfacht.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SIN(pi/6) + COS(pi/3) + TAN(pi/4)   // Ergebnis: 2
+</code></pre>
+</li>
+</ul>
+<h3>Exponential-, Logarithmus- &amp; Wurzelfunktionen</h3>
+<ul>
+<li><strong>Syntax:</strong> <code>EXP(x)</code>, <code>LN(x)</code>, <code>LOG(x)</code> (Basis 10), <code>LOG(x, b)</code> (Basis <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>), <code>SQRT(x)</code></li>
+<li><strong>Funktion:</strong> Exponentialfunktion <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">e</mi><mi>x</mi></msup></mrow><annotation encoding="application/x-tex">\mathrm{e}^x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6644em;"></span><span class="mord"><span class="mord mathrm">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6644em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span></span></span></span>, natürlicher/dekadischer/allgemeiner Logarithmus und Quadratwurzel (inkl. exakter Wurzelvereinfachung).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SQRT(12)       // Ergebnis: 2*SQRT(3)
+LN(e^5)        // Ergebnis: 5
+LOG(8, 2)      // Ergebnis: 3
+</code></pre>
+</li>
+</ul>
+<h3>Betrag, Vorzeichen &amp; Rundung</h3>
+<ul>
+<li><strong>Syntax:</strong> <code>ABS(x)</code>, <code>SIGN(x)</code>, <code>FLOOR(x)</code>, <code>CEIL(x)</code>, <code>ROUND(x)</code></li>
+<li><strong>Funktion:</strong> Absolutbetrag, Vorzeichenfunktion sowie Ab-, Auf- und kaufmännisches Runden.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">ABS(-7/2)      // Ergebnis: 7/2
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>3. Algebra &amp; Polynome</h2>
+<h3><code>SIMPLIFY</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>SIMPLIFY(ausdruck)</code></li>
+<li><strong>Funktion:</strong> Führt die symbolische Basis-Vereinfachung durch (Brüche, Potenzen, gleichartige Terme, rationale Kürzung).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SIMPLIFY((x^2 - 1) / (x - 1))   // Ergebnis: x + 1
+</code></pre>
+</li>
+</ul>
+<h3><code>APPROX</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>APPROX(ausdruck [, stellen])</code></li>
+<li><strong>Funktion:</strong> Berechnet eine numerische Dezimal-Approximation mit der eingestellten oder angegebenen Anzahl signifikanter Stellen (2–15).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">APPROX(pi, 6)   // Ergebnis: 3.14159
+</code></pre>
+</li>
+</ul>
+<h3><code>EXPAND</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>EXPAND(ausdruck)</code></li>
+<li><strong>Funktion:</strong> Multipliziert Klammern und ganzzahlige Potenzen von Summen aus.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">EXPAND((x + 2)^3)   // Ergebnis: x^3 + 6*x^2 + 12*x + 8
+</code></pre>
+</li>
+</ul>
+<h3><code>FACTOR</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>FACTOR(ausdruck)</code></li>
+<li><strong>Funktion:</strong> Faktorisiert univariate Polynome über <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">Q</mi></mrow><annotation encoding="application/x-tex">\mathbb{Q}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8556em; vertical-align: -0.1667em;"></span><span class="mord mathbb">Q</span></span></span></span></span>, klammert gemeinsame Faktoren aus, erkennt Differenzen von Quadraten und zerlegt ganze Zahlen in Primfaktoren.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">FACTOR(x^4 - 1)   // Ergebnis: (x - 1)*(x + 1)*(x^2 + 1)
+FACTOR(360)       // Ergebnis: 2^3*3^2*5
+</code></pre>
+</li>
+</ul>
+<h3><code>SUBST</code> / <code>SUB</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>SUBST(ausdruck, var, wert)</code> oder <code>SUBST(ausdruck, [x, y], [w1, w2])</code></li>
+<li><strong>Funktion:</strong> Ersetzt eine oder mehrere Variablen im Ausdruck durch Zahlen oder Terme.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SUBST(x^2 + 2a*x, x, 3)   // Ergebnis: 6*a + 9
+</code></pre>
+</li>
+</ul>
+<h3><code>QUOTIENT</code> &amp; <code>REMAINDER</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>QUOTIENT(p1, p2)</code> / <code>REMAINDER(p1, p2)</code></li>
+<li><strong>Funktion:</strong> Führt eine Polynomdivision durch und liefert den ganzrationalen Quotienten bzw. den Divisionsrest.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">QUOTIENT(x^3 - 1, x - 1)    // Ergebnis: x^2 + x + 1
+REMAINDER(x^3 + 2, x - 1)   // Ergebnis: 3
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>4. Gleichungen &amp; Gleichungssysteme</h2>
+<h3><code>SOLVE</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>SOLVE(gleichung, var)</code> oder <code>SOLVE([gl1, gl2, ...], [x, y, ...])</code></li>
+<li><strong>Funktion:</strong> Löst symbolisch lineare, quadratische, kubische (Cardano/Vieta), biquadratische, faktorisierbare sowie ausgewählte transzendente Gleichungen. Löst außerdem lineare Gleichungssysteme (auch mit symbolischen Parametern).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SOLVE(x^2 - 5x + 6 = 0, x)                     // Ergebnis: [x = 3, x = 2]
+SOLVE([2a^2x + 3y = 7, x - 5y = 0], [x, y])    // Ergebnis: [x = 35/(10*a^2 + 3), y = 7/(10*a^2 + 3)]
+</code></pre>
+</li>
+</ul>
+<h3><code>NSOLVE</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>NSOLVE(gleichung, var [, startwert])</code></li>
+<li><strong>Funktion:</strong> Sucht numerisch eine reelle Nullstelle mithilfe des Newton-Raphson-Verfahrens (mit Sekanten-Fallback).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">NSOLVE(COS(x) = x, x, 1)   // Ergebnis: x = 0.739085133215
+</code></pre>
+</li>
+</ul>
+<h3><code>LHS</code> &amp; <code>RHS</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>LHS(gleichung_oder_liste)</code> / <code>RHS(gleichung_oder_liste)</code></li>
+<li><strong>Funktion:</strong> Extrahiert die linke (<code>LHS</code>) bzw. rechte (<code>RHS</code>) Seite einer Gleichung, Ungleichung, Definition oder einer Lösungsliste von <code>SOLVE</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">RHS(SOLVE(x^2 - 5x + 6 = 0, x))   // Ergebnis: [3, 2]
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>5. Analysis</h2>
+<h3><code>DIF</code> / <code>DIFF</code> / <code>D</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>DIF(ausdruck, var [, ordnung])</code> (Kurzform für definierte Funktionen: <code>f'(x)</code>)</li>
+<li><strong>Funktion:</strong> Berechnet symbolisch die erste oder <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span>-te Ableitung nach <code>var</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">DIF(SIN(a x^2), x)   // Ergebnis: 2*a*x*COS(a*x^2)
+DIF(x^4, x, 3)       // Ergebnis: 24*x
+</code></pre>
+</li>
+</ul>
+<h3><code>INT</code> / <code>INTEGRATE</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>INT(ausdruck, var)</code> (unbestimmt) oder <code>INT(ausdruck, var, a, b)</code> (bestimmt)</li>
+<li><strong>Funktion:</strong> Berechnet symbolisch Stammfunktionen (Grundintegrale, lineare Substitution, <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span></span>-Substitution, partielle Integration) und bestimmte Integrale. Falls keine geschlossene Stammfunktion existiert, wird bei bestimmten Integralen automatisch numerisch (adaptive Simpson-Regel) integriert.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">INT(x * EXP(x), x)        // Ergebnis: x*e^x - e^x
+INT(SIN(x), x, 0, pi)     // Ergebnis: 2
+</code></pre>
+</li>
+</ul>
+<h3><code>LIM</code> / <code>LIMIT</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>LIM(ausdruck, var, punkt [, richtung])</code></li>
+<li><strong>Funktion:</strong> Berechnet Grenzwerte für endliche Punkte (inkl. Regel von L'Hôpital bei <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>0</mn><mn>0</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{0}{0}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.1901em; vertical-align: -0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.8451em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>) sowie für <code>inf</code> und <code>-inf</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">LIM(SIN(x)/x, x, 0)                      // Ergebnis: 1
+LIM((3x^2 + 1) / (2x^2 - 5), x, inf)     // Ergebnis: 3/2
+</code></pre>
+</li>
+</ul>
+<h3><code>TAYLOR</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>TAYLOR(ausdruck, var, x0, ordnung)</code></li>
+<li><strong>Funktion:</strong> Entwickelt das Taylor-Polynom bis zur angegebenen Ordnung um den Entwicklungspunkt <code>x0</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">TAYLOR(SIN(x), x, 0, 5)   // Ergebnis: x - x^3/6 + x^5/120
+</code></pre>
+</li>
+</ul>
+<h3><code>SUM</code> &amp; <code>PRODUCT</code> / <code>PROD</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>SUM(term, k, start, ende)</code> / <code>PRODUCT(term, k, start, ende)</code></li>
+<li><strong>Funktion:</strong> Wertet endliche Summen und Produkte exakt aus. Für <code>SUM(Polynom(k), k, 1, n)</code> bis Grad 3 werden symbolische geschlossene Formeln erzeugt. <em>(Hinweis: Mit Vektor-Argument dienen <code>SUM</code> und <code>PRODUCT</code> auch als Statistikfunktionen, siehe <a href="#10-datenauswertung-statistik--regression">Abschnitt 10</a>.)</em></li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SUM(k^2, k, 1, n)        // Ergebnis: n*(n + 1)*(2*n + 1)/6
+PRODUCT(k, k, 1, 5)      // Ergebnis: 120
+</code></pre>
+</li>
+</ul>
+<h3><code>TABLE</code> / <code>WERTETABELLE</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>TABLE(f(x), start, ende [, step])</code> oder <code>TABLE(ausdruck, var, start, ende, step)</code></li>
+<li><strong>Funktion:</strong> Erzeugt eine formatierte Wertetabelle (max. 200 Werte). Polstellen werden als <code>n. def.</code> markiert. Die Tabellenpunkte können direkt im 2D-Fenster geplottet werden.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">TABLE(x^2 - 1, -2, 2, 1)
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>6. Lineare Algebra &amp; Matrizen</h2>
+<p>Matrizen werden als verschachtelte Listen notiert, z. B. <code>A := [[2, 1], [1, 3]]</code>. Matrixmultiplikation (<code>A * B</code>), Matrix-Vektor-Multiplikation (<code>A * v</code>) und Potenzen (<code>A^3</code>, <code>A^-1</code>) werden direkt unterstützt.</p>
+<h3><code>DET</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>DET(M)</code></li>
+<li><strong>Funktion:</strong> Berechnet die Determinante einer quadratischen Matrix (auch mit symbolischen Einträgen).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">DET([[a, b], [c, d]])   // Ergebnis: a*d - b*c
+</code></pre>
+</li>
+</ul>
+<h3><code>INV</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>INV(M)</code></li>
+<li><strong>Funktion:</strong> Berechnet die inverse Matrix <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">M^{-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right: 0.109em;">M</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span></span> (exakt über Adjunkte oder Gauß-Jordan).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">INV([[2, 1], [1, 1]])   // Ergebnis: [[1, -1], [-1, 2]]
+</code></pre>
+</li>
+</ul>
+<h3><code>TRANSPOSE</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>TRANSPOSE(M)</code> oder <code>M'</code></li>
+<li><strong>Funktion:</strong> Transponiert eine Matrix.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">TRANSPOSE([[1, 2, 3], [4, 5, 6]])   // Ergebnis: [[1, 4], [2, 5], [3, 6]]
+</code></pre>
+</li>
+</ul>
+<h3><code>RREF</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>RREF(M)</code></li>
+<li><strong>Funktion:</strong> Überführt eine Matrix in die reduzierte Zeilenstufenform (Gauß-Jordan-Elimination).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">RREF([[1, 2, 3], [2, 4, 6], [1, 1, 1]])
+</code></pre>
+</li>
+</ul>
+<h3><code>TRACE</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>TRACE(M)</code></li>
+<li><strong>Funktion:</strong> Berechnet die Spur (Summe der Hauptdiagonalelemente) einer quadratischen Matrix.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">TRACE([[4, 1], [2, 3]])   // Ergebnis: 7
+</code></pre>
+</li>
+</ul>
+<h3><code>CHARPOLY</code> &amp; <code>EIGENVALUES</code> / <code>EIG</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>CHARPOLY(M [, var])</code> / <code>EIGENVALUES(M)</code></li>
+<li><strong>Funktion:</strong> Berechnet das charakteristische Polynom <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>det</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mi>λ</mi><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\det(M - \lambda E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mop">det</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.109em;">M</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal">λ</span><span class="mord mathnormal" style="margin-right: 0.0576em;">E</span><span class="mclose">)</span></span></span></span></span> bzw. die Eigenwerte einer quadratischen Matrix.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">EIGENVALUES([[4, 1], [2, 3]])   // Ergebnis: [lambda = 5, lambda = 2]
+</code></pre>
+</li>
+</ul>
+<h3><code>IDENTITY</code> / <code>ID</code>, <code>DIAG</code> &amp; <code>DIM</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>IDENTITY(n)</code>, <code>DIAG([d1, d2, ...])</code>, <code>DIM(M_oder_v)</code></li>
+<li><strong>Funktion:</strong> Erzeugt eine <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span>-Einheitsmatrix, eine Diagonalmatrix oder liefert die Dimension eines Vektors bzw. einer Matrix <code>[zeilen, spalten]</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">IDENTITY(3)
+DIM([[1, 2, 3], [4, 5, 6]])   // Ergebnis: [2, 3]
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>7. Vektorrechnung</h2>
+<p>Vektoren werden als Listen notiert (z. B. <code>[1, 2, 3]</code>) und standardmäßig als Spaltenvektoren dargestellt.</p>
+<h3><code>VECTOR</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>VECTOR(ausdruck, k, start, ende [, step])</code></li>
+<li><strong>Funktion:</strong> Erzeugt einen Vektor bzw. eine Folge durch Auswerten von <code>ausdruck</code> für <code>k</code> von <code>start</code> bis <code>ende</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">VECTOR(k^2, k, 1, 5)   // Ergebnis: [1, 4, 9, 16, 25]
+</code></pre>
+</li>
+</ul>
+<h3><code>VEC</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>VEC(A, B)</code> oder <code>VEC(x1, x2, ...)</code></li>
+<li><strong>Funktion:</strong> Berechnet den Verbindungsvektor <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo stretchy="true">→</mo></mover><mo>=</mo><mi>B</mi><mo>−</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">\overrightarrow{AB} = B - A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.2053em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 1.2053em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right: 0.0502em;">B</span></span></span><span class="svg-align" style="top: -3.6833em;"><span class="pstrut" style="height: 3em;"></span><span class="hide-tail" style="height: 0.522em; min-width: 0.888em;"><svg width="400em" height="0.522em" viewBox="0 0 400000 522" preserveAspectRatio="xMaxYMin slice"><path d="M0 241v40h399891c-47.3 35.3-84 78-110 128
+-16.7 32-27.7 63.7-33 95 0 1.3-.2 2.7-.5 4-.3 1.3-.5 2.3-.5 3 0 7.3 6.7 11 20
+ 11 8 0 13.2-.8 15.5-2.5 2.3-1.7 4.2-5.5 5.5-11.5 2-13.3 5.7-27 11-41 14.7-44.7
+ 39-84.5 73-119.5s73.7-60.2 119-75.5c6-2 9-5.7 9-11s-3-9-9-11c-45.3-15.3-85
+-40.5-119-75.5s-58.3-74.8-73-119.5c-4.7-14-8.3-27.3-11-40-1.3-6.7-3.2-10.8-5.5
+-12.5-2.3-1.7-7.5-2.5-15.5-2.5-14 0-21 3.7-21 11 0 2 2 10.3 6 25 20.7 83.3 67
+ 151.7 139 205zm0 0v40h399900v-40z"></path></svg></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.7667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal" style="margin-right: 0.0502em;">B</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span></span> zwischen zwei Punkten oder erstellt einen Vektor aus Komponenten.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">VEC(POINT(1, 2, 3), POINT(4, 0, 5))   // Ergebnis: [3, -2, 2]
+</code></pre>
+</li>
+</ul>
+<h3><code>DOT</code>, <code>CROSS</code> &amp; <code>TRIPLE</code> / <code>SPAT</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>DOT(u, v)</code>, <code>CROSS(u, v)</code>, <code>TRIPLE(u, v, w)</code></li>
+<li><strong>Funktion:</strong> Berechnet das Skalarprodukt, das 3D-Kreuzprodukt <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>×</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u \times v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span></span></span></span></span> bzw. das Spatprodukt <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>u</mi><mo>×</mo><mi>v</mi><mo stretchy="false">)</mo><mo>⋅</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">(u \times v) \cdot w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0269em;">w</span></span></span></span></span>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">CROSS([1, 0, 0], [0, 1, 0])   // Ergebnis: [0, 0, 1]
+</code></pre>
+</li>
+</ul>
+<h3><code>NORM</code>, <code>UNIT</code> / <code>NORMALIZE</code> &amp; <code>PROJ</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>NORM(v)</code>, <code>UNIT(v)</code>, <code>PROJ(u, v)</code></li>
+<li><strong>Funktion:</strong> Berechnet den Betrag <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>v</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|v|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span><span class="mord">∣</span></span></span></span></span>, den normierten Einheitsvektor <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>v</mi><mrow><mi mathvariant="normal">∣</mi><mi>v</mi><mi mathvariant="normal">∣</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{v}{|v|}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.2154em; vertical-align: -0.52em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.6954em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∣</span><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">v</span><span class="mord mtight">∣</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.52em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span> bzw. die orthogonale Projektion von <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span></span> auf <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span></span></span></span></span>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">NORM([3, 4])          // Ergebnis: 5
+UNIT([3, 4])          // Ergebnis: [3/5, 4/5]
+</code></pre>
+</li>
+</ul>
+<h3><code>COMP</code> / <code>EL</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>COMP(v, k)</code> / <code>EL(v, k)</code></li>
+<li><strong>Funktion:</strong> Gibt die <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0315em;">k</span></span></span></span></span>-te Komponente (1-basiert) eines Vektors oder einer Liste zurück.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">EL([10, 20, 30], 2)   // Ergebnis: 20
+</code></pre>
+</li>
+</ul>
+<h3><code>ANGLE</code> &amp; <code>ANGLEDEG</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>ANGLE(a, b)</code> (Bogenmaß) / <code>ANGLEDEG(a, b)</code> (Grad)</li>
+<li><strong>Funktion:</strong> Berechnet den Schnittwinkel zwischen zwei Vektoren, Geraden, Ebenen oder zwischen Gerade und Ebene.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">ANGLEDEG([1, 0, 0], [0, 1, 0])   // Ergebnis: 90
+</code></pre>
+</li>
+</ul>
+<h3><code>AREA</code> &amp; <code>VOL</code> / <code>VOLUME</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>AREA(u, v)</code> (Parallelogramm), <code>AREA(A, B, C)</code> (Dreieck), <code>VOL(u, v, w)</code> (Spat), <code>VOL(A, B, C, D)</code> (Tetraeder)</li>
+<li><strong>Funktion:</strong> Berechnet Flächeninhalte und Volumina im 3D-Raum.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">AREA([0, 0, 0], [4, 0, 0], [0, 3, 0])   // Ergebnis: 6
+</code></pre>
+</li>
+</ul>
+<h3><code>PARALLEL</code> / <code>COLLINEAR</code> &amp; <code>ORTHOGONAL</code> / <code>PERP</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>PARALLEL(a, b)</code> / <code>ORTHOGONAL(a, b)</code></li>
+<li><strong>Funktion:</strong> Prüft exakt auf Kollinearität/Parallelität bzw. Orthogonalität von Vektoren, Geraden und Ebenen (<code>true</code> / <code>false</code>).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">ORTHOGONAL([1, 2, -1], [2, 0, 2])   // Ergebnis: true
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>8. Analytische Geometrie (2D &amp; 3D)</h2>
+<p>Geometrieobjekte können definiert, symbolisch verarbeitet und direkt im 2D- bzw. 3D-Fenster geplottet werden.</p>
+<h3>Geometrische Objekte erstellen</h3>
+<ul>
+<li><strong><code>POINT(x, y [, z])</code> / <code>PKT(...)</code></strong>: Punkt im 2D- oder 3D-Raum (z. B. <code>P := POINT(2, 3)</code> oder <code>POINT(1, 2, 3)</code>).</li>
+<li><strong><code>ARROW(start, richtung)</code> / <code>VEKTOR(...)</code></strong>: Gebundener 3D-Vektorpfeil ab einem Startpunkt.</li>
+<li><strong><code>SEG(A, B)</code> / <code>STRECKE(A, B)</code></strong>: 3D-Strecke zwischen zwei Punkten.</li>
+<li><strong><code>LINE(p, u)</code> / <code>GERADE(p, u)</code></strong>: Gerade <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo>=</mo><mover accent="true"><mi>p</mi><mo>⃗</mo></mover><mo>+</mo><mi>t</mi><mo>⋅</mo><mover accent="true"><mi>u</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x} = \vec{p} + t \cdot \vec{u}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.714em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">x</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2077em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.9084em; vertical-align: -0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">p</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.1522em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1944em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.714em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">u</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2077em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span></span></span></span></span>.</li>
+<li><strong><code>LINE2P(A, B)</code></strong>: Gerade durch die beiden Punkte <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span></span> und <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal" style="margin-right: 0.0502em;">B</span></span></span></span></span>.</li>
+<li><strong><code>PLANE(p, u, v)</code> / <code>EBENE(p, u, v)</code></strong>: Ebene in Parameterform <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo>=</mo><mover accent="true"><mi>p</mi><mo>⃗</mo></mover><mo>+</mo><mi>r</mi><mover accent="true"><mi>u</mi><mo>⃗</mo></mover><mo>+</mo><mi>s</mi><mover accent="true"><mi>v</mi><mo>⃗</mo></mover></mrow><annotation encoding="application/x-tex">\vec{x} = \vec{p} + r\vec{u} + s\vec{v}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.714em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">x</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2077em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.9084em; vertical-align: -0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">p</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.1522em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1944em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.7973em; vertical-align: -0.0833em;"></span><span class="mord mathnormal" style="margin-right: 0.0278em;">r</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">u</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2077em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.714em;"></span><span class="mord mathnormal">s</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2077em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span></span></span></span></span>.</li>
+<li><strong><code>PLANE3P(A, B, C)</code></strong>: Ebene durch drei nicht kollineare Punkte.</li>
+<li><strong><code>PLANEN(p, n)</code></strong>: Ebene in Normalenform <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>⃗</mo></mover><mo>−</mo><mover accent="true"><mi>p</mi><mo>⃗</mo></mover><mo stretchy="false">)</mo><mo>⋅</mo><mover accent="true"><mi>n</mi><mo>⃗</mo></mover><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(\vec{x} - \vec{p}) \cdot \vec{n} = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">x</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2077em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">p</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.1522em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1944em;"><span class=""></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.714em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.714em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">n</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2355em;"><span class="overlay" style="height: 0.714em; width: 0.471em;"><svg width="0.471em" height="0.714em" style="width:0.471em" viewBox="0 0 471 714" preserveAspectRatio="xMinYMin"><path d="M377 20c0-5.333 1.833-10 5.5-14S391 0 397 0c4.667 0 8.667 1.667 12 5
+3.333 2.667 6.667 9 10 19 6.667 24.667 20.333 43.667 41 57 7.333 4.667 11
+10.667 11 18 0 6-1 10-3 12s-6.667 5-14 9c-28.667 14.667-53.667 35.667-75 63
+-1.333 1.333-3.167 3.5-5.5 6.5s-4 4.833-5 5.5c-1 .667-2.5 1.333-4.5 2s-4.333 1
+-7 1c-4.667 0-9.167-1.833-13.5-5.5S337 184 337 178c0-12.667 15.667-32.333 47-59
+H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
+c-16-25.333-24-45-24-59z"></path></svg></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>.</li>
+<li><strong><code>PLANEC(a, b, c, d)</code></strong>: Ebene in Koordinatenform <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mi>y</mi><mo>+</mo><mi>c</mi><mi>z</mi><mo>=</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">ax + by + cz = d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.044em;">cz</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></span> (alternativ direkt als Gleichung <code>2x + y - z = 4</code>).</li>
+<li><strong><code>SPHERE(M, r)</code> / <code>KUGEL(M, r)</code></strong>: Kugel mit Mittelpunkt <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal" style="margin-right: 0.109em;">M</span></span></span></span></span> und Radius <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0278em;">r</span></span></span></span></span>.</li>
+</ul>
+<h3>Ebenen-Umwandlung</h3>
+<ul>
+<li><strong><code>NORMAL(E)</code></strong>: Liefert einen gekürzten Normalenvektor der Ebene <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal" style="margin-right: 0.0576em;">E</span></span></span></span></span>.</li>
+<li><strong><code>COORD(E)</code> / <code>KOORD(E)</code></strong>: Wandelt eine Ebene in die Koordinatenform um.</li>
+<li><strong><code>PARAM(E)</code></strong>: Wandelt eine Ebene in die Parameterform um.</li>
+<li><strong><code>HESSE(E)</code></strong>: Erzeugt die Hessesche Normalform der Ebene.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">E := PLANE3P([4, 0, 0], [0, 4, 0], [0, 0, 4])
+COORD(E)   // Ergebnis: x + y + z = 4
+</code></pre>
+</li>
+</ul>
+<h3>Lage, Schnitt, Abstand &amp; Spiegelung</h3>
+<ul>
+<li><strong><code>INTERSECT(a, b)</code> / <code>SCHNITT(a, b)</code></strong>: Berechnet Durchstoßpunkte (Gerade <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∩</mo></mrow><annotation encoding="application/x-tex">\cap</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.5556em;"></span><span class="mord">∩</span></span></span></span></span> Ebene), Schnittpunkte (Gerade <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∩</mo></mrow><annotation encoding="application/x-tex">\cap</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.5556em;"></span><span class="mord">∩</span></span></span></span></span> Gerade) und Schnittgeraden (Ebene <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∩</mo></mrow><annotation encoding="application/x-tex">\cap</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.5556em;"></span><span class="mord">∩</span></span></span></span></span> Ebene).</li>
+<li><strong><code>DIST(a, b)</code> / <code>DISTANCE(a, b)</code></strong>: Berechnet den exakten Abstand zwischen Punkten, Geraden (auch windschiefen) und Ebenen.</li>
+<li><strong><code>FOOT(P, obj)</code> / <code>LOT(P, obj)</code></strong>: Berechnet den Lotfußpunkt eines Punktes <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal" style="margin-right: 0.1389em;">P</span></span></span></span></span> auf eine Gerade oder Ebene.</li>
+<li><strong><code>REFLECT(P, obj)</code> / <code>SPIEGEL(P, obj)</code></strong>: Spiegelt den Punkt <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6833em;"></span><span class="mord mathnormal" style="margin-right: 0.1389em;">P</span></span></span></span></span> an einem Punkt, einer Geraden oder einer Ebene.</li>
+<li><strong><code>MIDPOINT(A, B)</code> / <code>MID(A, B)</code></strong>: Berechnet den Mittelpunkt der Strecke <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo stretchy="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\overline{AB}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8833em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right: 0.0502em;">B</span></span></span><span class="" style="top: -3.8033em;"><span class="pstrut" style="height: 3em;"></span><span class="overline-line" style="border-bottom-width: 0.04em;"></span></span></span></span></span></span></span></span></span></span>.</li>
+<li><strong><code>POS(a, b)</code> / <code>LAGE(a, b)</code></strong>: Analysiert die gegenseitige Lage (schneidend + Winkel, parallel/windschief + Abstand, identisch).</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">INTERSECT(LINE([-1, 0, 1], [1, 1, 1]), x + y + z = 4)   // Ergebnis: POINT(1/3, 4/3, 7/3)
+DIST(LINE([0, 0, 0], [1, 1, 0]), LINE([0, 1, 2], [1, 0, 1]))   // Ergebnis: SQRT(3)
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>9. Zahlentheorie &amp; Kombinatorik</h2>
+<h3><code>GCD</code>, <code>LCM</code> &amp; <code>MOD</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>GCD(a, b)</code>, <code>LCM(a, b)</code>, <code>MOD(a, b)</code></li>
+<li><strong>Funktion:</strong> Berechnet den größten gemeinsamen Teiler (auch für univariate Polynome), das kleinste gemeinsame Vielfache bzw. den positiven Divisionsrest <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi> <mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo> <mi>b</mi></mrow><annotation encoding="application/x-tex">a \bmod b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.0556em;"></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right: 0.0556em;"></span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">GCD(48, 18)   // Ergebnis: 6
+LCM(12, 18)   // Ergebnis: 36
+MOD(-1, 5)    // Ergebnis: 4
+</code></pre>
+</li>
+</ul>
+<h3><code>PRIME</code> / <code>ISPRIME</code> &amp; <code>FACTORS</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>PRIME(n)</code> / <code>FACTORS(n)</code></li>
+<li><strong>Funktion:</strong> Prüft, ob <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></span> eine Primzahl ist (<code>true</code>/<code>false</code>), bzw. liefert die Primfaktorzerlegung als Liste <code>[[p1, e1], ...]</code>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">PRIME(97)      // Ergebnis: true
+FACTORS(360)   // Ergebnis: [[2, 3], [3, 2], [5, 1]]
+</code></pre>
+</li>
+</ul>
+<h3><code>COMB</code> / <code>nCr</code> &amp; <code>PERM</code> / <code>nPr</code></h3>
+<ul>
+<li><strong>Syntax:</strong> <code>COMB(n, k)</code> / <code>PERM(n, k)</code></li>
+<li><strong>Funktion:</strong> Berechnet den Binomialkoeffizienten <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mi>n</mi><mi>k</mi></mfrac><mo fence="true">)</mo></mrow><annotation encoding="application/x-tex">\binom{n}{k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.2em; vertical-align: -0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top: 0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.7454em;"><span class="" style="top: -2.355em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0315em;">k</span></span></span></span><span class="" style="top: -3.144em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.345em;"><span class=""></span></span></span></span></span><span class="mclose delimcenter" style="top: 0em;"><span class="delimsizing size1">)</span></span></span></span></span></span></span> bzw. die Anzahl der <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0315em;">k</span></span></span></span></span>-Permutationen <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>n</mi><mo stretchy="false">!</mo></mrow><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo><mo stretchy="false">!</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{n!}{(n-k)!}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.4001em; vertical-align: -0.52em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.8801em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right: 0.0315em;">k</span><span class="mclose mtight">)!</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mclose mtight">!</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.52em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">COMB(10, 3)   // Ergebnis: 120
+PERM(5, 3)    // Ergebnis: 60
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>10. Datenauswertung, Statistik &amp; Regression</h2>
+<p>Alle Statistikfunktionen akzeptieren sowohl Vektoren (<code>[2, 4, 6]</code>), einzelne Argumente als auch Zellbereiche aus Tabellen (<code>B2:B10</code>). Text- und Leerzellen werden automatisch übersprungen.</p>
+<h3>Beschreibende Statistik</h3>
+<ul>
+<li><strong><code>SUM(v)</code></strong>: Summe aller Werte.</li>
+<li><strong><code>PRODUCT(v)</code> / <code>PROD(v)</code></strong>: Produkt aller Werte.</li>
+<li><strong><code>MEAN(v)</code> / <code>AVG(v)</code></strong>: Arithmetisches Mittel <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover></mrow><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.5678em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.5678em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="mord mathnormal">x</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span></span>.</li>
+<li><strong><code>MEDIAN(v)</code></strong>: Median (Zentralwert).</li>
+<li><strong><code>STDEV(v)</code> / <code>STD(v)</code></strong>: Stichproben-Standardabweichung <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span></span>.</li>
+<li><strong><code>VAR(v)</code></strong>: Stichproben-Varianz <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">s^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8141em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span>.</li>
+<li><strong><code>MIN(v)</code> / <code>MAX(v)</code></strong>: Kleinster bzw. größter Wert.</li>
+<li><strong><code>COUNT(v)</code></strong>: Anzahl der numerischen Werte.</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">MEAN([2, 4, 6, 8])   // Ergebnis: 5
+STDEV([2, 4, 4, 4, 5, 5, 7, 9])   // Ergebnis: 2.138089935
+</code></pre>
+</li>
+</ul>
+<h3>Regressionsfunktionen (Kleinste-Quadrate-Methode)</h3>
+<p>Alle Regressionsbefehle liefern direkt den symbolischen Funktionsterm in <code>x</code>:</p>
+<ul>
+<li><strong><code>LINREG(X, Y)</code></strong>: Lineare Regression <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>m</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y = mx + b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">m</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span></li>
+<li><strong><code>PROPREG(X, Y)</code></strong>: Proportionale Regression <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>m</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">y = mx</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">m</span><span class="mord mathnormal">x</span></span></span></span></span></li>
+<li><strong><code>POLYREG(X, Y, grad)</code></strong>: Polynom-Regression (Grad 1 bis 6)</li>
+<li><strong><code>EXPREG(X, Y)</code></strong>: Exponentielle Regression <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>a</mi><mo>⋅</mo><msup><mi mathvariant="normal">e</mi><mrow><mi>b</mi><mi>x</mi></mrow></msup></mrow><annotation encoding="application/x-tex">y = a \cdot \mathrm{e}^{bx}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.4445em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8491em;"></span><span class="mord"><span class="mord mathrm">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8491em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span></span></span></span></span> (erfordert <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.7335em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>)</li>
+<li><strong><code>POWREG(X, Y)</code></strong>: Potenz-Regression <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>a</mi><mo>⋅</mo><msup><mi>x</mi><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">y = a \cdot x^b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.4445em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8491em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8491em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span></span></span></span></span></span></span></span></span> (erfordert <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo separator="true">,</mo><mi>y</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x &gt; 0, y &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.5782em; vertical-align: -0.0391em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.8389em; vertical-align: -0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>)</li>
+<li><strong><code>LOGREG(X, Y)</code></strong>: Logarithmische Regression <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>a</mi><mo>⋅</mo><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y = a \cdot \ln(x) + b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.4445em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mop">ln</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> (erfordert <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.5782em; vertical-align: -0.0391em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>)</li>
+<li><strong>Beispiel:</strong><pre><code class="language-text hljs language-plaintext" data-highlighted="yes">LINREG([1, 2, 3, 4], [3, 5, 7, 9])   // Ergebnis: 2*x + 1
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>11. Tabellenkalkulation (Spreadsheet) &amp; CSV</h2>
+<p>Über das Symbol <code>⊞</code> (oder <em>Einfügen → Tabelle</em>) lassen sich interaktive Tabellen direkt ins Arbeitsblatt einfügen und im großen Editor (<em>📉 Analyse</em> / <code>⤢</code>) bearbeiten.</p>
+<h3>Formel-Syntax in Zellen</h3>
+<ul>
+<li><strong>Formelstart:</strong> Jede Formel beginnt mit <code>=</code>, z. B. <code>=A2^2 + 1</code>.</li>
+<li><strong>Zell- &amp; Bereichsbezüge:</strong> Einzelzellen (<code>A2</code>, <code>B5</code>), Bereiche (<code>B2:B10</code>) und absolute Bezüge (<code>$B$2</code>, <code>$A2`, `A$2</code>) für automatisches Ausfüllen (<code>↓ Füllen</code> / <code>→ Füllen</code>).</li>
+<li><strong>Arbeitsblatt-Integration:</strong> Zellen können direkt auf definierte Funktionen (<code>=f(A2)</code>), Konstanten (<code>=g * A2</code>) und Arbeitsblattzeilen (<code>=#1(A2)</code>, <code>=#2</code>) zugreifen.</li>
+<li><strong>Modus:</strong> Umschaltbar zwischen <code>≈ Dezimal</code> und <code>= Exakt</code>.</li>
+<li><strong>Text erzwingen:</strong> Vorangestelltes Apostroph <code>'</code>, z. B. <code>'01.05</code>.</li>
+</ul>
+<h3>Fehlercodes in Tabellen</h3>
+<ul>
+<li><code>#DIV/0!</code>: Division durch Null</li>
+<li><code>#ZIRKEL!</code>: Zirkelbezug zwischen Zellen</li>
+<li><code>#REF!</code>: Ungültiger Zell- oder Zeilenbezug (<code>#n</code>)</li>
+<li><code>#FEHLER</code>: Allgemeiner Syntax- oder Auswertungsfehler</li>
+</ul>
+<h3>Analyse, Regression &amp; CSV</h3>
+<ul>
+<li><strong>2D-Plot &amp; Regression:</strong> Im Tabellen-Editor können X- und Y-Spalte gewählt, Datenpunkte direkt im 2D-Fenster geplottet, alle Regressionsmodelle inkl. <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">R^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right: 0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span> und RMSE berechnet, Residuen-Spalten erzeugt und Spalten als Vektoren <code>X</code>, <code>Y</code> ins CAS übernommen werden.</li>
+<li><strong>CSV-Import &amp; -Export:</strong> Automatische Trennzeichen-Erkennung (<code>;</code>, <code>,</code>, Tab), Unterstützung für deutsches Dezimalkomma und UTF-8-BOM für Excel.</li>
+</ul>
+<hr>
+<h2>12. Grafikfenster (2D &amp; 3D) &amp; Export</h2>
+<ul>
+<li><strong>2D-Grafikfenster:</strong> Plottet explizite Funktionen <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal" style="margin-right: 0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span>, Gleichungen <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y = f(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal" style="margin-right: 0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span>, parametrische Kurven <code>[x(t), y(t)]</code>, Wertetabellen (<code>TABLE</code>), Tabellen-Messreihen sowie benannte 2D-Punkte <code>POINT(x, y)</code>.<ul>
+<li><em>Steuerung:</em> Ziehen zum Verschieben, Mausrad zum Zoomen (<code>Shift</code>+Rad: nur x-Achse, <code>Alt</code>+Rad: nur y-Achse), Button <strong>Reset</strong> für Auto-Zoom, 1:1-Maßstab und manuelle Bereichsgrenzen, <strong>PNG</strong> für Bildexport.</li>
+</ul>
+</li>
+<li><strong>3D-Grafikfenster:</strong> Plottet Flächen <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">z = f(x, y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.044em;">z</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal" style="margin-right: 0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">y</span><span class="mclose">)</span></span></span></span></span>, 3D-Kurven <code>[x(t), y(t), z(t)]</code> sowie alle 3D-Geometrieobjekte (<code>POINT</code>, <code>ARROW</code>, <code>SEG</code>, <code>LINE</code>, <code>PLANE</code>, <code>SPHERE</code>).</li>
+<li><strong>Export:</strong><ul>
+<li><em>Markdown-Export (<code>⬇ Export</code>)</em>: Exportiert alle Definitionen, Textobjekte (mit aufgelösten <code>$#n$</code>-Formeln), Rechenzeilen, Tabellen und den aktuell aktiven 2D- oder 3D-Plot als eingebettetes PNG in eine <code>.md</code>-Datei.</li>
+<li><em>Projekt-Export (<code>.leibnitz.json</code>)</em>: Speichert und lädt den vollständigen Arbeitsblatt-Zustand.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>13. Glossar</h2>
+<ul>
+<li><strong><code>#n</code> (Zeilenreferenz)</strong>: Verweis auf das Ergebnis einer vorherigen Zeile; auch in Textobjekten (<code>$#n$</code>) und Tabellen (<code>=#n(A2)</code>) nutzbar → <a href="#1-grundlagen-operatoren--syntax">Abschnitt 1</a></li>
+<li><strong><code>:=</code> (Zuweisung)</strong>: Definiert Variablen, Konstanten oder Funktionen → <a href="#1-grundlagen-operatoren--syntax">Abschnitt 1</a></li>
+<li><strong><code>ABS</code>, <code>FLOOR</code>, <code>CEIL</code>, <code>ROUND</code>, <code>SIGN</code></strong>: Betrags-, Vorzeichen- und Rundungsfunktionen → <a href="#2-elementare-funktionen--konstanten">Abschnitt 2</a></li>
+<li><strong><code>ANGLE</code>, <code>ANGLEDEG</code></strong>: Schnittwinkel in Radiant bzw. Grad → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+<li><strong><code>APPROX</code></strong>: Numerische Dezimal-Approximation mit wählbarer Stellenanzahl → <a href="#3-algebra--polynome">Abschnitt 3</a></li>
+<li><strong><code>AREA</code>, <code>VOL</code></strong>: Flächeninhalt (Parallelogramm/Dreieck) und Volumen (Spat/Tetraeder) → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+<li><strong><code>ARROW</code>, <code>SEG</code></strong>: Gebundener 3D-Vektorpfeil und 3D-Strecke → <a href="#8-analytische-geometrie-2d--3d">Abschnitt 8</a></li>
+<li><strong><code>CHARPOLY</code>, <code>EIGENVALUES</code></strong>: Charakteristisches Polynom und Eigenwerte einer Matrix → <a href="#6-lineare-algebra--matrizen">Abschnitt 6</a></li>
+<li><strong><code>COMB</code>, <code>PERM</code></strong>: Binomialkoeffizient und Permutationen → <a href="#9-zahlentheorie--kombinatorik">Abschnitt 9</a></li>
+<li><strong><code>COMP</code> / <code>EL</code></strong>: Extrahiert das <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0315em;">k</span></span></span></span></span>-te Element (1-basiert) eines Vektors oder einer Liste → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+<li><strong><code>COORD</code>, <code>PARAM</code>, <code>NORMAL</code>, <code>HESSE</code></strong>: Ebenen-Umwandlungen und Normalenvektor → <a href="#8-analytische-geometrie-2d--3d">Abschnitt 8</a></li>
+<li><strong><code>COUNT</code>, <code>MEAN</code>, <code>MEDIAN</code>, <code>MIN</code>, <code>MAX</code>, <code>STDEV</code>, <code>VAR</code></strong>: Beschreibende Statistik → <a href="#10-datenauswertung-statistik--regression">Abschnitt 10</a></li>
+<li><strong><code>CROSS</code>, <code>DOT</code>, <code>TRIPLE</code></strong>: Kreuz-, Skalar- und Spatprodukt → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+<li><strong><code>DET</code>, <code>INV</code>, <code>RREF</code>, <code>TRACE</code>, <code>TRANSPOSE</code></strong>: Zentrale Matrixoperationen → <a href="#6-lineare-algebra--matrizen">Abschnitt 6</a></li>
+<li><strong><code>DIF</code> / <code>DIFF</code></strong>: Symbolische Ableitung 1. oder höherer Ordnung → <a href="#5-analysis">Abschnitt 5</a></li>
+<li><strong><code>DIST</code>, <code>FOOT</code>, <code>REFLECT</code>, <code>MIDPOINT</code></strong>: Abstand, Lotfußpunkt, Spiegelung und Mittelpunkt → <a href="#8-analytische-geometrie-2d--3d">Abschnitt 8</a></li>
+<li><strong><code>EXP</code>, <code>LN</code>, <code>LOG</code>, <code>SQRT</code></strong>: Exponential-, Logarithmus- und Wurzelfunktionen → <a href="#2-elementare-funktionen--konstanten">Abschnitt 2</a></li>
+<li><strong><code>EXPAND</code>, <code>FACTOR</code>, <code>SIMPLIFY</code></strong>: Ausmultiplizieren, Faktorisieren und Vereinfachen → <a href="#3-algebra--polynome">Abschnitt 3</a></li>
+<li><strong><code>GCD</code>, <code>LCM</code>, <code>MOD</code>, <code>PRIME</code>, <code>FACTORS</code></strong>: Zahlentheoretische Funktionen → <a href="#9-zahlentheorie--kombinatorik">Abschnitt 9</a></li>
+<li><strong><code>IDENTITY</code>, <code>DIAG</code>, <code>DIM</code></strong>: Einheitsmatrix, Diagonalmatrix und Dimensionen → <a href="#6-lineare-algebra--matrizen">Abschnitt 6</a></li>
+<li><strong><code>INT</code></strong>: Symbolische und numerische Integration → <a href="#5-analysis">Abschnitt 5</a></li>
+<li><strong><code>INTERSECT</code>, <code>POS</code></strong>: Schnittpunkt/-gerade und Lagebeziehung → <a href="#8-analytische-geometrie-2d--3d">Abschnitt 8</a></li>
+<li><strong><code>LHS</code>, <code>RHS</code></strong>: Linke und rechte Seite von Gleichungen oder Lösungslisten → <a href="#4-gleichungen--gleichungssysteme">Abschnitt 4</a></li>
+<li><strong><code>LIM</code></strong>: Symbolischer Grenzwert (inkl. L'Hôpital und <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\pm\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord">±</span><span class="mord">∞</span></span></span></span></span>) → <a href="#5-analysis">Abschnitt 5</a></li>
+<li><strong><code>LINE</code>, <code>LINE2P</code>, <code>PLANE</code>, <code>PLANE3P</code>, <code>PLANEN</code>, <code>PLANEC</code>, <code>POINT</code>, <code>SPHERE</code></strong>: Geometrische Objekte → <a href="#8-analytische-geometrie-2d--3d">Abschnitt 8</a></li>
+<li><strong><code>LINREG</code>, <code>PROPREG</code>, <code>POLYREG</code>, <code>EXPREG</code>, <code>POWREG</code>, <code>LOGREG</code></strong>: Regressionsmodelle → <a href="#10-datenauswertung-statistik--regression">Abschnitt 10</a></li>
+<li><strong><code>NORM</code>, <code>UNIT</code>, <code>PROJ</code></strong>: Vektorlänge, Einheitsvektor und Projektion → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+<li><strong><code>NSOLVE</code>, <code>SOLVE</code></strong>: Numerisches und symbolisches Lösen von Gleichungen/Systemen → <a href="#4-gleichungen--gleichungssysteme">Abschnitt 4</a></li>
+<li><strong><code>ORTHOGONAL</code>, <code>PARALLEL</code></strong>: Prüfung auf Orthogonalität und Parallelität/Kollinearität → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+<li><strong><code>QUOTIENT</code>, <code>REMAINDER</code></strong>: Polynomdivision und Rest → <a href="#3-algebra--polynome">Abschnitt 3</a></li>
+<li><strong><code>SIN</code>, <code>COS</code>, <code>TAN</code>, <code>ASIN</code>, <code>ACOS</code>, <code>ATAN</code>, <code>SINH</code>, <code>COSH</code>, <code>TANH</code></strong>: Trigonometrische und hyperbolische Funktionen → <a href="#2-elementare-funktionen--konstanten">Abschnitt 2</a></li>
+<li><strong><code>SUBST</code></strong>: Einsetzen von Werten/Termen für Variablen → <a href="#3-algebra--polynome">Abschnitt 3</a></li>
+<li><strong><code>SUM</code>, <code>PRODUCT</code></strong>: Summen- und Produktzeichen (symbolisch, endlich oder statistisch) → <a href="#5-analysis">Abschnitt 5</a> &amp; <a href="#10-datenauswertung-statistik--regression">Abschnitt 10</a></li>
+<li><strong><code>TABLE</code></strong>: Wertetabelle einer Funktion → <a href="#5-analysis">Abschnitt 5</a></li>
+<li><strong><code>TAYLOR</code></strong>: Taylor-Polynom um einen Entwicklungspunkt → <a href="#5-analysis">Abschnitt 5</a></li>
+<li><strong><code>VEC</code>, <code>VECTOR</code></strong>: Verbindungsvektor und Folgen-/Vektorerzeugung → <a href="#7-vektorrechnung">Abschnitt 7</a></li>
+</ul>
+
+</body>
+</html>
