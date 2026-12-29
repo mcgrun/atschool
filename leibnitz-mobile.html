@@ -340,6 +340,7 @@
     .min-w-0 { min-width: 0px; }
     .min-w-\[160px\] { min-width: 160px; }
     .min-w-\[200px\] { min-width: 200px; }
+    .min-w-\[28px\] { min-width: 28px; }
     .min-w-\[32px\] { min-width: 32px; }
     .min-w-\[34px\] { min-width: 34px; }
     .min-w-\[40px\] { min-width: 40px; }
@@ -440,6 +441,7 @@
     .text-emerald-700 { color: rgb(4 120 87); }
     .text-emerald-800 { color: rgb(6 95 70); }
     .text-indigo-600\/80 { color: rgba(79, 70, 229, 0.8); }
+    .text-indigo-600 { color: rgb(79 70 229); }
     .text-indigo-700 { color: rgb(67 56 202); }
     .text-leibnitz-600 { color: rgb(29 78 216); }
     .text-leibnitz-700 { color: rgb(30 64 175); }
@@ -501,6 +503,7 @@
     .active\:bg-emerald-700:active { background-color: rgb(4 120 87); }
     .active\:bg-leibnitz-700:active { background-color: rgb(30 64 175); }
     .active\:bg-purple-700:active { background-color: rgb(126 34 206); }
+    .active\:bg-red-700:active { background-color: rgb(185 28 28); }
     .active\:bg-slate-300:active { background-color: rgb(203 213 225); }
     .active\:cursor-grabbing:active { cursor: grabbing; }
     .focus\:bg-white:focus { background-color: rgb(255 255 255); }
@@ -640,11 +643,9 @@
       color: inherit;
     }
     math[display="block"] {
-      display: block;
+      display: block math;
+      width: fit-content;
       margin: 0.25rem auto;
-      text-align: center;
-      overflow-x: auto;
-      overflow-y: hidden;
       padding: 2px 4px;
     }
     .md-content math { font-size: 1.08em; }
@@ -827,28 +828,29 @@
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col mobile-vh select-none overflow-hidden">
 
   <!-- ==================== 1. KOMPAKTE MOBILE TOP-BAR ==================== -->
-  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-between gap-2 z-30 shrink-0 safe-top">
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2.5 py-2 flex items-center justify-between gap-1.5 z-30 shrink-0 safe-top">
     <div class="flex items-center gap-2 min-w-0">
       <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-leibnitz-600 to-indigo-700 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
         ∫
       </div>
-      <div class="leading-tight min-w-0">
-        <div class="font-bold text-sm tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-          <span>Leibnitz</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-semibold uppercase tracking-wide">Mobile</span>
-        </div>
+      <div class="leading-none min-w-0">
+        <div class="font-bold text-sm tracking-tight text-slate-900 dark:text-white truncate">Leibnitz</div>
+        <div class="text-[9px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300 mt-0.5">Mobile</div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
+    <div class="flex items-center gap-1 shrink-0">
       <!-- Zahlenbereich ℝ / ℂ -->
       <div class="flex items-center bg-slate-200/80 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-semibold">
-        <button id="btn-domain-real" type="button" class="px-2.5 py-1.5 rounded-md transition-all min-w-[32px]" title="Reelle Zahlen (ℝ)">ℝ</button>
-        <button id="btn-domain-complex" type="button" class="px-2.5 py-1.5 rounded-md transition-all min-w-[32px]" title="Komplexe Zahlen (ℂ)">ℂ</button>
+        <button id="btn-domain-real" type="button" class="px-2 py-1.5 rounded-md transition-all min-w-[28px]" title="Reelle Zahlen (ℝ)">ℝ</button>
+        <button id="btn-domain-complex" type="button" class="px-2 py-1.5 rounded-md transition-all min-w-[28px]" title="Komplexe Zahlen (ℂ)">ℂ</button>
       </div>
 
       <!-- Genauigkeit -->
       <button id="status-precision" data-action="modal-precision" type="button" title="Approximations-Genauigkeit ändern" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-mono font-semibold whitespace-nowrap">10 St.</button>
+
+      <!-- Prominenter Button: Gesamtes Arbeitsblatt & alle Definitionen löschen -->
+      <button id="btn-clear-all" data-action="clear-all" type="button" title="Arbeitsblatt &amp; alle Definitionen löschen" class="w-9 h-9 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 active:bg-red-700 flex items-center justify-center text-sm font-bold transition-colors" aria-label="Arbeitsblatt und alle Definitionen löschen">🗑</button>
 
       <!-- Export -->
       <button id="btn-export-md" data-action="export-markdown" type="button" title="Als Markdown exportieren" class="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 flex items-center justify-center text-sm font-bold">⬇</button>
@@ -882,6 +884,7 @@
         <!-- Schnell-Leiste (immer sichtbar wenn Keypad zu) -->
         <div id="quick-sym-strip" class="flex items-center gap-1.5 px-2.5 pt-2 pb-1 overflow-x-auto no-scrollbar text-xs">
           <button type="button" data-insert="x" class="sym-btn mobile-chip font-mono font-semibold">x</button>
+          <button type="button" data-insert="f" class="sym-btn mobile-chip font-serif italic font-semibold">f</button>
           <button type="button" data-insert="^" class="sym-btn mobile-chip font-mono">^</button>
           <button type="button" data-insert="()" data-cursor="-1" class="sym-btn mobile-chip font-mono">( )</button>
           <button type="button" data-insert="SQRT(" class="sym-btn mobile-chip">√</button>
@@ -949,7 +952,7 @@
           <!-- TAB 1: ZAHLEN, VARIABLEN & OPERATOREN -->
           <div id="kpad-pane-num" class="space-y-1.5">
             <div class="grid grid-cols-6 gap-1">
-              <button type="button" data-insert="a" class="sym-btn kpad-key-sm font-serif italic">a</button>
+              <button type="button" data-insert="f" class="sym-btn kpad-key-sm font-serif italic" title="Funktion / Variable f">f</button>
               <button type="button" data-insert="t" class="sym-btn kpad-key-sm font-serif italic">t</button>
               <button type="button" data-insert="pi" class="sym-btn kpad-key-sm font-serif">π</button>
               <button type="button" data-insert="e" class="sym-btn kpad-key-sm font-serif italic">e</button>
@@ -1247,7 +1250,8 @@
         <div class="space-y-2">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Datei &amp; System</div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-action="new-worksheet" class="mobile-menu-card"><span>📄</span><span>Neu</span></button>
+            <button type="button" data-action="clear-all" class="mobile-menu-card text-red-600 dark:text-red-400 border-red-200 dark:border-red-800"><span>🗑</span><span>Blatt &amp; Defs leeren</span></button>
+            <button type="button" data-action="new-worksheet" class="mobile-menu-card"><span>📄</span><span>Nur Blatt neu</span></button>
             <button type="button" data-action="open-settings" class="mobile-menu-card"><span>⚙</span><span>Einstellungen</span></button>
             <button type="button" data-action="export-json" class="mobile-menu-card"><span>💾</span><span>Speichern (.json)</span></button>
             <button type="button" data-action="import-json" class="mobile-menu-card"><span>📂</span><span>Öffnen (.json)</span></button>
@@ -6079,16 +6083,20 @@
   }
 
   const OfflineMath = {
+    wrapInner(inner) {
+      if (!inner) return '';
+      return inner.startsWith('<mrow>') && inner.endsWith('</mrow>') ? inner : `<mrow>${inner}</mrow>`;
+    },
     renderAST(ast, el, options = {}) {
       const display = options.displayMode ? 'block' : 'inline';
-      const inner = toMathMLNode(ast, 0, Boolean(options.maskComplex));
+      const inner = OfflineMath.wrapInner(toMathMLNode(ast, 0, Boolean(options.maskComplex)));
       const markup = `<math display="${display}">${inner}</math>`;
       if (el) el.innerHTML = markup;
       return markup;
     },
     renderToString(latexStr, options = {}) {
       const display = options.displayMode ? 'block' : 'inline';
-      const inner = latexToMathMLInner(latexStr);
+      const inner = OfflineMath.wrapInner(latexToMathMLInner(latexStr));
       return `<math display="${display}">${inner}</math>`;
     },
     render(latexStr, el, options = {}) {
@@ -9064,7 +9072,7 @@
       if (!trimmed) return '$$$$';
       const resolved = resolveMathCellRefs(trimmed, resolveCellLatex);
       try {
-        return pushBlock(`<div class="my-1 overflow-x-auto custom-scroll">${OfflineMath.renderToString(resolved, { displayMode: true })}</div>`);
+        return pushBlock(`<div class="my-1 overflow-x-auto custom-scroll text-center">${OfflineMath.renderToString(resolved, { displayMode: true })}</div>`);
       } catch (_) {}
       return pushBlock(`<pre><code>${escapeHtml(resolved)}</code></pre>`);
     });
@@ -10537,6 +10545,9 @@
         case 'modal-precision':
           this.openPrecisionModal();
           break;
+        case 'clear-all':
+          this.openClearAllModal();
+          break;
         case 'clear-defs':
           this.env.vars.clear();
           this.env.funcs.clear();
@@ -10634,9 +10645,11 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = b.label;
-        btn.className = b.primary
-          ? 'px-4 py-2.5 rounded-xl bg-leibnitz-600 active:bg-leibnitz-700 text-white text-sm font-semibold shadow-sm transition-colors min-h-[42px]'
-          : 'px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 active:bg-slate-300 dark:active:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium transition-colors min-h-[42px]';
+        btn.className = b.danger
+          ? 'px-4 py-2.5 rounded-xl bg-red-600 active:bg-red-700 text-white text-sm font-semibold shadow-sm transition-colors min-h-[42px]'
+          : b.primary
+            ? 'px-4 py-2.5 rounded-xl bg-leibnitz-600 active:bg-leibnitz-700 text-white text-sm font-semibold shadow-sm transition-colors min-h-[42px]'
+            : 'px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 active:bg-slate-300 dark:active:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium transition-colors min-h-[42px]';
         btn.addEventListener('click', () => {
           if (b.onClick) b.onClick(bodyEl);
           if (b.close !== false) this.closeModal();
@@ -11764,6 +11777,69 @@
           this.closeModal();
         });
       });
+    }
+
+
+    clearWorksheetAndDefs(clearPlots = false) {
+      this.lines = [];
+      this.nextNum = 1;
+      this.selectedId = null;
+      this.env.vars.clear();
+      this.env.funcs.clear();
+      if (this.nextBadgeEl) this.nextBadgeEl.textContent = '#1';
+      if (this.inputEl) this.inputEl.value = '';
+      const clr = document.getElementById('btn-input-clear');
+      if (clr) clr.classList.add('hidden');
+      if (clearPlots) {
+        if (this.plotter2D) this.plotter2D.clear(true);
+        if (this.plotter3D) this.plotter3D.clearAll(true);
+      }
+      this.updateDefsBar();
+      this.updateMenuSelectedBanner();
+      this.renderWorksheet();
+      if (this.viewMode === 'menu') this.setViewMode('algebra');
+      this.saveState();
+      showToast(
+        clearPlots
+          ? 'Arbeitsblatt, Definitionen & Plots gelöscht'
+          : 'Arbeitsblatt & alle Definitionen gelöscht',
+        'info'
+      );
+    }
+
+    openClearAllModal() {
+      const lineCount = this.lines.length;
+      const defCount = this.env.vars.size + this.env.funcs.size;
+      const plotCount = (this.plotter2D ? this.plotter2D.curves.length : 0)
+        + (this.plotter3D ? this.plotter3D.objects.length + (this.plotter3D.currentAst ? 1 : 0) : 0);
+
+      if (lineCount === 0 && defCount === 0 && plotCount === 0) {
+        showToast('Arbeitsblatt und Definitionen sind bereits leer', 'info');
+        return;
+      }
+
+      this.openModal('Arbeitsblatt & Definitionen löschen?', `
+        <div class="space-y-3 text-sm">
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Es werden <strong>${lineCount}</strong> Arbeitsblatt-Eintrag/Einträge sowie <strong>${defCount}</strong> Definition(en) (Variablen &amp; Funktionen) unwiderruflich gelöscht.
+          </p>
+          ${plotCount > 0 ? `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer text-xs">
+            <input id="m-clear-plots" type="checkbox" class="rounded" />
+            <span>Auch 2D-/3D-Grafikfenster leeren (${plotCount} Objekt${plotCount === 1 ? '' : 'e'})</span>
+          </label>` : ''}
+        </div>
+      `, [
+        { label: 'Abbrechen' },
+        {
+          label: 'Alles löschen',
+          danger: true,
+          onClick: (el) => {
+            const chk = el.querySelector('#m-clear-plots');
+            this.clearWorksheetAndDefs(Boolean(chk && chk.checked));
+          }
+        }
+      ]);
     }
 
     openSettingsModal() {
@@ -14315,6 +14391,33 @@
         const kpad = document.getElementById('mobile-keypad');
         if (!kpad || kpad.querySelectorAll('.sym-btn').length < 30) {
           throw new Error('Mobile Mathe-Tastatur unvollständig');
+        }
+        const clearBtn = document.getElementById('btn-clear-all');
+        if (!clearBtn || clearBtn.dataset.action !== 'clear-all') {
+          throw new Error('Prominenter Alles-löschen-Button #btn-clear-all fehlt');
+        }
+        const fKey = kpad.querySelector('#kpad-pane-num [data-insert="f"]');
+        if (!fKey) throw new Error('Direkte f-Taste in der Mathe-Tastatur fehlt');
+        const halfMml = OfflineMath.renderAST(evalStr('1/2'), null, { displayMode: true });
+        if (!halfMml.includes('<mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow>')) {
+          throw new Error(`1/2 MathML-Struktur unerwartet: ${halfMml}`);
+        }
+        const mockApp = {
+          lines: [{ id: 1, num: 1, type: 'expr', ast: evalStr('x^2') }],
+          nextNum: 2,
+          selectedId: 1,
+          env: { vars: new Map([['a', evalStr('5')]]), funcs: new Map([['f', { params: ['x'], body: evalStr('x^2') }]]) },
+          nextBadgeEl: { textContent: '#2' },
+          inputEl: { value: 'a+1' },
+          viewMode: 'algebra',
+          updateDefsBar() {},
+          updateMenuSelectedBanner() {},
+          renderWorksheet() {},
+          saveState() {}
+        };
+        LeibnitzApp.prototype.clearWorksheetAndDefs.call(mockApp, false);
+        if (mockApp.lines.length !== 0 || mockApp.nextNum !== 1 || mockApp.env.vars.size !== 0 || mockApp.env.funcs.size !== 0) {
+          throw new Error('clearWorksheetAndDefs löscht Arbeitsblatt/Definitionen nicht vollständig');
         }
         const mount = document.createElement('div');
         const p3 = new Plotter3D(mount, null, null, null);
