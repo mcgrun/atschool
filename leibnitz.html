@@ -3,50 +3,536 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leibnitz – Computeralgebrasystem</title>
-
-  <!-- Tailwind CSS für modernes, responsives UI -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
-          },
-          colors: {
-            leibnitz: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              200: '#bfdbfe',
-              500: '#2563eb',
-              600: '#1d4ed8',
-              700: '#1e40af',
-              800: '#1e3a8a',
-              900: '#172554',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <!-- KaTeX für gestochen scharfe 2D-Mathematikdarstellung -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-
-  <!-- Three.js für das interaktive 3D-Grafikfenster -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <title>Leibnitz-Offline – Computeralgebrasystem</title>
 
   <style>
-    /* Feinabstimmung für Scrollbars, KaTeX-Ausdrücke und Auswahlrahmen */
+    /* ==================== OFFLINE CSS (Preflight + Utility-System) ==================== */
+    :root {
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Apple Symbols", "Segoe UI Symbol", Georgia, serif;
+    }
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #e2e8f0;
+    }
+    .dark *, .dark ::before, .dark ::after { border-color: #334155; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: var(--font-sans); }
+    body { margin: 0; line-height: inherit; }
+    hr { height: 0; color: inherit; border-top-width: 1px; }
+    h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+    a { color: inherit; text-decoration: inherit; }
+    b, strong { font-weight: 700; }
+    code, kbd, samp, pre { font-family: var(--font-mono); font-size: 1em; }
+    table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+    button, input, optgroup, select, textarea {
+      font-family: inherit; font-size: 100%; font-weight: inherit;
+      line-height: inherit; color: inherit; margin: 0; padding: 0;
+    }
+    button, select { text-transform: none; }
+    button, [type="button"], [type="reset"], [type="submit"] {
+      -webkit-appearance: button; background-color: transparent; background-image: none; cursor: pointer;
+    }
+    button:disabled { cursor: not-allowed; }
+    textarea { resize: vertical; }
+    input::placeholder, textarea::placeholder { opacity: 1; color: #94a3b8; }
+    svg, canvas { display: block; }
+    p, blockquote, ul, ol, pre { margin: 0; }
+    ul, ol { list-style: none; padding: 0; }
+    input[type="checkbox"], input[type="radio"] { width: 0.9rem; height: 0.9rem; accent-color: #2563eb; }
+
+    /* Base Utilities */
+    .-ml-4 { margin-left: -1rem; }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+    .absolute { position: absolute; }
+    .backdrop-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .bg-amber-50 { background-color: rgb(255 251 235); }
+    .bg-amber-50\/80 { background-color: rgba(255, 251, 235, 0.8); }
+    .bg-amber-600 { background-color: rgb(217 119 6); }
+    .bg-blue-50 { background-color: rgb(239 246 255); }
+    .bg-emerald-100 { background-color: rgb(209 250 229); }
+    .bg-emerald-50 { background-color: rgb(236 253 245); }
+    .bg-emerald-50\/70 { background-color: rgba(236, 253, 245, 0.7); }
+    .bg-emerald-600 { background-color: rgb(5 150 105); }
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-from, #1d4ed8), var(--tw-gradient-to, #4338ca)); }
+    .bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--tw-gradient-from, #3b82f6), var(--tw-gradient-to, #fbbf24)); }
+    .bg-indigo-50 { background-color: rgb(238 242 255); }
+    .bg-indigo-600 { background-color: rgb(79 70 229); }
+    .bg-leibnitz-100 { background-color: rgb(219 234 254); }
+    .bg-leibnitz-50 { background-color: rgb(239 246 255); }
+    .bg-leibnitz-50\/70 { background-color: rgba(239, 246, 255, 0.7); }
+    .bg-leibnitz-600 { background-color: rgb(29 78 216); }
+    .bg-purple-50 { background-color: rgb(250 245 255); }
+    .bg-purple-600 { background-color: rgb(147 51 234); }
+    .bg-red-50 { background-color: rgb(254 242 242); }
+    .bg-red-600 { background-color: rgb(220 38 38); }
+    .bg-slate-100 { background-color: rgb(241 245 249); }
+    .bg-slate-200 { background-color: rgb(226 232 240); }
+    .bg-slate-200\/70 { background-color: rgba(226, 232, 240, 0.7); }
+    .bg-slate-200\/80 { background-color: rgba(226, 232, 240, 0.8); }
+    .bg-slate-50 { background-color: rgb(248 250 252); }
+    .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
+    .bg-slate-50\/80 { background-color: rgba(248, 250, 252, 0.8); }
+    .bg-slate-800 { background-color: rgb(30 41 59); }
+    .bg-slate-900 { background-color: rgb(15 23 42); }
+    .bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.8); }
+    .bg-slate-900\/85 { background-color: rgba(15, 23, 42, 0.85); }
+    .bg-slate-950\/50 { background-color: rgba(2, 6, 23, 0.5); }
+    .bg-white { background-color: rgb(255 255 255); }
+    .bg-white\/80 { background-color: rgba(255, 255, 255, 0.8); }
+    .bg-white\/90 { background-color: rgba(255, 255, 255, 0.9); }
+    .block { display: block; }
+    .border { border-width: 1px; }
+    .border-2 { border-width: 2px; }
+    .border-amber-200 { border-color: rgb(253 230 138); }
+    .border-amber-200\/80 { border-color: rgba(253, 230, 138, 0.8); }
+    .border-amber-300 { border-color: rgb(252 211 77); }
+    .border-amber-500 { border-color: rgb(245 158 11); }
+    .border-b { border-bottom-width: 1px; }
+    .border-black\/20 { border-color: rgba(0, 0, 0, 0.2); }
+    .border-blue-200 { border-color: rgb(191 219 254); }
+    .border-emerald-200 { border-color: rgb(167 243 208); }
+    .border-emerald-200\/70 { border-color: rgba(167, 243, 208, 0.7); }
+    .border-emerald-200\/90 { border-color: rgba(167, 243, 208, 0.9); }
+    .border-emerald-300 { border-color: rgb(110 231 183); }
+    .border-emerald-500 { border-color: rgb(16 185 129); }
+    .border-indigo-200 { border-color: rgb(199 210 254); }
+    .border-l { border-left-width: 1px; }
+    .border-leibnitz-200 { border-color: rgb(191 219 254); }
+    .border-purple-200 { border-color: rgb(233 213 255); }
+    .border-r { border-right-width: 1px; }
+    .border-red-200 { border-color: rgb(254 202 202); }
+    .border-red-500 { border-color: rgb(239 68 68); }
+    .border-slate-100 { border-color: rgb(241 245 249); }
+    .border-slate-200 { border-color: rgb(226 232 240); }
+    .border-slate-200\/70 { border-color: rgba(226, 232, 240, 0.7); }
+    .border-slate-200\/80 { border-color: rgba(226, 232, 240, 0.8); }
+    .border-slate-300 { border-color: rgb(203 213 225); }
+    .border-slate-600 { border-color: rgb(71 85 105); }
+    .border-slate-700 { border-color: rgb(51 65 85); }
+    .border-t { border-top-width: 1px; }
+    .border-white { border-color: rgb(255 255 255); }
+    .border-white\/30 { border-color: rgba(255, 255, 255, 0.3); }
+    .bottom-24 { bottom: 6rem; }
+    .bottom-3 { bottom: 0.75rem; }
+    .break-all { word-break: break-all; }
+    .break-words { overflow-wrap: break-word; }
+    .cursor-crosshair { cursor: crosshair; }
+    .cursor-grab { cursor: grab; }
+    .cursor-pointer { cursor: pointer; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(241 245 249); }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+    .duration-300 { transition-duration: 300ms; }
+    .fixed { position: fixed; }
+    .flex { display: flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .font-bold { font-weight: 700; }
+    .font-medium { font-weight: 500; }
+    .font-mono { font-family: var(--font-mono); }
+    .font-normal { font-weight: 400; }
+    .font-sans { font-family: var(--font-sans); }
+    .font-semibold { font-weight: 600; }
+    .font-serif { font-family: Georgia, Cambria, "Times New Roman", Times, serif; }
+    .from-blue-500 { --tw-gradient-from: rgb(59 130 246); }
+    .from-leibnitz-600 { --tw-gradient-from: rgb(29 78 216); }
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .h-12 { height: 3rem; }
+    .h-3 { height: 0.75rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-7 { height: 1.75rem; }
+    .h-\[88vh\] { height: 88vh; }
+    .h-full { height: 100%; }
+    .h-screen { height: 100vh; }
+    .hidden { display: none; }
+    .inline-flex { display: inline-flex; }
+    .inset-0 { inset: 0px; }
+    .italic { font-style: italic; }
+    .items-baseline { align-items: baseline; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .leading-none { line-height: 1; }
+    .leading-relaxed { line-height: 1.625; }
+    .leading-tight { line-height: 1.25; }
+    .left-3 { left: 0.75rem; }
+    .line-through { text-decoration-line: line-through; }
+    .list-none { list-style-type: none; }
+    .max-h-\[250px\] { max-height: 250px; }
+    .max-h-\[60\%\] { max-height: 60%; }
+    .max-h-\[65\%\] { max-height: 65%; }
+    .max-h-\[80vh\] { max-height: 80vh; }
+    .max-h-\[85vh\] { max-height: 85vh; }
+    .max-h-\[92vh\] { max-height: 92vh; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-6xl { max-width: 72rem; }
+    .max-w-\[110px\] { max-width: 110px; }
+    .max-w-\[170px\] { max-width: 170px; }
+    .max-w-\[180px\] { max-width: 180px; }
+    .max-w-\[190px\] { max-width: 190px; }
+    .max-w-\[230px\] { max-width: 230px; }
+    .max-w-\[245px\] { max-width: 245px; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-sm { max-width: 24rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .min-h-0 { min-height: 0px; }
+    .min-h-\[240px\] { min-height: 240px; }
+    .min-h-\[260px\] { min-height: 260px; }
+    .min-w-0 { min-width: 0px; }
+    .min-w-\[160px\] { min-width: 160px; }
+    .min-w-\[200px\] { min-width: 200px; }
+    .min-w-\[34px\] { min-width: 34px; }
+    .min-w-\[40px\] { min-width: 40px; }
+    .min-w-\[42px\] { min-width: 42px; }
+    .ml-1 { margin-left: 0.25rem; }
+    .ml-auto { margin-left: auto; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+    .opacity-0 { opacity: 0; }
+    .opacity-100 { opacity: 1; }
+    .opacity-30 { opacity: 0.3; }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-80 { opacity: 0.8; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-8 { padding: 2rem; }
+    .pb-0\.5 { padding-bottom: 0.125rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pl-11 { padding-left: 2.75rem; }
+    .pl-2 { padding-left: 0.5rem; }
+    .pointer-events-auto { pointer-events: auto; }
+    .pointer-events-none { pointer-events: none; }
+    .pr-2 { padding-right: 0.5rem; }
+    .pr-3 { padding-right: 0.75rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-5 { padding-top: 1.25rem; }
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.2 { padding-top: 0.05rem; padding-bottom: 0.05rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .relative { position: relative; }
+    .resize-none { resize: none; }
+    .right-3 { right: 0.75rem; }
+    .right-4 { right: 1rem; }
+    .ring-1 { --tw-ring-shadow: 0 0 0 1px var(--tw-ring-color, rgba(59,130,246,0.5)); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000); }
+    .ring-slate-400\/50 { --tw-ring-color: rgba(148, 163, 184, 0.5); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .select-all { user-select: all; }
+    .select-none { user-select: none; }
+    .select-text { user-select: text; }
+    .shadow-2xl { --tw-shadow: 0 25px 50px -12px rgba(0,0,0,0.3); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+    .shadow-lg { --tw-shadow: 0 10px 15px -3px rgba(0,0,0,0.12), 0 4px 6px -4px rgba(0,0,0,0.1); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+    .shadow-sm { --tw-shadow: 0 1px 2px 0 rgba(0,0,0,0.06); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+    .shadow-xl { --tw-shadow: 0 20px 25px -5px rgba(0,0,0,0.14), 0 8px 10px -6px rgba(0,0,0,0.1); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+    .shadow-xs { --tw-shadow: 0 1px 2px 0 rgba(0,0,0,0.04); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+    .shrink-0 { flex-shrink: 0; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-amber-600 { color: rgb(217 119 6); }
+    .text-amber-700 { color: rgb(180 83 9); }
+    .text-amber-800 { color: rgb(146 64 14); }
+    .text-amber-900 { color: rgb(120 53 15); }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-center { text-align: center; }
+    .text-emerald-600 { color: rgb(5 150 105); }
+    .text-emerald-600\/80 { color: rgba(5, 150, 105, 0.8); }
+    .text-emerald-700 { color: rgb(4 120 87); }
+    .text-emerald-800 { color: rgb(6 95 70); }
+    .text-indigo-600 { color: rgb(79 70 229); }
+    .text-indigo-600\/80 { color: rgba(79, 70, 229, 0.8); }
+    .text-indigo-700 { color: rgb(67 56 202); }
+    .text-left { text-align: left; }
+    .text-leibnitz-600 { color: rgb(29 78 216); }
+    .text-leibnitz-700 { color: rgb(30 64 175); }
+    .text-purple-300 { color: rgb(216 180 254); }
+    .text-purple-600 { color: rgb(147 51 234); }
+    .text-purple-700 { color: rgb(126 34 206); }
+    .text-red-400 { color: rgb(248 113 113); }
+    .text-red-600 { color: rgb(220 38 38); }
+    .text-red-700 { color: rgb(185 28 28); }
+    .text-red-800 { color: rgb(153 27 27); }
+    .text-slate-200 { color: rgb(226 232 240); }
+    .text-slate-400 { color: rgb(148 163 184); }
+    .text-slate-500 { color: rgb(100 116 139); }
+    .text-slate-600 { color: rgb(71 85 105); }
+    .text-slate-700 { color: rgb(51 65 85); }
+    .text-slate-800 { color: rgb(30 41 59); }
+    .text-slate-900 { color: rgb(15 23 42); }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-white { color: rgb(255 255 255); }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .to-amber-400 { --tw-gradient-to: rgb(251 191 36); }
+    .to-indigo-700 { --tw-gradient-to: rgb(67 56 202); }
+    .top-1\/2 { top: 50%; }
+    .top-3 { top: 0.75rem; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4,0,0.2,1); transition-duration: 150ms; }
+    .transition-colors { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke; transition-timing-function: cubic-bezier(0.4,0,0.2,1); transition-duration: 150ms; }
+    .transition-opacity { transition-property: opacity; transition-timing-function: cubic-bezier(0.4,0,0.2,1); transition-duration: 150ms; }
+    .translate-y-2 { transform: translateY(0.5rem); }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .uppercase { text-transform: uppercase; }
+    .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .w-24 { width: 6rem; }
+    .w-28 { width: 7rem; }
+    .w-3 { width: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-40 { width: 10rem; }
+    .w-44 { width: 11rem; }
+    .w-52 { width: 13rem; }
+    .w-56 { width: 14rem; }
+    .w-64 { width: 16rem; }
+    .w-7 { width: 1.75rem; }
+    .w-72 { width: 18rem; }
+    .w-full { width: 100%; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .z-\[100\] { z-index: 100; }
+    .z-\[200\] { z-index: 200; }
+    /* Pseudo States */
+    .active\:cursor-grabbing:active { cursor: grabbing; }
+    .focus-within\:opacity-100:focus-within { opacity: 1; }
+    .focus\:bg-white:focus { background-color: rgb(255 255 255); }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:ring-1:focus { --tw-ring-shadow: 0 0 0 1px var(--tw-ring-color, rgba(59,130,246,0.5)); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000); }
+    .focus\:ring-2:focus { --tw-ring-shadow: 0 0 0 2px var(--tw-ring-color, rgba(59,130,246,0.5)); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000); }
+    .focus\:ring-leibnitz-500:focus { --tw-ring-color: rgb(37 99 235); }
+    .focus\:ring-purple-500:focus { --tw-ring-color: rgb(168 85 247); }
+    .hover\:bg-amber-100:hover { background-color: rgb(254 243 199); }
+    .hover\:bg-amber-700:hover { background-color: rgb(180 83 9); }
+    .hover\:bg-emerald-100:hover { background-color: rgb(209 250 229); }
+    .hover\:bg-emerald-50:hover { background-color: rgb(236 253 245); }
+    .hover\:bg-emerald-700:hover { background-color: rgb(4 120 87); }
+    .hover\:bg-indigo-100:hover { background-color: rgb(224 231 255); }
+    .hover\:bg-indigo-700:hover { background-color: rgb(67 56 202); }
+    .hover\:bg-leibnitz-100:hover { background-color: rgb(219 234 254); }
+    .hover\:bg-leibnitz-50:hover { background-color: rgb(239 246 255); }
+    .hover\:bg-leibnitz-700:hover { background-color: rgb(30 64 175); }
+    .hover\:bg-purple-100:hover { background-color: rgb(243 232 255); }
+    .hover\:bg-purple-50:hover { background-color: rgb(250 245 255); }
+    .hover\:bg-purple-700:hover { background-color: rgb(126 34 206); }
+    .hover\:bg-red-100:hover { background-color: rgb(254 226 226); }
+    .hover\:bg-red-50:hover { background-color: rgb(254 242 242); }
+    .hover\:bg-slate-100:hover { background-color: rgb(241 245 249); }
+    .hover\:bg-slate-200:hover { background-color: rgb(226 232 240); }
+    .hover\:bg-slate-200\/70:hover { background-color: rgba(226, 232, 240, 0.7); }
+    .hover\:bg-slate-300:hover { background-color: rgb(203 213 225); }
+    .hover\:bg-slate-50\/80:hover { background-color: rgba(248, 250, 252, 0.8); }
+    .hover\:bg-white\/60:hover { background-color: rgba(255, 255, 255, 0.6); }
+    .hover\:text-leibnitz-700:hover { color: rgb(30 64 175); }
+    .hover\:text-red-400:hover { color: rgb(248 113 113); }
+    .hover\:text-red-500:hover { color: rgb(239 68 68); }
+    .hover\:text-red-600:hover { color: rgb(220 38 38); }
+    .hover\:text-slate-600:hover { color: rgb(71 85 105); }
+    .hover\:underline:hover { text-decoration-line: underline; }
+    /* Dark Mode */
+    .dark .dark\:bg-amber-950\/30 { background-color: rgba(69, 26, 3, 0.3); }
+    .dark .dark\:bg-amber-950\/50 { background-color: rgba(69, 26, 3, 0.5); }
+    .dark .dark\:bg-blue-950\/50 { background-color: rgba(23, 37, 84, 0.5); }
+    .dark .dark\:bg-emerald-900\/50 { background-color: rgba(6, 78, 59, 0.5); }
+    .dark .dark\:bg-emerald-950\/30 { background-color: rgba(2, 44, 34, 0.3); }
+    .dark .dark\:bg-emerald-950\/40 { background-color: rgba(2, 44, 34, 0.4); }
+    .dark .dark\:bg-emerald-950\/50 { background-color: rgba(2, 44, 34, 0.5); }
+    .dark .dark\:bg-indigo-950\/60 { background-color: rgba(30, 27, 75, 0.6); }
+    .dark .dark\:bg-leibnitz-900\/20 { background-color: rgba(23, 37, 84, 0.2); }
+    .dark .dark\:bg-leibnitz-900\/50 { background-color: rgba(23, 37, 84, 0.5); }
+    .dark .dark\:bg-leibnitz-900\/60 { background-color: rgba(23, 37, 84, 0.6); }
+    .dark .dark\:bg-leibnitz-950\/50 { background-color: rgba(15, 23, 66, 0.5); }
+    .dark .dark\:bg-purple-950\/50 { background-color: rgba(59, 7, 100, 0.5); }
+    .dark .dark\:bg-purple-950\/60 { background-color: rgba(59, 7, 100, 0.6); }
+    .dark .dark\:bg-red-950\/30 { background-color: rgba(69, 10, 10, 0.3); }
+    .dark .dark\:bg-red-950\/40 { background-color: rgba(69, 10, 10, 0.4); }
+    .dark .dark\:bg-red-950\/50 { background-color: rgba(69, 10, 10, 0.5); }
+    .dark .dark\:bg-slate-700 { background-color: rgb(51 65 85); }
+    .dark .dark\:bg-slate-800 { background-color: rgb(30 41 59); }
+    .dark .dark\:bg-slate-800\/40 { background-color: rgba(30, 41, 59, 0.4); }
+    .dark .dark\:bg-slate-800\/50 { background-color: rgba(30, 41, 59, 0.5); }
+    .dark .dark\:bg-slate-800\/70 { background-color: rgba(30, 41, 59, 0.7); }
+    .dark .dark\:bg-slate-800\/80 { background-color: rgba(30, 41, 59, 0.8); }
+    .dark .dark\:bg-slate-900 { background-color: rgb(15 23 42); }
+    .dark .dark\:bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.6); }
+    .dark .dark\:bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.8); }
+    .dark .dark\:bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.9); }
+    .dark .dark\:bg-slate-950 { background-color: rgb(2 6 23); }
+    .dark .dark\:bg-slate-950\/50 { background-color: rgba(2, 6, 23, 0.5); }
+    .dark .dark\:bg-slate-950\/60 { background-color: rgba(2, 6, 23, 0.6); }
+    .dark .dark\:block { display: block; }
+    .dark .dark\:border-amber-700 { border-color: rgb(180 83 9); }
+    .dark .dark\:border-amber-800 { border-color: rgb(146 64 14); }
+    .dark .dark\:border-amber-800\/60 { border-color: rgba(146, 64, 14, 0.6); }
+    .dark .dark\:border-amber-900\/50 { border-color: rgba(120, 53, 15, 0.5); }
+    .dark .dark\:border-blue-800 { border-color: rgb(30 64 175); }
+    .dark .dark\:border-emerald-700 { border-color: rgb(4 120 87); }
+    .dark .dark\:border-emerald-800 { border-color: rgb(6 95 70); }
+    .dark .dark\:border-emerald-900\/50 { border-color: rgba(6, 78, 59, 0.5); }
+    .dark .dark\:border-emerald-900\/60 { border-color: rgba(6, 78, 59, 0.6); }
+    .dark .dark\:border-indigo-800 { border-color: rgb(55 48 163); }
+    .dark .dark\:border-leibnitz-800 { border-color: rgb(30 58 138); }
+    .dark .dark\:border-purple-800 { border-color: rgb(107 33 168); }
+    .dark .dark\:border-red-800 { border-color: rgb(153 27 27); }
+    .dark .dark\:border-red-900\/60 { border-color: rgba(127, 29, 29, 0.6); }
+    .dark .dark\:border-slate-700 { border-color: rgb(51 65 85); }
+    .dark .dark\:border-slate-800 { border-color: rgb(30 41 59); }
+    .dark .dark\:border-slate-900 { border-color: rgb(15 23 42); }
+    .dark .dark\:divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(30 41 59); }
+    .dark .dark\:hidden { display: none; }
+    .dark .dark\:text-amber-200 { color: rgb(253 230 138); }
+    .dark .dark\:text-amber-300 { color: rgb(252 211 77); }
+    .dark .dark\:text-amber-400 { color: rgb(251 191 36); }
+    .dark .dark\:text-blue-300 { color: rgb(147 197 253); }
+    .dark .dark\:text-blue-400 { color: rgb(96 165 250); }
+    .dark .dark\:text-emerald-200 { color: rgb(167 243 208); }
+    .dark .dark\:text-emerald-300 { color: rgb(110 231 183); }
+    .dark .dark\:text-emerald-300\/80 { color: rgba(110, 231, 183, 0.8); }
+    .dark .dark\:text-emerald-400 { color: rgb(52 211 153); }
+    .dark .dark\:text-indigo-300 { color: rgb(165 180 252); }
+    .dark .dark\:text-indigo-300\/80 { color: rgba(165, 180, 252, 0.8); }
+    .dark .dark\:text-indigo-400 { color: rgb(129 140 248); }
+    .dark .dark\:text-purple-300 { color: rgb(216 180 254); }
+    .dark .dark\:text-purple-400 { color: rgb(192 132 252); }
+    .dark .dark\:text-red-200 { color: rgb(254 202 202); }
+    .dark .dark\:text-red-300 { color: rgb(252 165 165); }
+    .dark .dark\:text-red-400 { color: rgb(248 113 113); }
+    .dark .dark\:text-slate-100 { color: rgb(241 245 249); }
+    .dark .dark\:text-slate-200 { color: rgb(226 232 240); }
+    .dark .dark\:text-slate-300 { color: rgb(203 213 225); }
+    .dark .dark\:text-slate-400 { color: rgb(148 163 184); }
+    .dark .dark\:text-slate-500 { color: rgb(100 116 139); }
+    .dark .dark\:text-white { color: rgb(255 255 255); }
+    .dark .dark\:focus\:bg-slate-900:focus { background-color: rgb(15 23 42); }
+    .dark .dark\:hover\:bg-amber-900\/60:hover { background-color: rgba(120, 53, 15, 0.6); }
+    .dark .dark\:hover\:bg-emerald-900\/30:hover { background-color: rgba(6, 78, 59, 0.3); }
+    .dark .dark\:hover\:bg-emerald-900\/60:hover { background-color: rgba(6, 78, 59, 0.6); }
+    .dark .dark\:hover\:bg-indigo-900\/60:hover { background-color: rgba(49, 46, 129, 0.6); }
+    .dark .dark\:hover\:bg-purple-900\/30:hover { background-color: rgba(88, 28, 135, 0.3); }
+    .dark .dark\:hover\:bg-purple-900\/50:hover { background-color: rgba(88, 28, 135, 0.5); }
+    .dark .dark\:hover\:bg-purple-900\/60:hover { background-color: rgba(88, 28, 135, 0.6); }
+    .dark .dark\:hover\:bg-red-900\/30:hover { background-color: rgba(127, 29, 29, 0.3); }
+    .dark .dark\:hover\:bg-red-900\/60:hover { background-color: rgba(127, 29, 29, 0.6); }
+    .dark .dark\:hover\:bg-red-950\/40:hover { background-color: rgba(69, 10, 10, 0.4); }
+    .dark .dark\:hover\:bg-red-950\/50:hover { background-color: rgba(69, 10, 10, 0.5); }
+    .dark .dark\:hover\:bg-slate-700:hover { background-color: rgb(51 65 85); }
+    .dark .dark\:hover\:bg-slate-700\/70:hover { background-color: rgba(51, 65, 85, 0.7); }
+    .dark .dark\:hover\:bg-slate-800:hover { background-color: rgb(30 41 59); }
+    .dark .dark\:hover\:bg-slate-800\/40:hover { background-color: rgba(30, 41, 59, 0.4); }
+    .dark .dark\:hover\:bg-slate-800\/60:hover { background-color: rgba(30, 41, 59, 0.6); }
+    .dark .dark\:hover\:text-blue-300:hover { color: rgb(147 197 253); }
+    .dark .dark\:hover\:text-slate-200:hover { color: rgb(226 232 240); }
+    @media (min-width: 640px) {
+      .sm\:block { display: block; }
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:opacity-0 { opacity: 0; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:w-48 { width: 12rem; }
+      .sm\:w-60 { width: 15rem; }
+      .group:hover .sm\:group-hover\:opacity-100 { opacity: 1; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:overflow-hidden { overflow: hidden; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:inline-block { display: inline-block; }
+    }
+
+    /* Native MathML-Darstellung (100% offline ohne externe Fonts/Bibliotheken) */
+    math {
+      font-family: var(--font-math);
+      font-size: 1.18em;
+      line-height: 1.35;
+      color: inherit;
+    }
+    math[display="block"] {
+      display: block;
+      margin: 0.25rem auto;
+      text-align: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 4px;
+    }
+    .md-content math { font-size: 1.08em; }
+    .math-valtable { border-collapse: collapse; margin: 0.15rem auto; }
+    .math-valtable mtd { padding: 0.2rem 0.65rem; border-right: 1px solid rgba(148, 163, 184, 0.5); }
+    .math-valtable mtd:last-child { border-right: none; }
+    .math-valtable mtr:first-child mtd { border-bottom: 1.5px solid currentColor; }
+    .math-valtable mtd:first-child { border-right: 1.5px solid currentColor; font-weight: 600; }
+    .math-matrix mtd { padding: 0.12rem 0.45rem; }
+
+    /* Feinabstimmung für Scrollbars, MathML-Ausdrücke und Auswahlrahmen */
     html, body {
       height: 100%;
       overflow: hidden;
@@ -69,15 +555,7 @@
     .custom-scroll::-webkit-scrollbar-thumb:hover {
       background: rgba(100, 116, 139, 0.7);
     }
-    .katex-display {
-      margin: 0.25rem 0 !important;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding-bottom: 2px;
-    }
-    .katex {
-      font-size: 1.15em !important;
-    }
+
     .leibnitz-selected {
       box-shadow: inset 3px 0 0 0 #2563eb;
     }
@@ -151,7 +629,6 @@
     .md-content table { border-collapse: collapse; margin: 0.45rem 0; font-size: 0.92em; width: auto; max-width: 100%; display: block; overflow-x: auto; }
     .md-content th, .md-content td { border: 1px solid rgba(148, 163, 184, 0.38); padding: 0.25rem 0.55rem; text-align: left; }
     .md-content th { background: rgba(148, 163, 184, 0.14); font-weight: 600; }
-    .md-content .katex { font-size: 1.05em !important; }
     /* Drag-and-Drop Indikatoren */
     .drop-before { box-shadow: 0 -3px 0 0 #2563eb !important; }
     .drop-after { box-shadow: 0 3px 0 0 #2563eb !important; }
@@ -235,7 +712,7 @@
           ∫
         </div>
         <div class="leading-tight hidden sm:block">
-          <div class="font-bold text-xs tracking-tight text-slate-900 dark:text-white">Leibnitz</div>
+          <div class="font-bold text-xs tracking-tight text-slate-900 dark:text-white flex items-center gap-1"><span>Leibnitz</span><span class="px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[9px] font-semibold uppercase tracking-wide">Offline</span></div>
           <div class="text-[10px] text-slate-500 dark:text-slate-400">Computeralgebrasystem</div>
         </div>
       </div>
@@ -245,13 +722,15 @@
         <!-- Datei -->
         <div class="menu-group shrink-0">
           <button type="button" class="menu-trigger px-2 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap">Datei</button>
-          <div class="menu-dropdown fixed w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1.5 z-[100] text-xs">
+          <div class="menu-dropdown fixed w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1.5 z-[100] text-xs">
             <button type="button" data-action="new-worksheet" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Neues Arbeitsblatt</span><span class="text-slate-400">Neu</span></button>
             <button type="button" data-action="load-demo" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Demo-Arbeitsblatt laden</span><span class="text-slate-400">Demo</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
-            <button type="button" data-action="export-json" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt speichern (.leibnitz.json)</span></button>
+            <button type="button" data-action="import-json" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt öffnen…</span><span class="text-slate-400">Strg+O</span></button>
+            <button type="button" data-action="save-json" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Speichern</span><span class="text-slate-400">Strg+S</span></button>
+            <button type="button" data-action="export-json" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Speichern unter…</span><span class="text-slate-400">Strg+⇧+S</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="export-markdown" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Als Markdown exportieren (.md)</span><span class="text-slate-400">MD</span></button>
-            <button type="button" data-action="import-json" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Arbeitsblatt öffnen…</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="reset-storage" class="w-full text-left px-3 py-2 hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 flex justify-between"><span>Speicher zurücksetzen</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
@@ -454,8 +933,14 @@
       </div>
     </div>
 
-    <!-- Gruppe: Export -->
+    <!-- Gruppe: Datei & Export -->
     <div class="flex items-center gap-1 pl-2 ml-1 border-l border-slate-200 dark:border-slate-700 shrink-0">
+      <button id="btn-open-file" data-action="import-json" type="button" title="Arbeitsblatt öffnen (Strg+O)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-leibnitz-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors flex items-center gap-1">
+        <span>📂</span><span>Öffnen</span>
+      </button>
+      <button id="btn-save-file" data-action="save-json" type="button" title="Speichern (Strg+S) – überschreibt geöffnete Datei direkt" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors flex items-center gap-1">
+        <span>💾</span><span>Speichern</span>
+      </button>
       <button id="btn-export-md" data-action="export-markdown" type="button" title="Alle Daten & den gerade geöffneten Plot als Markdown (.md) exportieren" class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors flex items-center gap-1">
         <span>⬇</span><span>Export</span>
       </button>
@@ -463,6 +948,7 @@
 
     <!-- Statusanzeige rechts -->
     <div class="ml-auto flex items-center gap-1.5 text-[11px] pl-2 shrink-0">
+      <button id="status-file" data-action="save-json" type="button" title="Aktive Datei – klicken zum direkten Speichern (Strg+S)" class="hidden max-w-[180px] truncate px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"></button>
       <button id="status-precision" data-action="modal-precision" type="button" title="Approximations-Genauigkeit (Stellen) ändern" class="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-leibnitz-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-leibnitz-700 dark:hover:text-blue-300 font-medium transition-colors cursor-pointer whitespace-nowrap">Stellen: 10</button>
     </div>
   </div>
@@ -4509,7 +4995,7 @@
   }
 
   /* ============================================================================
-   * MODUL 10: FORMATIERER (LaTeX für KaTeX & CAS-Klartext-Notation)
+   * MODUL 10: FORMATIERER (LaTeX-Export & CAS-Klartext-Notation)
    * ============================================================================ */
   const GREEK_LATEX = {
     pi: '\\pi', alpha: '\\alpha', beta: '\\beta', gamma: '\\gamma', delta: '\\delta',
@@ -4888,6 +5374,523 @@
     }
     return '';
   }
+
+
+  /* ============================================================================
+   * MODUL 10C: NATIVE OFFLINE-MATHEMATIKDARSTELLUNG (AST & LaTeX -> MathML)
+   * ============================================================================ */
+  const GREEK_UNICODE = {
+    pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ',
+    epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
+    kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ',
+    rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', chi: 'χ',
+    psi: 'ψ', omega: 'ω', inf: '∞', infty: '∞'
+  };
+
+  function mmlEsc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatPlainSymMathML(name) {
+    if (GREEK_UNICODE[name]) return `<mi>${GREEK_UNICODE[name]}</mi>`;
+    if (name === 'e') return '<mi mathvariant="normal">e</mi>';
+    if (name === 'i') return '<mi mathvariant="normal">i</mi>';
+    if (name.includes('_')) {
+      const [base, ...rest] = name.split('_');
+      const baseEl = GREEK_UNICODE[base]
+        ? `<mi>${GREEK_UNICODE[base]}</mi>`
+        : (base.length > 1 ? `<mi mathvariant="normal">${mmlEsc(base)}</mi>` : `<mi>${mmlEsc(base)}</mi>`);
+      const subStr = rest.join('_');
+      const subEl = /^\d+$/.test(subStr) ? `<mn>${subStr}</mn>` : `<mi mathvariant="normal">${mmlEsc(subStr)}</mi>`;
+      return `<msub>${baseEl}${subEl}</msub>`;
+    }
+    return name.length > 1 ? `<mi mathvariant="normal">${mmlEsc(name)}</mi>` : `<mi>${mmlEsc(name)}</mi>`;
+  }
+
+  function formatVectorSymMathML(name) {
+    const wrapVec = (el) => `<mover accent="true">${el}<mo stretchy="true">→</mo></mover>`;
+    if (GREEK_UNICODE[name]) return wrapVec(`<mi>${GREEK_UNICODE[name]}</mi>`);
+    if (name.includes('_')) {
+      const [base, ...rest] = name.split('_');
+      const subStr = rest.join('_');
+      const headEl = GREEK_UNICODE[base]
+        ? `<mi>${GREEK_UNICODE[base]}</mi>`
+        : (base.length > 1 ? `<mi mathvariant="normal">${mmlEsc(base)}</mi>` : `<mi>${mmlEsc(base)}</mi>`);
+      const subEl = /^\d+$/.test(subStr) ? `<mn>${subStr}</mn>` : `<mi mathvariant="normal">${mmlEsc(subStr)}</mi>`;
+      return `<msub>${wrapVec(headEl)}${subEl}</msub>`;
+    }
+    const baseEl = name.length > 1 ? `<mi mathvariant="normal">${mmlEsc(name)}</mi>` : `<mi>${mmlEsc(name)}</mi>`;
+    return wrapVec(baseEl);
+  }
+
+  function toMathMLColVec(vecNode, maskComplex = false) {
+    if (!vecNode || vecNode.type !== 'vec') return toMathMLNode(vecNode, 0, maskComplex);
+    const rows = vecNode.items.map(it => `<mtr><mtd>${toMathMLNode(it, 0, maskComplex)}</mtd></mtr>`).join('');
+    return `<mrow><mo stretchy="true">(</mo><mtable class="math-matrix">${rows}</mtable><mo stretchy="true">)</mo></mrow>`;
+  }
+
+  function toMathMLNode(node, parentPrec = 0, maskComplex = false) {
+    if (!node) return '';
+    if (maskComplex && isComplexAST(node)) return '<mtext>NN</mtext>';
+    const parens = (inner) => `<mrow><mo stretchy="true">(</mo>${inner}<mo stretchy="true">)</mo></mrow>`;
+
+    switch (node.type) {
+      case 'num': {
+        if (node.val.isInt()) {
+          if (node.val.n < 0n) return `<mrow><mo>−</mo><mn>${(-node.val.n).toString()}</mn></mrow>`;
+          return `<mn>${node.val.n.toString()}</mn>`;
+        }
+        const neg = node.val.n < 0n;
+        const nAbs = neg ? -node.val.n : node.val.n;
+        const frac = `<mfrac><mn>${nAbs}</mn><mn>${node.val.d}</mn></mfrac>`;
+        return neg ? `<mrow><mo>−</mo>${frac}</mrow>` : frac;
+      }
+      case 'float': {
+        if (!Number.isFinite(node.val)) return node.val > 0 ? '<mi>∞</mi>' : '<mrow><mo>−</mo><mi>∞</mi></mrow>';
+        const neg = node.val < 0;
+        const s = String(Math.abs(node.val));
+        let inner;
+        if (s.includes('e')) {
+          const [m, e] = s.split('e');
+          const expNum = parseInt(e, 10);
+          const expEl = expNum < 0 ? `<mrow><mo>−</mo><mn>${-expNum}</mn></mrow>` : `<mn>${expNum}</mn>`;
+          inner = `<mrow><mn>${m}</mn><mo>⋅</mo><msup><mn>10</mn>${expEl}</msup></mrow>`;
+        } else {
+          inner = `<mn>${s}</mn>`;
+        }
+        return neg ? `<mrow><mo>−</mo>${inner}</mrow>` : inner;
+      }
+      case 'sym':
+        if (VECTOR_VAR_NAMES.has(node.name)) return formatVectorSymMathML(node.name);
+        return formatPlainSymMathML(node.name);
+      case 'str':
+        return `<mtext>${mmlEsc(node.val)}</mtext>`;
+      case 'def': {
+        let lhs;
+        if (node.target.type === 'sym') {
+          lhs = isMathVectorAST(node.value)
+            ? formatVectorSymMathML(node.target.name)
+            : formatPlainSymMathML(node.target.name);
+        } else {
+          lhs = toMathMLNode(node.target, 0, false);
+        }
+        return `<mrow>${lhs}<mo>:=</mo>${toMathMLNode(node.value, 0, maskComplex)}</mrow>`;
+      }
+      case 'eq': {
+        const opMap = { '=': '=', '<': '&lt;', '<=': '≤', '>': '&gt;', '>=': '≥', '!=': '≠' };
+        let lhs = toMathMLNode(node.left, 0, maskComplex);
+        let rhs = toMathMLNode(node.right, 0, maskComplex);
+        if (node.op === '=' && node.left.type === 'sym' && isMathVectorAST(node.right)) {
+          lhs = formatVectorSymMathML(node.left.name);
+        } else if (node.op === '=' && node.right.type === 'sym' && isMathVectorAST(node.left)) {
+          rhs = formatVectorSymMathML(node.right.name);
+        }
+        return `<mrow>${lhs}<mo>${opMap[node.op] || mmlEsc(node.op)}</mo>${rhs}</mrow>`;
+      }
+      case 'vec': {
+        if (AST.isMatrix(node)) {
+          const rows = node.items.map(r =>
+            `<mtr>${r.items.map(el => `<mtd>${toMathMLNode(el, 0, maskComplex)}</mtd>`).join('')}</mtr>`
+          ).join('');
+          return `<mrow><mo stretchy="true">(</mo><mtable class="math-matrix">${rows}</mtable><mo stretchy="true">)</mo></mrow>`;
+        }
+        const isPureMathVec = USE_COLUMN_VECTORS && node.items.length >= 2 && node.items.length <= 4 &&
+          node.items.every(it => it.type !== 'eq' && it.type !== 'vec' && it.type !== 'def' && it.type !== 'str' &&
+            !(it.type === 'fn' && GEOM_FN_NAMES.has(it.name)));
+        if (isPureMathVec) return toMathMLColVec(node, maskComplex);
+        const items = node.items.map(it => toMathMLNode(it, 0, maskComplex)).join('<mo>,</mo><mspace width="0.25em"/>');
+        return `<mrow><mo stretchy="true">[</mo>${items}<mo stretchy="true">]</mo></mrow>`;
+      }
+      case 'add': {
+        let out = '';
+        node.args.forEach((arg, idx) => {
+          const sc = splitCoeffAndBase(arg);
+          const isNeg = sc.isFloat ? sc.coeff < 0 : sc.coeff.isNeg();
+          if (idx === 0) out += toMathMLNode(arg, 10, maskComplex);
+          else if (isNeg) out += `<mo>−</mo>${toMathMLNode(simplifyCore(AST.neg(arg)), 15, maskComplex)}`;
+          else out += `<mo>+</mo>${toMathMLNode(arg, 10, maskComplex)}`;
+        });
+        const inner = `<mrow>${out}</mrow>`;
+        return parentPrec > 10 ? parens(inner) : inner;
+      }
+      case 'mul': {
+        const { num, den } = splitFraction(node);
+        if (!AST.isOne(den)) {
+          const negLead = (num.type === 'num' && num.val.isNeg()) || (num.type === 'mul' && num.args[0].type === 'num' && num.args[0].val.isNeg());
+          if (negLead) {
+            const posNum = simplifyCore(AST.neg(num));
+            const res = `<mrow><mo>−</mo><mfrac><mrow>${toMathMLNode(posNum, 0, maskComplex)}</mrow><mrow>${toMathMLNode(den, 0, maskComplex)}</mrow></mfrac></mrow>`;
+            return parentPrec > 20 ? parens(res) : res;
+          }
+          const res = `<mfrac><mrow>${toMathMLNode(num, 0, maskComplex)}</mrow><mrow>${toMathMLNode(den, 0, maskComplex)}</mrow></mfrac>`;
+          return parentPrec > 20 ? parens(res) : res;
+        }
+        let out = '';
+        let args = node.args;
+        let leadingNeg = false;
+        if (args[0].type === 'num' && args[0].val.isNegOne()) {
+          leadingNeg = true;
+          args = args.slice(1);
+        }
+        args.forEach((arg, idx) => {
+          const s = toMathMLNode(arg, 20, maskComplex);
+          if (idx === 0) out += s;
+          else {
+            const prev = args[idx - 1];
+            const needDot = (arg.type === 'num' || arg.type === 'float') ||
+                            (arg.type === 'pow' && (arg.base.type === 'num' || arg.base.type === 'float')) ||
+                            (prev.type === 'fn' && arg.type !== 'fn') ||
+                            (prev.type === 'pow' && arg.type === 'num') ||
+                            (prev.type === 'sym' && VECTOR_VAR_NAMES.has(prev.name) && arg.type === 'sym' && VECTOR_VAR_NAMES.has(arg.name));
+            out += (needDot ? '<mo>⋅</mo>' : '<mspace width="0.14em"/>') + s;
+          }
+        });
+        const full = leadingNeg ? `<mrow><mo>−</mo>${out}</mrow>` : `<mrow>${out}</mrow>`;
+        return parentPrec > 20 ? parens(full) : full;
+      }
+      case 'pow': {
+        if (node.exp.type === 'num' && node.exp.val.equals(new Rational(1n, 2n))) {
+          return `<msqrt>${toMathMLNode(node.base, 0, maskComplex)}</msqrt>`;
+        }
+        if (node.exp.type === 'num' && node.exp.val.equals(new Rational(-1n, 2n))) {
+          return `<mfrac><mn>1</mn><msqrt>${toMathMLNode(node.base, 0, maskComplex)}</msqrt></mfrac>`;
+        }
+        if (node.exp.type === 'num' && node.exp.val.equals(new Rational(1n, 3n))) {
+          return `<mroot><mrow>${toMathMLNode(node.base, 0, maskComplex)}</mrow><mn>3</mn></mroot>`;
+        }
+        if (node.exp.type === 'num' && node.exp.val.equals(new Rational(-1n, 3n))) {
+          return `<mfrac><mn>1</mn><mroot><mrow>${toMathMLNode(node.base, 0, maskComplex)}</mrow><mn>3</mn></mroot></mfrac>`;
+        }
+        if (node.exp.type === 'num' && node.exp.val.isNeg()) {
+          const posExp = node.exp.val.neg();
+          const den = posExp.isOne() ? toMathMLNode(node.base, 0, maskComplex) : toMathMLNode(AST.pow(node.base, AST.num(posExp)), 0, maskComplex);
+          return `<mfrac><mn>1</mn><mrow>${den}</mrow></mfrac>`;
+        }
+        const b = toMathMLNode(node.base, 30, maskComplex);
+        const e = toMathMLNode(node.exp, 0, maskComplex);
+        const res = `<msup><mrow>${b}</mrow><mrow>${e}</mrow></msup>`;
+        return parentPrec > 30 ? parens(res) : res;
+      }
+      case 'fn': {
+        const a = node.args;
+        if (node.name === 'factorial') return `<mrow>${toMathMLNode(a[0], 35, maskComplex)}<mo>!</mo></mrow>`;
+        if (node.name === 'abs') return `<mrow><mo stretchy="true">|</mo>${toMathMLNode(a[0], 0, maskComplex)}<mo stretchy="true">|</mo></mrow>`;
+        if (node.name === 'sqrt') return `<msqrt>${toMathMLNode(a[0], 0, maskComplex)}</msqrt>`;
+        if ((node.name === 'point' || node.name === 'pkt') && a.length >= 1) {
+          const coords = (a.length === 1 && a[0].type === 'vec') ? a[0].items : a;
+          const inner = coords.map(c => toMathMLNode(c, 0, maskComplex)).join('<mo>|</mo>');
+          return `<mrow><mo stretchy="true">(</mo>${inner}<mo stretchy="true">)</mo></mrow>`;
+        }
+        if (node.name === 'arrow' && a.length === 2) {
+          const pCoords = a[0].type === 'vec'
+            ? a[0].items.map(c => toMathMLNode(c, 0, maskComplex)).join('<mo>|</mo>')
+            : toMathMLNode(a[0], 0, maskComplex);
+          return `<msub><mover accent="true">${toMathMLColVec(a[1], maskComplex)}<mo stretchy="true">→</mo></mover><mrow><mtext>ab (</mtext>${pCoords}<mtext>)</mtext></mrow></msub>`;
+        }
+        if (node.name === 'seg' && a.length === 2) {
+          const fmtPt = (n) => n.type === 'vec'
+            ? `<mo>(</mo>${n.items.map(c => toMathMLNode(c, 0, maskComplex)).join('<mo>|</mo>')}<mo>)</mo>`
+            : toMathMLNode(n, 0, maskComplex);
+          return `<mover accent="true"><mrow>${fmtPt(a[0])}<mspace width="0.2em"/>${fmtPt(a[1])}</mrow><mo stretchy="true">‾</mo></mover>`;
+        }
+        if ((node.name === 'line' || node.name === 'gerade') && a.length === 2) {
+          return `<mrow>${formatVectorSymMathML('x')}<mo>=</mo>${toMathMLColVec(a[0], maskComplex)}<mo>+</mo><mi>t</mi><mo>⋅</mo>${toMathMLColVec(a[1], maskComplex)}</mrow>`;
+        }
+        if ((node.name === 'plane' || node.name === 'ebene') && a.length === 3) {
+          return `<mrow>${formatVectorSymMathML('x')}<mo>=</mo>${toMathMLColVec(a[0], maskComplex)}<mo>+</mo><mi>r</mi><mo>⋅</mo>${toMathMLColVec(a[1], maskComplex)}<mo>+</mo><mi>s</mi><mo>⋅</mo>${toMathMLColVec(a[2], maskComplex)}</mrow>`;
+        }
+        if (node.name === 'planen' && a.length === 2) {
+          return `<mrow><mo stretchy="true">(</mo>${formatVectorSymMathML('x')}<mo>−</mo>${toMathMLColVec(a[0], maskComplex)}<mo stretchy="true">)</mo><mo>⋅</mo>${toMathMLColVec(a[1], maskComplex)}<mo>=</mo><mn>0</mn></mrow>`;
+        }
+        if (node.name === 'planec' && a.length === 4) {
+          const lhs = simplifyAST(AST.add([
+            AST.mul([a[0], AST.sym('x')]),
+            AST.mul([a[1], AST.sym('y')]),
+            AST.mul([a[2], AST.sym('z')])
+          ]));
+          return `<mrow>${toMathMLNode(lhs, 0, maskComplex)}<mo>=</mo>${toMathMLNode(a[3], 0, maskComplex)}</mrow>`;
+        }
+        if ((node.name === 'sphere' || node.name === 'kugel') && a.length === 2) {
+          return `<mrow><mo stretchy="true">|</mo>${formatVectorSymMathML('x')}<mo>−</mo>${toMathMLColVec(a[0], maskComplex)}<mo stretchy="true">|</mo><mo>=</mo>${toMathMLNode(a[1], 0, maskComplex)}</mrow>`;
+        }
+        if (node.name === 'dif' && a.length >= 2) {
+          const numEl = a[2] ? `<msup><mi mathvariant="normal">d</mi>${toMathMLNode(a[2])}</msup>` : '<mi mathvariant="normal">d</mi>';
+          const denEl = a[2]
+            ? `<mrow><mi mathvariant="normal">d</mi><msup>${toMathMLNode(a[1])}${toMathMLNode(a[2])}</msup></mrow>`
+            : `<mrow><mi mathvariant="normal">d</mi>${toMathMLNode(a[1])}</mrow>`;
+          return `<mrow><mfrac>${numEl}${denEl}</mfrac>${parens(toMathMLNode(a[0], 0, maskComplex))}</mrow>`;
+        }
+        if (node.name === 'int' && a.length >= 2) {
+          const intOp = a.length >= 4
+            ? `<msubsup><mo largeop="true">∫</mo><mrow>${toMathMLNode(a[2])}</mrow><mrow>${toMathMLNode(a[3])}</mrow></msubsup>`
+            : '<mo largeop="true">∫</mo>';
+          return `<mrow>${intOp}<mspace width="0.15em"/>${toMathMLNode(a[0], 0, maskComplex)}<mspace width="0.2em"/><mi mathvariant="normal">d</mi>${toMathMLNode(a[1])}</mrow>`;
+        }
+        if (node.name === 'lim' && a.length >= 3) {
+          return `<mrow><munder><mo>lim</mo><mrow>${toMathMLNode(a[1])}<mo>→</mo>${toMathMLNode(a[2])}</mrow></munder><mspace width="0.2em"/>${toMathMLNode(a[0], 0, maskComplex)}</mrow>`;
+        }
+        if ((node.name === 'sum' || node.name === 'product') && a.length >= 4) {
+          const bigOp = node.name === 'sum' ? '∑' : '∏';
+          return `<mrow><munderover><mo largeop="true">${bigOp}</mo><mrow>${toMathMLNode(a[1])}<mo>=</mo>${toMathMLNode(a[2])}</mrow><mrow>${toMathMLNode(a[3])}</mrow></munderover><mspace width="0.2em"/>${toMathMLNode(a[0], 0, maskComplex)}</mrow>`;
+        }
+        if (node.name === 'tabledata' && a.length >= 4 && a[2].type === 'vec' && a[3].type === 'vec') {
+          const varEl = a[0].type === 'sym' ? formatPlainSymMathML(a[0].name) : toMathMLNode(a[0], 0);
+          const lblEl = a[1].type === 'str' ? latexToMathMLInner(a[1].val) : toMathMLNode(a[1], 0);
+          const xs = a[2].items;
+          const ys = a[3].items;
+          const xCells = xs.map(x => `<mtd>${toMathMLNode(x, 0, maskComplex)}</mtd>`).join('');
+          const yCells = ys.map(y => `<mtd>${toMathMLNode(y, 0, maskComplex)}</mtd>`).join('');
+          return `<mtable class="math-valtable"><mtr><mtd>${varEl}</mtd>${xCells}</mtr><mtr><mtd>${lblEl}</mtd>${yCells}</mtr></mtable>`;
+        }
+        const argsMml = a.map(x => toMathMLNode(x, 0, maskComplex)).join('<mo>,</mo><mspace width="0.2em"/>');
+        return `<mrow><mi mathvariant="normal">${mmlEsc(node.name)}</mi><mo stretchy="true">(</mo>${argsMml}<mo stretchy="true">)</mo></mrow>`;
+      }
+    }
+    return '';
+  }
+
+  // Kompakter rekursiver LaTeX -> MathML Konverter für Markdown ($...$ / $$...$$) und Labels
+  function latexToMathMLInner(latex) {
+    const src = String(latex || '').trim();
+    if (!src) return '';
+    let i = 0;
+    const n = src.length;
+
+    const CMD_OP = {
+      cdot: '⋅', times: '×', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥', geq: '≥',
+      neq: '≠', ne: '≠', approx: '≈', equiv: '≡', to: '→', rightarrow: '→',
+      Rightarrow: '⇒', leftarrow: '←', iff: '⇔', mid: '|', vert: '|', '|': '‖',
+      in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪', cap: '∩',
+      partial: '∂', nabla: '∇', forall: '∀', exists: '∃'
+    };
+    const CMD_FUNC = new Set([
+      'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'arcsin', 'arccos', 'arctan',
+      'sinh', 'cosh', 'tanh', 'ln', 'log', 'exp', 'det', 'min', 'max', 'gcd', 'lcm'
+    ]);
+    const SPACE_CMD = { ',': '0.16em', ';': '0.26em', ':': '0.2em', '!': '-0.1em', quad: '1em', qquad: '2em', ' ': '0.25em' };
+
+    const skipWs = () => { while (i < n && /\s/.test(src[i])) i++; };
+
+    const readGroupRaw = () => {
+      skipWs();
+      if (i >= n) return '';
+      if (src[i] === '{') {
+        i++;
+        let depth = 1;
+        const start = i;
+        while (i < n && depth > 0) {
+          if (src[i] === '\\') { i += 2; continue; }
+          if (src[i] === '{') depth++;
+          else if (src[i] === '}') depth--;
+          if (depth > 0) i++;
+        }
+        const out = src.slice(start, i);
+        if (i < n && src[i] === '}') i++;
+        return out;
+      }
+      if (src[i] === '\\') {
+        const start = i++;
+        if (i < n && /[a-zA-Z]/.test(src[i])) {
+          while (i < n && /[a-zA-Z]/.test(src[i])) i++;
+        } else if (i < n) {
+          i++;
+        }
+        return src.slice(start, i);
+      }
+      return src[i++];
+    };
+
+    const readBracketRaw = () => {
+      skipWs();
+      if (src[i] !== '[') return null;
+      i++;
+      const start = i;
+      let depth = 1;
+      while (i < n && depth > 0) {
+        if (src[i] === '[') depth++;
+        else if (src[i] === ']') depth--;
+        if (depth > 0) i++;
+      }
+      const out = src.slice(start, i);
+      if (i < n && src[i] === ']') i++;
+      return out;
+    };
+
+    const parseEnv = (envName) => {
+      const endTag = `\\end{${envName}}`;
+      const endIdx = src.indexOf(endTag, i);
+      const body = endIdx >= 0 ? src.slice(i, endIdx) : src.slice(i);
+      i = endIdx >= 0 ? endIdx + endTag.length : n;
+
+      let content = body;
+      let isArray = false;
+      if (envName === 'array') {
+        isArray = true;
+        const trimmed = content.trim();
+        if (trimmed.startsWith('{')) {
+          let d = 0, k = 0;
+          for (; k < trimmed.length; k++) {
+            if (trimmed[k] === '{') d++;
+            else if (trimmed[k] === '}') { d--; if (d === 0) { k++; break; } }
+          }
+          content = trimmed.slice(k);
+        }
+      }
+      const rawRows = content.split(/\\\\/).map(r => r.replace(/\\hline/g, '').trim()).filter(Boolean);
+      const rowsHtml = rawRows.map(r => {
+        const cols = r.split('&').map(c => `<mtd>${latexToMathMLInner(c.trim())}</mtd>`).join('');
+        return `<mtr>${cols}</mtr>`;
+      }).join('');
+
+      if (isArray) return `<mtable class="math-valtable">${rowsHtml}</mtable>`;
+      if (envName === 'bmatrix') return `<mrow><mo stretchy="true">[</mo><mtable class="math-matrix">${rowsHtml}</mtable><mo stretchy="true">]</mo></mrow>`;
+      if (envName === 'vmatrix') return `<mrow><mo stretchy="true">|</mo><mtable class="math-matrix">${rowsHtml}</mtable><mo stretchy="true">|</mo></mrow>`;
+      return `<mrow><mo stretchy="true">(</mo><mtable class="math-matrix">${rowsHtml}</mtable><mo stretchy="true">)</mo></mrow>`;
+    };
+
+    const parseAtom = () => {
+      skipWs();
+      if (i >= n) return '';
+      const ch = src[i];
+
+      if (ch === '{') {
+        return `<mrow>${latexToMathMLInner(readGroupRaw())}</mrow>`;
+      }
+
+      if (ch === '\\') {
+        i++;
+        if (i >= n) return '';
+        let cmd = '';
+        if (/[a-zA-Z]/.test(src[i])) {
+          while (i < n && /[a-zA-Z]/.test(src[i])) cmd += src[i++];
+        } else {
+          cmd = src[i++];
+        }
+
+        if (cmd in SPACE_CMD) return `<mspace width="${SPACE_CMD[cmd]}"/>`;
+        if (cmd === '{' || cmd === '}' || cmd === '[' || cmd === ']') return `<mo>${mmlEsc(cmd)}</mo>`;
+        if (cmd === 'left' || cmd === 'right' || cmd === 'middle') {
+          skipWs();
+          if (i >= n) return '';
+          if (src[i] === '.') { i++; return ''; }
+          if (src[i] === '\\') {
+            i++;
+            let dCmd = '';
+            if (i < n && /[a-zA-Z]/.test(src[i])) { while (i < n && /[a-zA-Z]/.test(src[i])) dCmd += src[i++]; }
+            else if (i < n) dCmd = src[i++];
+            const sym = CMD_OP[dCmd] || dCmd;
+            return `<mo stretchy="true">${mmlEsc(sym)}</mo>`;
+          }
+          return `<mo stretchy="true">${mmlEsc(src[i++])}</mo>`;
+        }
+        if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac') {
+          const numRaw = readGroupRaw();
+          const denRaw = readGroupRaw();
+          return `<mfrac><mrow>${latexToMathMLInner(numRaw)}</mrow><mrow>${latexToMathMLInner(denRaw)}</mrow></mfrac>`;
+        }
+        if (cmd === 'sqrt') {
+          const rootOpt = readBracketRaw();
+          const argRaw = readGroupRaw();
+          if (rootOpt !== null) {
+            return `<mroot><mrow>${latexToMathMLInner(argRaw)}</mrow><mrow>${latexToMathMLInner(rootOpt)}</mrow></mroot>`;
+          }
+          return `<msqrt><mrow>${latexToMathMLInner(argRaw)}</mrow></msqrt>`;
+        }
+        if (cmd === 'vec' || cmd === 'overrightarrow') {
+          return `<mover accent="true"><mrow>${latexToMathMLInner(readGroupRaw())}</mrow><mo stretchy="true">→</mo></mover>`;
+        }
+        if (cmd === 'overline' || cmd === 'bar') {
+          return `<mover accent="true"><mrow>${latexToMathMLInner(readGroupRaw())}</mrow><mo stretchy="true">‾</mo></mover>`;
+        }
+        if (cmd === 'hat') {
+          return `<mover accent="true"><mrow>${latexToMathMLInner(readGroupRaw())}</mrow><mo>^</mo></mover>`;
+        }
+        if (cmd === 'text' || cmd === 'textrm') {
+          return `<mtext>${mmlEsc(readGroupRaw())}</mtext>`;
+        }
+        if (cmd === 'mathrm' || cmd === 'operatorname' || cmd === 'mathbf' || cmd === 'mathbb') {
+          const raw = readGroupRaw();
+          const bbMap = { R: 'ℝ', C: 'ℂ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ' };
+          if (cmd === 'mathbb' && bbMap[raw]) return `<mi mathvariant="normal">${bbMap[raw]}</mi>`;
+          const mv = cmd === 'mathbf' ? 'bold' : 'normal';
+          return `<mi mathvariant="${mv}">${mmlEsc(raw)}</mi>`;
+        }
+        if (cmd === 'begin') return parseEnv(readGroupRaw().trim());
+        if (cmd === 'int') return '<mo largeop="true">∫</mo>';
+        if (cmd === 'sum') return '<mo largeop="true">∑</mo>';
+        if (cmd === 'prod') return '<mo largeop="true">∏</mo>';
+        if (cmd === 'lim') return '<mo>lim</mo>';
+        if (GREEK_UNICODE[cmd]) return `<mi>${GREEK_UNICODE[cmd]}</mi>`;
+        if (CMD_OP[cmd]) return `<mo>${CMD_OP[cmd]}</mo>`;
+        if (CMD_FUNC.has(cmd)) return `<mi mathvariant="normal">${cmd}</mi>`;
+        return `<mi mathvariant="normal">${mmlEsc(cmd)}</mi>`;
+      }
+
+      if (/\d/.test(ch)) {
+        const start = i;
+        while (i < n && /[\d.]/.test(src[i])) i++;
+        return `<mn>${src.slice(start, i)}</mn>`;
+      }
+      if (/[a-zA-Z]/.test(ch)) { i++; return `<mi>${ch}</mi>`; }
+      if (ch === '-') { i++; return '<mo>−</mo>'; }
+      if ('+=*/()[]|,:;!<>'.includes(ch)) { i++; return `<mo>${mmlEsc(ch)}</mo>`; }
+      if (ch === "'" || ch === '′') { i++; return '<mo>′</mo>'; }
+      i++;
+      return `<mo>${mmlEsc(ch)}</mo>`;
+    };
+
+    const parts = [];
+    while (i < n) {
+      skipWs();
+      if (i >= n) break;
+      let atom = parseAtom();
+      if (!atom) continue;
+
+      let sub = null, sup = null;
+      while (true) {
+        skipWs();
+        if (i < n && src[i] === '_' && sub === null) {
+          i++;
+          sub = `<mrow>${latexToMathMLInner(readGroupRaw())}</mrow>`;
+        } else if (i < n && src[i] === '^' && sup === null) {
+          i++;
+          sup = `<mrow>${latexToMathMLInner(readGroupRaw())}</mrow>`;
+        } else {
+          break;
+        }
+      }
+      const isUnderOver = atom.includes('∑') || atom.includes('∏') || atom === '<mo>lim</mo>';
+      if (sub && sup) {
+        atom = isUnderOver ? `<munderover>${atom}${sub}${sup}</munderover>` : `<msubsup>${atom}${sub}${sup}</msubsup>`;
+      } else if (sub) {
+        atom = isUnderOver ? `<munder>${atom}${sub}</munder>` : `<msub>${atom}${sub}</msub>`;
+      } else if (sup) {
+        atom = `<msup>${atom}${sup}</msup>`;
+      }
+      parts.push(atom);
+    }
+    return parts.join('');
+  }
+
+  const OfflineMath = {
+    renderAST(ast, el, options = {}) {
+      const display = options.displayMode ? 'block' : 'inline';
+      const inner = toMathMLNode(ast, 0, Boolean(options.maskComplex));
+      const markup = `<math display="${display}">${inner}</math>`;
+      if (el) el.innerHTML = markup;
+      return markup;
+    },
+    renderToString(latexStr, options = {}) {
+      const display = options.displayMode ? 'block' : 'inline';
+      const inner = latexToMathMLInner(latexStr);
+      return `<math display="${display}">${inner}</math>`;
+    },
+    render(latexStr, el, options = {}) {
+      const markup = OfflineMath.renderToString(latexStr, options);
+      if (el) el.innerHTML = markup;
+      return markup;
+    }
+  };
 
   /* ============================================================================
    * MODUL 10B: TABELLENKALKULATION (SPREADSHEET), REGRESSION & CSV
@@ -5747,7 +6750,7 @@
   /* ============================================================================
    * MODUL 11: INTERAKTIVES 2D-GRAFIKFENSTER (Canvas mit Pan, Zoom & Trace)
    * ============================================================================ */
-  const STORAGE_KEY = 'leibnitz-state-v1';
+  const STORAGE_KEY = 'leibnitz-offline-state-v1';
 
   function serializeAST(node) {
     if (!node) return null;
@@ -6802,43 +7805,30 @@
       }
     }
 
-    exportPNG(filename = 'leibnitz-2d-plot.png') {
+    async exportPNG(filename = 'leibnitz-2d-plot.png') {
       if (!this.width || !this.height) this.resize();
       const savedMouse = this.mousePos;
       this.mousePos = null;
       this.draw();
-
-      const triggerDownload = (url, revoke = false) => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1000);
-      };
-
+      let dataUrl;
       try {
-        if (this.canvas.toBlob) {
-          this.canvas.toBlob((blob) => {
-            if (blob) {
-              triggerDownload(URL.createObjectURL(blob), true);
-            } else {
-              triggerDownload(this.canvas.toDataURL('image/png'), false);
-            }
-          }, 'image/png');
-        } else {
-          triggerDownload(this.canvas.toDataURL('image/png'), false);
-        }
+        dataUrl = this.canvas.toDataURL('image/png');
       } finally {
         this.mousePos = savedMouse;
         this.draw();
       }
+      const blob = FileIO.dataUrlToBlob(dataUrl);
+      return FileIO.saveContent({
+        content: blob,
+        suggestedName: filename,
+        mimeType: 'image/png',
+        types: FILE_TYPES.png
+      });
     }
   }
 
   /* ============================================================================
-   * MODUL 12: INTERAKTIVES 3D-GRAFIKFENSTER (Three.js z = f(x, y))
+   * MODUL 12: INTERAKTIVES 3D-GRAFIKFENSTER (Nativer Offline-Canvas-3D-Renderer)
    * ============================================================================ */
   class Plotter3D {
     constructor(mountEl, hudEl, legendEl, onChange = null) {
@@ -6846,21 +7836,20 @@
       this.hudEl = hudEl;
       this.legendEl = legendEl;
       this.onChange = onChange;
-      this.scene = null;
-      this.camera = null;
-      this.renderer = null;
+      this.canvas = null;
+      this.ctx = null;
+      this.width = 600;
+      this.height = 400;
       this.surfaceMesh = null;
-      this.wireMesh = null;
       this.surfaceVisible = true;
       this.showWireframe = true;
       this.currentAst = null;
       this.currentExprStr = '';
-      this.objects = []; // { id, kind, label, exprStr, ast, color, visible, group }
+      this.objects = [];
       this.palette = ['#38bdf8', '#f43f5e', '#4ade80', '#fbbf24', '#c084fc', '#fb923c', '#2dd4bf', '#f472b6'];
       this.range = 6;
       this.segments = 48;
 
-      // Sphärische Orbit-Kamera
       this.theta = Math.PI / 5;
       this.phi = Math.PI / 3;
       this.radius = 16;
@@ -6868,7 +7857,7 @@
       this.lastX = 0;
       this.lastY = 0;
       this.initialized = false;
-      this.axisGroup = null;
+      this.dirty = true;
     }
 
     notifyChange() {
@@ -6910,7 +7899,6 @@
       if (Number.isFinite(state.phi)) this.phi = state.phi;
       if (Number.isFinite(state.radius)) this.radius = state.radius;
 
-      this.clearGeometryMeshes();
       this.objects = [];
       if (Array.isArray(state.objects)) {
         state.objects.forEach(item => {
@@ -6923,64 +7911,31 @@
               exprStr: item.exprStr || item.label || '',
               ast,
               color: item.color || this.palette[this.objects.length % this.palette.length],
-              visible: item.visible !== false,
-              group: null
+              visible: item.visible !== false
             });
           }
         });
       }
 
-      if (this.initialized) {
-        this.updateCameraPosition();
-        this.rebuildAll();
-      }
+      if (this.initialized) this.rebuildAll();
       this.renderLegend();
       this.updateHud();
-    }
-
-    disposeObject3D(obj) {
-      if (!obj) return;
-      obj.traverse((child) => {
-        if (child.geometry) child.geometry.dispose();
-        if (child.material) {
-          if (Array.isArray(child.material)) child.material.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
-          else { if (child.material.map) child.material.map.dispose(); child.material.dispose(); }
-        }
-      });
-    }
-
-    clearGeometryMeshes() {
-      if (!this.scene) return;
-      this.objects.forEach(o => {
-        if (o.group) {
-          this.scene.remove(o.group);
-          this.disposeObject3D(o.group);
-          o.group = null;
-        }
-      });
     }
 
     clearSurfaceMesh() {
-      if (this.surfaceMesh && this.scene) {
-        this.scene.remove(this.surfaceMesh);
-        this.disposeObject3D(this.surfaceMesh);
-      }
-      if (this.wireMesh && this.scene) {
-        this.scene.remove(this.wireMesh);
-        this.disposeObject3D(this.wireMesh);
-      }
       this.surfaceMesh = null;
-      this.wireMesh = null;
+      this.dirty = true;
     }
 
     clearAll(silent = false) {
-      this.clearGeometryMeshes();
-      this.clearSurfaceMesh();
       this.objects = [];
+      this.surfaceMesh = null;
       this.currentAst = null;
       this.currentExprStr = '';
+      this.dirty = true;
       this.renderLegend();
       this.updateHud();
+      this.draw();
       if (!silent) this.notifyChange();
     }
 
@@ -6993,179 +7948,35 @@
       this.resetCamera(true);
     }
 
-    mathToThree(x, y, z) {
+    mathToWorld(x, y, z) {
       const s = 5 / this.range;
-      // Rechtshändiges System: Math-Z zeigt nach oben (Three.js Y), Math-Y nach hinten (-Three.js Z)
-      return new THREE.Vector3(x * s, z * s, -y * s);
-    }
-
-    makeTextSprite(text, colorHex = '#e2e8f0', bg = false) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 96;
-      const ctx = canvas.getContext('2d');
-      ctx.font = 'bold 44px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      if (bg) {
-        const w = Math.min(240, ctx.measureText(text).width + 32);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        if (ctx.roundRect) {
-          ctx.beginPath();
-          ctx.roundRect(128 - w / 2, 18, w, 60, 14);
-          ctx.fill();
-        } else {
-          ctx.fillRect(128 - w / 2, 18, w, 60);
-        }
-      }
-      ctx.fillStyle = colorHex;
-      ctx.fillText(text, 128, 48);
-      const tex = new THREE.CanvasTexture(canvas);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-      const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(1.5, 0.56, 1);
-      return sprite;
-    }
-
-    createCylinderBetween(p1, p2, radius, colorHex, opacity = 1) {
-      const dir = new THREE.Vector3().subVectors(p2, p1);
-      const len = dir.length();
-      if (len < 1e-6) return null;
-      const geom = new THREE.CylinderGeometry(radius, radius, len, 14);
-      const mat = new THREE.MeshPhongMaterial({
-        color: colorHex,
-        shininess: 60,
-        transparent: opacity < 1,
-        opacity
-      });
-      const mesh = new THREE.Mesh(geom, mat);
-      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-      return mesh;
-    }
-
-    createArrowGroup(pStart, pEnd, colorHex, radius = 0.055) {
-      const grp = new THREE.Group();
-      const dir = new THREE.Vector3().subVectors(pEnd, pStart);
-      const len = dir.length();
-      if (len < 1e-5) {
-        const dot = new THREE.Mesh(
-          new THREE.SphereGeometry(0.11, 14, 14),
-          new THREE.MeshPhongMaterial({ color: colorHex })
-        );
-        dot.position.copy(pStart);
-        grp.add(dot);
-        return grp;
-      }
-      const unitDir = dir.clone().normalize();
-      const headLen = Math.min(0.46, Math.max(0.18, len * 0.24));
-      const headRad = radius * 2.5;
-      const shaftLen = Math.max(0.01, len - headLen);
-
-      if (shaftLen > 0.01) {
-        const shaftEnd = pStart.clone().addScaledVector(unitDir, shaftLen);
-        const shaft = this.createCylinderBetween(pStart, shaftEnd, radius, colorHex);
-        if (shaft) grp.add(shaft);
-      }
-      const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(headRad, headLen, 16),
-        new THREE.MeshPhongMaterial({ color: colorHex, shininess: 70 })
-      );
-      cone.position.copy(pEnd).addScaledVector(unitDir, -headLen / 2);
-      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unitDir);
-      grp.add(cone);
-      return grp;
-    }
-
-    buildAxes() {
-      if (this.axisGroup && this.scene) {
-        this.scene.remove(this.axisGroup);
-        this.disposeObject3D(this.axisGroup);
-      }
-      const grp = new THREE.Group();
-
-      // Bodenraster (xy-Ebene bei z = 0)
-      const grid = new THREE.GridHelper(10, 10, 0x475569, 0x1e293b);
-      grp.add(grid);
-
-      // Dezenter Bounding-Box-Rahmen für bessere räumliche Orientierung
-      const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(10, 10, 10));
-      const boxLines = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.35 }));
-      grp.add(boxLines);
-
-      // Achsen mit Pfeilspitzen & Beschriftung: x (rot), y (grün), z (blau)
-      const axesDef = [
-        { from: new THREE.Vector3(-5.3, 0, 0), to: new THREE.Vector3(5.6, 0, 0), color: '#f87171', label: 'x', lPos: new THREE.Vector3(6.15, 0, 0) },
-        { from: new THREE.Vector3(0, 0, 5.3), to: new THREE.Vector3(0, 0, -5.6), color: '#4ade80', label: 'y', lPos: new THREE.Vector3(0, 0, -6.15) },
-        { from: new THREE.Vector3(0, -5.3, 0), to: new THREE.Vector3(0, 5.6, 0), color: '#60a5fa', label: 'z', lPos: new THREE.Vector3(0, 6.15, 0) }
-      ];
-      axesDef.forEach(ax => {
-        const lineGeom = new THREE.BufferGeometry().setFromPoints([ax.from, ax.to]);
-        grp.add(new THREE.Line(lineGeom, new THREE.LineBasicMaterial({ color: ax.color })));
-        const dir = new THREE.Vector3().subVectors(ax.to, ax.from).normalize();
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.11, 0.34, 12),
-          new THREE.MeshBasicMaterial({ color: ax.color })
-        );
-        cone.position.copy(ax.to);
-        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-        grp.add(cone);
-        const lbl = this.makeTextSprite(ax.label, ax.color);
-        lbl.position.copy(ax.lPos);
-        grp.add(lbl);
-      });
-
-      const tickX = this.makeTextSprite(String(this.range), '#94a3b8');
-      tickX.scale.set(1.0, 0.38, 1);
-      tickX.position.set(5.0, -0.35, 0);
-      grp.add(tickX);
-      const tickZ = this.makeTextSprite(String(this.range), '#94a3b8');
-      tickZ.scale.set(1.0, 0.38, 1);
-      tickZ.position.set(0.45, 5.0, 0);
-      grp.add(tickZ);
-
-      this.axisGroup = grp;
-      this.scene.add(grp);
+      return [x * s, z * s, -y * s];
     }
 
     init() {
-      if (this.initialized || typeof THREE === 'undefined') return;
+      if (this.initialized) return;
       this.initialized = true;
-
-      this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color(0x0f172a);
-
-      const w = this.mountEl.clientWidth || 600;
-      const h = this.mountEl.clientHeight || 400;
-      this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 200);
-      this.updateCameraPosition();
-
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      this.renderer.setSize(w, h);
+      const canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      canvas.style.cursor = 'grab';
       this.mountEl.innerHTML = '';
-      this.mountEl.appendChild(this.renderer.domElement);
-
-      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
-      this.scene.add(ambient);
-      const dir1 = new THREE.DirectionalLight(0xffffff, 0.75);
-      dir1.position.set(10, 18, 12);
-      this.scene.add(dir1);
-      const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.38);
-      dir2.position.set(-10, -8, -10);
-      this.scene.add(dir2);
-
-      this.buildAxes();
+      this.mountEl.appendChild(canvas);
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
       this.bindEvents();
+      this.resize();
       this.rebuildAll();
     }
 
     bindEvents() {
-      const dom = this.renderer.domElement;
+      const dom = this.canvas;
       dom.addEventListener('mousedown', (e) => {
         this.isDragging = true;
         this.lastX = e.clientX;
         this.lastY = e.clientY;
+        dom.style.cursor = 'grabbing';
       });
       window.addEventListener('mousemove', (e) => {
         if (!this.isDragging) return;
@@ -7175,18 +7986,21 @@
         this.phi = Math.max(0.12, Math.min(Math.PI - 0.12, this.phi - dy * 0.008));
         this.lastX = e.clientX;
         this.lastY = e.clientY;
-        this.updateCameraPosition();
+        this.dirty = true;
+        this.draw();
       });
       window.addEventListener('mouseup', () => {
         if (this.isDragging) {
           this.isDragging = false;
+          dom.style.cursor = 'grab';
           this.notifyChange();
         }
       });
       dom.addEventListener('wheel', (e) => {
         e.preventDefault();
         this.radius = Math.max(4, Math.min(45, this.radius * (e.deltaY > 0 ? 1.1 : 0.9)));
-        this.updateCameraPosition();
+        this.dirty = true;
+        this.draw();
         this.notifyChange();
       }, { passive: false });
 
@@ -7206,7 +8020,8 @@
           this.phi = Math.max(0.12, Math.min(Math.PI - 0.12, this.phi - dy * 0.01));
           this.lastX = e.touches[0].clientX;
           this.lastY = e.touches[0].clientY;
-          this.updateCameraPosition();
+          this.dirty = true;
+          this.draw();
         }
       }, { passive: false });
       dom.addEventListener('touchend', () => {
@@ -7217,40 +8032,37 @@
       });
     }
 
-    updateCameraPosition() {
-      if (!this.camera) return;
-      this.camera.position.set(
-        this.radius * Math.sin(this.phi) * Math.cos(this.theta),
-        this.radius * Math.cos(this.phi),
-        this.radius * Math.sin(this.phi) * Math.sin(this.theta)
-      );
-      this.camera.lookAt(0, 0, 0);
-    }
-
     resetCamera(silent = false) {
       this.theta = Math.PI / 5;
       this.phi = Math.PI / 3;
       this.radius = 16;
-      this.updateCameraPosition();
+      this.dirty = true;
+      this.draw();
       if (!silent) this.notifyChange();
     }
 
     toggleWireframe() {
       this.showWireframe = !this.showWireframe;
-      if (this.wireMesh) this.wireMesh.visible = this.showWireframe && this.surfaceVisible;
-      if (this.axisGroup) this.axisGroup.visible = this.showWireframe;
+      this.dirty = true;
+      this.draw();
       this.notifyChange();
     }
 
     resize() {
       if (!this.initialized) this.init();
-      if (!this.renderer || !this.camera) return;
-      const w = this.mountEl.clientWidth;
-      const h = this.mountEl.clientHeight;
-      if (w === 0 || h === 0) return;
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
+      if (!this.canvas || !this.mountEl) return;
+      const rect = this.mountEl.getBoundingClientRect();
+      const w = Math.floor(rect.width) || this.mountEl.clientWidth || 600;
+      const h = Math.floor(rect.height) || this.mountEl.clientHeight || 400;
+      if (w <= 0 || h <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = Math.floor(w * dpr);
+      this.canvas.height = Math.floor(h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.width = w;
+      this.height = h;
+      this.dirty = true;
+      this.draw();
     }
 
     evalVec3Nums(vecNode) {
@@ -7330,206 +8142,6 @@
       return { pts, centroid: c };
     }
 
-    buildMeshForObject(obj) {
-      if (!this.initialized || !this.scene) return;
-      if (obj.group) {
-        this.scene.remove(obj.group);
-        this.disposeObject3D(obj.group);
-        obj.group = null;
-      }
-
-      const grp = new THREE.Group();
-      const ast = obj.ast;
-      const col = obj.color;
-      const R = this.range;
-
-      if (obj.kind === 'point') {
-        const pt = this.evalVec3Nums(ast);
-        if (pt) {
-          const p3 = this.mathToThree(pt[0], pt[1], pt[2]);
-          const sphere = new THREE.Mesh(
-            new THREE.SphereGeometry(0.14, 20, 20),
-            new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.25, shininess: 80 })
-          );
-          sphere.position.copy(p3);
-          grp.add(sphere);
-
-          const pFloor = this.mathToThree(pt[0], pt[1], 0);
-          const dropGeom = new THREE.BufferGeometry().setFromPoints([p3, pFloor]);
-          const dropLine = new THREE.Line(dropGeom, new THREE.LineDashedMaterial({ color: col, dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.6 }));
-          dropLine.computeLineDistances();
-          grp.add(dropLine);
-
-          const footDot = new THREE.Mesh(
-            new THREE.SphereGeometry(0.055, 10, 10),
-            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 })
-          );
-          footDot.position.copy(pFloor);
-          grp.add(footDot);
-
-          const shortLbl = obj.label.split(':')[0].trim().slice(0, 10);
-          if (shortLbl) {
-            const sp = this.makeTextSprite(shortLbl, col, true);
-            sp.scale.set(1.3, 0.48, 1);
-            sp.position.copy(p3).add(new THREE.Vector3(0, 0.38, 0));
-            grp.add(sp);
-          }
-        }
-      } else if (obj.kind === 'vector') {
-        let start = [0, 0, 0], end = [0, 0, 0];
-        if (ast.type === 'fn' && ast.name === 'arrow') {
-          const s = this.evalVec3Nums(ast.args[0]);
-          const d = this.evalVec3Nums(ast.args[1]);
-          if (s && d) { start = s; end = [s[0]+d[0], s[1]+d[1], s[2]+d[2]]; }
-        } else {
-          const v = this.evalVec3Nums(ast);
-          if (v) end = v;
-        }
-        const pStart = this.mathToThree(start[0], start[1], start[2]);
-        const pEnd = this.mathToThree(end[0], end[1], end[2]);
-        grp.add(this.createArrowGroup(pStart, pEnd, col, 0.06));
-        const tipFloor = this.mathToThree(end[0], end[1], 0);
-        const dropGeom = new THREE.BufferGeometry().setFromPoints([pEnd, tipFloor]);
-        const dropLine = new THREE.Line(dropGeom, new THREE.LineDashedMaterial({ color: col, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.35 }));
-        dropLine.computeLineDistances();
-        grp.add(dropLine);
-      } else if (obj.kind === 'segment') {
-        const A = this.evalVec3Nums(ast.args[0]);
-        const B = this.evalVec3Nums(ast.args[1]);
-        if (A && B) {
-          const pA = this.mathToThree(A[0], A[1], A[2]);
-          const pB = this.mathToThree(B[0], B[1], B[2]);
-          const cyl = this.createCylinderBetween(pA, pB, 0.055, col);
-          if (cyl) grp.add(cyl);
-          [pA, pB].forEach(pt => {
-            const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), new THREE.MeshPhongMaterial({ color: col }));
-            m.position.copy(pt);
-            grp.add(m);
-          });
-        }
-      } else if (obj.kind === 'line') {
-        const lineData = geomExtractLine(ast);
-        if (lineData) {
-          const p = this.evalVec3Nums(lineData.p);
-          const u = this.evalVec3Nums(lineData.u);
-          if (p && u) {
-            const clipped = this.clipLineToCube(p, u, R);
-            if (clipped) {
-              const pA = this.mathToThree(clipped[0][0], clipped[0][1], clipped[0][2]);
-              const pB = this.mathToThree(clipped[1][0], clipped[1][1], clipped[1][2]);
-              const cyl = this.createCylinderBetween(pA, pB, 0.04, col, 0.9);
-              if (cyl) grp.add(cyl);
-            }
-            const pSupp = this.mathToThree(p[0], p[1], p[2]);
-            const pTip = this.mathToThree(p[0]+u[0], p[1]+u[1], p[2]+u[2]);
-            const dot = new THREE.Mesh(
-              new THREE.SphereGeometry(0.11, 16, 16),
-              new THREE.MeshPhongMaterial({ color: '#ffffff', emissive: col, emissiveIntensity: 0.5 })
-            );
-            dot.position.copy(pSupp);
-            grp.add(dot);
-            grp.add(this.createArrowGroup(pSupp, pTip, col, 0.068));
-          }
-        }
-      } else if (obj.kind === 'plane') {
-        const planeData = geomExtractPlane(ast);
-        if (planeData) {
-          const n = this.evalVec3Nums(planeData.n);
-          const d = evalNumericScalar(planeData.d);
-          if (n && Number.isFinite(d) && Math.hypot(n[0], n[1], n[2]) > 1e-9) {
-            const clipped = this.clipPlaneToCube(n, d, R);
-            if (clipped) {
-              const threePts = clipped.pts.map(pt => this.mathToThree(pt[0], pt[1], pt[2]));
-              const positions = [];
-              for (let i = 1; i < threePts.length - 1; i++) {
-                positions.push(
-                  threePts[0].x, threePts[0].y, threePts[0].z,
-                  threePts[i].x, threePts[i].y, threePts[i].z,
-                  threePts[i+1].x, threePts[i+1].y, threePts[i+1].z
-                );
-              }
-              const geom = new THREE.BufferGeometry();
-              geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-              geom.computeVertexNormals();
-              const mat = new THREE.MeshPhongMaterial({
-                color: col,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.34,
-                depthWrite: false,
-                shininess: 30
-              });
-              grp.add(new THREE.Mesh(geom, mat));
-
-              const loopGeom = new THREE.BufferGeometry().setFromPoints(threePts);
-              grp.add(new THREE.LineLoop(loopGeom, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9 })));
-
-              const nLen = Math.hypot(n[0], n[1], n[2]);
-              const anchorMath = planeData.p ? (this.evalVec3Nums(planeData.p) || clipped.centroid) : clipped.centroid;
-              const nScale = Math.min(1.5, R * 0.25) / nLen;
-              const p0 = this.mathToThree(anchorMath[0], anchorMath[1], anchorMath[2]);
-              const p1 = this.mathToThree(anchorMath[0] + n[0]*nScale, anchorMath[1] + n[1]*nScale, anchorMath[2] + n[2]*nScale);
-              grp.add(this.createArrowGroup(p0, p1, col, 0.045));
-            }
-          }
-        }
-      } else if (obj.kind === 'sphere') {
-        const M = this.evalVec3Nums(ast.args[0]);
-        const r = evalNumericScalar(ast.args[1]);
-        if (M && Number.isFinite(r) && r > 0) {
-          const pM = this.mathToThree(M[0], M[1], M[2]);
-          const rScaled = r * (5 / R);
-          const geom = new THREE.SphereGeometry(rScaled, 32, 24);
-          const mesh = new THREE.Mesh(geom, new THREE.MeshPhongMaterial({
-            color: col,
-            transparent: true,
-            opacity: 0.28,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          }));
-          mesh.position.copy(pM);
-          grp.add(mesh);
-          const wire = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({
-            color: col, wireframe: true, transparent: true, opacity: 0.3
-          }));
-          wire.position.copy(pM);
-          grp.add(wire);
-          const centerDot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), new THREE.MeshPhongMaterial({ color: col }));
-          centerDot.position.copy(pM);
-          grp.add(centerDot);
-        }
-      } else if (obj.kind === 'curve3d') {
-        const vars = [...AST.getFreeVars(ast)];
-        const tVar = vars.includes('t') ? 't' : (vars[0] || 't');
-        const fx = compileNumericFn(ast.items[0], [tVar]);
-        const fy = compileNumericFn(ast.items[1], [tVar]);
-        const fz = compileNumericFn(ast.items[2], [tVar]);
-        const pts = [];
-        const steps = 240;
-        const tMin = -2 * Math.PI, tMax = 2 * Math.PI;
-        for (let i = 0; i <= steps; i++) {
-          const t = tMin + (i / steps) * (tMax - tMin);
-          let vx, vy, vz;
-          try { vx = fx(t); vy = fy(t); vz = fz(t); } catch (_) { continue; }
-          if (Number.isFinite(vx) && Number.isFinite(vy) && Number.isFinite(vz)) {
-            pts.push(this.mathToThree(vx, vy, vz));
-          }
-        }
-        if (pts.length >= 2) {
-          const curve = new THREE.CatmullRomCurve3(pts);
-          const tube = new THREE.Mesh(
-            new THREE.TubeGeometry(curve, Math.min(200, pts.length), 0.045, 8, false),
-            new THREE.MeshPhongMaterial({ color: col, shininess: 50 })
-          );
-          grp.add(tube);
-        }
-      }
-
-      grp.visible = obj.visible;
-      obj.group = grp;
-      this.scene.add(grp);
-    }
-
     addGeomObject(kind, label, exprStr, ast, options = {}) {
       if (!this.initialized) this.init();
       const color = options.color || this.palette[this.objects.length % this.palette.length];
@@ -7540,24 +8152,24 @@
         exprStr: exprStr || label || '',
         ast,
         color,
-        visible: options.visible !== false,
-        group: null
+        visible: options.visible !== false
       };
       this.objects.push(obj);
-      this.buildMeshForObject(obj);
+      this.dirty = true;
       this.renderLegend();
       this.updateHud();
+      this.draw();
       if (!options.silent) this.notifyChange();
       return obj;
     }
 
     rebuildAll() {
       if (!this.initialized) return;
-      this.buildAxes();
-      if (this.axisGroup) this.axisGroup.visible = this.showWireframe;
-      this.objects.forEach(o => this.buildMeshForObject(o));
       if (this.currentAst) {
         this.setSurface(this.currentExprStr, this.currentAst, this.range, this.segments, true);
+      } else {
+        this.dirty = true;
+        this.draw();
       }
       this.renderLegend();
       this.updateHud();
@@ -7575,28 +8187,20 @@
       this.currentExprStr = exprStr;
       this.currentAst = ast;
       this.surfaceVisible = true;
-      const newRange = Math.max(1, Math.min(50, Number(range) || 6));
-      const rangeChanged = this.range !== newRange;
-      this.range = newRange;
+      this.range = Math.max(1, Math.min(50, Number(range) || 6));
       this.segments = Math.max(16, Math.min(96, Number(segments) || 48));
-      if (rangeChanged) {
-        this.buildAxes();
-        this.objects.forEach(o => this.buildMeshForObject(o));
-      }
-
-      this.clearSurfaceMesh();
 
       let plotAst = ast;
       if (ast.type === 'eq') {
         plotAst = AST.isSym(ast.left, 'z') ? ast.right : (AST.isSym(ast.right, 'z') ? ast.left : AST.sub(ast.left, ast.right));
       }
       const fn = compileNumericFn(plotAst, ['x', 'y']);
-      const N = this.segments;
+      const N = Math.min(44, Math.max(12, Math.round(this.segments * 0.75)));
       const R = this.range;
       const scaleToBox = 5 / R;
 
-      const positions = [];
-      const zValues = [];
+      const pts = [];
+      const zVals = [];
       let zMin = Infinity, zMax = -Infinity;
 
       for (let iy = 0; iy <= N; iy++) {
@@ -7607,64 +8211,427 @@
           try { z = fn(x, y); } catch (_) { z = NaN; }
           if (!Number.isFinite(z)) z = 0;
           z = Math.max(-R * 2, Math.min(R * 2, z));
-          zValues.push(z);
+          zVals.push(z);
           if (z < zMin) zMin = z;
           if (z > zMax) zMax = z;
-          positions.push(x * scaleToBox, z * scaleToBox, -y * scaleToBox);
+          pts.push([x * scaleToBox, z * scaleToBox, -y * scaleToBox]);
         }
       }
 
-      const zSpan = Math.max(1e-6, zMax - zMin);
-      const colors = [];
-      const col = new THREE.Color();
-      for (const z of zValues) {
-        const t = (z - zMin) / zSpan;
-        col.setHSL(0.68 - t * 0.65, 0.85, 0.52);
-        colors.push(col.r, col.g, col.b);
-      }
-
-      const indices = [];
-      for (let iy = 0; iy < N; iy++) {
-        for (let ix = 0; ix < N; ix++) {
-          const a = iy * (N + 1) + ix;
-          const b = a + 1;
-          const c = a + (N + 1);
-          const d = c + 1;
-          indices.push(a, b, d, a, d, c);
-        }
-      }
-
-      const geom = new THREE.BufferGeometry();
-      geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geom.setIndex(indices);
-      geom.computeVertexNormals();
-
-      const mat = new THREE.MeshPhongMaterial({
-        vertexColors: true,
-        side: THREE.DoubleSide,
-        shininess: 40,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1
-      });
-      this.surfaceMesh = new THREE.Mesh(geom, mat);
-      this.surfaceMesh.visible = this.surfaceVisible;
-      this.scene.add(this.surfaceMesh);
-
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x0f172a,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.25
-      });
-      this.wireMesh = new THREE.Mesh(geom, wireMat);
-      this.wireMesh.visible = this.showWireframe && this.surfaceVisible;
-      this.scene.add(this.wireMesh);
-
+      this.surfaceMesh = { N, pts, zVals, zMin, zMax };
+      this.dirty = true;
       this.renderLegend();
       this.updateHud();
+      this.draw();
       if (!silent) this.notifyChange();
+    }
+
+    makeCamera(w, h) {
+      const cx = this.radius * Math.sin(this.phi) * Math.cos(this.theta);
+      const cy = this.radius * Math.cos(this.phi);
+      const cz = this.radius * Math.sin(this.phi) * Math.sin(this.theta);
+      const fl = Math.hypot(cx, cy, cz) || 1;
+      const fx = -cx / fl, fy = -cy / fl, fz = -cz / fl;
+      const rl = Math.hypot(-fz, fx) || 1;
+      const rx = -fz / rl, ry = 0, rz = fx / rl;
+      const ux = ry * fz - rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy - ry * fx;
+      const focal = (h * 0.5) / Math.tan((45 * Math.PI / 180) * 0.5);
+
+      return {
+        pos: [cx, cy, cz],
+        project(p) {
+          const dx = p[0] - cx, dy = p[1] - cy, dz = p[2] - cz;
+          const vx = dx * rx + dy * ry + dz * rz;
+          const vy = dx * ux + dy * uy + dz * uz;
+          const vz = dx * fx + dy * fy + dz * fz;
+          if (vz <= 0.15) return null;
+          const s = focal / vz;
+          return { x: w * 0.5 + vx * s, y: h * 0.5 - vy * s, z: vz };
+        }
+      };
+    }
+
+    hexToRgb(hex) {
+      const clean = String(hex || '#38bdf8').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const n = parseInt(full, 16);
+      if (Number.isNaN(n)) return [56, 189, 248];
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    drawArrow2D(ctx, p1, p2, color, width = 2.2) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if (len > 4) {
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(12, Math.max(7, width * 3.8));
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p2.x - head * Math.cos(ang - 0.42), p2.y - head * Math.sin(ang - 0.42));
+        ctx.lineTo(p2.x - head * Math.cos(ang + 0.42), p2.y - head * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    renderToContext(ctx, w, h) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+      if (w <= 0 || h <= 0) return;
+
+      const cam = this.makeCamera(w, h);
+      const R = this.range;
+      const drawQueue = [];
+
+      const pushLine = (a3, b3, color, width = 1.5, alpha = 1, dashed = false, arrow = false) => {
+        const p1 = cam.project(a3), p2 = cam.project(b3);
+        if (!p1 || !p2) return;
+        drawQueue.push({
+          z: (p1.z + p2.z) * 0.5,
+          draw: (c) => {
+            c.save();
+            c.globalAlpha = alpha;
+            if (dashed) c.setLineDash([5, 4]);
+            if (arrow) {
+              this.drawArrow2D(c, p1, p2, color, width);
+            } else {
+              c.strokeStyle = color;
+              c.lineWidth = width;
+              c.lineCap = 'round';
+              c.beginPath();
+              c.moveTo(p1.x, p1.y);
+              c.lineTo(p2.x, p2.y);
+              c.stroke();
+            }
+            c.restore();
+          }
+        });
+      };
+
+      const pushDot = (p3, color, radius = 4.5, stroke = null, label = null) => {
+        const p = cam.project(p3);
+        if (!p) return;
+        drawQueue.push({
+          z: p.z - 0.05,
+          draw: (c) => {
+            c.save();
+            c.beginPath();
+            c.arc(p.x, p.y, radius, 0, Math.PI * 2);
+            c.fillStyle = color;
+            c.fill();
+            if (stroke) {
+              c.strokeStyle = stroke;
+              c.lineWidth = 1.6;
+              c.stroke();
+            }
+            if (label) {
+              c.font = 'bold 11px ui-monospace, monospace';
+              const tw = c.measureText(label).width + 10;
+              const bx = p.x + 8, by = p.y - 14;
+              c.fillStyle = 'rgba(15, 23, 42, 0.85)';
+              c.fillRect(bx, by - 10, tw, 16);
+              c.strokeStyle = color;
+              c.lineWidth = 1;
+              c.strokeRect(bx, by - 10, tw, 16);
+              c.fillStyle = color;
+              c.textAlign = 'left';
+              c.textBaseline = 'middle';
+              c.fillText(label, bx + 5, by - 2);
+            }
+            c.restore();
+          }
+        });
+      };
+
+      const pushText = (p3, text, color, font = 'bold 12px ui-monospace, monospace') => {
+        const p = cam.project(p3);
+        if (!p) return;
+        drawQueue.push({
+          z: p.z - 0.08,
+          draw: (c) => {
+            c.save();
+            c.font = font;
+            c.fillStyle = color;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(text, p.x, p.y);
+            c.restore();
+          }
+        });
+      };
+
+      if (this.showWireframe) {
+        for (let k = -5; k <= 5; k++) {
+          const col = k === 0 ? '#475569' : '#1e293b';
+          const lw = k === 0 ? 1.1 : 0.85;
+          pushLine([k, 0, -5], [k, 0, 5], col, lw, 0.85);
+          pushLine([-5, 0, k], [5, 0, k], col, lw, 0.85);
+        }
+        const corners = [
+          [-5,-5,-5],[5,-5,-5],[5,5,-5],[-5,5,-5],
+          [-5,-5, 5],[5,-5, 5],[5,5, 5],[-5,5, 5]
+        ];
+        const boxEdges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        for (const [i, j] of boxEdges) pushLine(corners[i], corners[j], '#334155', 0.85, 0.35);
+
+        pushLine([-5.3, 0, 0], [5.7, 0, 0], '#f87171', 1.8, 0.95, false, true);
+        pushLine([0, 0, 5.3], [0, 0, -5.7], '#4ade80', 1.8, 0.95, false, true);
+        pushLine([0, -5.3, 0], [0, 5.7, 0], '#60a5fa', 1.8, 0.95, false, true);
+        pushText([6.15, 0, 0], 'x', '#f87171', 'bold 13px ui-monospace, monospace');
+        pushText([0, 0, -6.15], 'y', '#4ade80', 'bold 13px ui-monospace, monospace');
+        pushText([0, 6.15, 0], 'z', '#60a5fa', 'bold 13px ui-monospace, monospace');
+        pushText([5.0, -0.45, 0], String(R), '#94a3b8', '10px ui-monospace, monospace');
+        pushText([0.5, 5.0, 0], String(R), '#94a3b8', '10px ui-monospace, monospace');
+      }
+
+      if (this.surfaceMesh && this.surfaceVisible) {
+        const { N, pts, zVals, zMin, zMax } = this.surfaceMesh;
+        const zSpan = Math.max(1e-6, zMax - zMin);
+        const light = [0.45, 0.78, 0.43];
+        const projPts = pts.map(p => cam.project(p));
+
+        for (let iy = 0; iy < N; iy++) {
+          for (let ix = 0; ix < N; ix++) {
+            const a = iy * (N + 1) + ix;
+            const b = a + 1;
+            const c = a + (N + 1);
+            const d = c + 1;
+            const pa = projPts[a], pb = projPts[b], pc = projPts[c], pd = projPts[d];
+            if (!pa || !pb || !pc || !pd) continue;
+            const avgZ = (pa.z + pb.z + pc.z + pd.z) * 0.25;
+            const avgVal = (zVals[a] + zVals[b] + zVals[c] + zVals[d]) * 0.25;
+            const t = (avgVal - zMin) / zSpan;
+
+            const u1 = pts[b][0] - pts[a][0], u2 = pts[b][1] - pts[a][1], u3 = pts[b][2] - pts[a][2];
+            const v1 = pts[c][0] - pts[a][0], v2 = pts[c][1] - pts[a][1], v3 = pts[c][2] - pts[a][2];
+            const nx = u2 * v3 - u3 * v2, ny = u3 * v1 - u1 * v3, nz = u1 * v2 - u2 * v1;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            const shade = 0.62 + 0.38 * Math.abs((nx * light[0] + ny * light[1] + nz * light[2]) / nl);
+            const hue = (0.68 - t * 0.65) * 360;
+            const lightPct = Math.round(52 * shade);
+            const fillStyle = `hsl(${hue.toFixed(0)}, 82%, ${lightPct}%)`;
+            const drawWire = this.showWireframe;
+
+            drawQueue.push({
+              z: avgZ,
+              draw: (ctx2) => {
+                ctx2.beginPath();
+                ctx2.moveTo(pa.x, pa.y);
+                ctx2.lineTo(pb.x, pb.y);
+                ctx2.lineTo(pd.x, pd.y);
+                ctx2.lineTo(pc.x, pc.y);
+                ctx2.closePath();
+                ctx2.fillStyle = fillStyle;
+                ctx2.fill();
+                if (drawWire) {
+                  ctx2.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+                  ctx2.lineWidth = 0.7;
+                  ctx2.stroke();
+                }
+              }
+            });
+          }
+        }
+      }
+
+      for (const obj of this.objects) {
+        if (!obj.visible) continue;
+        const ast = obj.ast;
+        const col = obj.color;
+
+        if (obj.kind === 'point') {
+          const pt = this.evalVec3Nums(ast);
+          if (pt) {
+            const p3 = this.mathToWorld(pt[0], pt[1], pt[2]);
+            const pFloor = this.mathToWorld(pt[0], pt[1], 0);
+            pushLine(p3, pFloor, col, 1.4, 0.6, true);
+            pushDot(pFloor, col, 2.5);
+            const shortLbl = obj.label.split(':')[0].trim().slice(0, 10);
+            pushDot(p3, col, 5.5, '#ffffff', shortLbl || null);
+          }
+        } else if (obj.kind === 'vector') {
+          let start = [0, 0, 0], end = [0, 0, 0];
+          if (ast.type === 'fn' && ast.name === 'arrow') {
+            const s = this.evalVec3Nums(ast.args[0]);
+            const d = this.evalVec3Nums(ast.args[1]);
+            if (s && d) { start = s; end = [s[0]+d[0], s[1]+d[1], s[2]+d[2]]; }
+          } else {
+            const v = this.evalVec3Nums(ast);
+            if (v) end = v;
+          }
+          const pS = this.mathToWorld(start[0], start[1], start[2]);
+          const pE = this.mathToWorld(end[0], end[1], end[2]);
+          const pFloor = this.mathToWorld(end[0], end[1], 0);
+          pushLine(pE, pFloor, col, 1.1, 0.35, true);
+          pushLine(pS, pE, col, 2.6, 0.98, false, true);
+        } else if (obj.kind === 'segment') {
+          const A = this.evalVec3Nums(ast.args[0]);
+          const B = this.evalVec3Nums(ast.args[1]);
+          if (A && B) {
+            const pA = this.mathToWorld(A[0], A[1], A[2]);
+            const pB = this.mathToWorld(B[0], B[1], B[2]);
+            pushLine(pA, pB, col, 2.5, 0.95);
+            pushDot(pA, col, 4.5);
+            pushDot(pB, col, 4.5);
+          }
+        } else if (obj.kind === 'line') {
+          const lineData = geomExtractLine(ast);
+          if (lineData) {
+            const p = this.evalVec3Nums(lineData.p);
+            const u = this.evalVec3Nums(lineData.u);
+            if (p && u) {
+              const clipped = this.clipLineToCube(p, u, R);
+              if (clipped) {
+                const pA = this.mathToWorld(clipped[0][0], clipped[0][1], clipped[0][2]);
+                const pB = this.mathToWorld(clipped[1][0], clipped[1][1], clipped[1][2]);
+                pushLine(pA, pB, col, 2.2, 0.9);
+              }
+              const pSupp = this.mathToWorld(p[0], p[1], p[2]);
+              const pTip = this.mathToWorld(p[0]+u[0], p[1]+u[1], p[2]+u[2]);
+              pushDot(pSupp, '#ffffff', 4.5, col);
+              pushLine(pSupp, pTip, col, 3.0, 1.0, false, true);
+            }
+          }
+        } else if (obj.kind === 'plane') {
+          const planeData = geomExtractPlane(ast);
+          if (planeData) {
+            const n = this.evalVec3Nums(planeData.n);
+            const d = evalNumericScalar(planeData.d);
+            if (n && Number.isFinite(d) && Math.hypot(n[0], n[1], n[2]) > 1e-9) {
+              const clipped = this.clipPlaneToCube(n, d, R);
+              if (clipped) {
+                const wPts = clipped.pts.map(pt => this.mathToWorld(pt[0], pt[1], pt[2]));
+                const pPts = wPts.map(pt => cam.project(pt)).filter(Boolean);
+                if (pPts.length >= 3) {
+                  const avgZ = pPts.reduce((acc, q) => acc + q.z, 0) / pPts.length;
+                  const [cr, cg, cb] = this.hexToRgb(col);
+                  drawQueue.push({
+                    z: avgZ,
+                    draw: (ctx2) => {
+                      ctx2.save();
+                      ctx2.beginPath();
+                      ctx2.moveTo(pPts[0].x, pPts[0].y);
+                      for (let k = 1; k < pPts.length; k++) ctx2.lineTo(pPts[k].x, pPts[k].y);
+                      ctx2.closePath();
+                      ctx2.fillStyle = `rgba(${cr}, ${cg}, ${cb}, 0.28)`;
+                      ctx2.fill();
+                      ctx2.strokeStyle = col;
+                      ctx2.lineWidth = 1.6;
+                      ctx2.stroke();
+                      ctx2.restore();
+                    }
+                  });
+                }
+                const nLen = Math.hypot(n[0], n[1], n[2]);
+                const anchorMath = planeData.p ? (this.evalVec3Nums(planeData.p) || clipped.centroid) : clipped.centroid;
+                const nScale = Math.min(1.5, R * 0.25) / nLen;
+                const p0 = this.mathToWorld(anchorMath[0], anchorMath[1], anchorMath[2]);
+                const p1 = this.mathToWorld(anchorMath[0] + n[0]*nScale, anchorMath[1] + n[1]*nScale, anchorMath[2] + n[2]*nScale);
+                pushLine(p0, p1, col, 2.2, 0.95, false, true);
+              }
+            }
+          }
+        } else if (obj.kind === 'sphere') {
+          const M = this.evalVec3Nums(ast.args[0]);
+          const rad = evalNumericScalar(ast.args[1]);
+          if (M && Number.isFinite(rad) && rad > 0) {
+            const pM = this.mathToWorld(M[0], M[1], M[2]);
+            const projM = cam.project(pM);
+            const [cr, cg, cb] = this.hexToRgb(col);
+            if (projM) {
+              const rWorld = rad * (5 / R);
+              const focal = (h * 0.5) / Math.tan((45 * Math.PI / 180) * 0.5);
+              const rPx = Math.max(2, (rWorld * focal) / projM.z);
+              drawQueue.push({
+                z: projM.z,
+                draw: (ctx2) => {
+                  ctx2.save();
+                  const grad = ctx2.createRadialGradient(
+                    projM.x - rPx * 0.3, projM.y - rPx * 0.3, rPx * 0.1,
+                    projM.x, projM.y, rPx
+                  );
+                  grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, 0.45)`);
+                  grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0.14)`);
+                  ctx2.beginPath();
+                  ctx2.arc(projM.x, projM.y, rPx, 0, Math.PI * 2);
+                  ctx2.fillStyle = grad;
+                  ctx2.fill();
+                  ctx2.strokeStyle = col;
+                  ctx2.lineWidth = 1.4;
+                  ctx2.stroke();
+                  ctx2.restore();
+                }
+              });
+            }
+            const segs = 28;
+            const addRing = (axis) => {
+              let prev = null;
+              for (let k = 0; k <= segs; k++) {
+                const a = (k / segs) * Math.PI * 2;
+                const ca = Math.cos(a) * rad, sa = Math.sin(a) * rad;
+                let pt;
+                if (axis === 'xy') pt = [M[0] + ca, M[1] + sa, M[2]];
+                else if (axis === 'xz') pt = [M[0] + ca, M[1], M[2] + sa];
+                else pt = [M[0], M[1] + ca, M[2] + sa];
+                const wp = this.mathToWorld(pt[0], pt[1], pt[2]);
+                if (prev) pushLine(prev, wp, col, 1.0, 0.45);
+                prev = wp;
+              }
+            };
+            addRing('xy'); addRing('xz'); addRing('yz');
+            pushDot(pM, col, 3.8);
+          }
+        } else if (obj.kind === 'curve3d') {
+          const vars = [...AST.getFreeVars(ast)];
+          const tVar = vars.includes('t') ? 't' : (vars[0] || 't');
+          const fx = compileNumericFn(ast.items[0], [tVar]);
+          const fy = compileNumericFn(ast.items[1], [tVar]);
+          const fz = compileNumericFn(ast.items[2], [tVar]);
+          const steps = 200;
+          const tMin = -2 * Math.PI, tMax = 2 * Math.PI;
+          let prev = null;
+          for (let k = 0; k <= steps; k++) {
+            const t = tMin + (k / steps) * (tMax - tMin);
+            let vx, vy, vz;
+            try { vx = fx(t); vy = fy(t); vz = fz(t); } catch (_) { prev = null; continue; }
+            if (Number.isFinite(vx) && Number.isFinite(vy) && Number.isFinite(vz)) {
+              const wp = this.mathToWorld(vx, vy, vz);
+              if (prev) pushLine(prev, wp, col, 2.2, 0.95);
+              prev = wp;
+            } else {
+              prev = null;
+            }
+          }
+        }
+      }
+
+      drawQueue.sort((a, b) => b.z - a.z);
+      for (let k = 0; k < drawQueue.length; k++) {
+        drawQueue[k].draw(ctx);
+      }
+    }
+
+    draw() {
+      if (!this.initialized || !this.ctx || !this.width || !this.height) return;
+      this.renderToContext(this.ctx, this.width, this.height);
+      this.dirty = false;
     }
 
     renderLegend() {
@@ -7684,8 +8651,8 @@
         const [toggleBtn, , , removeBtn] = row.children;
         toggleBtn.addEventListener('click', () => {
           this.surfaceVisible = !this.surfaceVisible;
-          if (this.surfaceMesh) this.surfaceMesh.visible = this.surfaceVisible;
-          if (this.wireMesh) this.wireMesh.visible = this.showWireframe && this.surfaceVisible;
+          this.dirty = true;
+          this.draw();
           this.renderLegend();
           this.notifyChange();
         });
@@ -7693,6 +8660,7 @@
           this.clearSurfaceMesh();
           this.currentAst = null;
           this.currentExprStr = '';
+          this.draw();
           this.renderLegend();
           this.updateHud();
           this.notifyChange();
@@ -7712,16 +8680,15 @@
         const [toggleBtn, , , removeBtn] = row.children;
         toggleBtn.addEventListener('click', () => {
           o.visible = !o.visible;
-          if (o.group) o.group.visible = o.visible;
+          this.dirty = true;
+          this.draw();
           this.renderLegend();
           this.notifyChange();
         });
         removeBtn.addEventListener('click', () => {
-          if (o.group && this.scene) {
-            this.scene.remove(o.group);
-            this.disposeObject3D(o.group);
-          }
           this.objects = this.objects.filter(item => item.id !== o.id);
+          this.dirty = true;
+          this.draw();
           this.renderLegend();
           this.updateHud();
           this.notifyChange();
@@ -7739,10 +8706,8 @@
 
     toDataURL(maxWidth = 520, maxHeight = 390) {
       if (!this.initialized) this.init();
-      if (!this.renderer || !this.scene || !this.camera) return null;
-
-      const curW = this.mountEl.clientWidth;
-      const curH = this.mountEl.clientHeight;
+      const curW = this.mountEl ? this.mountEl.clientWidth : 0;
+      const curH = this.mountEl ? this.mountEl.clientHeight : 0;
       let exportW = maxWidth;
       let exportH = Math.min(maxHeight, Math.round(maxWidth * 0.72));
       if (curW > 0 && curH > 0) {
@@ -7754,33 +8719,17 @@
           exportW = Math.round(exportH / clampedRatio);
         }
       }
-
-      const prevSize = new THREE.Vector2();
-      this.renderer.getSize(prevSize);
-      const prevPixelRatio = this.renderer.getPixelRatio();
-      const prevAspect = this.camera.aspect;
-
-      try {
-        this.renderer.setPixelRatio(1);
-        this.camera.aspect = exportW / exportH;
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(exportW, exportH, false);
-        this.renderer.render(this.scene, this.camera);
-        return this.renderer.domElement.toDataURL('image/png');
-      } finally {
-        this.renderer.setPixelRatio(prevPixelRatio);
-        this.camera.aspect = prevAspect;
-        this.camera.updateProjectionMatrix();
-        if (prevSize.x > 0 && prevSize.y > 0) {
-          this.renderer.setSize(prevSize.x, prevSize.y, false);
-        }
-        this.renderer.render(this.scene, this.camera);
-      }
+      const off = document.createElement('canvas');
+      off.width = exportW;
+      off.height = exportH;
+      const offCtx = off.getContext('2d');
+      this.renderToContext(offCtx, exportW, exportH);
+      return off.toDataURL('image/png');
     }
 
     renderFrame() {
-      if (this.initialized && this.renderer && this.scene && this.camera) {
-        this.renderer.render(this.scene, this.camera);
+      if (this.initialized && this.dirty) {
+        this.draw();
       }
     }
   }
@@ -7855,16 +8804,14 @@
       return pushBlock(`<pre><code${langCls}>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
     });
 
-    // 2. Display-Math $$...$$ schützen und mit KaTeX rendern (inkl. $#3$-Zellreferenzen)
+    // 2. Display-Math $$...$$ schützen und mit nativem MathML rendern (inkl. $#3$-Zellreferenzen)
     text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, mathExpr) => {
       const trimmed = mathExpr.trim();
       if (!trimmed) return '$$$$';
       const resolved = resolveMathCellRefs(trimmed, resolveCellLatex);
-      if (typeof katex !== 'undefined') {
-        try {
-          return pushBlock(`<div class="my-1 overflow-x-auto custom-scroll">${katex.renderToString(resolved, { displayMode: true, throwOnError: false })}</div>`);
-        } catch (_) {}
-      }
+      try {
+        return pushBlock(`<div class="my-1 overflow-x-auto custom-scroll">${OfflineMath.renderToString(resolved, { displayMode: true })}</div>`);
+      } catch (_) {}
       return pushBlock(`<pre><code>${escapeHtml(resolved)}</code></pre>`);
     });
 
@@ -7879,14 +8826,12 @@
       // Inline-Code `...` schützen
       let s = lineStr.replace(/`([^`\n]+)`/g, (_, code) => pushTok(`<code>${escapeHtml(code)}</code>`));
 
-      // Inline-Math $...$ schützen und mit KaTeX rendern (inkl. $#3$-Zellreferenzen)
+      // Inline-Math $...$ schützen und mit nativem MathML rendern (inkl. $#3$-Zellreferenzen)
       s = s.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, mathExpr) => {
         const resolved = resolveMathCellRefs(mathExpr.trim(), resolveCellLatex);
-        if (typeof katex !== 'undefined') {
-          try {
-            return pushTok(katex.renderToString(resolved, { displayMode: false, throwOnError: false }));
-          } catch (_) {}
-        }
+        try {
+          return pushTok(OfflineMath.renderToString(resolved, { displayMode: false }));
+        } catch (_) {}
         return pushTok(`<code>${escapeHtml(resolved)}</code>`);
       });
 
@@ -8074,6 +9019,139 @@
   }
 
   /* ============================================================================
+   * MODUL 13B: DIREKTER DATEISYSTEM-ZUGRIFF (File System Access API + Fallback)
+   * ============================================================================ */
+  const FILE_TYPES = {
+    worksheet: [{ description: 'Leibnitz-Arbeitsblatt (JSON)', accept: { 'application/json': ['.json'] } }],
+    markdown: [{ description: 'Markdown-Dokument', accept: { 'text/markdown': ['.md', '.markdown'] } }],
+    csv: [{ description: 'CSV- / TSV-Tabelle', accept: { 'text/csv': ['.csv', '.tsv', '.txt'] } }],
+    csvSave: [{ description: 'CSV-Tabelle', accept: { 'text/csv': ['.csv'] } }],
+    png: [{ description: 'PNG-Grafik', accept: { 'image/png': ['.png'] } }]
+  };
+
+  const FileIO = {
+    supportsOpen() {
+      return typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function';
+    },
+    supportsSave() {
+      return typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
+    },
+    isAbortError(err) {
+      return Boolean(err && err.name === 'AbortError');
+    },
+    isFallbackError(err) {
+      return Boolean(err && (err.name === 'SecurityError' || err.name === 'NotSupportedError' || err.name === 'TypeError'));
+    },
+    dataUrlToBlob(dataUrl) {
+      const [meta, b64] = dataUrl.split(',');
+      const mimeMatch = meta.match(/data:([^;]+)/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    },
+    downloadBlob(dataOrBlob, filename, mimeType = 'application/octet-stream') {
+      const blob = dataOrBlob instanceof Blob ? dataOrBlob : new Blob([dataOrBlob], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+    async ensureReadWritePermission(handle) {
+      if (!handle) return false;
+      const opts = { mode: 'readwrite' };
+      if (typeof handle.queryPermission === 'function') {
+        if ((await handle.queryPermission(opts)) === 'granted') return true;
+      }
+      if (typeof handle.requestPermission === 'function') {
+        return (await handle.requestPermission(opts)) === 'granted';
+      }
+      return true;
+    },
+    async writeToHandle(handle, content) {
+      const granted = await FileIO.ensureReadWritePermission(handle);
+      if (!granted) {
+        const err = new Error('Schreibberechtigung verweigert');
+        err.name = 'PermissionDeniedError';
+        throw err;
+      }
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+    },
+    async openText({ types, multiple = false, startIn = null } = {}) {
+      if (!FileIO.supportsOpen()) return { ok: false, unsupported: true };
+      const buildOpts = (withStartIn) => {
+        const opts = { types, multiple, excludeAcceptAllOption: false };
+        if (withStartIn && startIn) opts.startIn = startIn;
+        return opts;
+      };
+      try {
+        let handles;
+        try {
+          handles = await window.showOpenFilePicker(buildOpts(true));
+        } catch (firstErr) {
+          if (startIn && firstErr && firstErr.name === 'TypeError') {
+            handles = await window.showOpenFilePicker(buildOpts(false));
+          } else {
+            throw firstErr;
+          }
+        }
+        const handle = handles[0];
+        const file = await handle.getFile();
+        const text = await file.text();
+        return { ok: true, mode: 'picker', handle, file, name: file.name, text };
+      } catch (err) {
+        if (FileIO.isAbortError(err)) return { ok: false, canceled: true };
+        if (FileIO.isFallbackError(err)) return { ok: false, unsupported: true };
+        throw err;
+      }
+    },
+    async saveContent({ content, suggestedName, mimeType = 'text/plain;charset=utf-8', types, handle = null, startIn = null }) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+      if (handle && typeof handle.createWritable === 'function') {
+        await FileIO.writeToHandle(handle, blob);
+        return { ok: true, mode: 'handle', handle, name: handle.name || suggestedName };
+      }
+      if (FileIO.supportsSave()) {
+        const buildOpts = (withStartIn) => {
+          const opts = { suggestedName, types, excludeAcceptAllOption: false };
+          if (withStartIn && startIn) opts.startIn = startIn;
+          return opts;
+        };
+        let picked;
+        try {
+          try {
+            picked = await window.showSaveFilePicker(buildOpts(true));
+          } catch (firstErr) {
+            if (startIn && firstErr && firstErr.name === 'TypeError') {
+              picked = await window.showSaveFilePicker(buildOpts(false));
+            } else {
+              throw firstErr;
+            }
+          }
+        } catch (err) {
+          if (FileIO.isAbortError(err)) return { ok: false, canceled: true };
+          if (FileIO.isFallbackError(err)) {
+            FileIO.downloadBlob(blob, suggestedName, mimeType);
+            return { ok: true, mode: 'fallback', name: suggestedName };
+          }
+          throw err;
+        }
+        await FileIO.writeToHandle(picked, blob);
+        return { ok: true, mode: 'picker', handle: picked, name: picked.name || suggestedName };
+      }
+      FileIO.downloadBlob(blob, suggestedName, mimeType);
+      return { ok: true, mode: 'fallback', name: suggestedName };
+    }
+  };
+
+  /* ============================================================================
    * MODUL 14: ARBEITSBLATT & HAUPTANWENDUNG (LeibnitzApp)
    * ============================================================================ */
   class LeibnitzApp {
@@ -8113,6 +9191,10 @@
       this.storageKey = STORAGE_KEY;
       this.isRestoring = false;
       this._saveTimer = null;
+      this.currentFileHandle = null;
+      this.currentFileName = null;
+      this.isFileDirty = false;
+      this.baseDocumentTitle = document.title;
 
       // Grafik-Module
       this.plotter2D = new Plotter2D(
@@ -8137,20 +9219,21 @@
         this.loadDemoWorksheet();
       }
       this.isRestoring = false;
-      this.saveState();
+      this.saveState({ skipDirty: true });
+      this.updateFileStatusUI();
 
-      window.addEventListener('beforeunload', () => this.saveState());
+      window.addEventListener('beforeunload', () => this.saveState({ skipDirty: true }));
     }
 
     initTheme() {
-      const saved = localStorage.getItem('leibnitz-theme');
+      const saved = localStorage.getItem('leibnitz-offline-theme');
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       if (saved === 'dark' || (!saved && prefersDark)) {
         document.documentElement.classList.add('dark');
       }
       document.getElementById('btn-theme').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('leibnitz-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem('leibnitz-offline-theme', isDark ? 'dark' : 'light');
         this.plotter2D.draw();
       });
     }
@@ -8257,9 +9340,13 @@
       document.getElementById('btn-zoom-in-2d').addEventListener('click', () => this.plotter2D.zoom(1.25));
       document.getElementById('btn-zoom-out-2d').addEventListener('click', () => this.plotter2D.zoom(0.8));
       document.getElementById('btn-reset-2d').addEventListener('click', () => this.openZoom2DModal());
-      document.getElementById('btn-export-png-2d').addEventListener('click', () => {
-        this.plotter2D.exportPNG();
-        showToast('2D-Plot als PNG gespeichert', 'success');
+      document.getElementById('btn-export-png-2d').addEventListener('click', async () => {
+        try {
+          const res = await this.plotter2D.exportPNG();
+          if (res && res.ok) showToast(`2D-Plot gespeichert: ${res.name}`, res.mode === 'fallback' ? 'info' : 'success');
+        } catch (err) {
+          showToast(`PNG-Export fehlgeschlagen: ${err.message}`, 'error');
+        }
       });
       document.getElementById('btn-clear-2d').addEventListener('click', () => this.plotter2D.clear());
 
@@ -8341,9 +9428,21 @@
         if (e.target.id === 'modal-backdrop') this.closeModal();
       });
       document.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
         if (e.key === 'Escape') {
           closeAllMenus();
           this.closeModal();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (e.shiftKey) this.saveWorksheetAs();
+          else this.saveWorksheet();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'o') {
+          e.preventDefault();
+          this.openWorksheetWithDialog();
         }
       });
 
@@ -8622,6 +9721,49 @@
       }
     }
 
+
+    setCurrentFile(handle, name, dirty = false) {
+      this.currentFileHandle = handle || null;
+      this.currentFileName = name || (handle ? handle.name : null);
+      this.isFileDirty = Boolean(dirty);
+      this.updateFileStatusUI();
+    }
+
+    markFileDirty() {
+      if (this.isRestoring || !this.currentFileName) return;
+      if (!this.isFileDirty) {
+        this.isFileDirty = true;
+        this.updateFileStatusUI();
+      }
+    }
+
+    updateFileStatusUI() {
+      const el = document.getElementById('status-file');
+      if (this.currentFileName) {
+        const prefix = this.isFileDirty ? '● ' : '';
+        document.title = `${prefix}${this.currentFileName} – ${this.baseDocumentTitle}`;
+        if (el) {
+          el.classList.remove(
+            'hidden',
+            'bg-emerald-50', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800', 'text-emerald-700', 'dark:text-emerald-300',
+            'bg-amber-50', 'dark:bg-amber-950/30', 'border-amber-200', 'dark:border-amber-800', 'text-amber-700', 'dark:text-amber-300'
+          );
+          el.textContent = `${prefix}${this.currentFileName}`;
+          if (this.isFileDirty) {
+            el.classList.add('bg-amber-50', 'dark:bg-amber-950/30', 'border-amber-200', 'dark:border-amber-800', 'text-amber-700', 'dark:text-amber-300');
+          } else {
+            el.classList.add('bg-emerald-50', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800', 'text-emerald-700', 'dark:text-emerald-300');
+          }
+          el.title = this.currentFileHandle
+            ? `${this.currentFileName} (${this.isFileDirty ? 'ungespeichert' : 'gespeichert'}) – klicken oder Strg+S zum direkten Überschreiben`
+            : `${this.currentFileName} – klicken oder Strg+S zum Speichern`;
+        }
+      } else {
+        document.title = this.baseDocumentTitle;
+        if (el) el.classList.add('hidden');
+      }
+    }
+
     syncVectorVarNames() {
       VECTOR_VAR_NAMES = new Set();
       for (const [k, v] of this.env.vars.entries()) {
@@ -8799,14 +9941,10 @@
           </div>
         `;
 
-        // KaTeX-Rendering
+        // Natives Offline-MathML-Rendering
         const mathEl = card.querySelector('.math-render');
         try {
-          if (typeof katex !== 'undefined') {
-            katex.render(latexStr, mathEl, { displayMode: true, throwOnError: false });
-          } else {
-            mathEl.textContent = exprStr;
-          }
+          OfflineMath.renderAST(line.ast, mathEl, { displayMode: true, maskComplex: shouldMaskComplex });
         } catch (_) {
           mathEl.textContent = exprStr;
         }
@@ -9115,8 +10253,9 @@
           this.nextNum = 1;
           this.selectedId = null;
           this.nextBadgeEl.textContent = '#1';
+          this.setCurrentFile(null, null, false);
           this.renderWorksheet();
-          this.saveState();
+          this.saveState({ skipDirty: true });
           showToast('Neues Arbeitsblatt erstellt', 'info');
           break;
         case 'reset-storage':
@@ -9125,14 +10264,17 @@
         case 'load-demo':
           this.loadDemoWorksheet();
           break;
+        case 'save-json':
+          this.saveWorksheet();
+          break;
         case 'export-json':
-          this.exportWorksheetJSON();
+          this.saveWorksheetAs();
           break;
         case 'export-markdown':
           this.exportWorksheetMarkdown();
           break;
         case 'import-json':
-          document.getElementById('file-import').click();
+          this.openWorksheetWithDialog();
           break;
         case 'open-settings':
           this.openSettingsModal();
@@ -10078,6 +11220,7 @@
     }
 
     loadGeometryDemo() {
+      this.setCurrentFile(null, null, false);
       const prevRestoring = this.isRestoring;
       this.isRestoring = true;
       try {
@@ -10370,7 +11513,7 @@
     }
 
     openSettingsModal() {
-      this.openModal('Leibnitz Einstellungen', `
+      this.openModal('Leibnitz-Offline Einstellungen', `
         <div class="space-y-4 text-xs">
           <div class="grid grid-cols-2 gap-3">
             <label class="block space-y-1">
@@ -10403,6 +11546,14 @@
               <div class="text-slate-500 dark:text-slate-400">Zeigt komplexe Zahlen (z. B. mit <code class="font-mono">i</code> oder gerade Wurzeln negativer Zahlen) als nicht definiert (<code class="font-mono">NN</code>) an.</div>
             </div>
           </label>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3 space-y-1">
+            <div class="font-semibold">Dateisystem-Zugriff (ohne Node.js)</div>
+            <div class="text-slate-500 dark:text-slate-400">
+              ${FileIO.supportsOpen() && FileIO.supportsSave()
+                ? '✅ Direkte Dateidialoge (File System Access API) werden von diesem Browser unterstützt – geöffnete Dateien lassen sich mit <strong>Strg+S</strong> direkt überschreiben.'
+                : 'ℹ️ Dieser Browser unterstützt die File System Access API nicht (oder blockiert sie im aktuellen Kontext) – Öffnen &amp; Speichern nutzen automatisch den klassischen Datei-Upload/Download-Fallback.'}
+            </div>
+          </div>
         </div>
       `, [
         { label: 'Abbrechen' },
@@ -10424,9 +11575,9 @@
     }
 
     openHelpModal() {
-      this.openModal('Leibnitz – Befehlsübersicht & Kurzanleitung', `
+      this.openModal('Leibnitz-Offline – Befehlsübersicht & Kurzanleitung', `
         <div class="space-y-3 text-xs leading-relaxed">
-          <p class="text-slate-600 dark:text-slate-300"><strong>Leibnitz</strong> kombiniert ein symbolisches Computeralgebrasystem mit interaktiven Tabellen, Regression sowie 2D- und 3D-Grafikfenstern.</p>
+          <p class="text-slate-600 dark:text-slate-300"><strong>Leibnitz-Offline</strong> kombiniert ein symbolisches Computeralgebrasystem mit interaktiven Tabellen, Regression sowie 2D- und 3D-Grafikfenstern – <strong>100 % lokal im Browser ohne Internetverbindung</strong> (natives MathML, eingebettetes CSS und eigener 3D-Renderer).</p>
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 space-y-1.5 font-mono text-[11px]">
             <div><strong>Definitionen:</strong> a := 5, f(x) := x^3 - 3x</div>
             <div><strong>Zeilenreferenz:</strong> #1 + #2, DIF(#1, x)</div>
@@ -10442,7 +11593,7 @@
             <div><strong>Tabellen (⊞):</strong> Formeln mit <code class="font-mono">=A2^2</code>, Bereiche <code class="font-mono">A2:A10</code>, absolut <code class="font-mono">$A$1</code>, Arbeitsblatt-Zugriff via <code class="font-mono">=f(A2)</code>, <code class="font-mono">=g*A2</code>, <code class="font-mono">=#3(A2)</code>, CSV-Import/Export, 2D-Plot &amp; Regression</div>
           </div>
           <div class="text-slate-500 dark:text-slate-400">
-            <strong>Tastenkürzel in der Eingabezeile:</strong> <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Enter</kbd> = Vereinfachen, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Shift+Enter</kbd> = Nur Eingeben, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Alt+Enter</kbd> = Approximieren, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">↑/↓</kbd> = Verlauf.
+            <strong>Tastenkürzel:</strong> <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+O</kbd> = Öffnen, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+S</kbd> = Speichern, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+⇧+S</kbd> = Speichern unter · Eingabezeile: <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Enter</kbd> = Vereinfachen, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Shift+Enter</kbd> = Nur Eingeben, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Alt+Enter</kbd> = Approximieren, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">↑/↓</kbd> = Verlauf.
           </div>
         </div>
       `, [
@@ -10519,7 +11670,7 @@
           </div>
         `;
 
-        this.openModal('🧪 Leibnitz CAS-Selbsttest & Verifikation', bodyHtml, [
+        this.openModal('🧪 Leibnitz-Offline CAS-Selbsttest & Verifikation', bodyHtml, [
           {
             label: 'Bericht kopieren (MD)',
             close: false,
@@ -10568,7 +11719,7 @@
       this._saveTimer = setTimeout(() => this.saveState(), delay);
     }
 
-    saveState() {
+    saveState(options = {}) {
       if (this.isRestoring) return;
       clearTimeout(this._saveTimer);
       try {
@@ -10598,6 +11749,7 @@
           plot3D: this.plotter3D.getState()
         };
         localStorage.setItem(this.storageKey, JSON.stringify(payload));
+        if (!options.skipDirty) this.markFileDirty();
       } catch (err) {
         console.warn('Speichern im localStorage fehlgeschlagen:', err);
       }
@@ -10699,6 +11851,7 @@
 
     resetStorage() {
       localStorage.removeItem(this.storageKey);
+      this.setCurrentFile(null, null, false);
       this.history = [];
       this.historyIdx = -1;
       this.plotter2D.reset(true);
@@ -10711,7 +11864,7 @@
     }
 
     /* ==================== SPEICHERN, LADEN & DEMO-ARBEITSBLATT ==================== */
-    exportWorksheetMarkdown() {
+    async exportWorksheetMarkdown() {
       try {
         this.syncVectorVarNames();
         USE_COLUMN_VECTORS = this.env.settings.columnVectors !== false;
@@ -10723,7 +11876,7 @@
         const dateDisplay = now.toLocaleString('de-DE');
 
         const md = [];
-        md.push('# Leibnitz Arbeitsblatt');
+        md.push('# Leibnitz-Offline Arbeitsblatt');
         md.push('');
         md.push(`- **Exportiert am:** ${dateDisplay}`);
         md.push(`- **Zahlenbereich:** ${REAL_ONLY_MODE ? 'Reell (ℝ)' : 'Komplex (ℂ)'} · **Genauigkeit:** ${this.env.settings.precision} Stellen · **Modus:** ${this.env.settings.singleCharVars ? '1B-Modus' : 'Wort-Var'}`);
@@ -10860,16 +12013,15 @@
         }
 
         const content = md.join('\n');
-        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `leibnitz-export-${dateStamp}.md`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Markdown mit ${activePlot.toUpperCase()}-Plot exportiert`, 'success');
+        const res = await FileIO.saveContent({
+          content,
+          suggestedName: `leibnitz-export-${dateStamp}.md`,
+          mimeType: 'text/markdown;charset=utf-8',
+          types: FILE_TYPES.markdown
+        });
+        if (res.ok) {
+          showToast(`Markdown (${activePlot.toUpperCase()}-Plot) gespeichert: ${res.name}`, res.mode === 'fallback' ? 'info' : 'success');
+        }
       } catch (err) {
         showToast(`Markdown-Export fehlgeschlagen: ${err.message}`, 'error');
       }
@@ -10877,7 +12029,7 @@
 
     buildWorksheetJSONPayload() {
       return {
-        app: 'Leibnitz',
+        app: 'Leibnitz-Offline',
         version: 2,
         exportedAt: new Date().toISOString(),
         nextNum: this.nextNum,
@@ -10901,16 +12053,59 @@
       };
     }
 
+    async saveWorksheet() {
+      const jsonText = JSON.stringify(this.buildWorksheetJSONPayload(), null, 2);
+      if (this.currentFileHandle) {
+        try {
+          const res = await FileIO.saveContent({
+            content: jsonText,
+            suggestedName: this.currentFileName || 'arbeitsblatt.leibnitz.json',
+            mimeType: 'application/json',
+            types: FILE_TYPES.worksheet,
+            handle: this.currentFileHandle
+          });
+          if (res.ok) {
+            this.setCurrentFile(res.handle || this.currentFileHandle, res.name, false);
+            showToast(`Gespeichert: ${res.name}`, 'success');
+          }
+          return;
+        } catch (err) {
+          if (FileIO.isAbortError(err)) return;
+          if (err && err.name === 'PermissionDeniedError') {
+            showToast('Schreibrecht verweigert – bitte „Speichern unter…“ wählen', 'warn');
+            return;
+          }
+          showToast(`Direktspeichern fehlgeschlagen (${err.message}) – wähle Speicherort…`, 'warn');
+        }
+      }
+      return this.saveWorksheetAs();
+    }
+
+    async saveWorksheetAs() {
+      try {
+        const jsonText = JSON.stringify(this.buildWorksheetJSONPayload(), null, 2);
+        const res = await FileIO.saveContent({
+          content: jsonText,
+          suggestedName: this.currentFileName || 'arbeitsblatt.leibnitz.json',
+          mimeType: 'application/json',
+          types: FILE_TYPES.worksheet,
+          startIn: this.currentFileHandle
+        });
+        if (res.canceled) return;
+        if (res.mode === 'picker' && res.handle) {
+          this.setCurrentFile(res.handle, res.name, false);
+          showToast(`Gespeichert: ${res.name}`, 'success');
+        } else {
+          this.setCurrentFile(null, res.name, false);
+          showToast(`Als Download gespeichert: ${res.name}`, 'info');
+        }
+      } catch (err) {
+        showToast(`Speichern fehlgeschlagen: ${err.message}`, 'error');
+      }
+    }
+
     exportWorksheetJSON() {
-      const payload = this.buildWorksheetJSONPayload();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'arbeitsblatt.leibnitz.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Arbeitsblatt als .leibnitz.json gespeichert', 'success');
+      return this.saveWorksheetAs();
     }
 
     importWorksheetData(data) {
@@ -11018,6 +12213,35 @@
       this.renderWorksheet();
     }
 
+    async openWorksheetWithDialog() {
+      try {
+        const res = await FileIO.openText({
+          types: FILE_TYPES.worksheet,
+          startIn: this.currentFileHandle
+        });
+        if (res.canceled) return;
+        if (res.unsupported) {
+          document.getElementById('file-import').click();
+          return;
+        }
+        const prevRestoring = this.isRestoring;
+        this.isRestoring = true;
+        try {
+          const data = JSON.parse(res.text);
+          this.importWorksheetData(data);
+          this.isRestoring = prevRestoring;
+          this.setCurrentFile(res.handle, res.name, false);
+          this.saveState({ skipDirty: true });
+          showToast(`Geöffnet: ${res.name}`, 'success');
+        } catch (err) {
+          this.isRestoring = prevRestoring;
+          showToast(`Import fehlgeschlagen: ${err.message}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Öffnen fehlgeschlagen: ${err.message}`, 'error');
+      }
+    }
+
     importWorksheetJSON(file) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -11027,8 +12251,9 @@
           const data = JSON.parse(reader.result);
           this.importWorksheetData(data);
           this.isRestoring = prevRestoring;
-          this.saveState();
-          showToast('Arbeitsblatt erfolgreich geladen', 'success');
+          this.setCurrentFile(null, file.name, false);
+          this.saveState({ skipDirty: true });
+          showToast(`Geöffnet (Fallback-Import): ${file.name}`, 'success');
         } catch (err) {
           this.isRestoring = prevRestoring;
           showToast(`Import fehlgeschlagen: ${err.message}`, 'error');
@@ -11696,11 +12921,9 @@
         try {
           currentReg = computeRegression(xs, ys, modelKey, def.degree || 1, this.env.settings.precision);
           let eqHtml = escapeHtml(currentReg.exprStr);
-          if (typeof katex !== 'undefined') {
-            try {
-              eqHtml = katex.renderToString(`y = ${currentReg.latex}`, { displayMode: false, throwOnError: false });
-            } catch (_) {}
-          }
+          try {
+            eqHtml = OfflineMath.renderToString(`y = ${currentReg.latex}`, { displayMode: false });
+          } catch (_) {}
           const r2Color = currentReg.r2 >= 0.98
             ? 'text-emerald-600 dark:text-emerald-400'
             : (currentReg.r2 >= 0.85 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400');
@@ -11934,71 +13157,91 @@
       ]);
     }
 
-    exportSheetCSV(line, options = {}) {
+    async exportSheetCSV(line, options = {}) {
       try {
         const sheet = line.sheet;
         const evalMap = SheetEngine.evaluateSheet(sheet, this.env);
         const csvText = CSVHelper.serialize(sheet, evalMap, options);
         const safeName = (sheet.title || 'tabelle').toLowerCase().replace(/[^a-z0-9äöüß_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'tabelle';
-        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${safeName}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`"${safeName}.csv" exportiert`, 'success');
+        const res = await FileIO.saveContent({
+          content: csvText,
+          suggestedName: `${safeName}.csv`,
+          mimeType: 'text/csv;charset=utf-8',
+          types: FILE_TYPES.csvSave
+        });
+        if (res.ok) {
+          showToast(`CSV gespeichert: ${res.name}`, res.mode === 'fallback' ? 'info' : 'success');
+        }
       } catch (err) {
         showToast(`CSV-Export fehlgeschlagen: ${err.message}`, 'error');
       }
     }
 
-    triggerCSVImport(targetLine = null, onDone = null) {
+    async triggerCSVImport(targetLine = null, onDone = null) {
       this._csvImportTarget = targetLine;
       this._csvImportCallback = onDone;
-      document.getElementById('file-import-csv').click();
+      try {
+        const res = await FileIO.openText({ types: FILE_TYPES.csv });
+        if (res.canceled) {
+          this._csvImportTarget = null;
+          this._csvImportCallback = null;
+          return;
+        }
+        if (res.unsupported) {
+          document.getElementById('file-import-csv').click();
+          return;
+        }
+        this.importCSVText(res.text, res.name);
+      } catch (err) {
+        this._csvImportTarget = null;
+        this._csvImportCallback = null;
+        showToast(`CSV-Import fehlgeschlagen: ${err.message}`, 'error');
+      }
+    }
+
+    importCSVText(csvText, fileName = 'import.csv') {
+      try {
+        const parsed = CSVHelper.parse(csvText);
+        const baseTitle = (fileName || '').replace(/\.[^.]+$/, '') || this.nextSheetTitle();
+        if (this._csvImportTarget && this._csvImportTarget.type === 'sheet') {
+          const s = this._csvImportTarget.sheet;
+          s.rows = parsed.rows;
+          s.cols = parsed.cols;
+          s.cells = parsed.cells;
+          s.plotConfig.xCol = 0;
+          s.plotConfig.yCol = Math.min(1, s.cols - 1);
+          this.renderWorksheet();
+          this.saveState();
+          if (this._csvImportCallback) this._csvImportCallback();
+        } else {
+          this.addNewSheet({
+            title: baseTitle,
+            rows: parsed.rows,
+            cols: parsed.cols,
+            mode: 'approx',
+            cells: parsed.cells
+          });
+        }
+        const delimName = parsed.delimiter === ';' ? 'Semikolon' : (parsed.delimiter === '\t' ? 'Tab' : 'Komma');
+        showToast(`CSV importiert (${parsed.rowCount} Zeilen, ${parsed.colCount} Spalten, Trenner: ${delimName})`, 'success');
+      } catch (err) {
+        showToast(`CSV-Import fehlgeschlagen: ${err.message}`, 'error');
+      } finally {
+        this._csvImportTarget = null;
+        this._csvImportCallback = null;
+      }
     }
 
     handleCSVFileImport(file) {
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          const parsed = CSVHelper.parse(reader.result);
-          const baseTitle = file.name.replace(/\.[^.]+$/, '') || this.nextSheetTitle();
-          if (this._csvImportTarget && this._csvImportTarget.type === 'sheet') {
-            const s = this._csvImportTarget.sheet;
-            s.rows = parsed.rows;
-            s.cols = parsed.cols;
-            s.cells = parsed.cells;
-            s.plotConfig.xCol = 0;
-            s.plotConfig.yCol = Math.min(1, s.cols - 1);
-            this.renderWorksheet();
-            this.saveState();
-            if (this._csvImportCallback) this._csvImportCallback();
-          } else {
-            this.addNewSheet({
-              title: baseTitle,
-              rows: parsed.rows,
-              cols: parsed.cols,
-              mode: 'approx',
-              cells: parsed.cells
-            });
-          }
-          const delimName = parsed.delimiter === ';' ? 'Semikolon' : (parsed.delimiter === '\t' ? 'Tab' : 'Komma');
-          showToast(`CSV importiert (${parsed.rowCount} Zeilen, ${parsed.colCount} Spalten, Trenner: ${delimName})`, 'success');
-        } catch (err) {
-          showToast(`CSV-Import fehlgeschlagen: ${err.message}`, 'error');
-        } finally {
-          this._csvImportTarget = null;
-          this._csvImportCallback = null;
-        }
+        this.importCSVText(reader.result, file.name);
       };
       reader.readAsText(file);
     }
 
     loadSheetDemo() {
+      this.setCurrentFile(null, null, false);
       const prevRestoring = this.isRestoring;
       this.isRestoring = true;
       try {
@@ -12054,6 +13297,7 @@
     }
 
     loadDemoWorksheet() {
+      this.setCurrentFile(null, null, false);
       const prevRestoring = this.isRestoring;
       this.isRestoring = true;
       try {
@@ -12066,7 +13310,7 @@
 
         this.addLine({
           type: 'text',
-          text: 'Willkommen bei **Leibnitz** – deinem Computeralgebrasystem für symbolische Mathematik, Tabellen, Regression sowie 2D- und 3D-Grafik. Nachfolgend findest du einige Einstiegsbeispiele sowie zwei Beispielkurven im 2D-Grafikfenster:'
+          text: 'Willkommen bei **Leibnitz-Offline** – deinem vollständig lokalen Computeralgebrasystem für symbolische Mathematik, Tabellen, Regression sowie 2D- und 3D-Grafik ohne Internetabhängigkeit. Nachfolgend findest du einige Einstiegsbeispiele sowie zwei Beispielkurven im 2D-Grafikfenster:'
         });
 
         this.submitExpression('SOLVE([2a^2x + 3y = 7, x - 5y = 0], [x, y])', 'simplify');
@@ -12642,7 +13886,7 @@
           throw new Error('Reset stellt Standard-Skalierung nicht wieder her');
         }
       });
-      addTest('8. Darstellung, Persistenz & Export', 'Markdown-Renderer (Formatierung, Tabelle, KaTeX & XSS-Schutz)', 'renderMarkdown(...)', () => {
+      addTest('8. Darstellung, Persistenz & Export', 'Markdown-Renderer (Formatierung, Tabelle, MathML & XSS-Schutz)', 'renderMarkdown(...)', () => {
         const sample = '## Titel\n**Fett** und *kursiv* mit `x+1` und $x^2$\n- Punkt A\n- Punkt B\n| x | y |\n| --- | --- |\n| 1 | 2 |\n<script>alert(1)<\/script> [Bad](javascript:alert(1))';
         const out = renderMarkdown(sample);
         if (!out.includes('<h2>Titel</h2>')) throw new Error('Überschrift nicht gerendert');
@@ -12886,6 +14130,59 @@
           throw new Error(`Sheet-Inhalt beschädigt: ${JSON.stringify(restored)}`);
         }
       });
+      addTest('9. Tabellenkalkulation, CSV & Regression', 'Offline-Integrität: Natives MathML (AST & LaTeX) & Offline-3D-Renderer', 'OfflineMath & Plotter3D (Canvas-3D ohne CDN)', () => {
+        const extResources = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].filter(el => {
+          const u = el.getAttribute('src') || el.getAttribute('href') || '';
+          return /^https?:\/\//i.test(u);
+        });
+        if (extResources.length > 0) throw new Error(`${extResources.length} externe Ressource(n) gefunden`);
+
+        const fracMml = OfflineMath.renderAST(evalStr('(x^2 + 1) / (x - 1)'), null, { displayMode: true });
+        if (!fracMml.includes('<math') || !fracMml.includes('<mfrac>')) throw new Error(`MathML-Bruch fehlerhaft: ${fracMml}`);
+        const matMml = OfflineMath.renderAST(evalStr('[[1, 2], [3, 4]]'), null, { displayMode: true });
+        if (!matMml.includes('<mtable')) throw new Error('MathML-Matrix fehlt');
+
+        const texMml = OfflineMath.renderToString('\\frac{\\sqrt{x}}{\\pi} + \\vec{a}', { displayMode: false });
+        if (!texMml.includes('<mfrac>') || !texMml.includes('<msqrt>') || !texMml.includes('π')) {
+          throw new Error(`LaTeX->MathML unvollständig: ${texMml}`);
+        }
+
+        const mount = document.createElement('div');
+        const p3 = new Plotter3D(mount, null, null, null);
+        p3.setSurface('x^2 - y^2', evalStr('x^2 - y^2'), 4, 24, true);
+        p3.addGeomObject('point', 'P', 'POINT(1,2,3)', evalStr('POINT(1,2,3)'), { silent: true });
+        p3.addGeomObject('line', 'g', 'LINE([0,0,0],[1,1,1])', evalStr('LINE([0,0,0],[1,1,1])'), { silent: true });
+        p3.addGeomObject('plane', 'E', 'x+y+z=2', evalStr('x+y+z=2'), { silent: true });
+        const png = p3.toDataURL(320, 240);
+        if (!png || !png.startsWith('data:image/png;base64,')) throw new Error('3D-Offline-Export fehlgeschlagen');
+      });
+      addTest('9. Tabellenkalkulation, CSV & Regression', 'Dateisystem-API (FileIO): Filter, Blob-Konvertierung & UI-Integration', 'FILE_TYPES (ohne Doppel-Endung), dataUrlToBlob & Toolbar-Buttons', () => {
+        ['btn-open-file', 'btn-save-file', 'status-file'].forEach(id => {
+          if (!document.getElementById(id)) throw new Error(`Element #${id} fehlt`);
+        });
+        Object.entries(FILE_TYPES).forEach(([k, arr]) => {
+          arr.forEach(t => {
+            Object.values(t.accept).forEach(exts => {
+              exts.forEach(ext => {
+                if ((ext.match(/\./g) || []).length !== 1) {
+                  throw new Error(`Ungültige Erweiterung in FILE_TYPES.${k}: ${ext}`);
+                }
+              });
+            });
+          });
+        });
+        if (!FileIO.isAbortError({ name: 'AbortError' })) throw new Error('AbortError nicht erkannt');
+        if (!FileIO.isFallbackError({ name: 'SecurityError' })) throw new Error('SecurityError-Fallback nicht erkannt');
+        const blob = FileIO.dataUrlToBlob('data:text/plain;base64,SGVsbG8=');
+        if (!(blob instanceof Blob) || blob.size !== 5 || blob.type !== 'text/plain') {
+          throw new Error('dataUrlToBlob lieferte unerwarteten Blob');
+        }
+        ['saveWorksheet', 'saveWorksheetAs', 'openWorksheetWithDialog', 'importCSVText'].forEach(m => {
+          if (typeof LeibnitzApp.prototype[m] !== 'function') throw new Error(`Methode ${m} fehlt`);
+        });
+      });
+
+
 
     } finally {
       USE_COLUMN_VECTORS = savedColVec;
@@ -12906,7 +14203,7 @@
 
   function formatCASTestReportMarkdown(report) {
     const lines = [
-      '# Leibnitz CAS-Selbsttestbericht',
+      '# Leibnitz-Offline CAS-Selbsttestbericht',
       '',
       `- **Ergebnis:** ${report.passed} / ${report.total} bestanden (${report.failed} fehlgeschlagen)`,
       `- **Laufzeit:** ${report.durationMs.toFixed(1)} ms`,
@@ -12935,7 +14232,7 @@
     window.leibnitzApp = app;
     window.runCASTests = () => {
       const rep = runCASTestSuite();
-      console.log(`Leibnitz Selbsttest: ${rep.passed}/${rep.total} bestanden (${rep.durationMs.toFixed(1)} ms)`);
+      console.log(`Leibnitz-Offline Selbsttest: ${rep.passed}/${rep.total} bestanden (${rep.durationMs.toFixed(1)} ms)`);
       if (rep.failed > 0) {
         console.table(rep.results.filter(r => !r.passed));
       }
