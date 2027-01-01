@@ -509,6 +509,17 @@
       .lg\:inline-block { display: inline-block; }
     }
 
+    /* Script-Bereich Utilities */
+    .bg-transparent { background-color: transparent; }
+    .text-right { text-align: right; }
+    .resize-y { resize: vertical; }
+    .min-h-\[116px\] { min-height: 116px; }
+    .hover\:bg-indigo-50:hover { background-color: rgb(238 242 255); }
+    .dark .dark\:bg-indigo-950\/30 { background-color: rgba(30, 27, 75, 0.3); }
+    .dark .dark\:border-indigo-900\/60 { border-color: rgba(49, 46, 129, 0.6); }
+    .dark .dark\:hover\:bg-indigo-900\/30:hover { background-color: rgba(49, 46, 129, 0.3); }
+    .w-36 { width: 9rem; }
+
     /* Native MathML-Darstellung (100% offline ohne externe Fonts/Bibliotheken) */
     math {
       font-family: var(--font-math);
@@ -746,6 +757,7 @@
             <button type="button" data-action="modal-text" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700">Textobjekt (Kommentar)…</button>
             <button type="button" data-action="add-sheet" class="w-full text-left px-3 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-medium flex justify-between"><span>Tabelle (Spreadsheet)</span><span>⊞</span></button>
             <button type="button" data-action="import-csv-new" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700 flex justify-between"><span>Tabelle aus CSV importieren…</span><span class="text-slate-400">CSV</span></button>
+            <button type="button" data-action="add-script" class="w-full text-left px-3 py-2 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-medium flex justify-between"><span>Script-Bereich</span><span class="font-mono">&gt;_</span></button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <button type="button" data-action="modal-matrix" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700">Matrix erstellen…</button>
             <button type="button" data-action="modal-vector" class="w-full text-left px-3 py-2 hover:bg-leibnitz-50 dark:hover:bg-slate-700">Vektor / Folge (VECTOR)…</button>
@@ -857,6 +869,9 @@
             <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
             <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tabellen &amp; Regression</div>
             <button type="button" data-action="load-sheet-demo" class="w-full text-left px-3 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold truncate">Messreihe-Demo: Freier Fall + Regression</button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Skripte</div>
+            <button type="button" data-action="load-script-demo" class="w-full text-left px-3 py-2 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-semibold truncate">Script-Demo: Freier Fall (s, v &amp; 2D-Plot)</button>
           </div>
         </div>
 
@@ -922,6 +937,7 @@
       <button data-action="modal-geom-plane" title="Ebene im Raum erstellen (PLANE)" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">▱E</button>
       <button data-action="modal-matrix" title="Matrix einfügen" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">[M]</button>
       <button data-action="add-sheet" title="Interaktive Tabelle (Spreadsheet) einfügen" class="px-2 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors">⊞</button>
+      <button data-action="add-script" title="Script-Bereich für mehrere CAS- &amp; Plot-Befehle einfügen" class="px-2 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-mono font-semibold transition-colors">&gt;_</button>
       <button data-action="modal-text" title="Textobjekt (Notiz) einfügen" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors">T</button>
     </div>
 
@@ -1354,7 +1370,8 @@
     'gcd', 'lcm', 'mod', 'prime', 'isprime', 'factors', 'comb', 'perm', 'nCr', 'nPr',
     'quotient', 'remainder', 'num', 'den', 'partfrac', 'min', 'max',
     'mean', 'avg', 'median', 'stdev', 'std', 'var', 'count',
-    'linreg', 'propreg', 'polyreg', 'expreg', 'powreg', 'logreg'
+    'linreg', 'propreg', 'polyreg', 'expreg', 'powreg', 'logreg',
+    'plot2d', 'plot3d', 'clear2d', 'clear3d', 'cleardefs', 'print'
   ]);
 
   const KNOWN_SYMBOLS = new Set([
@@ -4253,11 +4270,29 @@
     return node;
   }
 
+  const CAS_EAGER_DEF_FNS = new Set([
+    'dif', 'diff', 'd', 'int', 'integrate', 'lim', 'limit', 'taylor',
+    'simplify', 'approx', 'expand', 'factor', 'subst', 'sub',
+    'sum', 'product', 'prod', 'solve', 'nsolve',
+    'det', 'inv', 'transpose', 'rref', 'cross', 'dot', 'unit', 'proj',
+    'normal', 'coord', 'param', 'foot', 'reflect', 'intersect'
+  ]);
+
+  function hasCASCommand(node) {
+    if (!node || typeof node !== 'object') return false;
+    if (node.type === 'fn' && CAS_EAGER_DEF_FNS.has(node.name)) return true;
+    if (Array.isArray(node.args) && node.args.some(hasCASCommand)) return true;
+    if (Array.isArray(node.items) && node.items.some(hasCASCommand)) return true;
+    if (node.type === 'pow') return hasCASCommand(node.base) || hasCASCommand(node.exp);
+    if (node.type === 'eq') return hasCASCommand(node.left) || hasCASCommand(node.right);
+    return false;
+  }
+
   // Haupt-Evaluator für alle CAS-Befehle (DIF, INT, SOLVE, FACTOR, EXPAND, DET, ...)
   function evaluateCAS(node, env) {
     if (!node) return node;
 
-    // Zuweisung: a := 5 oder f(x) := x^2 + 1
+    // Zuweisung: a := 5 oder f(x) := x^2 + 1 (oder v(x) := dif(s(x), x))
     if (node.type === 'def') {
       if (node.target.type === 'sym') {
         const val = evaluateCAS(node.value, env);
@@ -4266,7 +4301,14 @@
       }
       if (node.target.type === 'fn' && node.target.args.every(a => a.type === 'sym')) {
         const params = node.target.args.map(a => a.name);
-        const body = simplifyAST(node.value);
+        let body;
+        if (hasCASCommand(node.value)) {
+          const shadowEnv = { ...env, vars: new Map(env.vars) };
+          params.forEach(p => shadowEnv.vars.delete(p));
+          body = simplifyAST(evaluateCAS(node.value, shadowEnv));
+        } else {
+          body = simplifyAST(node.value);
+        }
         env.funcs.set(node.target.name, { params, body });
         return AST.def(node.target, body);
       }
@@ -5015,7 +5057,8 @@
     'line', 'gerade', 'plane', 'ebene', 'planen', 'planec', 'sphere', 'kugel',
     'dif', 'diff', 'd', 'int', 'integrate', 'lim', 'limit', 'taylor',
     'sum', 'product', 'prod', 'solve', 'nsolve', 'simplify', 'approx',
-    'expand', 'factor', 'subst', 'sub', 'vector'
+    'expand', 'factor', 'subst', 'sub', 'vector',
+    'plot2d', 'plot3d', 'clear2d', 'clear3d', 'cleardefs', 'print'
   ]);
 
   function isComplexAST(node) {
@@ -6865,7 +6908,10 @@
           ast: serializeAST(c.ast),
           color: c.color,
           visible: c.visible,
-          pointName: c.pointName || null
+          pointName: c.pointName || null,
+          scriptId: c.scriptId ?? null,
+          tMin: Number.isFinite(c.tMin) ? c.tMin : null,
+          tMax: Number.isFinite(c.tMax) ? c.tMax : null
         }))
       };
     }
@@ -6892,6 +6938,9 @@
               color: c.color,
               visible: c.visible !== false,
               pointName: c.pointName || null,
+              scriptId: c.scriptId ?? null,
+              tMin: Number.isFinite(c.tMin) ? c.tMin : null,
+              tMax: Number.isFinite(c.tMax) ? c.tMax : null,
               silent: true
             });
           }
@@ -7054,11 +7103,25 @@
           visible
         };
       }
+      curve.scriptId = options.scriptId ?? null;
+      curve.tMin = Number.isFinite(options.tMin) ? options.tMin : null;
+      curve.tMax = Number.isFinite(options.tMax) ? options.tMax : null;
       this.curves.push(curve);
       this.renderLegend();
       this.draw();
       if (!options.silent) this.notifyChange();
       return curve;
+    }
+
+    removeByScriptId(scriptId, silent = false) {
+      if (scriptId === null || scriptId === undefined) return;
+      const before = this.curves.length;
+      this.curves = this.curves.filter(c => c.scriptId !== scriptId);
+      if (this.curves.length !== before) {
+        this.renderLegend();
+        this.draw();
+        if (!silent) this.notifyChange();
+      }
     }
 
     clear(silent = false) {
@@ -7161,7 +7224,8 @@
           }
         } else if (c.isParam) {
           const steps = 600;
-          const tMin = -2 * Math.PI, tMax = 2 * Math.PI;
+          const tMin = Number.isFinite(c.tMin) ? c.tMin : -2 * Math.PI;
+          const tMax = Number.isFinite(c.tMax) ? c.tMax : 2 * Math.PI;
           for (let i = 0; i <= steps; i++) {
             const t = tMin + (i / steps) * (tMax - tMin);
             let vx, vy;
@@ -7652,7 +7716,8 @@
 
         if (c.isParam) {
           const steps = 600;
-          const tMin = -2 * Math.PI, tMax = 2 * Math.PI;
+          const tMin = Number.isFinite(c.tMin) ? c.tMin : -2 * Math.PI;
+          const tMax = Number.isFinite(c.tMax) ? c.tMax : 2 * Math.PI;
           let penDown = false;
           for (let i = 0; i <= steps; i++) {
             const t = tMin + (i / steps) * (tMax - tMin);
@@ -7845,6 +7910,7 @@
       this.showWireframe = true;
       this.currentAst = null;
       this.currentExprStr = '';
+      this.surfaceScriptId = null;
       this.objects = [];
       this.palette = ['#38bdf8', '#f43f5e', '#4ade80', '#fbbf24', '#c084fc', '#fb923c', '#2dd4bf', '#f472b6'];
       this.range = 6;
@@ -7869,6 +7935,7 @@
         currentExprStr: this.currentExprStr,
         currentAst: serializeAST(this.currentAst),
         surfaceVisible: this.surfaceVisible,
+        surfaceScriptId: this.surfaceScriptId ?? null,
         objects: this.objects.map(o => ({
           id: o.id,
           kind: o.kind,
@@ -7876,7 +7943,8 @@
           exprStr: o.exprStr,
           ast: serializeAST(o.ast),
           color: o.color,
-          visible: o.visible
+          visible: o.visible,
+          scriptId: o.scriptId ?? null
         })),
         range: this.range,
         segments: this.segments,
@@ -7892,6 +7960,7 @@
       if (typeof state.currentExprStr === 'string') this.currentExprStr = state.currentExprStr;
       this.currentAst = state.currentAst ? deserializeAST(state.currentAst) : null;
       if (typeof state.surfaceVisible === 'boolean') this.surfaceVisible = state.surfaceVisible;
+      this.surfaceScriptId = state.surfaceScriptId ?? null;
       if (Number.isFinite(state.range)) this.range = state.range;
       if (Number.isFinite(state.segments)) this.segments = state.segments;
       if (typeof state.showWireframe === 'boolean') this.showWireframe = state.showWireframe;
@@ -7911,7 +7980,8 @@
               exprStr: item.exprStr || item.label || '',
               ast,
               color: item.color || this.palette[this.objects.length % this.palette.length],
-              visible: item.visible !== false
+              visible: item.visible !== false,
+              scriptId: item.scriptId ?? null
             });
           }
         });
@@ -7932,6 +8002,7 @@
       this.surfaceMesh = null;
       this.currentAst = null;
       this.currentExprStr = '';
+      this.surfaceScriptId = null;
       this.dirty = true;
       this.renderLegend();
       this.updateHud();
@@ -8152,7 +8223,8 @@
         exprStr: exprStr || label || '',
         ast,
         color,
-        visible: options.visible !== false
+        visible: options.visible !== false,
+        scriptId: options.scriptId ?? null
       };
       this.objects.push(obj);
       this.dirty = true;
@@ -8161,6 +8233,28 @@
       this.draw();
       if (!options.silent) this.notifyChange();
       return obj;
+    }
+
+    removeByScriptId(scriptId, silent = false) {
+      if (scriptId === null || scriptId === undefined) return;
+      let changed = false;
+      const before = this.objects.length;
+      this.objects = this.objects.filter(o => o.scriptId !== scriptId);
+      if (this.objects.length !== before) changed = true;
+      if (this.surfaceScriptId !== null && this.surfaceScriptId === scriptId) {
+        this.surfaceMesh = null;
+        this.currentAst = null;
+        this.currentExprStr = '';
+        this.surfaceScriptId = null;
+        changed = true;
+      }
+      if (changed) {
+        this.dirty = true;
+        this.renderLegend();
+        this.updateHud();
+        this.draw();
+        if (!silent) this.notifyChange();
+      }
     }
 
     rebuildAll() {
@@ -8182,11 +8276,12 @@
       if (!silent) this.notifyChange();
     }
 
-    setSurface(exprStr, ast, range = this.range, segments = this.segments, silent = false) {
+    setSurface(exprStr, ast, range = this.range, segments = this.segments, silent = false, scriptId = null) {
       if (!this.initialized) this.init();
       this.currentExprStr = exprStr;
       this.currentAst = ast;
       this.surfaceVisible = true;
+      if (scriptId !== undefined && scriptId !== null) this.surfaceScriptId = scriptId;
       this.range = Math.max(1, Math.min(50, Number(range) || 6));
       this.segments = Math.max(16, Math.min(96, Number(segments) || 48));
 
@@ -9152,6 +9247,89 @@
   };
 
   /* ============================================================================
+   * MODUL 13C: SCRIPT-ENGINE (Mehrzeilige CAS- & Plot-Skripte)
+   * ============================================================================ */
+  const ScriptEngine = {
+    serializeResults(results) {
+      if (!Array.isArray(results)) return [];
+      return results.map(r => ({
+        lineNo: Number.isInteger(r.lineNo) ? r.lineNo : 0,
+        code: String(r.code || ''),
+        kind: String(r.kind || 'expr'),
+        label: r.label ? String(r.label) : '',
+        exprStr: r.exprStr ? String(r.exprStr) : '',
+        ast: r.ast ? serializeAST(r.ast) : undefined,
+        message: r.message ? String(r.message) : ''
+      }));
+    },
+
+    deserializeResults(rawResults) {
+      if (!Array.isArray(rawResults)) return [];
+      return rawResults.map(r => {
+        if (!r || typeof r !== 'object') return null;
+        let ast = null;
+        if (r.ast) {
+          if (r.ast.type === 'num' && r.ast.val instanceof Rational) ast = r.ast;
+          else if (r.ast.type && r.ast.type !== 'num' && !('n' in r.ast)) ast = deserializeAST(r.ast) || r.ast;
+          else ast = deserializeAST(r.ast);
+        }
+        return {
+          lineNo: Number.isInteger(r.lineNo) ? r.lineNo : 0,
+          code: String(r.code || ''),
+          kind: String(r.kind || 'expr'),
+          label: r.label ? String(r.label) : '',
+          exprStr: r.exprStr ? String(r.exprStr) : '',
+          ast,
+          message: r.message ? String(r.message) : ''
+        };
+      }).filter(Boolean);
+    },
+
+    normalizeScript(raw = {}) {
+      return {
+        title: String(raw.title || 'Skript 1'),
+        code: String(raw.code || ''),
+        mode: raw.mode === 'approx' ? 'approx' : 'exact',
+        outputCollapsed: Boolean(raw.outputCollapsed),
+        lastRunAt: raw.lastRunAt || null,
+        results: ScriptEngine.deserializeResults(raw.results)
+      };
+    },
+
+    stripComment(line) {
+      const trimmed = String(line || '').trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('//') || trimmed.startsWith('%') || /^#(?!\d)/.test(trimmed)) return '';
+      const idx = line.indexOf('//');
+      return (idx >= 0 ? line.slice(0, idx) : line).trim();
+    },
+
+    splitStatements(code) {
+      const out = [];
+      String(code || '').replace(/\r\n/g, '\n').split('\n').forEach((rawLine, idx) => {
+        const cleaned = ScriptEngine.stripComment(rawLine);
+        if (!cleaned) return;
+        let depth = 0, buf = '';
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (ch === '(' || ch === '[') depth++;
+          else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+          if (ch === ';' && depth === 0) {
+            const part = buf.trim();
+            if (part) out.push({ lineNo: idx + 1, code: part });
+            buf = '';
+          } else {
+            buf += ch;
+          }
+        }
+        const tail = buf.trim();
+        if (tail) out.push({ lineNo: idx + 1, code: tail });
+      });
+      return out;
+    }
+  };
+
+  /* ============================================================================
    * MODUL 14: ARBEITSBLATT & HAUPTANWENDUNG (LeibnitzApp)
    * ============================================================================ */
   class LeibnitzApp {
@@ -9895,6 +10073,12 @@
           return;
         }
 
+        if (line.type === 'script') {
+          const card = this.renderScriptCard(line, lineIdx, attachDropTarget);
+          this.worksheetEl.appendChild(card);
+          return;
+        }
+
         // Standard-Ausdruckszeile (#1, #2, ...)
         const isSel = line.id === this.selectedId;
         const card = document.createElement('div');
@@ -10006,6 +10190,52 @@
           this.saveState();
           showToast('Definition gespeichert', 'success');
           return;
+        }
+
+        if (mode !== 'author' && parsed.type === 'fn') {
+          const fnLow = parsed.name.toLowerCase();
+          if (fnLow === 'plot2d') {
+            const pInfo = this.executePlot2DCommand(parsed.args, null, true);
+            inputLine.opTag = '2D-Plot';
+            this.renderWorksheet();
+            this.saveState();
+            showToast(pInfo.summary, 'success');
+            return;
+          }
+          if (fnLow === 'plot3d') {
+            const pInfo = this.executePlot3DCommand(parsed.args, null, true);
+            inputLine.opTag = '3D-Plot';
+            this.renderWorksheet();
+            this.saveState();
+            showToast(pInfo.summary, 'success');
+            return;
+          }
+          if (fnLow === 'clear2d') {
+            this.plotter2D.clear();
+            inputLine.opTag = '2D geleert';
+            this.renderWorksheet();
+            this.saveState();
+            showToast('2D-Ansicht geleert', 'info');
+            return;
+          }
+          if (fnLow === 'clear3d') {
+            this.plotter3D.clearAll();
+            inputLine.opTag = '3D geleert';
+            this.renderWorksheet();
+            this.saveState();
+            showToast('3D-Ansicht geleert', 'info');
+            return;
+          }
+          if (fnLow === 'cleardefs') {
+            this.env.vars.clear();
+            this.env.funcs.clear();
+            inputLine.opTag = 'Defs geleert';
+            this.updateDefsBar();
+            this.renderWorksheet();
+            this.saveState();
+            showToast('Alle Definitionen gelöscht', 'info');
+            return;
+          }
         }
 
         if (mode === 'author') return;
@@ -10322,10 +10552,12 @@
           break;
         }
 
-        // Tabellen (Spreadsheet) & CSV
+        // Tabellen (Spreadsheet), CSV & Skripte
         case 'add-sheet': this.addNewSheet(); break;
         case 'import-csv-new': this.triggerCSVImport(null); break;
         case 'load-sheet-demo': this.loadSheetDemo(); break;
+        case 'add-script': this.addNewScript(); break;
+        case 'load-script-demo': this.loadScriptDemo(); break;
 
         // Eingabedialoge
         case 'modal-text': this.openTextModal(); break;
@@ -10429,6 +10661,10 @@
         } else if (l.type === 'text') {
           const firstLine = (l.text || '').split('\n')[0].replace(/[#*_`>]/g, '').trim().slice(0, 30);
           desc = `Nach Text: „${firstLine || '…'}“`;
+        } else if (l.type === 'sheet' && l.sheet) {
+          desc = `Nach Tabelle: „${(l.sheet.title || 'Tabelle').slice(0, 30)}“`;
+        } else if (l.type === 'script') {
+          desc = `Nach Skript: „${(l.title || 'Skript').slice(0, 30)}“`;
         } else {
           desc = `Nach Hinweis (Zeile ${idx + 1})`;
         }
@@ -11591,6 +11827,7 @@
             <div><strong>Zahlentheorie:</strong> GCD(a,b), LCM(a,b), MOD(a,b), PRIME(n), FACTORS(n), COMB(n,k), n!</div>
             <div><strong>Statistik &amp; Regression:</strong> SUM(v), MEAN(v), MEDIAN(v), STDEV(v), VAR(v), MIN(v), MAX(v), COUNT(v), LINREG(X,Y), PROPREG(X,Y), POLYREG(X,Y,d), EXPREG(X,Y), POWREG(X,Y), LOGREG(X,Y)</div>
             <div><strong>Tabellen (⊞):</strong> Formeln mit <code class="font-mono">=A2^2</code>, Bereiche <code class="font-mono">A2:A10</code>, absolut <code class="font-mono">$A$1</code>, Arbeitsblatt-Zugriff via <code class="font-mono">=f(A2)</code>, <code class="font-mono">=g*A2</code>, <code class="font-mono">=#3(A2)</code>, CSV-Import/Export, 2D-Plot &amp; Regression</div>
+            <div><strong>Script-Bereich (&gt;_):</strong> Mehrere Befehle zeilenweise (oder per <code class="font-mono">;</code>) ausführen (<kbd class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+Enter</kbd>), Kommentare mit <code class="font-mono">//</code>, inkl. <code class="font-mono">plot2d(expr[, x, a, b[, ymin, ymax]])</code>, <code class="font-mono">plot3d(expr[, range])</code>, <code class="font-mono">clear2d()</code>, <code class="font-mono">clear3d()</code>, <code class="font-mono">cleardefs()</code>, <code class="font-mono">print(expr)</code></div>
           </div>
           <div class="text-slate-500 dark:text-slate-400">
             <strong>Tastenkürzel:</strong> <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+O</kbd> = Öffnen, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+S</kbd> = Speichern, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Strg+⇧+S</kbd> = Speichern unter · Eingabezeile: <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Enter</kbd> = Vereinfachen, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Shift+Enter</kbd> = Nur Eingeben, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Alt+Enter</kbd> = Approximieren, <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">↑/↓</kbd> = Verlauf.
@@ -11743,7 +11980,13 @@
             opTag: l.opTag,
             text: l.text,
             message: l.message,
-            sheet: l.type === 'sheet' ? SheetEngine.normalizeSheet(l.sheet) : undefined
+            sheet: l.type === 'sheet' ? SheetEngine.normalizeSheet(l.sheet) : undefined,
+            title: l.type === 'script' ? (l.title || 'Skript') : undefined,
+            code: l.type === 'script' ? (l.code || '') : undefined,
+            mode: l.type === 'script' ? (l.mode || 'exact') : undefined,
+            outputCollapsed: l.type === 'script' ? Boolean(l.outputCollapsed) : undefined,
+            lastRunAt: l.type === 'script' ? (l.lastRunAt || null) : undefined,
+            results: l.type === 'script' ? ScriptEngine.serializeResults(l.results) : undefined
           })),
           plot2D: this.plotter2D.getState(),
           plot3D: this.plotter3D.getState()
@@ -11816,6 +12059,13 @@
                 id: item.id ?? (Date.now() + Math.floor(Math.random() * 100000)),
                 type: 'sheet',
                 sheet: SheetEngine.normalizeSheet(item.sheet || item)
+              });
+            } else if (item.type === 'script') {
+              const norm = ScriptEngine.normalizeScript(item);
+              this.lines.push({
+                id: item.id ?? (Date.now() + Math.floor(Math.random() * 100000)),
+                type: 'script',
+                ...norm
               });
             }
           });
@@ -11927,6 +12177,24 @@
               md.push('');
               md.push(SheetEngine.toMarkdownTable(line.sheet, evalMap));
               md.push('');
+              return;
+            }
+            if (line.type === 'script') {
+              md.push(`### ${line.title || 'Skript'}`);
+              md.push('');
+              md.push('```');
+              md.push(line.code || '');
+              md.push('```');
+              md.push('');
+              if (Array.isArray(line.results) && line.results.length > 0) {
+                md.push('**Ausgabe:**');
+                line.results.forEach(r => {
+                  if (r.kind === 'error') md.push(`- Z. ${r.lineNo}: **Fehler** (${r.message || ''})`);
+                  else if (r.ast) md.push(`- Z. ${r.lineNo}: $${toLatex(r.ast, 0, REAL_ONLY_MODE)}$ (\`${toExprString(r.ast, 0, REAL_ONLY_MODE)}\`)`);
+                  else md.push(`- Z. ${r.lineNo}: ${r.label || r.message || ''}`);
+                });
+                md.push('');
+              }
               return;
             }
             if (line.type === 'expr') {
@@ -12046,7 +12314,13 @@
           opTag: l.opTag,
           text: l.text,
           message: l.message,
-          sheet: l.type === 'sheet' ? SheetEngine.normalizeSheet(l.sheet) : undefined
+          sheet: l.type === 'sheet' ? SheetEngine.normalizeSheet(l.sheet) : undefined,
+          title: l.type === 'script' ? (l.title || 'Skript') : undefined,
+          code: l.type === 'script' ? (l.code || '') : undefined,
+          mode: l.type === 'script' ? (l.mode || 'exact') : undefined,
+          outputCollapsed: l.type === 'script' ? Boolean(l.outputCollapsed) : undefined,
+          lastRunAt: l.type === 'script' ? (l.lastRunAt || null) : undefined,
+          results: l.type === 'script' ? ScriptEngine.serializeResults(l.results) : undefined
         })),
         plot2D: this.plotter2D ? this.plotter2D.getState() : undefined,
         plot3D: this.plotter3D ? this.plotter3D.getState() : undefined
@@ -12160,6 +12434,13 @@
               type: 'sheet',
               sheet: SheetEngine.normalizeSheet(item.sheet || item)
             });
+          } else if (item.type === 'script') {
+            const norm = ScriptEngine.normalizeScript(item);
+            this.lines.push({
+              id: allocId(item.id),
+              type: 'script',
+              ...norm
+            });
           } else if (item.type === 'expr') {
             let ast = item.ast ? deserializeAST(item.ast) : null;
             if (!ast && item.raw) {
@@ -12262,6 +12543,481 @@
       reader.readAsText(file);
     }
 
+
+
+    /* ==================== SCRIPT-BEREICH (MEHRZEILIGE CAS-SKRIPTE) ==================== */
+    nextScriptTitle() {
+      const count = this.lines.filter(l => l.type === 'script').length + 1;
+      return `Skript ${count}`;
+    }
+
+    addNewScript(initial = null, runImmediately = false) {
+      const line = this.addLine({
+        type: 'script',
+        title: (initial && initial.title) || this.nextScriptTitle(),
+        code: (initial && initial.code !== undefined) ? String(initial.code) : '',
+        mode: (initial && initial.mode === 'approx') ? 'approx' : 'exact',
+        outputCollapsed: false,
+        lastRunAt: null,
+        results: []
+      });
+      if (runImmediately && line.code.trim()) {
+        this.runScript(line);
+      } else {
+        showToast(`"${line.title}" eingefügt`, 'success');
+        requestAnimationFrame(() => {
+          const card = this.worksheetEl.querySelector(`[data-line-id="${line.id}"]`);
+          const ta = card ? card.querySelector('.script-editor') : null;
+          if (ta) ta.focus();
+        });
+      }
+      return line;
+    }
+
+    loadScriptDemo() {
+      const demoCode = [
+        '// Freier Fall: Weg, Geschwindigkeit & 2D-Plot',
+        'g:=9.81',
+        's(x):=1/2*g*x^2',
+        'v(x):=dif(s(x),x)',
+        'plot2d(v(x),x,0,10)'
+      ].join('\n');
+      this.addNewScript({ title: 'Freier Fall (Skript)', code: demoCode, mode: 'approx' }, true);
+    }
+
+    renderScriptCard(line, lineIdx, attachDropTarget) {
+      const isFirst = lineIdx === 0;
+      const isLast = lineIdx === this.lines.length - 1;
+      const results = Array.isArray(line.results) ? line.results : [];
+      const errCount = results.filter(r => r.kind === 'error').length;
+      const statusText = !line.lastRunAt
+        ? 'Noch nicht ausgeführt'
+        : (errCount > 0 ? `${errCount} Fehler` : `${results.length} Befehle · OK`);
+
+      const card = document.createElement('div');
+      card.dataset.lineId = line.id;
+      card.className = 'group relative rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 shadow-xs overflow-hidden transition-all';
+      card.innerHTML = `
+        <div class="px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/30 border-b border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button type="button" class="drag-handle px-1 py-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 cursor-grab active:cursor-grabbing shrink-0 text-xs leading-none select-none" title="Ziehen, um Skript zu verschieben">⋮⋮</button>
+            <span class="font-mono font-bold text-xs text-indigo-700 dark:text-indigo-300 shrink-0">&gt;_</span>
+            <span class="script-title font-semibold text-xs text-slate-800 dark:text-slate-100 truncate max-w-[170px] cursor-pointer" title="Doppelklick zum Umbenennen">${escapeHtml(line.title || 'Skript')}</span>
+            <span class="text-[10px] font-mono ${errCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(statusText)}</span>
+          </div>
+          <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" class="script-mode-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" title="Ausgabemodus für dieses Skript umschalten">${line.mode === 'approx' ? '≈ Dezimal' : '= Exakt'}</button>
+            <button type="button" class="script-run-btn px-2.5 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors" title="Skript ausführen (Strg+Enter)">▶ Ausführen</button>
+            <button type="button" class="script-toggle-out px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 ${results.length === 0 ? 'hidden' : ''}">${line.outputCollapsed ? 'Ausgabe ▸' : 'Ausgabe ▾'}</button>
+            <button type="button" class="act-up p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs ${isFirst ? 'opacity-30 pointer-events-none' : ''}" title="Nach oben">↑</button>
+            <button type="button" class="act-down p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs ${isLast ? 'opacity-30 pointer-events-none' : ''}" title="Nach unten">↓</button>
+            <button type="button" class="del-btn p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs" title="Skript löschen">✕</button>
+          </div>
+        </div>
+        <div class="flex bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-200/70 dark:border-slate-800">
+          <pre class="script-gutter px-2 py-2 text-right font-mono text-[11px] leading-relaxed text-slate-400 select-none border-r border-slate-200/70 dark:border-slate-800 shrink-0"></pre>
+          <textarea class="script-editor flex-1 min-w-0 min-h-[116px] p-2 bg-transparent font-mono text-xs leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none resize-y" spellcheck="false" placeholder="g:=9.81&#10;s(x):=1/2*g*x^2&#10;v(x):=dif(s(x),x)&#10;plot2d(v(x),x,0,10)"></textarea>
+        </div>
+        <div class="script-output divide-y divide-slate-100 dark:divide-slate-800 ${results.length === 0 || line.outputCollapsed ? 'hidden' : ''}"></div>
+      `;
+
+      const ta = card.querySelector('.script-editor');
+      const gutter = card.querySelector('.script-gutter');
+      const outEl = card.querySelector('.script-output');
+      const titleEl = card.querySelector('.script-title');
+      ta.value = line.code || '';
+
+      const syncGutter = () => {
+        const lineCnt = Math.max(1, ta.value.split('\n').length);
+        gutter.textContent = Array.from({ length: lineCnt }, (_, i) => i + 1).join('\n');
+      };
+      syncGutter();
+
+      ta.addEventListener('input', () => {
+        line.code = ta.value;
+        syncGutter();
+        this.scheduleSave();
+      });
+      ta.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          line.code = ta.value;
+          this.runScript(line);
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
+          ta.setSelectionRange(s + 2, s + 2);
+          line.code = ta.value;
+          syncGutter();
+          this.scheduleSave();
+        }
+      });
+
+      // Titel per Doppelklick inline umbenennen
+      titleEl.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = line.title || 'Skript';
+        inp.className = 'w-36 px-1.5 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-leibnitz-500';
+        const commit = () => {
+          const val = inp.value.trim();
+          if (val) line.title = val;
+          this.renderWorksheet();
+          this.saveState();
+        };
+        inp.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+          else if (ev.key === 'Escape') { ev.preventDefault(); this.renderWorksheet(); }
+        });
+        inp.addEventListener('blur', commit);
+        titleEl.replaceWith(inp);
+        inp.focus();
+        inp.select();
+      });
+
+      // Ausgaben mit nativem OfflineMath rendern
+      results.forEach(r => {
+        const row = document.createElement('div');
+        row.className = `px-3 py-1.5 flex items-center gap-2 text-xs ${r.kind === 'error' ? 'bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300' : ''}`;
+        row.innerHTML = `
+          <span class="font-mono text-[10px] text-slate-400 shrink-0 w-7">Z.${r.lineNo}</span>
+          <code class="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[190px]" title="${escapeHtml(r.code)}">${escapeHtml(r.code)}</code>
+          <span class="text-slate-400 shrink-0">→</span>
+          <div class="res-slot flex-1 min-w-0 overflow-x-auto custom-scroll"></div>
+        `;
+        const slot = row.querySelector('.res-slot');
+        if (r.kind === 'error') {
+          slot.textContent = r.message || 'Fehler';
+        } else if (r.ast && (r.kind === 'def' || r.kind === 'expr' || r.kind === 'print')) {
+          try {
+            OfflineMath.renderAST(r.ast, slot, { displayMode: false, maskComplex: REAL_ONLY_MODE });
+          } catch (_) {
+            slot.textContent = r.exprStr || r.label;
+          }
+        } else {
+          slot.className += ' font-mono text-[11px] text-indigo-700 dark:text-indigo-300';
+          slot.textContent = r.label || r.message || r.exprStr;
+        }
+        outEl.appendChild(row);
+      });
+
+      // Drag & Drop
+      const handle = card.querySelector('.drag-handle');
+      handle.addEventListener('pointerdown', () => { card.draggable = true; });
+      handle.addEventListener('pointerup', () => { card.draggable = false; });
+      card.addEventListener('dragstart', (e) => {
+        this.draggedLineId = line.id;
+        card.classList.add('dragging-card');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(line.id));
+      });
+      card.addEventListener('dragend', () => {
+        card.draggable = false;
+        card.classList.remove('dragging-card');
+        this.draggedLineId = null;
+        this.worksheetEl.querySelectorAll('.drop-before, .drop-after').forEach(el => {
+          el.classList.remove('drop-before', 'drop-after');
+        });
+      });
+
+      card.querySelector('.script-run-btn').addEventListener('click', () => {
+        line.code = ta.value;
+        this.runScript(line);
+      });
+      card.querySelector('.script-mode-btn').addEventListener('click', () => {
+        line.mode = line.mode === 'approx' ? 'exact' : 'approx';
+        if (line.lastRunAt) this.runScript(line);
+        else { this.renderWorksheet(); this.saveState(); }
+      });
+      card.querySelector('.script-toggle-out').addEventListener('click', () => {
+        line.outputCollapsed = !line.outputCollapsed;
+        this.renderWorksheet();
+        this.saveState();
+      });
+      card.querySelector('.act-up').addEventListener('click', () => this.moveLineBy(line.id, -1));
+      card.querySelector('.act-down').addEventListener('click', () => this.moveLineBy(line.id, 1));
+      card.querySelector('.del-btn').addEventListener('click', () => this.deleteLine(line.id));
+      attachDropTarget(card, line, lineIdx);
+      return card;
+    }
+
+    fitPlot2DBatch(plot2DBatch) {
+      if (!this.plotter2D || !Array.isArray(plot2DBatch) || plot2DBatch.length === 0) return;
+      const ranged = plot2DBatch.filter(p => Number.isFinite(p.xMin) && Number.isFinite(p.xMax));
+      if (ranged.length === 0) return;
+
+      const xMin = Math.min(...ranged.map(p => p.xMin));
+      const xMax = Math.max(...ranged.map(p => p.xMax));
+      const explicitY = ranged.find(p => Number.isFinite(p.yMin) && Number.isFinite(p.yMax));
+      if (explicitY) {
+        this.plotter2D.setViewport(xMin, xMax, explicitY.yMin, explicitY.yMax, true);
+        return;
+      }
+
+      const xPad = Math.max(0.1, (xMax - xMin) * 0.04);
+      const ys = [];
+      ranged.forEach(p => {
+        if (!p.curve || p.curve.isPoints) return;
+        if (p.curve.isParam) {
+          const steps = 300;
+          const t0 = Number.isFinite(p.curve.tMin) ? p.curve.tMin : xMin;
+          const t1 = Number.isFinite(p.curve.tMax) ? p.curve.tMax : xMax;
+          for (let i = 0; i <= steps; i++) {
+            const t = t0 + ((t1 - t0) * i) / steps;
+            try {
+              const y = p.curve.fy(t);
+              if (Number.isFinite(y) && Math.abs(y) < 1e8) ys.push(y);
+            } catch (_) {}
+          }
+        } else {
+          for (let i = 0; i <= 300; i++) {
+            const x = xMin + ((xMax - xMin) * i) / 300;
+            try {
+              const y = p.curve.fn(x);
+              if (Number.isFinite(y) && Math.abs(y) < 1e8) ys.push(y);
+            } catch (_) {}
+          }
+        }
+      });
+
+      if (ys.length > 0) {
+        const yMin = Math.min(...ys);
+        const yMax = Math.max(...ys);
+        const ySpan = yMax - yMin;
+        const yPad = ySpan > 1e-9 ? ySpan * 0.12 : Math.max(1, Math.abs(yMin) * 0.25 || 2);
+        this.plotter2D.setViewport(xMin - xPad, xMax + xPad, yMin - yPad, yMax + yPad, true);
+      } else {
+        this.plotter2D.setViewport(xMin - xPad, xMax + xPad, -6, 6, true);
+      }
+    }
+
+    executePlot2DCommand(args, scriptId = null, switchViewNow = false) {
+      if (!args || args.length < 1) throw new Error('PLOT2D erwartet mindestens einen Ausdruck');
+      const rawLabel = toExprString(args[0]);
+      let expr = evaluateCAS(args[0], this.env);
+      let varName = 'x';
+      let xMin = null, xMax = null, yMin = null, yMax = null;
+
+      if (args.length === 2 && args[1].type === 'sym') {
+        varName = args[1].name;
+      } else if (args.length === 3) {
+        xMin = evalNumericScalar(evaluateCAS(args[1], this.env));
+        xMax = evalNumericScalar(evaluateCAS(args[2], this.env));
+      } else if (args.length >= 4 && args[1].type === 'sym') {
+        varName = args[1].name;
+        xMin = evalNumericScalar(evaluateCAS(args[2], this.env));
+        xMax = evalNumericScalar(evaluateCAS(args[3], this.env));
+        if (args.length >= 6) {
+          yMin = evalNumericScalar(evaluateCAS(args[4], this.env));
+          yMax = evalNumericScalar(evaluateCAS(args[5], this.env));
+        }
+      } else if (args.length >= 5) {
+        xMin = evalNumericScalar(evaluateCAS(args[1], this.env));
+        xMax = evalNumericScalar(evaluateCAS(args[2], this.env));
+        yMin = evalNumericScalar(evaluateCAS(args[3], this.env));
+        yMax = evalNumericScalar(evaluateCAS(args[4], this.env));
+      }
+
+      if (xMin !== null || xMax !== null) {
+        if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMax <= xMin) {
+          throw new Error('Ungültiger x-Bereich in PLOT2D (erwartet xMin < xMax)');
+        }
+      }
+      if (yMin !== null || yMax !== null) {
+        if (!Number.isFinite(yMin) || !Number.isFinite(yMax) || yMax <= yMin) {
+          throw new Error('Ungültiger y-Bereich in PLOT2D (erwartet yMin < yMax)');
+        }
+      }
+
+      const isParam = expr.type === 'vec' && expr.items.length === 2;
+      if (!isParam) {
+        if (varName !== 'x') {
+          expr = AST.subst(expr, new Map([[varName, AST.sym('x')]]));
+        } else {
+          const free = [...AST.getFreeVars(expr)];
+          if (free.length === 1 && free[0] !== 'x') {
+            expr = AST.subst(expr, new Map([[free[0], AST.sym('x')]]));
+          }
+        }
+      }
+
+      const curve = this.plotter2D.addCurve(rawLabel, expr, {
+        scriptId,
+        tMin: isParam && Number.isFinite(xMin) ? xMin : null,
+        tMax: isParam && Number.isFinite(xMax) ? xMax : null,
+        silent: true
+      });
+      const info = {
+        curve, xMin, xMax, yMin, yMax,
+        summary: `📈 2D-Plot: ${rawLabel}${Number.isFinite(xMin) ? ` auf [${xMin}, ${xMax}]` : ''}`
+      };
+
+      if (switchViewNow) {
+        if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '2d');
+        this.setGraphicsTab('2d');
+        this.plotter2D.resize();
+        this.fitPlot2DBatch([info]);
+        requestAnimationFrame(() => {
+          this.plotter2D.resize();
+          this.fitPlot2DBatch([info]);
+        });
+      }
+      return info;
+    }
+
+    executePlot3DCommand(args, scriptId = null, switchViewNow = false) {
+      if (!args || args.length < 1) throw new Error('PLOT3D erwartet mindestens einen Ausdruck');
+      const rawLabel = toExprString(args[0]);
+      const expr = evaluateCAS(args[0], this.env);
+      const rEl = document.getElementById('range-3d');
+      let range = (rEl ? Number(rEl.value) : 6) || 6;
+      if (args.length >= 2) {
+        const r = evalNumericScalar(evaluateCAS(args[1], this.env));
+        if (Number.isFinite(r) && r > 0) range = Math.max(1, Math.min(50, r));
+      }
+      if (rEl) rEl.value = range;
+      this.plotter3D.range = range;
+      const cls = this.classify3DObject(expr);
+      if (cls.kind === 'surface') {
+        this.plotter3D.setSurface(rawLabel, expr, range, this.plotter3D.segments, true, scriptId);
+      } else if (cls.kind === 'multi') {
+        cls.items.forEach(it => {
+          const sub = this.classify3DObject(it);
+          if (sub.kind !== 'surface' && sub.kind !== 'multi') {
+            this.plotter3D.addGeomObject(sub.kind, toExprString(sub.ast), toExprString(sub.ast), sub.ast, { scriptId, silent: true });
+          }
+        });
+      } else {
+        this.plotter3D.addGeomObject(cls.kind, rawLabel, toExprString(cls.ast), cls.ast, { scriptId, silent: true });
+      }
+      if (switchViewNow) {
+        if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '3d');
+        this.setGraphicsTab('3d');
+        requestAnimationFrame(() => this.plotter3D.resize());
+      }
+      return { summary: `🧊 3D-Plot: ${rawLabel}` };
+    }
+
+    runScript(line, options = {}) {
+      const silent = Boolean(options.silent);
+      const stmts = ScriptEngine.splitStatements(line.code);
+      const results = [];
+      const plot2DBatch = [];
+      let hasPlot3D = false;
+
+      if (this.plotter2D && typeof this.plotter2D.removeByScriptId === 'function') {
+        this.plotter2D.removeByScriptId(line.id, true);
+      }
+      if (this.plotter3D && typeof this.plotter3D.removeByScriptId === 'function') {
+        this.plotter3D.removeByScriptId(line.id, true);
+      }
+
+      const prevRestoring = this.isRestoring;
+      this.isRestoring = true;
+      try {
+        for (const stmt of stmts) {
+          try {
+            const parsed = parseExpression(stmt.code, this.env);
+            if (parsed.type === 'fn') {
+              const fnName = parsed.name.toLowerCase();
+              if (fnName === 'clear2d') {
+                if (this.plotter2D) this.plotter2D.clear(true);
+                results.push({ lineNo: stmt.lineNo, code: stmt.code, kind: 'action', label: '2D-Ansicht geleert' });
+                continue;
+              }
+              if (fnName === 'clear3d') {
+                if (this.plotter3D) this.plotter3D.clearAll(true);
+                results.push({ lineNo: stmt.lineNo, code: stmt.code, kind: 'action', label: '3D-Ansicht geleert' });
+                continue;
+              }
+              if (fnName === 'cleardefs') {
+                this.env.vars.clear();
+                this.env.funcs.clear();
+                results.push({ lineNo: stmt.lineNo, code: stmt.code, kind: 'action', label: 'Definitionen gelöscht' });
+                continue;
+              }
+              if (fnName === 'plot2d') {
+                const pInfo = this.executePlot2DCommand(parsed.args, line.id, false);
+                plot2DBatch.push(pInfo);
+                results.push({ lineNo: stmt.lineNo, code: stmt.code, kind: 'plot2d', label: pInfo.summary });
+                continue;
+              }
+              if (fnName === 'plot3d') {
+                const pInfo = this.executePlot3DCommand(parsed.args, line.id, false);
+                hasPlot3D = true;
+                results.push({ lineNo: stmt.lineNo, code: stmt.code, kind: 'plot3d', label: pInfo.summary });
+                continue;
+              }
+              if (fnName === 'print') {
+                const valArg = parsed.args.length === 1 ? parsed.args[0] : AST.vec(parsed.args);
+                let outAst = evaluateCAS(valArg, this.env);
+                if (line.mode === 'approx') outAst = approxAST(outAst, this.env.settings.precision);
+                results.push({
+                  lineNo: stmt.lineNo,
+                  code: stmt.code,
+                  kind: 'print',
+                  ast: outAst,
+                  exprStr: toExprString(outAst)
+                });
+                continue;
+              }
+            }
+
+            let resAst = evaluateCAS(parsed, this.env);
+            if (line.mode === 'approx') resAst = approxAST(resAst, this.env.settings.precision);
+            results.push({
+              lineNo: stmt.lineNo,
+              code: stmt.code,
+              kind: parsed.type === 'def' ? 'def' : 'expr',
+              ast: resAst,
+              exprStr: toExprString(resAst)
+            });
+          } catch (err) {
+            results.push({ lineNo: stmt.lineNo, code: stmt.code, kind: 'error', message: err.message });
+          }
+        }
+
+        line.results = results;
+        line.outputCollapsed = false;
+        line.lastRunAt = new Date().toISOString();
+
+        if (!silent) {
+          if (plot2DBatch.length > 0 && this.plotter2D) {
+            if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '2d');
+            this.setGraphicsTab('2d');
+            this.plotter2D.resize();
+            this.fitPlot2DBatch(plot2DBatch);
+            requestAnimationFrame(() => {
+              this.plotter2D.resize();
+              this.fitPlot2DBatch(plot2DBatch);
+            });
+          } else if (hasPlot3D && this.plotter3D) {
+            if (this.viewMode === 'algebra') this.setViewMode(window.innerWidth >= 1024 ? 'split' : '3d');
+            this.setGraphicsTab('3d');
+            requestAnimationFrame(() => this.plotter3D.resize());
+          }
+        } else if (plot2DBatch.length > 0 && this.plotter2D) {
+          this.fitPlot2DBatch(plot2DBatch);
+        }
+      } finally {
+        this.isRestoring = prevRestoring;
+      }
+
+      this.updateDefsBar();
+      this.renderWorksheet();
+      this.saveState();
+      if (!silent) {
+        const errs = results.filter(r => r.kind === 'error').length;
+        showToast(
+          errs > 0 ? `Skript ausgeführt (${errs} Fehler)` : `Skript ausgeführt (${results.length} Befehle)`,
+          errs > 0 ? 'warn' : 'success'
+        );
+      }
+      return results;
+    }
 
     /* ==================== TABELLENKALKULATION (SPREADSHEET HYBRID-UI) ==================== */
     nextSheetTitle() {
@@ -14181,6 +14937,69 @@
           if (typeof LeibnitzApp.prototype[m] !== 'function') throw new Error(`Methode ${m} fehlt`);
         });
       });
+      addTest('9. Tabellenkalkulation, CSV & Regression', 'Script-Bereich: Mehrzeiliges Skript (g, s(x), v(x):=dif, plot2d) & JSON-Persistenz', 'ScriptEngine, eager DIF-Def, Plotter2D-Bereich & Roundtrip', () => {
+        const code = '// Kommentar\ng:=9.81\ns(x):=1/2*g*x^2\nv(x):=dif(s(x),x)\nplot2d(v(x),x,0,10)';
+        const stmts = ScriptEngine.splitStatements(code);
+        if (stmts.length !== 4) throw new Error(`Erwartet 4 Anweisungen, erhalten ${stmts.length}`);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 400;
+        canvas.height = 300;
+        const p2 = new Plotter2D(canvas, null, null, null, false);
+        p2.width = 400;
+        p2.height = 300;
+
+        const scriptLine = { id: 777, type: 'script', title: 'Freier Fall', code, mode: 'approx', outputCollapsed: false, lastRunAt: null, results: [] };
+        const mockApp = {
+          lines: [scriptLine],
+          nextNum: 1,
+          selectedId: null,
+          isRestoring: false,
+          viewMode: 'split',
+          env: makeEnv(),
+          nextBadgeEl: { textContent: '#1' },
+          plotter2D: p2,
+          plotter3D: null,
+          runScript: LeibnitzApp.prototype.runScript,
+          executePlot2DCommand: LeibnitzApp.prototype.executePlot2DCommand,
+          fitPlot2DBatch: LeibnitzApp.prototype.fitPlot2DBatch,
+          buildWorksheetJSONPayload: LeibnitzApp.prototype.buildWorksheetJSONPayload,
+          importWorksheetData: LeibnitzApp.prototype.importWorksheetData,
+          updateDefsBar() {},
+          updateStatusBar() {},
+          renderWorksheet() {},
+          saveState() {}
+        };
+
+        const res1 = mockApp.runScript(scriptLine, { silent: true });
+        if (res1.some(r => r.kind === 'error')) {
+          throw new Error(`Skript-Fehler: ${res1.filter(r => r.kind === 'error').map(r => r.message).join('; ')}`);
+        }
+        const vDef = mockApp.env.funcs.get('v');
+        if (!vDef) throw new Error('Funktion v(x) nicht definiert');
+        const vAt10 = evalNumericScalar(evaluateCAS(parseExpression('v(10)', mockApp.env), mockApp.env));
+        if (Math.abs(vAt10 - 98.1) > 1e-6) throw new Error(`v(10) erwartet 98.1, erhalten ${vAt10}`);
+        if (p2.curves.length !== 1 || p2.curves[0].scriptId !== 777) {
+          throw new Error(`2D-Plot-Kurve erwartet (1 Kurve mit scriptId=777), erhalten ${p2.curves.length}`);
+        }
+        const vp = p2.getViewport();
+        if (vp.xMin > 0.01 || vp.xMax < 9.99 || vp.yMax < 98) {
+          throw new Error(`Viewport nicht passend auf [0,10]: x=[${vp.xMin.toFixed(2)},${vp.xMax.toFixed(2)}], y=[${vp.yMin.toFixed(2)},${vp.yMax.toFixed(2)}]`);
+        }
+
+        // Zweiter Lauf darf Kurve nicht duplizieren
+        mockApp.runScript(scriptLine, { silent: true });
+        if (p2.curves.length !== 1) throw new Error(`Kurve nach erneutem Lauf dupliziert (${p2.curves.length})`);
+
+        // JSON-Persistenz Roundtrip
+        const exported = JSON.parse(JSON.stringify(mockApp.buildWorksheetJSONPayload()));
+        mockApp.lines = [];
+        mockApp.importWorksheetData(exported);
+        if (mockApp.lines.length !== 1 || mockApp.lines[0].type !== 'script' || !mockApp.lines[0].code.includes('plot2d(v(x),x,0,10)')) {
+          throw new Error('Script-Objekt nach JSON-Roundtrip beschädigt');
+        }
+      });
+
 
 
 
